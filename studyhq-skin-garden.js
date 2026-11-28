@@ -500,7 +500,7 @@ body[data-concept="garden"]{background:#F7F7F5;color:#17191A;--d-ink:#17191A;--d
 html[data-theme="dark"] body[data-concept="garden"]{background:#121514;color:#E7EBE8;--d-ink:#E7EBE8;--d-ink2:#C0C7C3;--d-muted:#949C97;--d-line:#2A302D;--d-accent:#7CC4A0;--d-surface:#1A1E1C;--d-field:#151917}
 html[data-theme="dark"] .gd{--bg:#121514;--card:#1A1E1C;--ink:#E7EBE8;--ink2:#C0C7C3;--muted:#949C97;--line:#2A302D;--sage:#7CC4A0;--sage2:#3E8A65;--sage-l:#1E2E26;--lav:#7CC4A0;--lav2:#3E8A65;--lav-l:#1E2E26;--sky:#7CC4A0;--sky-l:#232826;--peach:#E2B66B;--peach-l:#2E271A;--sun:#E2B66B;--sun-l:#2E271A;--glass:rgba(255,255,255,.06);--glass2:#161A18;--btn:#2F7553;--btn2:#2F7553}
 /* surfaces */
-.gd-card,.gd-side,.gd-tabbar,.gd-more,.gd-empty,.gd-stat,.gd-badge,.gd-day,.gd-qa,.gd-dl,.gd-spot{box-shadow:none!important;border:1px solid var(--line)}
+.gd-card,.gd-tabbar,.gd-more,.gd-empty,.gd-stat,.gd-badge,.gd-day,.gd-qa,.gd-dl,.gd-spot{box-shadow:none!important;border:1px solid var(--line)}
 .gd-card{border-radius:12px;padding:20px}
 .gd-card h2,.gd-h2{font-size:1rem;font-weight:700;margin-bottom:12px}
 .gd-card h2 a,.gd-link{color:var(--sage);font-weight:600}
@@ -530,23 +530,10 @@ html[data-theme="dark"] .gd .shq-btn.ghost{border-color:#38403C}
 .gd .shq-check[aria-checked="true"],.gd a.shq-check.on{background:var(--sage);border-color:var(--sage)}
 .gd .shq-dot{border-radius:50%;width:8px;height:8px}
 /* layout */
-@media(min-width:981px){.gd-app{grid-template-columns:240px minmax(0,1fr);gap:40px;padding-top:24px}}
-.gd-side{top:80px;border-radius:12px;padding:16px 12px;gap:14px;background:var(--glass2);max-height:calc(100vh - 100px)}
-.gd-brand{padding:0 4px}.gd-brand b{font-size:.98rem;font-weight:700}
-.gd-logo{width:32px;height:32px;border-radius:8px;background:var(--btn)}
-.gd-capside{margin:0}
-.gd-nav{gap:1px}
-.gd-nav a,.gd-sidefoot a{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 10px;border-radius:8px;font-size:.9rem;font-weight:500;color:var(--ink2);text-decoration:none}
-.gd-nav a svg,.gd-sidefoot a svg{color:var(--muted);flex-shrink:0}
-.gd-nav a:hover,.gd-sidefoot a:hover{background:var(--bg)}
-.gd-nav a[aria-current="page"],.gd-sidefoot a[aria-current="page"]{background:var(--sage-l);color:var(--sage);font-weight:700}
-.gd-nav a[aria-current="page"] svg,.gd-sidefoot a[aria-current="page"] svg{color:var(--sage)}
-.gd-nav h4{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:14px 10px 4px}
-.gd-nav .n{margin-left:auto;font-size:.72rem;font-weight:700;background:none;color:var(--muted);padding:0}
-.gd-nav .n.warn{background:none;color:var(--peach)}
-.gd-sidefoot{margin-top:auto;border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:1px}
-.gd-theme{border-radius:8px;font-weight:500;font-size:.88rem;margin-top:0}
-.gd-sw{background:#D5D7D2}
+@media(min-width:981px){.gd-app{gap:32px;padding-top:24px}}
+/* the desktop side menu keeps its classic look (by request) */
+.gd-logo{background:linear-gradient(140deg,#7fa58c,#9c8fd6)}
+.gd-side .shq-btn.primary{border-radius:999px;min-height:44px;padding:0 20px;font-weight:800;box-shadow:0 8px 18px -10px rgba(63,110,85,.9)}
 /* sections on Home and elsewhere */
 .gd-sec{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:1rem;font-weight:700;margin:0 0 8px;color:var(--ink)}
 .gd-sec a{font-size:.84rem;font-weight:600;color:var(--sage);text-decoration:none}
@@ -670,10 +657,6 @@ html[data-theme="dark"] .gd .gd-sky-next{background:var(--card);color:var(--ink)
     var byGroup = function (g) { return nav.items.filter(function (n) { return n.group === g; }); };
     var home = nav.items.filter(function (n) { return n.id === 'overview'; })[0];
     var settings = nav.items.filter(function (n) { return n.id === 'settings'; })[0];
-    var side = link(home) + GROUPS.map(function (g) {
-      return '<h4>' + a.esc(a.T('grp-' + g[0], g[1])) + '</h4>' + byGroup(g[0]).map(function (n) { return link(n); }).join('');
-    }).join('');
-    var tutoring = '<a href="student-dashboard.html">' + a.ic('user', 17) + '<span>' + a.esc(a.T('tutoring-dashboard', 'Tutoring dashboard')) + '</span></a>';
     // Phone: one tab per group; a tab opens the group's first page.
     var g = groupOf(nav);
     var tab = function (id, icon, label, href) { return '<a href="' + href + '"' + (g === id || (id === 'home' && nav.route.name === 'overview') ? ' aria-current="page"' : '') + '>' + a.ic(icon, 21) + a.esc(label) + '</a>'; };
@@ -687,10 +670,21 @@ html[data-theme="dark"] .gd .gd-sky-next{background:var(--card);color:var(--ink)
       '<a href="#/settings">' + a.ic('gear', 18) + a.esc(settings.label) + '</a><a href="student-dashboard.html">' + a.ic('user', 18) + a.esc(a.T('tutoring-dashboard', 'Tutoring dashboard')) + '</a>' + themeBtn(a) + '</div></details>';
     // Phone: the pages of the current group as a switch at the top.
     var sub = g && byGroup(g).length > 1 ? '<nav class="gd-subnav" aria-label="' + a.esc(a.T('grp-' + g, g)) + '">' + byGroup(g).map(function (n) { return '<a href="' + n.href + '"' + (n.current ? ' aria-current="page"' : '') + '>' + a.esc(n.label) + '</a>'; }).join('') + '</nav>' : '';
-    return '<div class="gd"><div class="gd-app"><aside class="gd-side" aria-label="Study Campus"><div class="gd-brand"><span class="gd-logo">' + a.ic('leaf', 18) + '</span><div><b>Study Campus</b><small>' + a.esc(p.university || a.T('your-workspace', 'Your study space')) + '</small></div></div>' +
-      '<button type="button" class="shq-btn ghost gd-capside" data-act="quick-capture">' + a.ic('plus', 16) + a.esc(a.T('capture-h', 'Quick add')) + '</button>' +
-      '<nav class="gd-nav" aria-label="Study Campus sections">' + side + '</nav>' +
-      '<div class="gd-sidefoot">' + tutoring + link(settings) + themeBtn(a) + '</div></aside>' +
+    // Desktop side menu: the classic Study Campus menu (kept by request), in its original order.
+    var CLASSIC = ['overview', 'courses', 'learn', 'library', 'progress', 'assignments', 'planner', 'settings'];
+    var classicNav = { items: CLASSIC.map(function (id) { var n = nav.items.filter(function (x) { return x.id === id; })[0]; return id === 'overview' ? Object.assign({}, n, { label: a.T('nav.overview', 'Today') }) : n; }).filter(Boolean), courses: nav.courses, term: nav.term };
+    var t = nav.term;
+    var items = classicNav.items.map(function (n) {
+      var c = n.count ? '<span class="n' + (n.warn ? ' warn' : '') + '">' + n.count + '</span>' : '';
+      return '<a href="' + n.href + '"' + (n.current ? ' aria-current="page"' : '') + '><span class="ib">' + a.ic(n.icon, 17) + '</span>' + a.esc(n.label) + c + '</a>';
+    }).join('');
+    var cnav = nav.courses.map(function (c) { return '<a href="' + c.href + '"' + (c.current ? ' aria-current="page"' : '') + '><i style="background:' + c.color + '"></i>' + a.esc(c.label) + '</a>'; }).join('') || '<a href="#" data-act="add-course">+ ' + a.esc(a.T('add-course', 'Add a course')) + '</a>';
+    var termbox = t ? '<div class="gd-termbox">' + ring(t.pct, '#5e8b6f', 52, a.esc(a.T('term-pct', '{{n}}% of the term', { n: t.pct }))) + '<div><b>' + a.esc(termWord(a, t)) + '</b><small>' + a.esc(t.name) + '</small><button type="button" data-act="term">' + a.esc(a.T('edit-term', 'Edit term')) + '</button></div></div>'
+      : '<div class="gd-termbox"><div><b>' + a.esc(a.T('set-term-q', 'When does your term end?')) + '</b><small>' + a.esc(a.T('set-term-sub', 'Add your term dates to see your week.')) + '</small><button type="button" data-act="term">' + a.esc(a.T('set-term', 'Set term dates')) + '</button></div></div>';
+    return '<div class="gd"><div class="gd-app"><aside class="gd-side" aria-label="Study Campus"><div class="gd-brand"><span class="gd-logo">' + a.ic('leaf', 22) + '</span><div><b>Study Campus</b><small>' + a.esc(p.university || a.T('your-workspace', 'Your study space')) + '</small></div></div>' +
+      '<button type="button" class="shq-btn primary gd-capside" data-act="quick-capture">' + a.ic('plus', 16) + a.esc(a.T('capture-h', 'Quick add')) + '</button><nav class="gd-nav" aria-label="Study Campus sections">' + items + '<a href="student-dashboard.html" class="gd-navext"><span class="ib">' + a.ic('user', 17) + '</span>' + a.esc(a.T('tutoring-dashboard', 'Tutoring dashboard')) + '</a></nav><h4>' + a.esc(a.T('my-courses', 'My courses')) + '</h4><nav class="gd-cnav" aria-label="My courses">' + cnav + '</nav>' + termbox +
+      '<div class="gd-sidelinks"><a href="find-tutors.html">' + a.esc(a.T('find-a-tutor', 'Find a tutor')) + ' →</a>' + themeBtn(a) + '</div></aside>' +
+      
       '<main id="main" tabindex="-1"><div class="gd-mobilehead"><b><span class="gd-logo">' + a.ic('leaf', 15) + '</span>Study Campus</b>' + acct + '</div>' + sub + '<!--VIEW--></main></div>' +
       '<nav class="gd-tabbar" aria-label="Study Campus">' + tabbar + '</nav></div>';
   }

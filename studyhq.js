@@ -1762,7 +1762,7 @@
     try {
       if (DEMO) {
         demoBar();
-        if (!window.StudyHQDemo) await loadScript('studyhq-demo.js?v=16');
+        if (!window.StudyHQDemo) await loadScript('studyhq-demo.js?v=17');
       } else {
         var r = await window._sb.auth.getSession();
         var session = r.data && r.data.session;
