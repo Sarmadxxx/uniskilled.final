@@ -492,6 +492,137 @@ html[data-theme="dark"] .gd-sky-next{background:rgba(18,24,21,.72);color:#e4ebe6
 @media(max-width:720px){.gd-plan .gd-catch{grid-template-columns:auto 1fr}.gd-plan .gd-catch .shq-btn{grid-column:span 1}}
 
 @media(max-width:720px){.gd-step{flex-wrap:wrap;row-gap:4px}.gd-step .tx{flex:1 1 calc(100% - 60px)}.gd-step .mn{margin-left:42px}.gd-step .skip{margin-left:auto}}
+
+/* ===== Calm redesign (Nov 28): one green accent, neutral surfaces, borders instead of shadows,
+   course colour only as a small dot. These rules sit last, so they win over the older ones above. ===== */
+body[data-concept="garden"]{background:#F7F7F5;color:#17191A;--d-ink:#17191A;--d-ink2:#4A504D;--d-muted:#6B716E;--d-line:#E6E6E2;--d-accent:#1E5B45;--d-radius:12px;--d-surface:#fff}
+.gd{--bg:#F7F7F5;--card:#fff;--ink:#17191A;--ink2:#4A504D;--muted:#6B716E;--line:#E6E6E2;--sage:#1E5B45;--sage2:#1E5B45;--sage-l:#E9F2ED;--lav:#1E5B45;--lav2:#1E5B45;--lav-l:#E9F2ED;--sky:#1E5B45;--sky-l:#EFEFEC;--peach:#8A5300;--peach-l:#FCF1DF;--sun:#8A5300;--sun-l:#FCF1DF;--r:12px;--glass:rgba(255,255,255,.92);--glass2:#FBFBFA;--btn:#1E5B45;--btn2:#1E5B45}
+html[data-theme="dark"] body[data-concept="garden"]{background:#121514;color:#E7EBE8;--d-ink:#E7EBE8;--d-ink2:#C0C7C3;--d-muted:#949C97;--d-line:#2A302D;--d-accent:#7CC4A0;--d-surface:#1A1E1C;--d-field:#151917}
+html[data-theme="dark"] .gd{--bg:#121514;--card:#1A1E1C;--ink:#E7EBE8;--ink2:#C0C7C3;--muted:#949C97;--line:#2A302D;--sage:#7CC4A0;--sage2:#3E8A65;--sage-l:#1E2E26;--lav:#7CC4A0;--lav2:#3E8A65;--lav-l:#1E2E26;--sky:#7CC4A0;--sky-l:#232826;--peach:#E2B66B;--peach-l:#2E271A;--sun:#E2B66B;--sun-l:#2E271A;--glass:rgba(255,255,255,.06);--glass2:#161A18;--btn:#2F7553;--btn2:#2F7553}
+/* surfaces */
+.gd-card,.gd-side,.gd-tabbar,.gd-more,.gd-empty,.gd-stat,.gd-badge,.gd-day,.gd-qa,.gd-dl,.gd-spot{box-shadow:none!important;border:1px solid var(--line)}
+.gd-card{border-radius:12px;padding:20px}
+.gd-card h2,.gd-h2{font-size:1rem;font-weight:700;margin-bottom:12px}
+.gd-card h2 a,.gd-link{color:var(--sage);font-weight:600}
+.gd-title{font-size:clamp(1.5rem,2.6vw,1.9rem);font-weight:700;letter-spacing:-.015em}
+.gd-sub{font-size:.94rem}
+.gd-hero,.gd-focus,.gd-help,.gd-chead,.gd-tile,.gd-note,.gd-pillev,.gd-stat,.gd-termring{background:var(--card)!important;border:1px solid var(--line);box-shadow:none}
+html[data-theme="dark"] .gd-chead,html[data-theme="dark"] .gd-tile,html[data-theme="dark"] .gd-note,html[data-theme="dark"] .gd-pillev{background:var(--card)!important}
+.gd-pillev.exam,.gd-pillev.lesson{background:var(--card)!important}.gd-pillev.blocked{background:var(--sun-l)!important}
+.gd-chead{border-radius:12px;padding:24px}.gd-chead h1{font-size:clamp(1.6rem,3vw,2.1rem);font-weight:700}
+.gd-note{border-radius:12px}.gd-tile{border-radius:12px}
+.gd-spot{border-top:1px solid var(--line)!important;border-radius:12px}
+.gd-dl{border-left:1px solid var(--line)!important;border-radius:12px}.gd-dl.late{border-color:#E9CF9C!important}
+.gd-pstat .ic,.gd-done-row .ic,.gd-rs-row .ic,.gd-tl-row .ic{background:var(--bg)!important;color:var(--ink2)!important}
+.gd-pstat{background:var(--bg)}
+/* buttons and chips */
+.gd .shq-btn{border-radius:8px;font-weight:600;min-height:40px;padding:0 16px}
+.gd .shq-btn.primary{box-shadow:none}.gd .shq-btn.primary:hover{background:#164534}
+html[data-theme="dark"] .gd .shq-btn.primary:hover{background:#38865f}
+.gd .shq-btn.ghost{background:var(--card);border:1px solid #D9D9D4;color:var(--ink)}
+html[data-theme="dark"] .gd .shq-btn.ghost{border-color:#38403C}
+.gd .shq-btn.ghost:hover{background:var(--bg)}
+.gd .shq-btn.small{min-height:34px;padding:0 12px;border-radius:8px}
+.gd .shq-pill,.gd-filters button,.gd-types button,.gd-seg button,.gd-topic{font-weight:600}
+.gd-filters button{border:1px solid var(--line);border-radius:8px}
+.gd-filters button[aria-pressed="true"],.gd-types button[aria-pressed="true"]{background:var(--sage-l)!important;color:var(--sage)!important;border-color:transparent}
+.gd .shq-check{border-radius:6px;width:22px;height:22px;border-width:1.5px}
+.gd .shq-check[aria-checked="true"],.gd a.shq-check.on{background:var(--sage);border-color:var(--sage)}
+.gd .shq-dot{border-radius:50%;width:8px;height:8px}
+/* layout */
+@media(min-width:981px){.gd-app{grid-template-columns:240px minmax(0,1fr);gap:40px;padding-top:24px}}
+.gd-side{top:80px;border-radius:12px;padding:16px 12px;gap:14px;background:var(--glass2);max-height:calc(100vh - 100px)}
+.gd-brand{padding:0 4px}.gd-brand b{font-size:.98rem;font-weight:700}
+.gd-logo{width:32px;height:32px;border-radius:8px;background:var(--btn)}
+.gd-capside{margin:0}
+.gd-nav{gap:1px}
+.gd-nav a,.gd-sidefoot a{display:flex;align-items:center;gap:10px;min-height:36px;padding:0 10px;border-radius:8px;font-size:.9rem;font-weight:500;color:var(--ink2);text-decoration:none}
+.gd-nav a svg,.gd-sidefoot a svg{color:var(--muted);flex-shrink:0}
+.gd-nav a:hover,.gd-sidefoot a:hover{background:var(--bg)}
+.gd-nav a[aria-current="page"],.gd-sidefoot a[aria-current="page"]{background:var(--sage-l);color:var(--sage);font-weight:700}
+.gd-nav a[aria-current="page"] svg,.gd-sidefoot a[aria-current="page"] svg{color:var(--sage)}
+.gd-nav h4{font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:14px 10px 4px}
+.gd-nav .n{margin-left:auto;font-size:.72rem;font-weight:700;background:none;color:var(--muted);padding:0}
+.gd-nav .n.warn{background:none;color:var(--peach)}
+.gd-sidefoot{margin-top:auto;border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:1px}
+.gd-theme{border-radius:8px;font-weight:500;font-size:.88rem;margin-top:0}
+.gd-sw{background:#D5D7D2}
+/* sections on Home and elsewhere */
+.gd-sec{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:1rem;font-weight:700;margin:0 0 8px;color:var(--ink)}
+.gd-sec a{font-size:.84rem;font-weight:600;color:var(--sage);text-decoration:none}
+.gd-box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:2px 18px}
+.gd-pad{padding:14px 0;margin:0}
+.gd-home{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;margin:28px 0}
+.gd-col{display:flex;flex-direction:column;gap:28px;min-width:0}
+@media(max-width:1100px){.gd-home{grid-template-columns:1fr}}
+.gd-plan .gd-box{padding:2px 18px 12px}
+.gd-plan .gd-steps{gap:0}
+.gd-plan .gd-step{border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0}
+.gd-plan .gd-step:first-child{border-top:0}
+.gd-plan .gd-step .tx b{font-size:.95rem;font-weight:600}
+.gd-plan .gd-step .go{border-radius:6px;width:24px;height:24px}
+.gd-plan .foot{margin-top:4px;font-size:.8rem}
+.gd-plan .gd-catch{margin:12px 0 4px}
+.gd-plan>p.gd-muted,.gd-plan .gd-box>p.gd-muted{padding:14px 0 4px}
+.gd-rows{list-style:none;margin:0;padding:0}
+.gd-row{display:flex;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.gd-row:first-child{border-top:0}
+.gd-row .d{width:38px;flex-shrink:0;line-height:1.15}.gd-row .d small{display:block;font-size:.72rem;color:var(--muted)}.gd-row .d b{font-size:1rem;font-weight:700}
+.gd-row.late .d small,.gd-row.late .d b{color:var(--peach)}
+.gd-row .tx{flex:1;min-width:0}.gd-row .tx b{display:block;font-size:.92rem;font-weight:600;line-height:1.3}.gd-row .tx small{display:block;font-size:.78rem;color:var(--muted);margin-top:2px}
+.gd-row .tag{font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--sage-l);color:var(--sage)}
+.gd-sugg{display:flex;gap:12px;align-items:flex-start;padding:16px 18px;border-radius:12px;background:#F0F0EC;color:var(--ink)}
+html[data-theme="dark"] .gd-sugg{background:#1F2421}
+.gd-sugg>svg{color:var(--sage);flex-shrink:0;margin-top:2px}
+.gd-sugg b{display:block;font-size:.95rem;font-weight:700}.gd-sugg p{margin:2px 0 0;font-size:.88rem;color:var(--ink2);line-height:1.5}
+.gd-sugg .acts{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px}
+.gd-sugg .acts a,.gd-sugg .acts button{border:0;background:none;padding:0;font:inherit;font-size:.86rem;font-weight:700;color:var(--sage);cursor:pointer;text-decoration:none}
+.gd-sugg .acts .q{font-weight:500;color:var(--muted)}
+.gd-cont{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:640px){.gd-cont{grid-template-columns:1fr}}
+.gd-cont-i{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.gd-cont-i:hover{border-color:#CFCFC9}.gd-cont-i b{font-size:.92rem;font-weight:600}.gd-cont-i small{font-size:.76rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.gd-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:16px 18px}
+.gd-nums b{display:block;font-size:1.35rem;font-weight:700}.gd-nums small{font-size:.76rem;color:var(--muted)}
+.gd-ccs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.gd-cc{display:flex;flex-direction:column;gap:6px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none}
+.gd-cc:hover{border-color:#CFCFC9}.gd-cc b{display:flex;align-items:center;gap:8px;font-size:.95rem;font-weight:700}.gd-cc small{font-size:.8rem;color:var(--muted)}
+.gd-cc .bar{display:block;height:4px;border-radius:2px;background:var(--line);margin-top:8px}.gd-cc .bar i{display:block;height:4px;border-radius:2px;background:var(--sage)}
+.gd-wkrow{background:var(--card);border:1px solid var(--line);border-left:1px solid var(--line)!important}
+body[data-concept="garden"] .shq-d-decks .dk{border-left:0;padding:8px 0;border-top:1px solid var(--line)}
+body[data-concept="garden"] .shq-d-decks .dk:first-child{border-top:0}
+.gd-chead .gd-ring circle+circle{stroke:var(--sage)}
+/* sky greeting */
+.gd-sky{border-radius:16px;box-shadow:none;min-height:180px}
+.gd-sky h1{font-weight:700}
+.gd-sky-next{border-radius:12px;background:rgba(255,255,255,.92);box-shadow:none}
+.gd .gd-sky-go{border-radius:8px;font-weight:700;color:#fff}
+.gd-row.late .tx small{color:var(--peach)}
+/* phones */
+.gd-subnav{display:none}
+.gd-acct{position:relative}
+.gd-acct summary{list-style:none;width:40px;height:40px;border-radius:50%;background:var(--sage-l);color:var(--sage);display:grid;place-items:center;font-weight:700;font-size:.85rem;cursor:pointer}
+.gd-acct summary::-webkit-details-marker{display:none}
+.gd-acct .gd-more{position:absolute;right:0;top:48px;bottom:auto;z-index:950;background:var(--card);border-radius:12px;padding:6px;min-width:220px;display:flex;flex-direction:column}
+.gd-acct .gd-more a{display:flex;gap:10px;align-items:center;padding:11px 12px;border-radius:8px;font-size:.9rem;color:var(--ink2);text-decoration:none}
+.gd-acct .gd-more a:hover{background:var(--bg)}
+@media(max-width:980px){
+  .gd-app{gap:0;padding-top:12px}
+  .gd-mobilehead{margin-bottom:12px}.gd-mobilehead b{font-weight:700}
+  .gd-subnav{display:flex;gap:4px;padding:4px;margin:0 0 18px;background:#EFEFEC;border-radius:10px;overflow-x:auto}
+  html[data-theme="dark"] .gd-subnav{background:#1F2421}
+  .gd-subnav a{flex:1 1 auto;text-align:center;white-space:nowrap;padding:9px 8px;border-radius:8px;font-size:.84rem;font-weight:600;color:var(--ink2);text-decoration:none}
+  .gd-subnav a[aria-current="page"]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  .gd-tabbar{left:0;right:0;bottom:0;border-radius:0;border:0;border-top:1px solid var(--line);background:var(--glass2);backdrop-filter:none;padding:6px 6px calc(8px + env(safe-area-inset-bottom,0px));justify-content:space-around}
+  .gd-tabbar a{border-radius:10px;font-weight:600;font-size:.7rem;min-width:56px}
+  .gd-tabbar a[aria-current="page"]{background:none;color:var(--sage)}
+  .gd-tabbar .gd-cap{box-shadow:none;width:50px;height:50px;margin-top:-16px}
+  .gd-tabbar a .n{width:8px;height:8px;padding:0;top:4px;left:calc(50% + 8px)}
+  .gd-home{margin:20px 0;gap:24px}.gd-col{gap:24px}
+  .gd-ccs{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gd-cc{padding:14px}
+  .gd-nums{padding:14px}.gd-nums b{font-size:1.1rem}
+  body[data-concept="garden"] .shq-d-concepts{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}
+}
 `;
   function themeBtn(a) {
     var dark = document.documentElement.getAttribute('data-theme') === 'dark';
@@ -520,28 +651,45 @@ html[data-theme="dark"] .gd-sky-next{background:rgba(18,24,21,.72);color:#e4ebe6
     if (!t) return null;
     return t.before ? a.T('term-starts-s', 'Starts {{d}}', { d: a.fmt(t.start, { day: 'numeric', month: 'short' }) }) : t.after ? a.T('term-over', 'Term finished') : a.T('week-of-n', 'Week {{w}} of {{n}}', { w: t.week, n: t.weeks });
   }
+  // The menu: Home, then three groups (Learn, Plan, Track), then Tutoring dashboard and Settings at the bottom.
+  // On phones: a bottom bar with one tab per group, the group's pages as a switch at the top of each page,
+  // and an account menu behind the initials (Settings, Tutoring dashboard, Dark mode).
+  var GROUPS = [['learn', 'Learn'], ['plan', 'Plan'], ['track', 'Track']];
+  function groupOf(nav) {
+    var cur = nav.items.filter(function (n) { return n.current; })[0];
+    return cur ? cur.group : '';
+  }
   function shell(a, nav) {
-    var p = nav.profile || {}, t = nav.term;
-    var items = nav.items.map(function (n) {
+    var p = nav.profile || {}, u = nav.user || {};
+    var link = function (n, cls) {
       var c = n.count ? '<span class="n' + (n.warn ? ' warn' : '') + '">' + n.count + '</span>' : '';
-      return '<a href="' + n.href + '"' + (n.current ? ' aria-current="page"' : '') + '><span class="ib">' + a.ic(n.icon, 17) + '</span>' + a.esc(n.label) + c + '</a>';
+      return '<a href="' + n.href + '"' + (cls ? ' class="' + cls + '"' : '') + (n.current ? ' aria-current="page"' : '') + '>' + a.ic(n.icon, 17) + '<span>' + a.esc(n.label) + '</span>' + c + '</a>';
+    };
+    var byGroup = function (g) { return nav.items.filter(function (n) { return n.group === g; }); };
+    var home = nav.items.filter(function (n) { return n.id === 'overview'; })[0];
+    var settings = nav.items.filter(function (n) { return n.id === 'settings'; })[0];
+    var side = link(home) + GROUPS.map(function (g) {
+      return '<h4>' + a.esc(a.T('grp-' + g[0], g[1])) + '</h4>' + byGroup(g[0]).map(function (n) { return link(n); }).join('');
     }).join('');
-    var cnav = nav.courses.map(function (c) { return '<a href="' + c.href + '"' + (c.current ? ' aria-current="page"' : '') + '><i style="background:' + c.color + '"></i>' + a.esc(c.label) + '</a>'; }).join('') || '<a href="#" data-act="add-course">+ ' + a.esc(a.T('add-course', 'Add a course')) + '</a>';
-    var termbox = t ? '<div class="gd-termbox">' + ring(t.pct, '#5e8b6f', 52, a.esc(a.T('term-pct', '{{n}}% of the term', { n: t.pct }))) + '<div><b>' + a.esc(termWord(a, t)) + '</b><small>' + a.esc(t.name) + '</small><button type="button" data-act="term">' + a.esc(a.T('edit-term', 'Edit term')) + '</button></div></div>'
-      : '<div class="gd-termbox"><div><b>' + a.esc(a.T('set-term-q', 'When does your term end?')) + '</b><small>' + a.esc(a.T('set-term-sub', 'Add your term dates to see your week.')) + '</small><button type="button" data-act="term">' + a.esc(a.T('set-term', 'Set term dates')) + '</button></div></div>';
-    var main = ['overview', 'assignments', 'learn', 'courses'];
-    var tabs = nav.items.filter(function (n) { return main.indexOf(n.id) !== -1; }).map(function (n) {
-      return '<a href="' + n.href + '"' + (n.current ? ' aria-current="page"' : '') + '>' + a.ic(n.icon, 20) + a.esc(n.id === 'overview' ? a.T('today-tab', 'Today') : n.id === 'assignments' ? a.T('deadlines-tab', 'Deadlines') : n.label) + (n.id === 'assignments' && n.count ? ' <span class="n">' + n.count + '</span>' : '') + '</a>';
-    });
-    tabs.splice(2, 0, '<button type="button" class="gd-cap" data-act="quick-capture" aria-label="' + a.esc(a.T('capture-h', 'Quick add')) + '">' + a.ic('plus', 24) + '</button>');
-    var tabbar = tabs.join('');
-    var rest = nav.items.filter(function (n) { return main.indexOf(n.id) === -1; });
-    var moreCur = rest.some(function (n) { return n.current; });
-    tabbar += '<details' + (moreCur ? ' class="cur"' : '') + '><summary>' + a.ic('more', 20) + a.esc(a.T('more', 'More')) + '</summary><div class="gd-more">' + rest.map(function (n) { return '<a href="' + n.href + '">' + a.ic(n.icon, 18) + a.esc(n.label) + '</a>'; }).join('') + '<a href="student-dashboard.html">' + a.ic('user', 18) + a.esc(a.T('tutoring-dashboard', 'Tutoring dashboard')) + '</a>' + themeBtn(a) + '</div></details>';
-    return '<div class="gd"><div class="gd-app"><aside class="gd-side" aria-label="Study Campus"><div class="gd-brand"><span class="gd-logo">' + a.ic('leaf', 22) + '</span><div><b>Study Campus</b><small>' + a.esc(p.university || a.T('your-workspace', 'Your study space')) + '</small></div></div>' +
-      '<button type="button" class="shq-btn primary gd-capside" data-act="quick-capture">' + a.ic('plus', 16) + a.esc(a.T('capture-h', 'Quick add')) + '</button><nav class="gd-nav" aria-label="Study Campus sections">' + items + '<a href="student-dashboard.html" class="gd-navext"><span class="ib">' + a.ic('user', 17) + '</span>' + a.esc(a.T('tutoring-dashboard', 'Tutoring dashboard')) + '</a></nav><h4>' + a.esc(a.T('my-courses', 'My courses')) + '</h4><nav class="gd-cnav" aria-label="My courses">' + cnav + '</nav>' + termbox +
-      '<div class="gd-sidelinks"><a href="find-tutors.html">' + a.esc(a.T('find-a-tutor', 'Find a tutor')) + ' →</a>' + themeBtn(a) + '</div></aside>' +
-      '<main id="main" tabindex="-1"><div class="gd-mobilehead"><b><span class="gd-logo">' + a.ic('leaf', 16) + '</span>Study Campus</b>' + (t ? '<span class="gd-chip">' + a.esc(termWord(a, t)) + '</span>' : '<button type="button" class="shq-btn ghost small" data-act="term">' + a.esc(a.T('set-term', 'Set term dates')) + '</button>') + '</div><!--VIEW--></main></div>' +
+    var tutoring = '<a href="student-dashboard.html">' + a.ic('user', 17) + '<span>' + a.esc(a.T('tutoring-dashboard', 'Tutoring dashboard')) + '</span></a>';
+    // Phone: one tab per group; a tab opens the group's first page.
+    var g = groupOf(nav);
+    var tab = function (id, icon, label, href) { return '<a href="' + href + '"' + (g === id || (id === 'home' && nav.route.name === 'overview') ? ' aria-current="page"' : '') + '>' + a.ic(icon, 21) + a.esc(label) + '</a>'; };
+    var plan = byGroup('plan'), late = plan.filter(function (n) { return n.warn; }).length;
+    var tabbar = tab('home', 'home', a.T('nav.home', 'Home'), '#/overview') + tab('learn', 'book', a.T('grp-learn', 'Learn'), '#/courses') +
+      '<button type="button" class="gd-cap" data-act="quick-capture" aria-label="' + a.esc(a.T('capture-h', 'Quick add')) + '">' + a.ic('plus', 24) + '</button>' +
+      tab('plan', 'cal', a.T('grp-plan', 'Plan'), '#/assignments').replace('</a>', late ? '<span class="n" aria-label="' + a.esc(a.T('late-items', 'Something is late')) + '"></span></a>' : '</a>') + tab('track', 'chart', a.T('grp-track', 'Track'), '#/progress');
+    var name = String(u.full_name || p.full_name || '').trim();
+    var initials = name ? name.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase() : '';
+    var acct = '<details class="gd-acct"><summary aria-label="' + a.esc(a.T('account-menu', 'Settings and tutoring dashboard')) + '">' + (initials ? a.esc(initials) : a.ic('user', 18)) + '</summary><div class="gd-more">' +
+      '<a href="#/settings">' + a.ic('gear', 18) + a.esc(settings.label) + '</a><a href="student-dashboard.html">' + a.ic('user', 18) + a.esc(a.T('tutoring-dashboard', 'Tutoring dashboard')) + '</a>' + themeBtn(a) + '</div></details>';
+    // Phone: the pages of the current group as a switch at the top.
+    var sub = g && byGroup(g).length > 1 ? '<nav class="gd-subnav" aria-label="' + a.esc(a.T('grp-' + g, g)) + '">' + byGroup(g).map(function (n) { return '<a href="' + n.href + '"' + (n.current ? ' aria-current="page"' : '') + '>' + a.esc(n.label) + '</a>'; }).join('') + '</nav>' : '';
+    return '<div class="gd"><div class="gd-app"><aside class="gd-side" aria-label="Study Campus"><div class="gd-brand"><span class="gd-logo">' + a.ic('leaf', 18) + '</span><div><b>Study Campus</b><small>' + a.esc(p.university || a.T('your-workspace', 'Your study space')) + '</small></div></div>' +
+      '<button type="button" class="shq-btn ghost gd-capside" data-act="quick-capture">' + a.ic('plus', 16) + a.esc(a.T('capture-h', 'Quick add')) + '</button>' +
+      '<nav class="gd-nav" aria-label="Study Campus sections">' + side + '</nav>' +
+      '<div class="gd-sidefoot">' + tutoring + link(settings) + themeBtn(a) + '</div></aside>' +
+      '<main id="main" tabindex="-1"><div class="gd-mobilehead"><b><span class="gd-logo">' + a.ic('leaf', 15) + '</span>Study Campus</b>' + acct + '</div>' + sub + '<!--VIEW--></main></div>' +
       '<nav class="gd-tabbar" aria-label="Study Campus">' + tabbar + '</nav></div>';
   }
   function head(a, title, sub, right) {
@@ -604,7 +752,7 @@ html[data-theme="dark"] .gd-sky-next{background:rgba(18,24,21,.72);color:#e4ebe6
     var body = T.plan.steps.length ? '<ol class="gd-steps">' + T.plan.steps.map(function (st) { return stepRow(a, st); }).join('') + '</ol><p class="foot">' + a.esc(a.T('planned-about2', 'About {{u}}, planned around your classes. Tick things off as you go.', { u: a.mins(Math.round(T.plan.used / 5) * 5) })) + '</p>'
       : '<p class="gd-muted">' + a.esc(f.message || a.T('wn.none', 'Nothing to plan yet. Add your first assignment or exam and Study Campus will suggest what to do next.')) + '</p>' + (f.state === 'no_items' ? '<div style="margin-top:10px"><a class="shq-btn primary" href="#/assignments">' + a.esc(a.T('add-deadline', 'Add a deadline')) + '</a></div>' : '');
     var slip = T.warning && T.warning.kind === 'slipped' ? '<p class="gd-slip">' + a.ic('clock', 14) + '<span>' + a.esc(a.T('slip-line', '{{n}} things from this week are still open.', { n: T.warning.n })) + '</span><a href="#/planner">' + a.esc(a.T('plan-week', 'Plan this week')) + ' →</a></p>' : '';
-    return '<section class="gd-card gd-plan"><h2>' + a.esc(a.T('todo-today', 'Today’s to-do')) + '<a href="#/planner">' + a.esc(a.T('planner', 'Planner')) + ' →</a></h2>' + q + body + slip + '</section>';
+    return '<section class="gd-plan"><h2 class="gd-sec">' + a.esc(a.T('today', 'Today')) + '<a href="#/planner">' + a.esc(a.T('planner', 'Planner')) + '</a></h2><div class="gd-box">' + q + body + slip + '</div></section>';
   }
   function catchUp(a, r) {
     if (!r) return '';
@@ -650,18 +798,61 @@ html[data-theme="dark"] .gd-sky-next{background:rgba(18,24,21,.72);color:#e4ebe6
       '<div class="gd-busy" role="img" aria-label="' + a.esc(B.note) + '">' + B.weeks.map(function (w, i) { return '<div class="' + (i === 0 ? 'now' : '') + (w.busy ? ' hot' : '') + '"><b>' + (w.points ? (Math.round(w.points * 10) / 10) : '') + '</b><i style="height:' + Math.max(4, w.pct * 0.62) + 'px"></i><small>' + a.esc(w.label) + '</small></div>'; }).join('') + '</div>' +
       '<p class="gd-muted" style="font-size:.84rem;margin-top:10px">' + a.esc(B.note) + '</p><p class="gd-muted" style="font-size:.74rem;margin-top:4px">' + a.esc(a.T('busy-key', 'Exams count 2, assignments 1, small tasks ½.')) + '</p></section>';
   }
+  // Home: the sky greeting with "Up next", then only what matters today. Everything else has its own page.
+  function nextClass(a, d) {
+    if (!d.ready) return '';
+    var c = (d.classes || []).filter(function (x) { return x.state !== 'done'; })[0];
+    if (!c) return a.T('no-class-short', 'No classes today.');
+    return c.state === 'now' ? a.T('class-now', '{{c}} is on now, until {{e}}.', { c: c.course, e: c.end }) : a.T('class-next', 'Next class: {{c}} at {{t}}.', { c: c.course, t: c.start });
+  }
+  function suggestion(a, m) {
+    var T = m.today, d = m.daily, w = T.warning;
+    if (w && w.kind === 'exam') {
+      var h = w.daysLeft === 0 ? a.T('sg-exam-0', 'Your {{c}} exam is today', { c: w.course }) : w.daysLeft === 1 ? a.T('sg-exam-1', 'Your {{c}} exam is tomorrow', { c: w.course }) : a.T('sg-exam-n', 'Your {{c}} exam is in {{n}} days', { c: w.course, n: w.daysLeft });
+      var p = (w.behind === 1 ? a.T('sg-slip-1', 'One revision step has slipped.') : a.T('sg-slip-n', '{{n}} revision steps have slipped.', { n: w.behind })) + ' ' + a.T('sg-fix', 'One short session today puts you back on plan.');
+      return '<section class="gd-sugg" role="status">' + a.ic('leaf', 18) + '<div><b>' + a.esc(h) + '</b><p>' + a.esc(p) + '</p><div class="acts"><a href="' + a.esc(w.planHref) + '">' + a.esc(a.T('open-plan', 'Open revision plan')) + '</a>' +
+        '<a href="' + a.esc(w.helpHref) + '" class="q">' + a.esc(w.hasTutor ? a.T('warn-tutor', 'See a tutor for {{c}}', { c: w.course }) : a.T('ask-tutor', 'Ask for a tutor')) + '</a><button type="button" class="q" data-act="hide-warning">' + a.esc(a.T('not-now', 'Not now')) + '</button></div></div></section>';
+    }
+    var x = d.ready && (d.suggestions || []).filter(function (s) { return s.k !== 'review'; })[0];
+    if (!x) return '';
+    return '<section class="gd-sugg">' + a.ic('leaf', 18) + '<div><b>' + a.esc(x.title) + '</b><p>' + a.esc(x.why) + '</p><div class="acts"><button type="button" data-act="sug-ok" data-id="' + a.esc(x.id) + '">' + a.esc(x.ok) + '</button><button type="button" class="q" data-act="sug-no" data-id="' + a.esc(x.id) + '">' + a.esc(a.T('not-now', 'Not now')) + '</button></div></div></section>';
+  }
+  function continueBlock(a, list) {
+    if (!list.length) return '';
+    return '<section><h2 class="gd-sec">' + a.esc(a.T('continue', 'Continue where you left off')) + '</h2><div class="gd-cont">' + list.map(function (n) {
+      return '<button type="button" class="gd-cont-i" data-act="edit" data-id="' + a.esc(n.id) + '"><small>' + a.esc((n.kind === 'resource' ? a.T('resource', 'Resource') : a.T('note', 'Note')) + (n.when ? ' · ' + a.relDay(new Date(n.when)) : '')) + '</small><b>' + a.esc(n.title) + '</b>' + (n.course ? '<small><i class="shq-dot" style="background:' + n.color + '"></i> ' + a.esc(n.course) + '</small>' : '') + '</button>';
+    }).join('') + '</div></section>';
+  }
+  function comingRow(a, e) {
+    var sub = [e.late ? a.T('overdue', 'Overdue') : null, e.type === 'exam' ? a.T('exam', 'Exam') : e.course, e.weight ? a.T('weight', '{{n}}% of grade', { n: e.weight }) : null].filter(Boolean).join(' · ');
+    return '<li class="gd-row' + (e.late ? ' late' : '') + '"><span class="d"><small>' + a.esc(a.fmt(e.at, { weekday: 'short' })) + '</small><b>' + e.at.getDate() + '</b></span><span class="tx"><b>' + a.esc(e.title) + '</b><small>' + a.esc(sub) + '</small></span>' + (e.type === 'exam' ? '<span class="tag">' + a.esc(a.T('exam', 'Exam')) + '</span>' : '') + '</li>';
+  }
+  function comingCard(a, list) {
+    var rows = list.slice(0, 5);
+    return '<section><h2 class="gd-sec">' + a.esc(a.T('coming-up', 'Coming up')) + '<a href="#/assignments">' + a.esc(a.T('all-deadlines', 'All deadlines')) + '</a></h2><div class="gd-box">' +
+      (rows.length ? '<ul class="gd-rows">' + rows.map(function (e) { return comingRow(a, e); }).join('') + '</ul>' : '<p class="gd-muted gd-pad">' + a.esc(a.T('nothing-14', 'Nothing due in the next two weeks.')) + '</p>') + '</div></section>';
+  }
+  function weekCard(a, d) {
+    if (!d.ready) return '';
+    var r = d.record;
+    return '<section><h2 class="gd-sec">' + a.esc(a.T('this-week', 'This week')) + '<a href="#/progress">' + a.esc(a.T('my-progress', 'My progress')) + '</a></h2><div class="gd-box gd-nums">' +
+      '<div><b>' + r.activeDays + '/7</b><small>' + a.esc(a.T('rec-days', 'days studied')) + '</small></div><div><b>' + a.esc(a.mins(r.focusMinutes)) + '</b><small>' + a.esc(a.T('rec-focus', 'focused')) + '</small></div><div><b>' + (r.recall == null ? '–' : r.recall + '%') + '</b><small>' + a.esc(a.T('rec-recall', 'remembered')) + '</small></div></div></section>';
+  }
+  function courseCard(a, m) {
+    var p = m.p, next = p.next ? (p.next.kind === 'exam' ? a.T('exam-on', 'Exam {{d}}', { d: a.relDay(p.next.when) }) : p.next.title + ' · ' + a.relDay(p.next.when)) : a.T('all-calm', 'All calm here');
+    return '<a class="gd-cc" href="' + m.href + '"><b><i class="shq-dot" style="background:' + m.color + '"></i>' + a.esc(m.label) + '</b><small>' + a.esc(next) + '</small>' +
+      '<span class="bar" role="img" aria-label="' + a.esc(p.pct == null ? a.T('no-work', 'No work yet') : a.T('pct-done', '{{n}}% done', { n: p.pct })) + '"><i style="width:' + (p.pct || 0) + '%"></i></span></a>';
+  }
+  function courseCards(a, list, title) {
+    return '<section><h2 class="gd-sec">' + a.esc(title || a.T('courses', 'Courses')) + '<a href="#/courses">' + a.esc(a.T('all-courses', 'All courses')) + '</a></h2>' +
+      (list.length ? '<div class="gd-ccs">' + list.map(function (c) { return courseCard(a, c); }).join('') + '</div>' : '<div class="gd-empty"><b>' + a.esc(a.T('no-courses-2', 'No courses yet')) + '</b>' + a.esc(a.T('no-courses-sub', 'Each course gets its own space for assignments, exams, notes and tutoring.')) + '<br><button type="button" class="shq-btn primary" data-act="add-course">' + a.esc(a.T('add-course', 'Add a course')) + '</button></div>') + '</section>';
+  }
   function overview(a, m) {
     var d = m.daily, T = m.today;
-    // Review is already the first step of Do next, so the assistant does not repeat it here.
-    var sugg = (d.suggestions || []).filter(function (x) { return x.k !== 'review'; });
-    var line = T.left ? a.T(T.left === 1 ? 'one-thing' : 'n-things', T.left === 1 ? 'One thing to do today.' : '{{n}} things to do today.', { n: T.left }) : a.T('calm-day', 'Nothing urgent today. A good moment to get ahead.');
-    var left = planCard(a, m) + spotlight(a, T.spotlight, T.warning) + courseTiles(a, m.courses) + helpBox(a, m);
-    var right = (d.ready ? '<section class="gd-card"><h2>' + a.esc(a.T('today-classes', 'Today’s classes')) + '<a href="#/settings">' + a.esc(a.T('timetable', 'Timetable')) + ' →</a></h2>' + a.classesBlock(d) + '</section>' : '') +
-      busyCard(a, T.busy, true) +
-      (d.ready ? '<section class="gd-card"><h2>' + a.esc(a.T('this-week-rec', 'Your week so far')) + '<a href="#/progress">' + a.esc(a.T('my-progress', 'My progress')) + ' →</a></h2>' + a.recordBlock(d.record) + '</section>' : coming(a, m.upcoming)) +
-      (d.ready && sugg.length ? '<section class="gd-card"><h2>' + a.esc(a.T('assistant', 'Study assistant')) + '</h2><p class="gd-muted" style="font-size:.8rem;margin:-4px 0 10px">' + a.esc(a.T('assistant-sub', 'Uses only your notes and dates. Suggests, never acts without you.')) + '</p>' + a.suggestBlock({ ready: true, suggestions: sugg }, 3) + '</section>' : '') +
-      '';
-    return skyHero(a, m, line) + '<div style="height:18px"></div>' + a.storageNotice() + '<div class="gd-two"><div class="gd-grid">' + left + '</div><div class="gd-grid">' + right + '</div></div>';
+    var line = (T.left ? a.T(T.left === 1 ? 'one-thing' : 'n-things', T.left === 1 ? 'One thing to do today.' : '{{n}} things to do today.', { n: T.left }) : a.T('calm-day', 'Nothing urgent today. A good moment to get ahead.')) + (nextClass(a, d) ? ' ' + nextClass(a, d) : '');
+    var left = planCard(a, m) + suggestion(a, m) + continueBlock(a, m.recent || []);
+    var right = comingCard(a, m.upcoming) + weekCard(a, d);
+    return skyHero(a, m, line) + a.storageNotice() + '<div class="gd-home"><div class="gd-col">' + left + '</div><div class="gd-col">' + right + '</div></div>' + courseCards(a, m.courses);
   }
   function focus(a, f) {
     var top = '<div class="top"><span class="lbl">' + a.esc(a.T('focus-next-gd', 'Your next step')) + '</span><div class="times" role="group" aria-label="' + a.esc(a.T('time-free', 'Time you have now')) + '">' + a.timeChoices('shq-time') + '</div></div>';
@@ -710,7 +901,7 @@ html[data-theme="dark"] .gd-sky-next{background:rgba(18,24,21,.72);color:#e4ebe6
       return '<button type="button" class="shq-btn ghost small" data-act="follow" data-label="' + a.esc(s.label) + '">' + a.ic('plus', 13) + a.esc(s.label) + '</button>';
     }).join('') + '</div></div>' : '';
     return head(a, a.T('courses-title', 'Your courses'), a.esc(a.T('courses-sub', 'Every course has its own space for assignments, exams, notes and tutoring.')), '<button type="button" class="shq-btn primary" data-act="add-course">' + a.ic('plus', 15) + a.esc(a.T('add-course', 'Add a course')) + '</button>') +
-      sugg + (m.courses.length ? '<div class="gd-tiles">' + m.courses.map(function (c) { return tile(a, c); }).join('') + '</div>' : '<div class="gd-empty">' + sprout() + '<b>' + a.esc(a.T('no-courses', 'Plant your first course')) + '</b></div>');
+      sugg + (m.courses.length ? '<div class="gd-ccs">' + m.courses.map(function (c) { return courseCard(a, c); }).join('') + '</div>' : '<div class="gd-empty">' + sprout() + '<b>' + a.esc(a.T('no-courses', 'Plant your first course')) + '</b></div>');
   }
 
   function topicChips(a, e) {
@@ -754,7 +945,7 @@ html[data-theme="dark"] .gd-sky-next{background:rgba(18,24,21,.72);color:#e4ebe6
 
   function planner(a, m) {
     var caps = [60, 90, 120, 180, 240, 300].map(function (x) { return '<option value="' + x + '"' + (m.capacity === x ? ' selected' : '') + '>' + a.esc(a.mins(x)) + '</option>'; }).join('');
-    var h = head(a, m.label, a.esc(m.range + ' · ' + a.T('planner-sub', '{{t}} of study planned. Revision and lessons are added for you.', { t: a.mins(m.total) })), a.addBtn('task', a.T('add-task', 'Plan a task')));
+    var h = head(a, a.T('nav.planner', 'Planner'), a.esc(m.label + ', ' + m.range + ' · ' + a.T('planner-sub', '{{t}} of study planned. Revision and lessons are added for you.', { t: a.mins(m.total) })), a.addBtn('task', a.T('add-task', 'Plan a task')));
     h += a.storageNotice() + '<div class="gd-tools"><div class="gd-seg" role="group" aria-label="' + a.esc(a.T('week-nav', 'Change week')) + '"><button type="button" data-act="week" data-v="-1" aria-label="' + a.esc(a.T('prev-week', 'Previous week')) + '">←</button><button type="button" data-act="week" data-v="0">' + a.esc(a.T('this-week', 'This week')) + '</button><button type="button" data-act="week" data-v="1" aria-label="' + a.esc(a.T('next-week', 'Next week')) + '">→</button></div>' +
       '<label class="gd-muted" style="font-size:.84rem;font-weight:700">' + a.esc(a.T('daily-cap-s', 'A normal day:')) + ' <select data-act="capacity">' + caps + '</select></label></div>';
     h += '<div class="gd-days">' + m.days.map(function (d) {
@@ -928,7 +1119,7 @@ html[data-theme="dark"] .gd-sky-next{background:rgba(18,24,21,.72);color:#e4ebe6
       '</section></div>';
     h += a.storageNotice();
     var lr = m.daily.lastReflection;
-    h += '<div class="gd-two" style="margin-bottom:22px"><section class="gd-card"><h2>' + a.esc(a.T('your-plant', 'Your study plant')) + '</h2>' + plant(a, m.daily.record) + '</section><section class="gd-card"><h2>' + a.esc(a.T('learning-week', 'Learning this week')) + '</h2>' + a.recordBlock(m.daily.record) + '</section></div>' +
+    h += '<div style="margin-bottom:22px;max-width:560px"><section class="gd-card"><h2>' + a.esc(a.T('your-plant', 'Your study plant')) + '</h2>' + plant(a, m.daily.record) + '</section></div>' +
       '<div class="gd-two" style="margin-bottom:22px">' +
       '<section class="gd-card"><h2>' + a.esc(a.T('last-reflect', 'Your last reflection')) + '</h2>' + (lr ? '<dl class="gd-rf"><dt>' + a.esc(a.T('rf.went', 'What went well?')) + '</dt><dd>' + a.esc(lr.went || '–') + '</dd><dt>' + a.esc(a.T('rf.stuck', 'What is still stuck?')) + '</dt><dd>' + a.esc(lr.stuck || '–') + '</dd><dt>' + a.esc(a.T('rf.aim', 'One aim for next week')) + '</dt><dd>' + a.esc(lr.aim || '–') + '</dd></dl>' : '<p class="gd-muted">' + a.esc(a.T('no-reflect', 'Nothing yet. Three questions at the end of each week, private to you.')) + '</p>') + '</section></div>';
     h += '<div class="gd-two"><section class="gd-card"><h2>' + a.esc(a.T('by-course-week', 'This week, course by course')) + '</h2>' + (m.weekRows.length ? '<div class="gd-wk">' + m.weekRows.map(function (r) {

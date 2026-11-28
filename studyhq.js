@@ -587,7 +587,7 @@
     var week = H.weekPlan({ start: now, items: S.items, exams: S.exams, tasksByExam: S.tasksByExam, sessions: S.sessions });
     return {
       first: String(S.user.full_name || '').trim().split(/\s+/)[0],
-      greet: hour < 12 ? T('morning', 'Good morning') : hour < 18 ? T('afternoon', 'Good afternoon') : T('evening', 'Good evening'),
+      greet: hour >= 5 && hour < 12 ? T('morning', 'Good morning') : hour >= 12 && hour < 17 ? T('afternoon', 'Good afternoon') : T('evening', 'Good evening'),
       dateText: fmt(now, { weekday: 'long', day: 'numeric', month: 'long' }),
       term: term(), profile: S.profile,
       stats: {
@@ -600,7 +600,10 @@
       focus: focusModel(), daily: dailyModel(),
       get today() { return todayModel(this.daily); },
       week: week, capacity: ui.capacity,
-      upcoming: upcoming(10),
+      upcoming: upcoming(14),
+      // Continue where you left off: the notes changed most recently.
+      recent: S.items.filter(function (i) { return i.kind === 'note' || i.kind === 'resource'; }).slice().sort(function (a, b) { return (b.updated_at || b.created_at || '') < (a.updated_at || a.created_at || '') ? -1 : 1; }).slice(0, 2)
+        .map(function (n) { return { id: n.id, title: n.title, course: n.course_label, key: keyOf(n), color: colorOf(keyOf(n)), when: n.updated_at || n.created_at, kind: n.kind }; }),
       courses: S.courses.list.map(courseModel),
       attention: attention()
     };
@@ -878,7 +881,7 @@
   }
   // A default Learn screen: designs can replace it with their own layout of the same blocks.
   function learnView(a, m) {
-    return '<div class="shq-learn"><header class="shq-learn-h"><h1>' + esc(T('learn-h', 'Learn')) + '</h1><p>' + esc(T('learn-sub', 'Questions made from your own notes, to test what you remember. Ask your notes anything and see which ideas are holding.')) + '</p></header>' +
+    return '<div class="shq-learn"><header class="shq-learn-h"><h1>' + esc(T('nav.quiz', 'Quiz me')) + '</h1><p>' + esc(T('learn-sub', 'Questions made from your own notes, to test what you remember. Ask your notes anything and see which ideas are holding.')) + '</p></header>' +
       '<div class="shq-learn-grid"><section class="shq-learn-main"><h2>' + esc(T('today-review', 'Today’s questions')) + '</h2>' + reviewSession(m) + '<h2>' + esc(T('ask-h', 'Ask your notes')) + '</h2>' + askBlock(m) + '</section>' +
       '<aside class="shq-learn-side"><h2>' + esc(T('decks', 'Your decks')) + '</h2>' + decksBlock(m) + (m.ideas.length ? '<h2>' + esc(T('ideas', 'Question ideas from your notes')) + '</h2>' + ideasBlock(m) : '') + formatHelp() + '</aside></div>' +
       '<section class="shq-learn-cx"><h2>' + esc(T('cx-h', 'Concepts across your courses')) + '</h2>' + conceptsBlock(m) + '</section></div>';
@@ -979,6 +982,7 @@
     }).join('') + '</ul>' : '<p class="shq-d-muted">' + esc(T('no-courses-s', 'No courses yet.')) + '</p>';
     return '<div class="shq-page"><header class="shq-page-h"><div><h1>' + esc(T('set-h', 'Settings')) + '</h1><p>' + esc(T('set-sub', 'Reminders, your timetable, courses and data.')) + '</p></div></header>' + storageNotice() +
       remindersSection() +
+      (function () { var t = term(); return '<section class="shq-sec"><h2>' + esc(T('term-dates', 'Term dates')) + '</h2><p class="shq-d-fine">' + esc(t ? T('term-now', '{{n}}: {{s}} to {{e}}. Home shows which week you are in.', { n: t.name || T('term', 'Term'), s: fmt(t.start, { day: 'numeric', month: 'short' }), e: fmt(t.end, { day: 'numeric', month: 'short', year: 'numeric' }) }) : T('term-none', 'Add your term dates and Home shows which week you are in.')) + '</p><div class="shq-row"><button type="button" class="shq-btn ghost small" data-act="term">' + ic('cal', 14) + esc(t ? T('edit-term', 'Edit term') : T('set-term', 'Set term dates')) + '</button></div></section>'; })() +
       '<section class="shq-sec"><h2>' + esc(T('timetable', 'Timetable')) + '</h2><p class="shq-d-fine">' + esc(T('tt-help', 'Import the iCal (.ics) file from your campus system (Stud.IP, TUCaN, campo, ZEuS, Moodle…), or add classes by hand.')) + '</p>' +
       '<div class="shq-row"><button type="button" class="shq-btn primary small" data-act="ical"' + storageOff() + '>' + ic('cal', 14) + esc(T('import-tt', 'Import timetable')) + '</button><button type="button" class="shq-btn ghost small" data-act="class-add"' + storageOff() + '>' + ic('plus', 14) + esc(T('add-class', 'Add a class')) + '</button></div>' + classes + '</section>' +
       '<section class="shq-sec"><h2>' + esc(T('courses-exams', 'Courses and exam dates')) + '</h2><p class="shq-d-fine">' + esc(T('exam-help', 'An exam date moves Quiz me questions forward and switches Today to exam mode six weeks before.')) + '</p><div class="shq-row"><button type="button" class="shq-btn ghost small" data-act="add-course"' + storageOff() + '>' + ic('plus', 14) + esc(T('add-course', 'Add a course')) + '</button></div>' + courses + '</section>' +
@@ -1023,15 +1027,16 @@
   }
 
   /* ---------------------------------------------------------------- navigation + render */
+  // The menu, in the order it is shown, grouped the way students think: learn, plan, track.
   var NAV = [
-    ['overview', 'home', function () { return T('nav.overview', 'Today'); }],
-    ['courses', 'book', function () { return T('nav.courses', 'Courses'); }],
-    ['learn', 'brain', function () { return T('nav.quiz', 'Quiz me'); }],
-    ['library', 'note', function () { return T('nav.library', 'Notes & files'); }],
-    ['progress', 'chart', function () { return T('nav.progress', 'My progress'); }],
-    ['assignments', 'check', function () { return T('nav.exams-deadlines', 'Exams & deadlines'); }],
-    ['planner', 'cal', function () { return T('nav.planner', 'Planner'); }],
-    ['settings', 'gear', function () { return T('nav.settings', 'Settings'); }]
+    ['overview', 'home', function () { return T('nav.home', 'Home'); }, ''],
+    ['courses', 'book', function () { return T('nav.courses', 'Courses'); }, 'learn'],
+    ['library', 'note', function () { return T('nav.library', 'Notes & files'); }, 'learn'],
+    ['learn', 'brain', function () { return T('nav.quiz', 'Quiz me'); }, 'learn'],
+    ['assignments', 'check', function () { return T('nav.exams-deadlines', 'Exams & deadlines'); }, 'plan'],
+    ['planner', 'cal', function () { return T('nav.planner', 'Planner'); }, 'plan'],
+    ['progress', 'chart', function () { return T('nav.progress', 'My progress'); }, 'track'],
+    ['settings', 'gear', function () { return T('nav.settings', 'Settings'); }, 'account']
   ];
   function route() {
     var h = location.hash.replace(/^#\/?/, '');
@@ -1048,7 +1053,7 @@
     var upExams = S.exams.filter(function (x) { return H.parseDay(x.exam_date) >= H.startOfDay(now); }).length;
     return {
       items: NAV.map(function (n) {
-        return { id: n[0], icon: n[1], label: n[2](), href: '#/' + n[0], current: r.name === n[0] || (r.name === 'course' && n[0] === 'courses'),
+        return { id: n[0], icon: n[1], label: n[2](), group: n[3], href: '#/' + n[0], current: r.name === n[0] || (r.name === 'course' && n[0] === 'courses') || (r.name === 'exams' && n[0] === 'assignments'),
           count: n[0] === 'assignments' ? soonCount() : n[0] === 'exams' ? upExams : n[0] === 'learn' && S.dailyReady ? queueNow(allCards()).total : 0, warn: n[0] === 'assignments' && overdue > 0 };
       }),
       courses: S.courses.list.map(function (c) { return { key: c.key, label: c.label, color: colorOf(c.key), href: courseHref(c.key), current: r.name === 'course' && r.key === c.key }; }),
@@ -1475,7 +1480,7 @@
       return;
     }
     if (dlg.open && !st.shqDlg) dlg.close();
-    var more = document.querySelector('.gd-tabbar details[open]');
+    var more = document.querySelector('details.gd-acct[open], .gd-tabbar details[open]');
     if (more && !st.shqMore) more.open = false;
     if (route().name === 'course') { var tab = st.tab || 'overview'; if (tab !== ui.courseTab) { ui.courseTab = tab; render(); } }
   });
@@ -1488,12 +1493,12 @@
   // The More menu on phones
   document.addEventListener('toggle', function (e) {
     var d = e.target;
-    if (!d.matches || !d.matches('.gd-tabbar details')) return;
+    if (!d.matches || !d.matches('details.gd-acct, .gd-tabbar details')) return;
     if (d.open && overlay() !== 'shqMore') pushOverlay('shqMore');
     else if (!d.open && overlay() === 'shqMore' && !hist.popping) popOverlay();
   }, true);
   document.addEventListener('click', function (e) {
-    var l = e.target.closest && e.target.closest('.gd-tabbar .gd-more a[href]');
+    var l = e.target.closest && e.target.closest('.gd-more a[href]');
     if (!l || overlay() !== 'shqMore') return;
     e.preventDefault(); popOverlay(l.getAttribute('href')); // leave the menu's entry first, then go
   }, true);
@@ -1757,7 +1762,7 @@
     try {
       if (DEMO) {
         demoBar();
-        if (!window.StudyHQDemo) await loadScript('studyhq-demo.js?v=14');
+        if (!window.StudyHQDemo) await loadScript('studyhq-demo.js?v=15');
       } else {
         var r = await window._sb.auth.getSession();
         var session = r.data && r.data.session;
