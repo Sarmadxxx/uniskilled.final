@@ -595,7 +595,8 @@ body[data-concept="garden"] .shq-d-decks .dk:first-child{border-top:0}
 /* sky greeting */
 .gd-sky{border-radius:16px;box-shadow:none;min-height:180px}
 .gd-sky h1{font-weight:700}
-.gd-sky-next{border-radius:12px;background:rgba(255,255,255,.92);box-shadow:none}
+.gd .gd-sky-next{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:12px 12px 12px 18px;border-radius:12px;background:var(--card);border:1px solid var(--line);box-shadow:none;color:var(--ink);font-size:.95rem}
+html[data-theme="dark"] .gd .gd-sky-next{background:var(--card);color:var(--ink)}
 .gd .gd-sky-go{border-radius:8px;font-weight:700;color:#fff}
 .gd-row.late .tx small{color:var(--peach)}
 /* phones */
@@ -619,6 +620,7 @@ body[data-concept="garden"] .shq-d-decks .dk:first-child{border-top:0}
   .gd-tabbar .gd-cap{box-shadow:none;width:50px;height:50px;margin-top:-16px}
   .gd-tabbar a .n{width:8px;height:8px;padding:0;top:4px;left:calc(50% + 8px)}
   .gd-home{margin:20px 0;gap:24px}.gd-col{gap:24px}
+  .gd .gd-sky-next{flex-wrap:wrap;padding:14px 16px}.gd .gd-sky-next .gd-sky-go{min-height:44px;padding:0 20px}
   .gd-ccs{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gd-cc{padding:14px}
   .gd-nums{padding:14px}.gd-nums b{font-size:1.1rem}
   body[data-concept="garden"] .shq-d-concepts{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}
@@ -708,7 +710,7 @@ body[data-concept="garden"] .shq-d-decks .dk:first-child{border-top:0}
   function skyHero(a, m, line) {
     var t = m.term, sk = m.today.sky;
     return '<section class="gd-sky"' + (sk.ink.dark ? ' data-dark' : '') + ' style="--sky-ink:' + sk.ink.ink + ';--sky-soft:' + sk.ink.soft + '">' + sk.svg +
-      '<div class="gd-sky-txt"><div class="date">' + a.esc(m.dateText) + (t ? ' · ' + a.esc(termWord(a, t)) : '') + '</div><h1>' + a.esc(m.greet + (m.first ? ', ' + m.first : '') + '.') + '</h1><p>' + a.esc(line) + '</p>' + heroNext(a, m.today.first) + '</div></section>';
+      '<div class="gd-sky-txt"><div class="date">' + a.esc(m.dateText) + (t ? ' · ' + a.esc(termWord(a, t)) : '') + '</div><h1>' + a.esc(m.greet + (m.first ? ', ' + m.first : '') + '.') + '</h1><p>' + a.esc(line) + '</p></div></section>';
   }
   function heroNext(a, st) {
     if (!st) return '';
@@ -852,7 +854,7 @@ body[data-concept="garden"] .shq-d-decks .dk:first-child{border-top:0}
     var line = (T.left ? a.T(T.left === 1 ? 'one-thing' : 'n-things', T.left === 1 ? 'One thing to do today.' : '{{n}} things to do today.', { n: T.left }) : a.T('calm-day', 'Nothing urgent today. A good moment to get ahead.')) + (nextClass(a, d) ? ' ' + nextClass(a, d) : '');
     var left = planCard(a, m) + suggestion(a, m) + continueBlock(a, m.recent || []);
     var right = comingCard(a, m.upcoming) + weekCard(a, d);
-    return skyHero(a, m, line) + a.storageNotice() + '<div class="gd-home"><div class="gd-col">' + left + '</div><div class="gd-col">' + right + '</div></div>' + courseCards(a, m.courses);
+    return skyHero(a, m, line) + heroNext(a, m.today.first) + a.storageNotice() + '<div class="gd-home"><div class="gd-col">' + left + '</div><div class="gd-col">' + right + '</div></div>' + courseCards(a, m.courses);
   }
   function focus(a, f) {
     var top = '<div class="top"><span class="lbl">' + a.esc(a.T('focus-next-gd', 'Your next step')) + '</span><div class="times" role="group" aria-label="' + a.esc(a.T('time-free', 'Time you have now')) + '">' + a.timeChoices('shq-time') + '</div></div>';
