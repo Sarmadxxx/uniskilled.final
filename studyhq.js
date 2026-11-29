@@ -131,7 +131,7 @@
       load: async function () {
         var uid = S.uid;
         var rs = await Promise.all([
-          sb.from('users').select('id,full_name,university_email_verified').eq('id', uid).maybeSingle(),
+          sb.from('users').select('id,full_name,university_email_verified,role,roles').eq('id', uid).maybeSingle(),
           sb.from('student_profiles').select('university,degree,year_of_study').eq('user_id', uid).maybeSingle(),
           sb.from('sessions').select('id,subject,tutor_id,tutor_name,status,starts_at,scheduled_date,scheduled_time,duration_minutes,completed_at,exam_date').eq('student_id', uid).order('created_at', { ascending: false }).limit(300),
           sb.from('study_courses').select('id,name,course_key,exam_date,archived').eq('user_id', uid).order('created_at'),
@@ -1002,9 +1002,12 @@
       '<p class="shq-d-fine">' + esc(T('onb-private', 'Everything you add is private to you.')) + '</p></div>';
   }
 
+  // Tutors use Study Campus too; for them, "Tutoring dashboard" opens the tutor dashboard and the
+  // student-only "find / ask for a tutor" help is left out.
+  function isTutor() { var u = S.user || {}; return u.role ? u.role === 'tutor' : Array.isArray(u.roles) && u.roles.indexOf('tutor') >= 0 && u.roles.indexOf('student') < 0; }
   var api = {
     H: H, S: S, ui: ui, T: T, esc: esc, ic: ic, I: I, fmt: fmt, fmtTime: fmtTime, relDay: relDay, dueText: dueText, mins: mins, hours: hours, daysUntil: daysUntil,
-    colorOf: colorOf, courseIndex: courseIndex, keyOf: keyOf, courseHref: courseHref, tutorHref: tutorHref,
+    isTutor: isTutor, colorOf: colorOf, courseIndex: courseIndex, keyOf: keyOf, courseHref: courseHref, tutorHref: tutorHref,
     checkbox: checkbox, courseTag: courseTag, statusSelect: statusSelect, editBtn: editBtn, itemMeta: itemMeta, itemRow: itemRow, taskRow: taskRow,
     addBtn: addBtn, storageOff: storageOff, storageNotice: storageNotice, focusActions: focusActions, timeChoices: timeChoices, reasonText: reasonText,
     term: term, overview: overviewModel, planner: plannerModel, assignments: assignmentsModel, exams: examsModel, notes: notesModel, course: courseWorkspace,
@@ -1497,6 +1500,14 @@
     if (d.open && overlay() !== 'shqMore') pushOverlay('shqMore');
     else if (!d.open && overlay() === 'shqMore' && !hist.popping) popOverlay();
   }, true);
+  // The "⋯" menu on a deadline row: closes after a choice or a tap elsewhere (no history entry).
+  document.addEventListener('click', function (e) {
+    // Tapping the dimmed page behind the More list closes it.
+    if (e.target.matches && e.target.matches('details.gd-moretab[open]')) { e.preventDefault(); e.target.open = false; return; }
+    var own = e.target.closest && e.target.closest('details.gd-rowmore');
+    document.querySelectorAll('details.gd-rowmore[open]').forEach(function (d) { if (d !== own) d.open = false; });
+    if (own && e.target.closest('.gd-more button, .gd-more a')) own.open = false;
+  });
   document.addEventListener('click', function (e) {
     var l = e.target.closest && e.target.closest('.gd-more a[href]');
     if (!l || overlay() !== 'shqMore') return;

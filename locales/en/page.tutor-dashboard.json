@@ -236,5 +236,7 @@
   "tutor-dashboard.js.st.refunded": "refunded",
   "tutor-dashboard.loading-your-link.value": "Loading your link...",
   "tutor-dashboard.js.awaiting-note": "you accepted this, now waiting on the student to pay",
-  "tutor-dashboard.eg-12.placeholder": "e.g. 12"
+  "tutor-dashboard.eg-12.placeholder": "e.g. 12",
+  "tutor-dashboard.my-studies": "My studies",
+  "tutor-dashboard.study-campus": "<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M2 9l10-5 10 5-10 5z\"/><path d=\"M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5\"/></svg>Study Campus"
 }

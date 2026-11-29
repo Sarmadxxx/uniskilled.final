@@ -588,6 +588,13 @@ html[data-theme="dark"] .gd .gd-sky-next{background:var(--card);color:var(--ink)
 .gd-row.late .tx small{color:var(--peach)}
 /* phones */
 .gd-subnav{display:none}
+.gd-rowmore{position:relative;display:inline-block}
+.gd-rowmore summary{list-style:none;display:grid;place-items:center;width:36px;height:36px;border-radius:8px;cursor:pointer;color:var(--ink2);border:1px solid var(--line);background:var(--card)}
+.gd-rowmore summary::-webkit-details-marker{display:none}
+.gd-rowmore[open] summary{background:var(--bg)}
+.gd-rowmore .gd-more{position:absolute;right:0;top:calc(100% + 6px);bottom:auto!important;left:auto;height:auto;z-index:50;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:200px;display:flex;flex-direction:column;box-shadow:0 12px 30px -14px rgba(0,0,0,.3)}
+.gd-rowmore .gd-more a,.gd-rowmore .gd-more button{display:flex;gap:10px;align-items:center;min-height:44px;padding:0 12px;border:0;background:none;border-radius:8px;font:inherit;font-size:.9rem;color:var(--ink2);text-decoration:none;text-align:left;cursor:pointer;width:100%}
+.gd-rowmore .gd-more a:hover,.gd-rowmore .gd-more button:hover{background:var(--bg)}
 .gd-acct{position:relative}
 .gd-acct summary{list-style:none;width:40px;height:40px;border-radius:50%;background:var(--sage-l);color:var(--sage);display:grid;place-items:center;font-weight:700;font-size:.85rem;cursor:pointer}
 .gd-acct summary::-webkit-details-marker{display:none}
@@ -605,7 +612,36 @@ html[data-theme="dark"] .gd .gd-sky-next{background:var(--card);color:var(--ink)
   .gd-tabbar a{border-radius:10px;font-weight:600;font-size:.7rem;min-width:56px}
   .gd-tabbar a[aria-current="page"]{background:none;color:var(--sage)}
   .gd-tabbar .gd-cap{box-shadow:none;width:50px;height:50px;margin-top:-16px}
-  .gd-tabbar a .n{width:8px;height:8px;padding:0;top:4px;left:calc(50% + 8px)}
+  .gd-tabbar a .n{top:0;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;display:grid;place-items:center;font-size:.66rem;font-weight:700;border-radius:999px;background:var(--sage);color:#fff}
+  .gd-tabbar a .n.warn{background:#C9822B}
+  .gd-tabbar a,.gd-tabbar summary{min-height:48px;justify-content:center}
+  .gd-tabbar summary{border-radius:10px;font-weight:600;font-size:.7rem;min-width:56px}
+  .gd-tabbar details.cur summary{background:none;color:var(--sage)}
+  /* More: one list that slides up from the bottom, with big rows */
+  .gd-tabbar details.gd-moretab{position:static}
+  .gd-tabbar details.gd-moretab[open]::before{content:"";position:fixed;inset:0;background:rgba(20,24,22,.35);z-index:-1}
+  .gd-tabbar .gd-sheet{position:fixed;left:0;right:0;bottom:0;top:auto;min-width:0;max-height:80vh;overflow-y:auto;border-radius:18px 18px 0 0;border:0;border-top:1px solid var(--line);padding:10px 12px calc(16px + env(safe-area-inset-bottom,0px));background:var(--card);z-index:960;display:flex;flex-direction:column;gap:2px}
+  .gd-sheet h3{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 8px 4px}
+  .gd-tabbar .gd-sheet a,.gd-sheet .gd-theme{display:flex;flex-direction:row;align-items:center;gap:14px;min-height:52px;padding:0 10px;border-radius:10px;font-size:.98rem;font-weight:500;color:var(--ink);text-decoration:none;width:100%;justify-content:flex-start}
+  .gd-tabbar .gd-sheet a[aria-current="page"]{background:var(--sage-l);color:var(--sage)}
+  .gd-sheet a em{margin-left:auto;font-style:normal;font-size:.78rem;font-weight:700;background:var(--sage-l);color:var(--sage);border-radius:999px;padding:2px 9px}
+  .gd-sheet .gd-theme .gd-sw{margin-left:auto}
+  .gd-sheet .gd-theme{background:none!important;border:0!important;box-shadow:none!important;margin:0}
+  .gd-sheet::before{content:"";align-self:center;width:40px;height:4px;border-radius:2px;background:var(--line);margin:2px 0 4px}
+  .gd-dl{position:relative}.gd-dl:has(details[open]){z-index:5}
+  .gd-mobilehead .gd-chip{font-size:.8rem;font-weight:600;color:var(--ink2);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 12px;white-space:nowrap}
+  /* Fit the screen: no page wider than the phone */
+  .gd-app>main,.gd-two>*,.gd-grid>*{min-width:0}
+  .gd-head{flex-wrap:wrap}
+  /* Tap targets: at least 44px tall */
+  .gd main .shq-btn,.gd main .gd-types button,.gd main .gd-filters button,.gd main .shq-icon,.gd main select,.gd main input[type="text"],.gd main .gd-rowmore summary{min-height:44px}
+  .gd main .shq-icon{min-width:44px}
+  .gd main .shq-btn,.gd main .shq-chips button,.gd main .gd-seg button,.gd main .gd-pillev,.gd main .gd-step .skip,.gd main .gd-sugg .q,.gd main .gd-step a.go{min-height:44px!important}
+  .gd main .gd-step a.go{min-width:44px;display:inline-grid;place-items:center}
+  .gd main select,.gd main input[type="text"],.gd main input[type="search"],.gd main .gd-day button[data-act="add"],.gd main details>summary{min-height:44px!important}
+  .gd main details>summary{display:flex;align-items:center}
+  .gd main .gd-step .skip,.gd main .gd-sugg .q{display:inline-flex;align-items:center;padding-left:10px;padding-right:10px}
+  .gd main .shq-check{min-width:44px;min-height:44px}
   .gd-home{margin:20px 0;gap:24px}.gd-col{gap:24px}
   .gd .gd-sky-next{flex-wrap:wrap;padding:14px 16px}.gd .gd-sky-next .gd-sky-go{min-height:44px;padding:0 20px}
   .gd-ccs{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gd-cc{padding:14px}
@@ -640,9 +676,8 @@ html[data-theme="dark"] .gd .gd-sky-next{background:var(--card);color:var(--ink)
     if (!t) return null;
     return t.before ? a.T('term-starts-s', 'Starts {{d}}', { d: a.fmt(t.start, { day: 'numeric', month: 'short' }) }) : t.after ? a.T('term-over', 'Term finished') : a.T('week-of-n', 'Week {{w}} of {{n}}', { w: t.week, n: t.weeks });
   }
-  // The menu: Home, then three groups (Learn, Plan, Track), then Tutoring dashboard and Settings at the bottom.
-  // On phones: a bottom bar with one tab per group, the group's pages as a switch at the top of each page,
-  // and an account menu behind the initials (Settings, Tutoring dashboard, Dark mode).
+  // Desktop: the classic side menu. Phones: a bottom bar (Home, Courses, Quick add, Deadlines, More);
+  // More opens one list from the bottom with the other pages, Tutoring dashboard, Settings and Dark mode.
   var GROUPS = [['learn', 'Learn'], ['plan', 'Plan'], ['track', 'Track']];
   function groupOf(nav) {
     var cur = nav.items.filter(function (n) { return n.current; })[0];
@@ -657,19 +692,29 @@ html[data-theme="dark"] .gd .gd-sky-next{background:var(--card);color:var(--ink)
     var byGroup = function (g) { return nav.items.filter(function (n) { return n.group === g; }); };
     var home = nav.items.filter(function (n) { return n.id === 'overview'; })[0];
     var settings = nav.items.filter(function (n) { return n.id === 'settings'; })[0];
-    // Phone: one tab per group; a tab opens the group's first page.
-    var g = groupOf(nav);
-    var tab = function (id, icon, label, href) { return '<a href="' + href + '"' + (g === id || (id === 'home' && nav.route.name === 'overview') ? ' aria-current="page"' : '') + '>' + a.ic(icon, 21) + a.esc(label) + '</a>'; };
-    var plan = byGroup('plan'), late = plan.filter(function (n) { return n.warn; }).length;
-    var tabbar = tab('home', 'home', a.T('nav.home', 'Home'), '#/overview') + tab('learn', 'book', a.T('grp-learn', 'Learn'), '#/courses') +
+    // The tutoring dashboard that fits this account, linked directly (no redirect, so Back keeps working).
+    var dash = a.isTutor && a.isTutor() ? 'tutor-dashboard.html' : 'student-dashboard.html';
+    var byId = function (id) { return nav.items.filter(function (n) { return n.id === id; })[0]; };
+    // Phone: one tap per main page. Home, Courses, Quick add, Deadlines (with the number due), More.
+    var r = nav.route.name;
+    var tab = function (n, icon, label, on) {
+      var c = n && n.count ? '<span class="n' + (n.warn ? ' warn' : '') + '">' + n.count + '</span>' : '';
+      return '<a href="' + n.href + '"' + (on ? ' aria-current="page"' : '') + '>' + a.ic(icon, 21) + '<span>' + a.esc(label) + '</span>' + c + '</a>';
+    };
+    var MORE = ['learn', 'library', 'planner', 'progress'];
+    var moreCur = MORE.indexOf(r) >= 0 || r === 'settings';
+    var more = '<details class="gd-moretab' + (moreCur ? ' cur' : '') + '"><summary>' + a.ic('more', 21) + '<span>' + a.esc(a.T('more', 'More')) + '</span></summary>' +
+      '<div class="gd-more gd-sheet" role="menu"><h3>' + a.esc(a.T('more-study', 'Study')) + '</h3>' +
+      MORE.map(function (id) { var n = byId(id); return n ? '<a href="' + n.href + '"' + (n.current ? ' aria-current="page"' : '') + '>' + a.ic(n.icon, 19) + '<span>' + a.esc(n.label) + '</span>' + (n.count ? '<em>' + n.count + '</em>' : '') + '</a>' : ''; }).join('') +
+      '<h3>' + a.esc(a.T('more-account', 'Account')) + '</h3><a href="' + dash + '">' + a.ic('user', 19) + '<span>' + a.esc(a.T('tutoring-dashboard', 'Tutoring dashboard')) + '</span></a>' +
+      '<a href="#/settings"' + (r === 'settings' ? ' aria-current="page"' : '') + '>' + a.ic('gear', 19) + '<span>' + a.esc(settings.label) + '</span></a>' + themeBtn(a) + '</div></details>';
+    var tabbar = tab(home, 'home', a.T('nav.home', 'Home'), r === 'overview') + tab(byId('courses'), 'book', byId('courses').label, r === 'courses' || r === 'course') +
       '<button type="button" class="gd-cap" data-act="quick-capture" aria-label="' + a.esc(a.T('capture-h', 'Quick add')) + '">' + a.ic('plus', 24) + '</button>' +
-      tab('plan', 'cal', a.T('grp-plan', 'Plan'), '#/assignments').replace('</a>', late ? '<span class="n" aria-label="' + a.esc(a.T('late-items', 'Something is late')) + '"></span></a>' : '</a>') + tab('track', 'chart', a.T('grp-track', 'Track'), '#/progress');
-    var name = String(u.full_name || p.full_name || '').trim();
-    var initials = name ? name.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase() : '';
-    var acct = '<details class="gd-acct"><summary aria-label="' + a.esc(a.T('account-menu', 'Settings and tutoring dashboard')) + '">' + (initials ? a.esc(initials) : a.ic('user', 18)) + '</summary><div class="gd-more">' +
-      '<a href="#/settings">' + a.ic('gear', 18) + a.esc(settings.label) + '</a><a href="student-dashboard.html">' + a.ic('user', 18) + a.esc(a.T('tutoring-dashboard', 'Tutoring dashboard')) + '</a>' + themeBtn(a) + '</div></details>';
-    // Phone: the pages of the current group as a switch at the top.
-    var sub = g && byGroup(g).length > 1 ? '<nav class="gd-subnav" aria-label="' + a.esc(a.T('grp-' + g, g)) + '">' + byGroup(g).map(function (n) { return '<a href="' + n.href + '"' + (n.current ? ' aria-current="page"' : '') + '>' + a.esc(n.label) + '</a>'; }).join('') + '</nav>' : '';
+      tab(byId('assignments'), 'cal', a.T('nav.deadlines', 'Deadlines'), r === 'assignments' || r === 'exams') + more;
+    // Phone top bar: the term week, or a button to set term dates.
+    var t0 = nav.term;
+    var acct = t0 ? '<span class="gd-chip">' + a.esc(termWord(a, t0)) + '</span>' : '<button type="button" class="shq-btn ghost small" data-act="term">' + a.esc(a.T('set-term', 'Set term dates')) + '</button>';
+    var sub = '';
     // Desktop side menu: the classic Study Campus menu (kept by request), in its original order.
     var CLASSIC = ['overview', 'courses', 'learn', 'library', 'progress', 'assignments', 'planner', 'settings'];
     var classicNav = { items: CLASSIC.map(function (id) { var n = nav.items.filter(function (x) { return x.id === id; })[0]; return id === 'overview' ? Object.assign({}, n, { label: a.T('nav.overview', 'Today') }) : n; }).filter(Boolean), courses: nav.courses, term: nav.term };
@@ -682,8 +727,8 @@ html[data-theme="dark"] .gd .gd-sky-next{background:var(--card);color:var(--ink)
     var termbox = t ? '<div class="gd-termbox">' + ring(t.pct, '#5e8b6f', 52, a.esc(a.T('term-pct', '{{n}}% of the term', { n: t.pct }))) + '<div><b>' + a.esc(termWord(a, t)) + '</b><small>' + a.esc(t.name) + '</small><button type="button" data-act="term">' + a.esc(a.T('edit-term', 'Edit term')) + '</button></div></div>'
       : '<div class="gd-termbox"><div><b>' + a.esc(a.T('set-term-q', 'When does your term end?')) + '</b><small>' + a.esc(a.T('set-term-sub', 'Add your term dates to see your week.')) + '</small><button type="button" data-act="term">' + a.esc(a.T('set-term', 'Set term dates')) + '</button></div></div>';
     return '<div class="gd"><div class="gd-app"><aside class="gd-side" aria-label="Study Campus"><div class="gd-brand"><span class="gd-logo">' + a.ic('leaf', 22) + '</span><div><b>Study Campus</b><small>' + a.esc(p.university || a.T('your-workspace', 'Your study space')) + '</small></div></div>' +
-      '<button type="button" class="shq-btn primary gd-capside" data-act="quick-capture">' + a.ic('plus', 16) + a.esc(a.T('capture-h', 'Quick add')) + '</button><nav class="gd-nav" aria-label="Study Campus sections">' + items + '<a href="student-dashboard.html" class="gd-navext"><span class="ib">' + a.ic('user', 17) + '</span>' + a.esc(a.T('tutoring-dashboard', 'Tutoring dashboard')) + '</a></nav><h4>' + a.esc(a.T('my-courses', 'My courses')) + '</h4><nav class="gd-cnav" aria-label="My courses">' + cnav + '</nav>' + termbox +
-      '<div class="gd-sidelinks"><a href="find-tutors.html">' + a.esc(a.T('find-a-tutor', 'Find a tutor')) + ' →</a>' + themeBtn(a) + '</div></aside>' +
+      '<button type="button" class="shq-btn primary gd-capside" data-act="quick-capture">' + a.ic('plus', 16) + a.esc(a.T('capture-h', 'Quick add')) + '</button><nav class="gd-nav" aria-label="Study Campus sections">' + items + '<a href="' + dash + '" class="gd-navext"><span class="ib">' + a.ic('user', 17) + '</span>' + a.esc(a.T('tutoring-dashboard', 'Tutoring dashboard')) + '</a></nav><h4>' + a.esc(a.T('my-courses', 'My courses')) + '</h4><nav class="gd-cnav" aria-label="My courses">' + cnav + '</nav>' + termbox +
+      '<div class="gd-sidelinks">' + (dash === 'tutor-dashboard.html' ? '' : '<a href="find-tutors.html">' + a.esc(a.T('find-a-tutor', 'Find a tutor')) + ' →</a>') + themeBtn(a) + '</div></aside>' +
       
       '<main id="main" tabindex="-1"><div class="gd-mobilehead"><b><span class="gd-logo">' + a.ic('leaf', 15) + '</span>Study Campus</b>' + acct + '</div>' + sub + '<!--VIEW--></main></div>' +
       '<nav class="gd-tabbar" aria-label="Study Campus">' + tabbar + '</nav></div>';
@@ -723,7 +768,7 @@ html[data-theme="dark"] .gd .gd-sky-next{background:var(--card);color:var(--ink)
         (w.behind === 1 ? a.T('warn-behind-1', '1 revision step is overdue ({{f}}).', { f: w.first }) : a.T('warn-behind-n', '{{n}} revision steps are overdue, starting with {{f}}.', { n: w.behind, f: w.first })) + ' ' +
         a.T('warn-fix', 'One catch-up session today gets you back on track.');
       acts = '<a class="shq-btn primary small" href="' + a.esc(w.planHref) + '">' + a.esc(a.T('catch-up', 'Catch up today')) + '</a>' +
-        '<a class="shq-btn ghost small" href="' + a.esc(w.helpHref) + '">' + a.esc(w.hasTutor ? a.T('warn-tutor', 'See a tutor for {{c}}', { c: w.course }) : a.T('ask-tutor', 'Ask for a tutor')) + '</a>';
+        (a.isTutor && a.isTutor() ? '' : '<a class="shq-btn ghost small" href="' + a.esc(w.helpHref) + '">' + a.esc(w.hasTutor ? a.T('warn-tutor', 'See a tutor for {{c}}', { c: w.course }) : a.T('ask-tutor', 'Ask for a tutor')) + '</a>');
     } else {
       h = a.T('warn-slip-h', '{{n}} things slipped this week', { n: w.n });
       p = a.T('warn-slip-p', '{{a}}, {{b}} and more are still open. Give each a new day, so nothing is forgotten.', { a: w.titles[0], b: w.titles[1] });
@@ -807,7 +852,7 @@ html[data-theme="dark"] .gd .gd-sky-next{background:var(--card);color:var(--ink)
       var h = w.daysLeft === 0 ? a.T('sg-exam-0', 'Your {{c}} exam is today', { c: w.course }) : w.daysLeft === 1 ? a.T('sg-exam-1', 'Your {{c}} exam is tomorrow', { c: w.course }) : a.T('sg-exam-n', 'Your {{c}} exam is in {{n}} days', { c: w.course, n: w.daysLeft });
       var p = (w.behind === 1 ? a.T('sg-slip-1', 'One revision step has slipped.') : a.T('sg-slip-n', '{{n}} revision steps have slipped.', { n: w.behind })) + ' ' + a.T('sg-fix', 'One short session today puts you back on plan.');
       return '<section class="gd-sugg" role="status">' + a.ic('leaf', 18) + '<div><b>' + a.esc(h) + '</b><p>' + a.esc(p) + '</p><div class="acts"><a href="' + a.esc(w.planHref) + '">' + a.esc(a.T('open-plan', 'Open revision plan')) + '</a>' +
-        '<a href="' + a.esc(w.helpHref) + '" class="q">' + a.esc(w.hasTutor ? a.T('warn-tutor', 'See a tutor for {{c}}', { c: w.course }) : a.T('ask-tutor', 'Ask for a tutor')) + '</a><button type="button" class="q" data-act="hide-warning">' + a.esc(a.T('not-now', 'Not now')) + '</button></div></div></section>';
+        (a.isTutor && a.isTutor() ? '' : '<a href="' + a.esc(w.helpHref) + '" class="q">' + a.esc(w.hasTutor ? a.T('warn-tutor', 'See a tutor for {{c}}', { c: w.course }) : a.T('ask-tutor', 'Ask for a tutor')) + '</a>') + '<button type="button" class="q" data-act="hide-warning">' + a.esc(a.T('not-now', 'Not now')) + '</button></div></div></section>';
     }
     var x = d.ready && (d.suggestions || []).filter(function (s) { return s.k !== 'review'; })[0];
     if (!x) return '';
@@ -965,14 +1010,20 @@ html[data-theme="dark"] .gd .gd-sky-next{background:var(--card);color:var(--ink)
     return '<div class="gd-filters" role="group" aria-label="' + a.esc(a.T('filter-course', 'Filter by course')) + '"><button type="button" data-act="' + act + '" data-v="all" aria-pressed="' + (cur === 'all') + '">' + a.esc(a.T('all', 'All')) + '</button>' +
       list.map(function (f) { return '<button type="button" data-act="' + act + '" data-v="' + a.esc(f.key) + '" aria-pressed="' + (cur === f.key) + '"><i class="shq-dot" style="background:' + f.color + '"></i>' + a.esc(f.label) + '</button>'; }).join('') + '</div>';
   }
+  function rowMore(a, inner) {
+    if (!inner) return '';
+    return '<details class="gd-rowmore"><summary aria-label="' + a.esc(a.T('more-actions', 'More actions')) + '">' + a.ic('more', 18) + '</summary><div class="gd-more">' + inner + '</div></details>';
+  }
   function dlRowHtml(a, r) {
     var acts = '';
     if (r.type === 'exam') {
+      // One button per row; the rest behind "⋯" so the row fits a phone.
       acts = '<a class="shq-btn ghost small" href="' + r.planHref + '">' + a.esc(r.plan ? a.T('open-plan-btn', 'Open revision plan') : a.T('make-plan-s', 'Make a plan')) + '</a>' +
-        (r.courseId ? '<button type="button" class="shq-btn ghost small" data-act="exam" data-id="' + a.esc(r.courseId) + '">' + a.esc(a.T('change-date', 'Change date')) + '</button>' : '') +
-        '<a class="shq-btn ghost small" data-act="help-ask" href="' + r.helpHref + '">' + a.esc(a.T('get-help', 'Get help')) + '</a>';
+        rowMore(a, (r.courseId ? '<button type="button" data-act="exam" data-id="' + a.esc(r.courseId) + '">' + a.ic('cal', 17) + '<span>' + a.esc(a.T('change-date', 'Change date')) + '</span></button>' : '') +
+          (a.isTutor && a.isTutor() ? '' : '<a data-act="help-ask" href="' + r.helpHref + '">' + a.ic('user', 17) + '<span>' + a.esc(a.T('get-help', 'Get help')) + '</span></a>'));
     } else if (r.late) {
-      acts = '<button type="button" class="shq-btn primary small" data-act="move-tomorrow" data-id="' + a.esc(r.id) + '"' + a.storageOff() + '>' + a.esc(a.T('move-tomorrow', 'Move to tomorrow')) + '</button><button type="button" class="shq-btn ghost small" data-act="done" data-id="' + a.esc(r.id) + '"' + a.storageOff() + '>' + a.esc(a.T('handed-in', 'I handed it in')) + '</button>';
+      acts = '<button type="button" class="shq-btn primary small" data-act="move-tomorrow" data-id="' + a.esc(r.id) + '"' + a.storageOff() + '>' + a.esc(a.T('move-tomorrow', 'Move to tomorrow')) + '</button>' +
+        rowMore(a, '<button type="button" data-act="done" data-id="' + a.esc(r.id) + '"' + a.storageOff() + '>' + a.ic('check', 17) + '<span>' + a.esc(a.T('handed-in', 'I handed it in')) + '</span></button>');
     } else {
       acts = a.editBtn(r.ref) + a.checkbox('done', r.id, false, a.T('mark-done', 'Mark “{{t}}” done', { t: r.title }), !a.S.itemsReady);
     }
