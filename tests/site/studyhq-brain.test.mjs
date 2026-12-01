@@ -41,11 +41,23 @@ test('every destination link in studyhq.js opens a section or page that exists',
   }
 });
 
-test('on by default; off when the student switches it off, with Data Saver, or without WebGL', () => {
+test('shown by default (off only by the Settings switch); live 3D only with WebGL2 and without Data Saver', () => {
   assert.equal(load().B.enabled(), true);
   assert.equal(load({ local: { shq_brain: 'false' } }).B.enabled(), false);
-  assert.equal(load({ saveData: true }).B.enabled(), false);
-  assert.equal(load({ webgl: false }).B.enabled(), false);
+  assert.equal(load({ saveData: true }).B.enabled(), true);
+  assert.equal(load({ webgl: false }).B.enabled(), true);
+  assert.equal(load().B.live(), true);
+  assert.equal(load({ saveData: true }).B.live(), false);
+  assert.equal(load({ webgl: false }).B.live(), false);
+});
+
+test('new students (welcome screen) get the brain too, and the still picture ships with the site', () => {
+  const ob = appSrc.slice(appSrc.indexOf('function onboardingView()'), appSrc.indexOf('function onboardingView()') + 1500);
+  assert.match(ob, /brainOn\(\) \? '<section class="shqb" data-brain>/);
+  for (const f of ['studyhq-brain-poster.webp', 'studyhq-brain-poster-phone.webp']) {
+    assert.ok(existsSync(new URL('../../' + f, import.meta.url)), f + ' exists');
+    assert.ok(sw.includes("'" + f + "'"), f + ' is cached by the service worker');
+  }
 });
 
 test('only known, saved activity is queued; repeats are capped', () => {

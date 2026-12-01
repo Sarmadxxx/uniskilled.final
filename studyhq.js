@@ -1022,7 +1022,7 @@
     }).join('') + '</ul>' : '<p class="shq-d-muted">' + esc(T('no-courses-s', 'No courses yet.')) + '</p>';
     return '<div class="shq-page"><header class="shq-page-h"><div><h1>' + esc(T('set-h', 'Settings')) + '</h1><p>' + esc(T('set-sub', 'Reminders, your timetable, courses and data.')) + '</p></div></header>' + storageNotice() +
       remindersSection() +
-      '<section class="shq-sec"><h2>' + esc(T('br.set-h', 'Living brain on Home')) + '</h2><p class="shq-d-fine">' + esc(T('br.set-help', 'A moving 3D brain links to your six study areas. Switch it off to see the sky picture instead, for example on an older laptop. It is always off when Data Saver is on or the device can’t draw 3D.')) + '</p>' +
+      '<section class="shq-sec"><h2>' + esc(T('br.set-h', 'Living brain on Home')) + '</h2><p class="shq-d-fine">' + esc(T('br.set-help', 'A moving 3D brain links to your six study areas. Switch it off to see the sky picture instead, for example on an older laptop. When Data Saver is on or the device can’t draw 3D, a still picture of the brain is shown instead.')) + '</p>' +
         '<div class="shq-row"><button type="button" class="shq-btn ghost small" data-act="brain-toggle" aria-pressed="' + (lsGet('shq_brain', true) !== false) + '">' + esc(lsGet('shq_brain', true) !== false ? T('br.set-off', 'Switch off') : T('br.set-on', 'Switch on')) + '</button></div></section>' +
       (function () { var t = term(); return '<section class="shq-sec"><h2>' + esc(T('term-dates', 'Term dates')) + '</h2><p class="shq-d-fine">' + esc(t ? T('term-now', '{{n}}: {{s}} to {{e}}. Home shows which week you are in.', { n: t.name || T('term', 'Term'), s: fmt(t.start, { day: 'numeric', month: 'short' }), e: fmt(t.end, { day: 'numeric', month: 'short', year: 'numeric' }) }) : T('term-none', 'Add your term dates and Home shows which week you are in.')) + '</p><div class="shq-row"><button type="button" class="shq-btn ghost small" data-act="term">' + ic('cal', 14) + esc(t ? T('edit-term', 'Edit term') : T('set-term', 'Set term dates')) + '</button></div></section>'; })() +
       '<section class="shq-sec"><h2>' + esc(T('timetable', 'Timetable')) + '</h2><p class="shq-d-fine">' + esc(T('tt-help', 'Import the iCal (.ics) file from your campus system (Stud.IP, TUCaN, campo, ZEuS, Moodle…), or add classes by hand.')) + '</p>' +
@@ -1036,7 +1036,12 @@
   function needsOnboarding() { return S.itemsReady && !S.follows.length && !S.timetable.length && !S.items.length && !S.files.length; }
   function onboardingView() {
     var first = String(S.user.full_name || '').trim().split(/\s+/)[0];
-    return '<div class="shq-page shq-onb"><header class="shq-page-h"><div><h1>' + esc(first ? T('onb-h-n', 'Welcome to Study Campus, {{n}}', { n: first }) : T('onb-h', 'Welcome to Study Campus')) + '</h1><p>' + esc(T('onb-sub', 'Three minutes to set up. Then one screen tells you each day what matters: your next class, what to review, what is due.')) + '</p></div></header>' +
+    var h = esc(first ? T('onb-h-n', 'Welcome to Study Campus, {{n}}', { n: first }) : T('onb-h', 'Welcome to Study Campus'));
+    var sub = esc(T('onb-sub', 'Three minutes to set up. Then one screen tells you each day what matters: your next class, what to review, what is due.'));
+    // New students see the brain too: it is Study Campus's front door, and every destination already opens a real page.
+    var top = brainOn() ? '<section class="shqb" data-brain><div class="shqb-greet"><h1>' + h + '</h1><p>' + sub + '</p></div></section>'
+      : '<header class="shq-page-h"><div><h1>' + h + '</h1><p>' + sub + '</p></div></header>';
+    return '<div class="shq-page shq-onb">' + top +
       '<ol class="shq-steps"><li><b>' + esc(T('onb-1', 'Bring in your timetable')) + '</b><p>' + esc(T('onb-1s', 'Import the .ics file from your campus system. Your courses are created from it.')) + '</p><div class="shq-row"><button type="button" class="shq-btn primary" data-act="ical">' + ic('cal', 15) + esc(T('import-tt', 'Import timetable')) + '</button><button type="button" class="shq-btn ghost" data-act="add-course">' + esc(T('onb-1b', 'Just type my courses')) + '</button></div></li>' +
       '<li><b>' + esc(T('onb-2', 'Capture one thing from your last class')) + '</b><p>' + esc(T('onb-2s', 'A few lines, a photo of a slide, or the lecture PDF.')) + '</p></li>' +
       '<li><b>' + esc(T('onb-3', 'Do your first one-minute review')) + '</b><p>' + esc(T('onb-3s', 'Study Campus suggests questions from your notes. You approve each one.')) + '</p></li></ol>' +
