@@ -612,6 +612,59 @@ html[data-theme="dark"] .gd .gd-sky-next{background:var(--card);color:var(--ink)
   .gd-nums{padding:14px}.gd-nums b{font-size:1.1rem}
   body[data-concept="garden"] .shq-d-concepts{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}
 }
+/* ===== Midnight + cyan (Dec 1): the brain's colours replace the green.
+   Light mode: midnight buttons, refined white menu (M2). Dark mode: the brain's navy page, cyan buttons with dark text,
+   and a midnight menu rail with a cyan edge (M1). These rules sit last, so they win. ===== */
+.gd{--sage:#1d4f91;--sage2:#2f7fd0;--sage-l:#e3edf9;--lav:#1d4f91;--lav2:#2f7fd0;--lav-l:#e3edf9;--sky:#1d4f91;--sky-l:#eef2f8;--btn:#0f2240;--btn2:#0f2240;--on-btn:#fff}
+html[data-theme="dark"] body[data-concept="garden"]{background:#070d18;--d-accent:#7fddf7;--d-line:#1f2a3d;--d-surface:#0e1828;--d-field:#0b1422}
+html[data-theme="dark"] .gd{--bg:#070d18;--card:#0e1828;--ink:#e6ecf6;--ink2:#bcc7d8;--muted:#8e9ab0;--line:#1f2a3d;--sage:#7fddf7;--sage2:#5fd4f5;--sage-l:rgba(95,212,245,.12);--lav:#7fddf7;--lav2:#5fd4f5;--lav-l:rgba(95,212,245,.12);--sky:#7fddf7;--sky-l:#13203a;--glass2:#0b1422;--btn:#5fd4f5;--btn2:#5fd4f5;--on-btn:#06101f;--ring-track:rgba(255,255,255,.12)}
+.gd .shq-btn.primary:hover{background:#1b3560}
+html[data-theme="dark"] .gd .shq-btn.primary:hover{background:#8fe6fa}
+.gd .shq-btn.primary,.gd .gd-sky-go,.gd-step .go,.gd-day.today .date,.gd-tabbar .gd-cap,.gd .shq-time[aria-pressed="true"]{color:var(--on-btn)}
+.gd .shq-check[aria-checked="true"],.gd a.shq-check.on{background:var(--btn);border-color:var(--btn);color:var(--on-btn)}
+html[data-theme="dark"] .gd .shq-btn.ghost{border-color:#2a3a55}
+html[data-theme="dark"] .gd-sugg,html[data-theme="dark"] .gd-subnav{background:#13203a}
+html[data-theme="dark"] .gd-cont-i:hover,html[data-theme="dark"] .gd-cc:hover{border-color:#2f4466}
+html[data-theme="dark"] .gd-side,html[data-theme="dark"] .gd-card,html[data-theme="dark"] .gd-tabbar,html[data-theme="dark"] .gd-more{box-shadow:none}
+/* the Study Campus mark: a brain in a fine ring, on midnight */
+.gd-logo{background:#0a1729;color:#7fe3fa}
+html[data-theme="dark"] .gd-logo{background:#0e1828;box-shadow:inset 0 0 0 1px rgba(95,212,245,.28)}
+/* desktop menu, light (M2): calm white card, no boxes behind icons, solid midnight pill for the current page */
+@media(min-width:981px){
+.gd-side{border:1px solid var(--line);box-shadow:none;border-radius:18px;padding:20px 12px;gap:14px}
+.gd-side .shq-btn.primary{background:transparent;color:#0f2240;border:1.5px solid #0f2240;box-shadow:none;border-radius:10px;min-height:42px}
+.gd-side .shq-btn.primary:hover{background:#eef2f8}
+.gd-nav{gap:2px}
+.gd-nav a{border-radius:10px;min-height:42px;padding:8px 10px;font-weight:600;gap:10px}
+.gd-nav a .ib{width:auto;height:auto;background:none!important;color:inherit;border-radius:0}
+.gd-nav a:hover{background:#f3f5f9}
+.gd-nav a[aria-current="page"]{background:#0f2240;color:#fff}
+.gd-nav a[aria-current="page"] .ib{color:#fff}
+.gd-nav .n{background:#eef1f6;color:#34445e}
+.gd-nav a[aria-current="page"] .n{background:rgba(255,255,255,.16);color:#fff}
+.gd-nav a.gd-navext{border-radius:10px;border-top:0;margin-top:6px;position:relative}
+.gd-nav a.gd-navext::before{content:"";position:absolute;left:10px;right:10px;top:-4px;height:1px;background:var(--line)}
+.gd-termbox{background:#f3f5f9;border-radius:12px}
+.gd-termbox button{color:#1d4f91}
+.gd-sidelinks a{color:#1d4f91}.gd-sidelinks a:hover{background:#eef2f8}
+/* desktop menu, dark (M1): the brain's midnight rail, cyan edge on the current page, Quick add as the one bright button */
+html[data-theme="dark"] .gd-side{background:#0a1729;border-color:#16233a}
+html[data-theme="dark"] .gd-side .gd-brand b{color:#fff}
+html[data-theme="dark"] .gd-side .shq-btn.primary{background:#5fd4f5;color:#06101f;border-color:#5fd4f5}
+html[data-theme="dark"] .gd-side .shq-btn.primary:hover{background:#8fe6fa}
+html[data-theme="dark"] .gd-nav a{color:#c9d6ec}
+html[data-theme="dark"] .gd-nav a:hover{background:rgba(255,255,255,.04)}
+html[data-theme="dark"] .gd-nav a[aria-current="page"]{background:rgba(95,212,245,.10);color:#fff;box-shadow:inset 3px 0 0 #5fd4f5}
+html[data-theme="dark"] .gd-nav .n{background:rgba(95,212,245,.14);color:#9be8fb}
+html[data-theme="dark"] .gd-nav .n.warn{background:#36231b;color:#f2a585}
+html[data-theme="dark"] .gd-side h4{color:#5e7395}
+html[data-theme="dark"] .gd-termbox{background:rgba(255,255,255,.04)}
+html[data-theme="dark"] .gd-termbox button,html[data-theme="dark"] .gd-sidelinks a{color:#7fddf7}
+html[data-theme="dark"] .gd-sidelinks a:hover{background:rgba(95,212,245,.08)}
+html[data-theme="dark"] .gd-cnav a{color:#c9d6ec}
+html[data-theme="dark"] .gd-cnav a:hover,html[data-theme="dark"] .gd-cnav a[aria-current="page"]{background:rgba(255,255,255,.05)}
+.gd-cnav a{border-radius:10px;font-weight:600}
+}
 `;
   function themeBtn(a) {
     var dark = document.documentElement.getAttribute('data-theme') === 'dark';
@@ -681,11 +734,11 @@ html[data-theme="dark"] .gd .gd-sky-next{background:var(--card);color:var(--ink)
     var cnav = nav.courses.map(function (c) { return '<a href="' + c.href + '"' + (c.current ? ' aria-current="page"' : '') + '><i style="background:' + c.color + '"></i>' + a.esc(c.label) + '</a>'; }).join('') || '<a href="#" data-act="add-course">+ ' + a.esc(a.T('add-course', 'Add a course')) + '</a>';
     var termbox = t ? '<div class="gd-termbox">' + ring(t.pct, '#5a6fd1', 52, a.esc(a.T('term-pct', '{{n}}% of the term', { n: t.pct }))) + '<div><b>' + a.esc(termWord(a, t)) + '</b><small>' + a.esc(t.name) + '</small><button type="button" data-act="term">' + a.esc(a.T('edit-term', 'Edit term')) + '</button></div></div>'
       : '<div class="gd-termbox"><div><b>' + a.esc(a.T('set-term-q', 'When does your term end?')) + '</b><small>' + a.esc(a.T('set-term-sub', 'Add your term dates to see your week.')) + '</small><button type="button" data-act="term">' + a.esc(a.T('set-term', 'Set term dates')) + '</button></div></div>';
-    return '<div class="gd"><div class="gd-app"><aside class="gd-side" aria-label="Study Campus"><div class="gd-brand"><span class="gd-logo">' + a.ic('leaf', 22) + '</span><div><b>Study Campus</b><small>' + a.esc(p.university || a.T('your-workspace', 'Your study space')) + '</small></div></div>' +
+    return '<div class="gd"><div class="gd-app"><aside class="gd-side" aria-label="Study Campus"><div class="gd-brand"><span class="gd-logo">' + a.ic('campus', 22) + '</span><div><b>Study Campus</b><small>' + a.esc(p.university || a.T('your-workspace', 'Your study space')) + '</small></div></div>' +
       '<button type="button" class="shq-btn primary gd-capside" data-act="quick-capture">' + a.ic('plus', 16) + a.esc(a.T('capture-h', 'Quick add')) + '</button><nav class="gd-nav" aria-label="Study Campus sections">' + items + '<a href="student-dashboard.html" class="gd-navext"><span class="ib">' + a.ic('user', 17) + '</span>' + a.esc(a.T('tutoring-dashboard', 'Tutoring dashboard')) + '</a></nav><h4>' + a.esc(a.T('my-courses', 'My courses')) + '</h4><nav class="gd-cnav" aria-label="My courses">' + cnav + '</nav>' + termbox +
       '<div class="gd-sidelinks"><a href="find-tutors.html">' + a.esc(a.T('find-a-tutor', 'Find a tutor')) + ' →</a>' + themeBtn(a) + '</div></aside>' +
       
-      '<main id="main" tabindex="-1"><div class="gd-mobilehead"><b><span class="gd-logo">' + a.ic('leaf', 15) + '</span>Study Campus</b>' + acct + '</div>' + sub + '<!--VIEW--></main></div>' +
+      '<main id="main" tabindex="-1"><div class="gd-mobilehead"><b><span class="gd-logo">' + a.ic('campus', 15) + '</span>Study Campus</b>' + acct + '</div>' + sub + '<!--VIEW--></main></div>' +
       '<nav class="gd-tabbar" aria-label="Study Campus">' + tabbar + '</nav></div>';
   }
   function head(a, title, sub, right) {
@@ -811,12 +864,12 @@ html[data-theme="dark"] .gd .gd-sky-next{background:var(--card);color:var(--ink)
     if (w && w.kind === 'exam') {
       var h = w.daysLeft === 0 ? a.T('sg-exam-0', 'Your {{c}} exam is today', { c: w.course }) : w.daysLeft === 1 ? a.T('sg-exam-1', 'Your {{c}} exam is tomorrow', { c: w.course }) : a.T('sg-exam-n', 'Your {{c}} exam is in {{n}} days', { c: w.course, n: w.daysLeft });
       var p = (w.behind === 1 ? a.T('sg-slip-1', 'One revision step has slipped.') : a.T('sg-slip-n', '{{n}} revision steps have slipped.', { n: w.behind })) + ' ' + a.T('sg-fix', 'One short session today puts you back on plan.');
-      return '<section class="gd-sugg" role="status">' + a.ic('leaf', 18) + '<div><b>' + a.esc(h) + '</b><p>' + a.esc(p) + '</p><div class="acts"><a href="' + a.esc(w.planHref) + '">' + a.esc(a.T('open-plan', 'Open revision plan')) + '</a>' +
+      return '<section class="gd-sugg" role="status">' + a.ic('campus', 18) + '<div><b>' + a.esc(h) + '</b><p>' + a.esc(p) + '</p><div class="acts"><a href="' + a.esc(w.planHref) + '">' + a.esc(a.T('open-plan', 'Open revision plan')) + '</a>' +
         '<a href="' + a.esc(w.helpHref) + '" class="q">' + a.esc(w.hasTutor ? a.T('warn-tutor', 'See a tutor for {{c}}', { c: w.course }) : a.T('ask-tutor', 'Ask for a tutor')) + '</a><button type="button" class="q" data-act="hide-warning">' + a.esc(a.T('not-now', 'Not now')) + '</button></div></div></section>';
     }
     var x = d.ready && (d.suggestions || []).filter(function (s) { return s.k !== 'review'; })[0];
     if (!x) return '';
-    return '<section class="gd-sugg">' + a.ic('leaf', 18) + '<div><b>' + a.esc(x.title) + '</b><p>' + a.esc(x.why) + '</p><div class="acts"><button type="button" data-act="sug-ok" data-id="' + a.esc(x.id) + '">' + a.esc(x.ok) + '</button><button type="button" class="q" data-act="sug-no" data-id="' + a.esc(x.id) + '">' + a.esc(a.T('not-now', 'Not now')) + '</button></div></div></section>';
+    return '<section class="gd-sugg">' + a.ic('campus', 18) + '<div><b>' + a.esc(x.title) + '</b><p>' + a.esc(x.why) + '</p><div class="acts"><button type="button" data-act="sug-ok" data-id="' + a.esc(x.id) + '">' + a.esc(x.ok) + '</button><button type="button" class="q" data-act="sug-no" data-id="' + a.esc(x.id) + '">' + a.esc(a.T('not-now', 'Not now')) + '</button></div></div></section>';
   }
   function continueBlock(a, list) {
     if (!list.length) return '';
@@ -891,8 +944,8 @@ html[data-theme="dark"] .gd .gd-sky-next{background:var(--card);color:var(--ink)
     return '<section class="gd-card"><h2>' + a.esc(a.T('coming-up', 'Coming up')) + '<a href="#/assignments">' + a.esc(a.T('all', 'All')) + ' →</a></h2><div class="gd-tl">' + (list.length ? list.slice(0, 6).map(function (e) { return tlRow(a, e); }).join('') : '<p class="gd-muted">' + a.esc(a.T('nothing-10', 'Nothing due in the next 10 days.')) + '</p>') + '</div></section>';
   }
   function help(a, rows) {
-    if (!rows.length) return '<section class="gd-help"><h2>' + a.ic('leaf', 18) + a.esc(a.T('all-good', 'No tricky topics flagged')) + '</h2><p style="margin-top:0">' + a.esc(a.T('flag-hint', 'Mark a topic “unsure” in your revision plan and Study Campus will connect you with tutors for that course.')) + '</p></section>';
-    return '<section class="gd-help"><h2>' + a.ic('leaf', 18) + a.esc(a.T('needs-help-gd', 'Topics a tutor could help with')) + '</h2>' + rows.slice(0, 3).map(function (r) {
+    if (!rows.length) return '<section class="gd-help"><h2>' + a.ic('campus', 18) + a.esc(a.T('all-good', 'No tricky topics flagged')) + '</h2><p style="margin-top:0">' + a.esc(a.T('flag-hint', 'Mark a topic “unsure” in your revision plan and Study Campus will connect you with tutors for that course.')) + '</p></section>';
+    return '<section class="gd-help"><h2>' + a.ic('campus', 18) + a.esc(a.T('needs-help-gd', 'Topics a tutor could help with')) + '</h2>' + rows.slice(0, 3).map(function (r) {
       return '<div class="gd-help-row"><div><b>' + a.esc(r.topic) + '</b><small>' + a.esc(r.course + ' · ' + r.exam) + '</small></div><a class="shq-btn primary small" href="' + r.tutorHref + '">' + a.esc(a.T('find-tutor-short', 'Find a tutor')) + '</a></div>';
     }).join('') + '<p>' + a.esc(a.T('tutor-note', 'Tutors on the course page teach this course. Booking stays in your tutoring dashboard.')) + '</p></section>';
   }
@@ -1103,7 +1156,7 @@ html[data-theme="dark"] .gd .gd-sky-next{background:var(--card);color:var(--ink)
       (e.edit ? '<button type="button" class="gd-iconbtn" data-act="edit" data-id="' + a.esc(e.edit) + '" aria-label="' + a.esc(a.T('edit', 'Edit')) + '">' + a.ic('edit', 15) + '</button>' : '') + '</div>';
   }
   function progress(a, m) {
-    var h = head(a, a.T('prog-title', 'My progress'), a.esc(a.T('prog-sub', 'What you got done and what you are researching. Private to you: no scores, no comparisons with others.')), m.daily.ready ? '<button type="button" class="shq-btn ghost" data-act="reflect">' + a.ic('leaf', 15) + a.esc(a.T('reflect-btn', 'Reflect on this week')) + '</button>' : '');
+    var h = head(a, a.T('prog-title', 'My progress'), a.esc(a.T('prog-sub', 'What you got done and what you are researching. Private to you: no scores, no comparisons with others.')), m.daily.ready ? '<button type="button" class="shq-btn ghost" data-act="reflect">' + a.ic('campus', 15) + a.esc(a.T('reflect-btn', 'Reflect on this week')) + '</button>' : '');
     h += prodBlock(a, m.prod);
     var wk = m.done.filter(function (e) { return e.thisWeek; }), older = m.done.filter(function (e) { return !e.thisWeek; });
     h += '<div class="gd-two gd-acc" style="margin:22px 0">' +
