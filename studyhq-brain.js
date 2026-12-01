@@ -43,9 +43,10 @@
     try { var c = document.createElement('canvas'); glOk = !!(root.WebGL2RenderingContext && c.getContext('webgl2')); } catch (e) { glOk = false; }
     return glOk;
   }
-  // The brain is on unless the student switched it off in Settings, the device can't draw it, or Data Saver is on.
-  function enabled() {
-    if (lsGet(SETKEY, true) === false) return false;
+  // The brain is shown unless the student switched it off in Settings. Whether it is live 3D or the still
+  // picture depends on the device: no WebGL2, Data Saver, or a failed load all keep the still picture.
+  function enabled() { return lsGet(SETKEY, true) !== false; }
+  function live() {
     var c = navigator.connection; if (c && c.saveData) return false;
     return webglOk() && !failed;
   }
@@ -97,15 +98,20 @@
     '.shqb-grid a.ping{border-color:hsla(var(--h),80%,55%,.6);box-shadow:0 0 0 3px hsla(var(--h),80%,55%,.15)}',
     'html[data-theme="dark"] .shqb-grid .shqb-ring::before{background:linear-gradient(150deg,hsla(var(--h),95%,72%,.95),rgba(139,131,214,.35) 55%,rgba(255,255,255,.08))}',
     '.shqb-off .shqb-net{display:none}',
+    '.shqb-poster{position:absolute;inset:0;z-index:0;background:url(studyhq-brain-poster.webp) center/cover no-repeat}',
+    '.shqb-off canvas{display:none}.shqb-off .shqb-hud button:first-child{display:none}',
+    '.shqb-off .shqb-poster{animation:shqbBreath 7s ease-in-out infinite}',
+    '@keyframes shqbBreath{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}',
     '@media(max-width:820px){',
     '  .shqb-stage{height:380px;border-radius:22px}',
     '  .shqb-stage::after{background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(4,9,18,.75) 100%)}',
     '  .shqb-node,.shqb-net,.shqb-cap{display:none}',
+    '  .shqb-poster{background-image:url(studyhq-brain-poster-phone.webp)}',
     '  .shqb-greet{top:auto;bottom:16px;left:18px;max-width:calc(100% - 36px)}',
     '  .shqb-hud{right:12px;top:12px}.shqb-hud button span{display:none}.shqb-hud button{padding:0;width:38px;justify-content:center}',
     '  .shqb-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}',
     '}',
-    '@media (prefers-reduced-motion: reduce){.shqb-node,.shqb-tip,.shqb-stage canvas{transition:none}.shqb-node.ping .shqb-ring{animation:none}}'
+    '@media (prefers-reduced-motion: reduce){.shqb-poster{animation:none!important}.shqb-node,.shqb-tip,.shqb-stage canvas{transition:none}.shqb-node.ping .shqb-ring{animation:none}}'
   ].join('\n');
   function injectCss() { if (document.getElementById('shqb-css')) return; var s = el('style'); s.id = 'shqb-css'; s.textContent = CSS; document.head.appendChild(s); }
 
@@ -121,6 +127,7 @@
     injectCss();
     var greet = slot.querySelector('.shqb-greet');
     var stage = el('div', 'shqb-stage');
+    stage.appendChild(el('div', 'shqb-poster'));    // still picture of the brain: shown at once, stays if 3D can't run
     var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'shqb-net'); svg.setAttribute('aria-hidden', 'true');
     stage.appendChild(svg);
     if (greet) stage.appendChild(greet);
@@ -163,7 +170,8 @@
     layoutNodes();
     if (root.ResizeObserver) { mounted.ro = new ResizeObserver(function () { layoutNodes(); if (engine) engine.resize(); }); mounted.ro.observe(stage); }
     if (engine) { engine.attach(stage); stage.classList.add('ready'); playQueue(); }
-    else if (!failed) load().then(function () { if (mounted && mounted.stage === stage) { engine.attach(stage); requestAnimationFrame(function () { stage.classList.add('ready'); }); playQueue(); } }).catch(fail);
+    else if (!live()) stage.classList.add('shqb-off');
+    else load().then(function () { if (mounted && mounted.stage === stage) { engine.attach(stage); requestAnimationFrame(function () { stage.classList.add('ready'); }); playQueue(); } }).catch(fail);
   }
   function unmount() { if (engine) engine.detach(); if (mounted && mounted.ro) mounted.ro.disconnect(); mounted = null; }
 
@@ -440,5 +448,5 @@
     return { attach: attach, detach: detach, resize: resize, pulse: pulse, react: react };
   }
 
-  root.StudyBrain = { enabled: enabled, mount: mount, unmount: unmount, note: note, DEST_IDS: DEST.map(function (d) { return d.id; }), EVENT_DEST: EVENT_DEST };
+  root.StudyBrain = { enabled: enabled, live: live, mount: mount, unmount: unmount, note: note, DEST_IDS: DEST.map(function (d) { return d.id; }), EVENT_DEST: EVENT_DEST };
 })(typeof window !== 'undefined' ? window : this);
