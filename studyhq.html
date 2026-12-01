@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261101">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261101">
 <link rel="manifest" href="studyhq.webmanifest">
-<meta name="theme-color" content="#3f6e55">
+<meta name="theme-color" content="#0a1729">
 <meta name="theme-color" content="#0f2460">
 <script type="importmap">{"imports":{"three":"./vendor/three/0.170.0/three.module.min.js"}}</script>
 <title data-i18n="studyhq.title">Study Campus — UniSkilled</title>
@@ -20,7 +20,7 @@
 <script src="studyhq-logic.js?v=17"></script>
 <script src="studyhq-sky.js?v=17"></script>
 <script src="studyhq-brain.js?v=17"></script>
-<script src="studyhq-skin-garden.js?v=17"></script>
+<script src="studyhq-skin-garden.js?v=18"></script>
 <style>
 /* Shared by every Study Campus design: reset, the form dialog, toasts, the preview bar.
    Each design (studyhq-skin-*.js) brings its own layout and sets the --d-* colours used here. */
@@ -75,7 +75,7 @@ dialog::backdrop{background:rgba(15,23,42,.42)}
 .shq-d-classes li.now{background:color-mix(in srgb,var(--d-accent) 7%,transparent);border-radius:10px;padding-left:8px;padding-right:8px}
 .shq-d-tag{display:inline-flex;align-items:center;gap:4px;font-size:.72rem;font-weight:800;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--d-ink) 7%,transparent);color:var(--d-ink2);white-space:nowrap}
 .shq-d-tag.now{background:var(--d-accent);color:#fff}
-.shq-d-tag.ok{background:color-mix(in srgb,#2e9d6a 16%,transparent);color:color-mix(in srgb,#2e9d6a 70%,var(--d-ink))}
+.shq-d-tag.ok{background:color-mix(in srgb,#2f6fc4 16%,transparent);color:color-mix(in srgb,#2f6fc4 70%,var(--d-ink))}
 .shq-d-review{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center}
 .shq-d-review .n b{display:block;font-size:2.2rem;font-weight:800;line-height:1;color:var(--d-ink);font-family:var(--d-display,inherit)}
 .shq-d-review .n span{font-size:.72rem;font-weight:700;color:var(--d-muted)}
@@ -171,7 +171,7 @@ dialog::backdrop{background:rgba(15,23,42,.42)}
 .shq-lib-search{display:flex;align-items:center;gap:8px}
 .shq-files{display:grid;gap:8px}
 .shq-file{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--d-line,#e2e8f0);border-radius:calc(var(--d-radius,16px)*.7)}
-.shq-file .fi{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#eef3ee;color:var(--d-accent,#1a6bff)}
+.shq-file .fi{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#eaf0f8;color:var(--d-accent,#1a6bff)}
 .shq-file .fi.pdf{background:#fbebeb;color:#b42318}
 .shq-file .ft b{display:block;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--d-ink,#0f172a)}
 .shq-file .shq-meta{display:flex;gap:8px;flex-wrap:wrap;font-size:.76rem;color:var(--d-muted,#64748b);margin-top:3px;align-items:center}
@@ -234,6 +234,6 @@ dialog::backdrop{background:rgba(15,23,42,.42)}
   </form>
 </dialog>
 
-<script src="studyhq.js?v=17"></script>
+<script src="studyhq.js?v=18"></script>
 </body>
 </html>

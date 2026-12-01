@@ -61,6 +61,7 @@
     flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
     seal: '<circle cx="12" cy="10" r="6"/><path d="M9 15l-2 6 5-3 5 3-2-6"/>',
     cap: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/>',
+    campus: '<g transform="scale(.75)" stroke-width="2.2"><circle cx="16" cy="16" r="13.5"/><path d="M15.4 9.2c-1.9-1.4-5-.8-5.8 1.6-2 .3-3 2.6-1.8 4.3-1.2 1.6-.5 4 1.4 4.4.5 2.1 2.9 3.1 4.8 2.1.5.6 1 1 1.4 1"/><path d="M16.6 9.2c1.9-1.4 5-.8 5.8 1.6 2 .3 3 2.6 1.8 4.3 1.2 1.6.5 4-1.4 4.4-.5 2.1-2.9 3.1-4.8 2.1-.5.6-1 1-1.4 1"/><path d="M16 9v14"/></g>',
     brain: '<path d="M9 4a3 3 0 00-3 3v.5A3 3 0 004 10.5 3 3 0 005 13a3 3 0 001 5.5A3 3 0 009 20h1V4z"/><path d="M15 4a3 3 0 013 3v.5a3 3 0 012 3 3 3 0 01-1 2.5 3 3 0 01-1 5.5A3 3 0 0115 20h-1V4z"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
     pin: '<path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
@@ -92,7 +93,7 @@
 
   /* Course colours: muted by default (each skin can supply its own palette of the same length). */
   var colorMap = {}, colorSeq = 0;
-  function palette() { return (skin && skin.palette) || ['#2457c5', '#2f7a6b', '#7a5aa6', '#b4693a', '#3c7ea8', '#a34d6d', '#5b6b2f', '#4b5bb0']; }
+  function palette() { return (skin && skin.palette) || ['#2457c5', '#5a6fd1', '#7a5aa6', '#b4693a', '#3c7ea8', '#a34d6d', '#6b7fa3', '#4b5bb0']; }
   function courseIndex(key) {
     if (!key) return -1;
     if (colorMap[key] == null) { colorMap[key] = colorSeq++; }
@@ -472,7 +473,7 @@
   /* ---------------------------------------------------------------- release 2: today + exams & deadlines */
   function skyModel() {
     var period = H.skyPeriod(new Date().getHours()), K = window.StudyHQSky;
-    return { period: period, svg: K ? K.scene(period) : '', ink: K ? K.ink(period) : { ink: '#1f2a24', soft: '#5d6b63', dark: false } };
+    return { period: period, svg: K ? K.scene(period) : '', ink: K ? K.ink(period) : { ink: '#14243b', soft: '#5b6880', dark: false } };
   }
   function deadlines() { return H.deadlineList({ items: S.items, exams: S.exams, tasksByExam: S.tasksByExam, now: new Date(), dailyMinutes: ui.capacity }); }
   function dlRow(r) {
