@@ -706,6 +706,11 @@ html[data-theme="dark"] .gd .gd-sky-next{background:var(--card);color:var(--ink)
     return '<section class="gd-sky"' + (sk.ink.dark ? ' data-dark' : '') + ' style="--sky-ink:' + sk.ink.ink + ';--sky-soft:' + sk.ink.soft + '">' + sk.svg +
       '<div class="gd-sky-txt"><div class="date">' + a.esc(m.dateText) + (t ? ' · ' + a.esc(termWord(a, t)) : '') + '</div><h1>' + a.esc(m.greet + (m.first ? ', ' + m.first : '') + '.') + '</h1><p>' + a.esc(line) + '</p></div></section>';
   }
+  // The living brain (studyhq-brain.js) builds itself around this greeting after the page is drawn.
+  function brainHero(a, m, line) {
+    var t = m.term;
+    return '<section class="shqb" data-brain><div class="shqb-greet"><div class="date">' + a.esc(m.dateText) + (t ? ' · ' + a.esc(termWord(a, t)) : '') + '</div><h1>' + a.esc(m.greet + (m.first ? ', ' + m.first : '') + '.') + '</h1><p>' + a.esc(line) + '</p></div></section>';
+  }
   function heroNext(a, st) {
     if (!st) return '';
     var title = st.type === 'exam_task' ? a.T('revise-topic', 'Revise {{t}}', { t: st.title }) : st.title;
@@ -848,7 +853,7 @@ html[data-theme="dark"] .gd .gd-sky-next{background:var(--card);color:var(--ink)
     var line = (T.left ? a.T(T.left === 1 ? 'one-thing' : 'n-things', T.left === 1 ? 'One thing to do today.' : '{{n}} things to do today.', { n: T.left }) : a.T('calm-day', 'Nothing urgent today. A good moment to get ahead.')) + (nextClass(a, d) ? ' ' + nextClass(a, d) : '');
     var left = planCard(a, m) + suggestion(a, m) + continueBlock(a, m.recent || []);
     var right = comingCard(a, m.upcoming) + weekCard(a, d);
-    return skyHero(a, m, line) + heroNext(a, m.today.first) + a.storageNotice() + '<div class="gd-home"><div class="gd-col">' + left + '</div><div class="gd-col">' + right + '</div></div>' + courseCards(a, m.courses);
+    return (a.brainOn && a.brainOn() ? brainHero(a, m, line) : skyHero(a, m, line)) + heroNext(a, m.today.first) + a.storageNotice() + '<div class="gd-home"><div class="gd-col">' + left + '</div><div class="gd-col">' + right + '</div></div>' + courseCards(a, m.courses);
   }
   function focus(a, f) {
     var top = '<div class="top"><span class="lbl">' + a.esc(a.T('focus-next-gd', 'Your next step')) + '</span><div class="times" role="group" aria-label="' + a.esc(a.T('time-free', 'Time you have now')) + '">' + a.timeChoices('shq-time') + '</div></div>';

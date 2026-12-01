@@ -120,6 +120,12 @@
     });
   }
   var store = DEMO ? demoStore() : liveStore();
+  // The living brain on Home reacts to activity that was actually saved (never to anything invented).
+  function brainNote(type) { try { if (window.StudyBrain) window.StudyBrain.note(type); } catch (e) {} }
+  (function () { var log = store.log, follow = store.follow;
+    store.log = async function (e) { await log(e); brainNote(e && e.type); };
+    store.follow = async function (label) { var r = await follow(label); brainNote('course'); return r; }; })();
+  function brainOn() { return !!(window.StudyBrain && window.StudyBrain.enabled()); }
 
   function liveStore() {
     var sb = window._sb;
@@ -608,6 +614,39 @@
       attention: attention()
     };
   }
+  /* ---------------------------------------------------------------- living brain (Home) */
+  // What each of the six destinations says and where it goes. Every number comes from the student's own data;
+  // with nothing there yet, the line says what the destination is for instead of inventing progress.
+  function brainModel() {
+    var now = new Date(), weekEnd = H.addDays(H.startOfDay(now), 7);
+    var nCourses = S.courses.list.length;
+    var nNotes = S.items.filter(function (i) { return i.kind === 'note' || i.kind === 'resource'; }).length, nFiles = S.files.length;
+    var due = S.dailyReady ? queueNow(allCards()).total : 0;
+    var exams = S.exams.map(function (x) { return daysUntil(H.parseDay(x.exam_date)); }).filter(function (n) { return n >= 0; }).sort(function (a, b) { return a - b; });
+    var dueWeek = openWork().filter(function (i) { var d = H.dueOf(i); return i.kind === 'assignment' && d && d >= H.startOfDay(now) && d < weekEnd; }).length;
+    var rec = H.learningRecord({ log: S.log, now: now });
+    var tutors = 0; Object.keys(S.help.tutorsByKey || {}).forEach(function (k) { tutors += (S.help.tutorsByKey[k] || []).length; });
+    var studyN = nNotes + nFiles;
+    var examLine = exams.length ? (exams[0] === 0 ? T('br.exam-today', 'Exam today') : T(exams[0] === 1 ? 'br.exam-1' : 'br.exam-n', exams[0] === 1 ? 'Exam tomorrow' : 'Exam in {{n}} days', { n: exams[0] }))
+      : dueWeek ? T(dueWeek === 1 ? 'br.due-1' : 'br.due-n', dueWeek === 1 ? '1 deadline this week' : '{{n}} deadlines this week', { n: dueWeek }) : T('br.exams-none', 'No deadlines coming up');
+    return {
+      labels: { motionOn: T('br.motion-on', 'Motion on'), motionOff: T('br.motion-off', 'Motion off'), dark: T('br.dark', 'Dark mode'), light: T('br.light', 'Light mode'),
+        caption: T('br.caption', 'The brain is a picture of your study activity, not a measurement of your brain.'), nav: T('br.nav', 'Study Campus destinations') },
+      dests: {
+        learning: { name: T('br.learning', 'My learning'), href: '#/courses', tip: T('br.learning-tip', 'Your courses, notes, files and the topics inside them.'),
+          meta: nCourses ? T(nCourses === 1 ? 'br.courses-1' : 'br.courses-n', nCourses === 1 ? '1 course' : '{{n}} courses', { n: nCourses }) + (studyN ? ' · ' + T(studyN === 1 ? 'br.items-1' : 'br.items-n', studyN === 1 ? '1 note or file' : '{{n}} notes and files', { n: studyN }) : '') : T('br.learning-none', 'Add your first course') },
+        ai: { name: T('br.ai', 'AI companion'), href: '#/learn', tip: T('br.ai-tip', 'Ask your notes. Searches your own notes; in Chrome an on-device model can answer. Nothing leaves your device.'),
+          meta: nNotes ? T(nNotes === 1 ? 'br.ask-1' : 'br.ask-n', nNotes === 1 ? 'Ask your 1 note' : 'Ask your {{n}} notes', { n: nNotes }) : T('br.ask-none', 'Ask your notes') },
+        practice: { name: T('br.practice', 'Practice & improve'), href: '#/learn', tip: T('br.practice-tip', 'Quiz me: spaced review, question ideas from your notes and your learning record.'),
+          meta: due ? T(due === 1 ? 'br.due-q-1' : 'br.due-q-n', due === 1 ? '1 question due' : '{{n}} questions due', { n: due }) : T('br.quiz', 'Quiz me') },
+        exams: { name: T('br.exams', 'Assignments & exams'), href: '#/assignments', tip: T('br.exams-tip', 'Exams and deadlines, the planner and your reminders.'), meta: examLine },
+        journey: { name: T('br.journey', 'My journey'), href: '#/progress', tip: T('br.journey-tip', 'What you actually did, week by week: study time, reviews and reflections.'),
+          meta: rec.activeDays ? T(rec.activeDays === 1 ? 'br.days-1' : 'br.days-n', rec.activeDays === 1 ? 'Studied 1 day this week' : 'Studied {{n}} days this week', { n: rec.activeDays }) : T('br.journey-none', 'Your week so far') },
+        together: { name: T('br.together', 'Study together'), href: 'find-tutors.html', tip: T('br.together-tip', 'Tutors who passed your course, and group sessions.'),
+          meta: tutors ? T(tutors === 1 ? 'br.tutors-1' : 'br.tutors-n', tutors === 1 ? '1 tutor for your courses' : '{{n}} tutors for your courses', { n: tutors }) : T('br.together-none', 'Find a tutor or a group') }
+      }
+    };
+  }
   function weekEntries(days) {
     // Each entry gets what a skin needs to draw it: kind, title, course key/colour, minutes, done.
     return days.map(function (d) {
@@ -982,6 +1021,8 @@
     }).join('') + '</ul>' : '<p class="shq-d-muted">' + esc(T('no-courses-s', 'No courses yet.')) + '</p>';
     return '<div class="shq-page"><header class="shq-page-h"><div><h1>' + esc(T('set-h', 'Settings')) + '</h1><p>' + esc(T('set-sub', 'Reminders, your timetable, courses and data.')) + '</p></div></header>' + storageNotice() +
       remindersSection() +
+      '<section class="shq-sec"><h2>' + esc(T('br.set-h', 'Living brain on Home')) + '</h2><p class="shq-d-fine">' + esc(T('br.set-help', 'A moving 3D brain links to your six study areas. Switch it off to see the sky picture instead, for example on an older laptop. It is always off when Data Saver is on or the device can’t draw 3D.')) + '</p>' +
+        '<div class="shq-row"><button type="button" class="shq-btn ghost small" data-act="brain-toggle" aria-pressed="' + (lsGet('shq_brain', true) !== false) + '">' + esc(lsGet('shq_brain', true) !== false ? T('br.set-off', 'Switch off') : T('br.set-on', 'Switch on')) + '</button></div></section>' +
       (function () { var t = term(); return '<section class="shq-sec"><h2>' + esc(T('term-dates', 'Term dates')) + '</h2><p class="shq-d-fine">' + esc(t ? T('term-now', '{{n}}: {{s}} to {{e}}. Home shows which week you are in.', { n: t.name || T('term', 'Term'), s: fmt(t.start, { day: 'numeric', month: 'short' }), e: fmt(t.end, { day: 'numeric', month: 'short', year: 'numeric' }) }) : T('term-none', 'Add your term dates and Home shows which week you are in.')) + '</p><div class="shq-row"><button type="button" class="shq-btn ghost small" data-act="term">' + ic('cal', 14) + esc(t ? T('edit-term', 'Edit term') : T('set-term', 'Set term dates')) + '</button></div></section>'; })() +
       '<section class="shq-sec"><h2>' + esc(T('timetable', 'Timetable')) + '</h2><p class="shq-d-fine">' + esc(T('tt-help', 'Import the iCal (.ics) file from your campus system (Stud.IP, TUCaN, campo, ZEuS, Moodle…), or add classes by hand.')) + '</p>' +
       '<div class="shq-row"><button type="button" class="shq-btn primary small" data-act="ical"' + storageOff() + '>' + ic('cal', 14) + esc(T('import-tt', 'Import timetable')) + '</button><button type="button" class="shq-btn ghost small" data-act="class-add"' + storageOff() + '>' + ic('plus', 14) + esc(T('add-class', 'Add a class')) + '</button></div>' + classes + '</section>' +
@@ -1012,7 +1053,7 @@
     daily: dailyModel, learn: learnModel, classesBlock: classesBlock, reviewBlock: reviewBlock, suggestBlock: suggestBlock, recordBlock: recordBlock,
     reviewSession: reviewSession, askBlock: askBlock, conceptsBlock: conceptsBlock, decksBlock: decksBlock, ideasBlock: ideasBlock, formatHelp: formatHelp, learnView: learnView, capWord: capWord,
     filesBlock: filesBlock, fileRow: fileRow, captureButtons: captureButtons, bytes: bytes,
-    deadlines: deadlinesModel, qaPreview: qaPreview
+    deadlines: deadlinesModel, qaPreview: qaPreview, brainOn: brainOn
   };
 
   /* ---------------------------------------------------------------- skins */
@@ -1076,6 +1117,8 @@
     else if (r.name === 'overview' && needsOnboarding()) html = onboardingView();
     else html = (v[r.name] || v.overview)(api, ({ overview: overviewModel, courses: function () { return { courses: S.courses.list.map(courseModel), suggestions: S.courses.suggestions }; }, planner: plannerModel, assignments: deadlinesModel, exams: examsModel, notes: notesModel, progress: progressModel })[r.name]());
     hq.innerHTML = skin.shell(api, navModel(r)).replace('<!--VIEW-->', function () { return html; });
+    var brainSlot = hq.querySelector('[data-brain]');
+    if (window.StudyBrain) { if (brainSlot) { try { window.StudyBrain.mount(brainSlot, brainModel()); } catch (e) { console.error(e); } } else window.StudyBrain.unmount(); }
     var key = r.name + (r.key || '');
     if (key !== lastRoute) {
       if (lastRoute !== null) { window.scrollTo(0, 0); var mn = document.getElementById('main'); if (mn) mn.focus({ preventScroll: true }); }
@@ -1572,7 +1615,7 @@
         var x = findItem(id); if (!x) return;
         var was = x.status;
         await store.updateItem(id, { status: was === 'done' ? 'todo' : 'done' });
-        if (was !== 'done') track('studyhq_item_done', { kind: x.kind });
+        if (was !== 'done') { track('studyhq_item_done', { kind: x.kind }); brainNote('task'); }
         render(); toast(was === 'done' ? T('reopened', 'Reopened') : T('nice', 'Done. Nice work.'));
       } else if (act === 'start') { await store.updateItem(id, { status: 'doing' }); render(); }
       else if (act === 'task-done') {
@@ -1609,6 +1652,7 @@
       else if (act === 'rem-copy') { try { await navigator.clipboard.writeText(calUrl()); toast(T('copied', 'Link copied')); } catch (ex) { var inp = document.querySelector('.shq-rem-link input'); if (inp) inp.select(); } }
       else if (act === 'hide-warning') { var w0 = H.earlyWarning({ items: S.items, exams: S.exams, tasksByExam: S.tasksByExam, now: new Date() }); if (w0) lsSet('shq_warn_hidden', H.iso(new Date()) + ':' + w0.kind + ':' + (w0.course || '')); render(); }
       else if (act === 'goto-plan') { var pc = document.querySelector('.gd-plan'); if (pc) pc.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      else if (act === 'brain-toggle') { var bon = lsGet('shq_brain', true) === false; lsSet('shq_brain', bon); render(); toast(bon ? T('br.on', 'Living brain on') : T('br.off', 'Living brain off. Home shows the sky picture.')); }
       else if (act === 'theme') { var nt = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', nt); lsSet('shq_theme', nt); render(); toast(nt === 'dark' ? T('dark-on', 'Dark mode on') : T('light-on', 'Light mode on')); }
       else if (act === 'plant-rustle') { var g = b.querySelector('.gd-sway'); if (g) { g.classList.remove('gd-rustle'); void g.getBoundingClientRect(); g.classList.add('gd-rustle'); } }
       else if (act === 'upload') pickFile(b.getAttribute('data-kind'), b.getAttribute('data-course'));
