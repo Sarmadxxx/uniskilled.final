@@ -92,7 +92,7 @@
 
   /* Course colours: muted by default (each skin can supply its own palette of the same length). */
   var colorMap = {}, colorSeq = 0;
-  function palette() { return (skin && skin.palette) || ['#2457c5', '#2f7a6b', '#7a5aa6', '#b4693a', '#3c7ea8', '#a34d6d', '#5b6b2f', '#4b5bb0']; }
+  function palette() { return (skin && skin.palette) || ['#2457c5', '#5a6fd1', '#7a5aa6', '#b4693a', '#3c7ea8', '#a34d6d', '#6b7fa3', '#4b5bb0']; }
   function courseIndex(key) {
     if (!key) return -1;
     if (colorMap[key] == null) { colorMap[key] = colorSeq++; }
@@ -472,7 +472,7 @@
   /* ---------------------------------------------------------------- release 2: today + exams & deadlines */
   function skyModel() {
     var period = H.skyPeriod(new Date().getHours()), K = window.StudyHQSky;
-    return { period: period, svg: K ? K.scene(period) : '', ink: K ? K.ink(period) : { ink: '#1f2a24', soft: '#5d6b63', dark: false } };
+    return { period: period, svg: K ? K.scene(period) : '', ink: K ? K.ink(period) : { ink: '#14243b', soft: '#5b6880', dark: false } };
   }
   function deadlines() { return H.deadlineList({ items: S.items, exams: S.exams, tasksByExam: S.tasksByExam, now: new Date(), dailyMinutes: ui.capacity }); }
   function dlRow(r) {
