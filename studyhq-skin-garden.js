@@ -665,6 +665,27 @@ html[data-theme="dark"] .gd-cnav a{color:#c9d6ec}
 html[data-theme="dark"] .gd-cnav a:hover,html[data-theme="dark"] .gd-cnav a[aria-current="page"]{background:rgba(255,255,255,.05)}
 .gd-cnav a{border-radius:10px;font-weight:600}
 }
+/* desktop menu, light (N4, Dec 1): soft grey groups, the current page as a white card inside its group.
+   Scoped to light mode only; dark mode keeps the midnight rail above, with the groups made invisible. */
+.gd-grp{display:contents}.gd-grpcap{display:none}
+@media(min-width:981px){
+html:not([data-theme="dark"]) .gd-grp{display:flex;flex-direction:column;gap:2px;background:#f6f7f9;border-radius:14px;padding:4px;margin-bottom:6px}
+html:not([data-theme="dark"]) .gd-grpcap{display:block;font-size:.66rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#8a95a8;padding:6px 9px 2px}
+html:not([data-theme="dark"]) .gd-nav{gap:0}
+html:not([data-theme="dark"]) .gd-nav a{border-radius:10px;min-height:40px;padding:7px 9px;color:#3a4860}
+html:not([data-theme="dark"]) .gd-nav a:hover{background:rgba(255,255,255,.75)}
+html:not([data-theme="dark"]) .gd-nav a[aria-current="page"]{background:#fff;color:#14243b;font-weight:700;box-shadow:0 1px 3px rgba(20,36,59,.10)}
+html:not([data-theme="dark"]) .gd-nav a[aria-current="page"] .ib{color:#2f7fd0}
+html:not([data-theme="dark"]) .gd-nav a[aria-current="page"] .n{background:#eef1f6;color:#34445e}
+html:not([data-theme="dark"]) .gd-nav a[aria-current="page"] .n.warn{background:var(--peach-l);color:var(--peach)}
+html:not([data-theme="dark"]) .gd-nav .n{background:#e9ecf1}
+html:not([data-theme="dark"]) .gd-nav .n.warn{background:var(--peach-l);color:var(--peach)}
+html:not([data-theme="dark"]) .gd-nav a.gd-navext{margin-top:0}
+html:not([data-theme="dark"]) .gd-nav a.gd-navext::before{display:none}
+html:not([data-theme="dark"]) .gd-side .shq-btn.primary{background:#fff;color:#174a8b;border:1.5px solid #cfddf1;border-radius:999px}
+html:not([data-theme="dark"]) .gd-side .shq-btn.primary:hover{background:#f1f6fd}
+html:not([data-theme="dark"]) .gd-termbox{background:#f6f7f9}
+}
 `;
   function themeBtn(a) {
     var dark = document.documentElement.getAttribute('data-theme') === 'dark';
@@ -730,12 +751,16 @@ html[data-theme="dark"] .gd-cnav a:hover,html[data-theme="dark"] .gd-cnav a[aria
     var items = classicNav.items.map(function (n) {
       var c = n.count ? '<span class="n' + (n.warn ? ' warn' : '') + '">' + n.count + '</span>' : '';
       return '<a href="' + n.href + '"' + (n.current ? ' aria-current="page"' : '') + '><span class="ib">' + a.ic(n.icon, 17) + '</span>' + a.esc(n.label) + c + '</a>';
-    }).join('');
+    });
+    // Light mode shows the menu in three soft groups; in dark mode the groups are invisible (display:contents).
+    var grp = function (key, fallback, html) { return '<div class="gd-grp"><span class="gd-grpcap" aria-hidden="true">' + a.esc(a.T(key, fallback)) + '</span>' + html + '</div>'; };
+    var tutorLink = '<a href="student-dashboard.html" class="gd-navext"><span class="ib">' + a.ic('user', 17) + '</span>' + a.esc(a.T('tutoring-dashboard', 'Tutoring dashboard')) + '</a>';
+    items = grp('grp-study', 'Study', items.slice(0, 4).join('')) + grp('grp-plan', 'Plan', items.slice(4, 7).join('')) + grp('grp-account', 'Account', items.slice(7).join('') + tutorLink);
     var cnav = nav.courses.map(function (c) { return '<a href="' + c.href + '"' + (c.current ? ' aria-current="page"' : '') + '><i style="background:' + c.color + '"></i>' + a.esc(c.label) + '</a>'; }).join('') || '<a href="#" data-act="add-course">+ ' + a.esc(a.T('add-course', 'Add a course')) + '</a>';
     var termbox = t ? '<div class="gd-termbox">' + ring(t.pct, '#5a6fd1', 52, a.esc(a.T('term-pct', '{{n}}% of the term', { n: t.pct }))) + '<div><b>' + a.esc(termWord(a, t)) + '</b><small>' + a.esc(t.name) + '</small><button type="button" data-act="term">' + a.esc(a.T('edit-term', 'Edit term')) + '</button></div></div>'
       : '<div class="gd-termbox"><div><b>' + a.esc(a.T('set-term-q', 'When does your term end?')) + '</b><small>' + a.esc(a.T('set-term-sub', 'Add your term dates to see your week.')) + '</small><button type="button" data-act="term">' + a.esc(a.T('set-term', 'Set term dates')) + '</button></div></div>';
     return '<div class="gd"><div class="gd-app"><aside class="gd-side" aria-label="Study Campus"><div class="gd-brand"><span class="gd-logo">' + a.ic('campus', 22) + '</span><div><b>Study Campus</b><small>' + a.esc(p.university || a.T('your-workspace', 'Your study space')) + '</small></div></div>' +
-      '<button type="button" class="shq-btn primary gd-capside" data-act="quick-capture">' + a.ic('plus', 16) + a.esc(a.T('capture-h', 'Quick add')) + '</button><nav class="gd-nav" aria-label="Study Campus sections">' + items + '<a href="student-dashboard.html" class="gd-navext"><span class="ib">' + a.ic('user', 17) + '</span>' + a.esc(a.T('tutoring-dashboard', 'Tutoring dashboard')) + '</a></nav><h4>' + a.esc(a.T('my-courses', 'My courses')) + '</h4><nav class="gd-cnav" aria-label="My courses">' + cnav + '</nav>' + termbox +
+      '<button type="button" class="shq-btn primary gd-capside" data-act="quick-capture">' + a.ic('plus', 16) + a.esc(a.T('capture-h', 'Quick add')) + '</button><nav class="gd-nav" aria-label="Study Campus sections">' + items + '</nav><h4>' + a.esc(a.T('my-courses', 'My courses')) + '</h4><nav class="gd-cnav" aria-label="My courses">' + cnav + '</nav>' + termbox +
       '<div class="gd-sidelinks"><a href="find-tutors.html">' + a.esc(a.T('find-a-tutor', 'Find a tutor')) + ' →</a>' + themeBtn(a) + '</div></aside>' +
       
       '<main id="main" tabindex="-1"><div class="gd-mobilehead"><b><span class="gd-logo">' + a.ic('campus', 15) + '</span>Study Campus</b>' + acct + '</div>' + sub + '<!--VIEW--></main></div>' +
