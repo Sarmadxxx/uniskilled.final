@@ -45,6 +45,12 @@ with tempfile.TemporaryDirectory() as tmp:
             attrs, code = m.group(1), m.group(2)
             if 'application/ld+json' in attrs or not code.strip():
                 continue
+            if 'importmap' in attrs:
+                try:
+                    json.loads(code)
+                except ValueError as ex:
+                    js_errors.append(f'{page} importmap: {ex}')
+                continue
             ext = '.mjs' if 'module' in attrs else '.js'
             p = os.path.join(tmp, f'{page}.{i}{ext}')
             with open(p, 'w', encoding='utf-8') as fh:

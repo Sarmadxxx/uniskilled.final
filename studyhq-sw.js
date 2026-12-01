@@ -2,9 +2,13 @@
  * Study Campus pages and nothing else on uniskilled.com. It keeps a copy of Study Campus's own files so the
  * page opens offline (notes written offline wait on the device and sync later). It never touches
  * requests to other sites (Supabase, payments, analytics) and never caches API responses. */
-var CACHE = 'studyhq-v14';
-var SHELL = ['studyhq.html', 'studyhq.js', 'studyhq-logic.js', 'studyhq-sky.js', 'studyhq-skin-garden.js', 'studyhq.webmanifest',
-  'site.css', 'ui.js', 'site-nav.js', 'supabase-config.js', 'vendor/supabase-js/2.39.3/supabase.js', 'fonts/fonts.css'];
+var CACHE = 'studyhq-v15';
+var SHELL = ['studyhq.html', 'studyhq.js', 'studyhq-logic.js', 'studyhq-sky.js', 'studyhq-brain.js', 'studyhq-skin-garden.js', 'studyhq.webmanifest',
+  'site.css', 'ui.js', 'site-nav.js', 'supabase-config.js', 'vendor/supabase-js/2.39.3/supabase.js', 'fonts/fonts.css',
+  'vendor/three/0.170.0/three.module.min.js', 'vendor/three/0.170.0/addons/postprocessing/EffectComposer.js', 'vendor/three/0.170.0/addons/postprocessing/RenderPass.js',
+  'vendor/three/0.170.0/addons/postprocessing/UnrealBloomPass.js', 'vendor/three/0.170.0/addons/postprocessing/OutputPass.js', 'vendor/three/0.170.0/addons/postprocessing/Pass.js',
+  'vendor/three/0.170.0/addons/postprocessing/ShaderPass.js', 'vendor/three/0.170.0/addons/postprocessing/MaskPass.js', 'vendor/three/0.170.0/addons/shaders/CopyShader.js',
+  'vendor/three/0.170.0/addons/shaders/LuminosityHighPassShader.js', 'vendor/three/0.170.0/addons/shaders/OutputShader.js'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return Promise.all(SHELL.map(function (u) { return c.add(u).catch(function () {}); })); }).then(function () { return self.skipWaiting(); }));
 });
