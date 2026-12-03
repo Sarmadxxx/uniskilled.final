@@ -139,5 +139,17 @@
     "many": "{{count}} تقييمًا",
     "other": "{{count}} تقييم"
   },
-  "find-tutors.the-more-detail-you.placeholder": "كلما زادت التفاصيل التي تقدّمها، تمكّن المدرّسون من تقدير قدرتهم على المساعدة بشكل أفضل."
+  "find-tutors.the-more-detail-you.placeholder": "كلما زادت التفاصيل التي تقدّمها، تمكّن المدرّسون من تقدير قدرتهم على المساعدة بشكل أفضل.",
+  "find-tutors.hero-eyebrow": "تدريس بين الطلاب · عبر الإنترنت",
+  "find-tutors.hero-title": "ابحث عن الشخص الذي <em>يعرف مقررك.</em>",
+  "find-tutors.hero-sub": "تعلّم من طلاب اجتازوا بالفعل المقرر الجامعي نفسه الذي تدرسه.",
+  "find-tutors.filters": "عوامل التصفية",
+  "find-tutors.f-day": "متاح يوم",
+  "find-tutors.f-price": "السعر في الساعة",
+  "find-tutors.f-lang": "لغة التدريس",
+  "find-tutors.f-country": "البلد",
+  "find-tutors.f-sort": "الترتيب حسب",
+  "find-tutors.help-title": "لم تجد مقررك؟",
+  "find-tutors.help-text": "انشر طلبًا، وسيصل إشعار إلى المدرّسين الذين اجتازوه.",
+  "find-tutors.help-btn": "اطلب مقررًا"
 }

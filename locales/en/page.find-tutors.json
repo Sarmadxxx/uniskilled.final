@@ -131,5 +131,17 @@
     "one": "{{count}} review",
     "other": "{{count}} reviews"
   },
-  "find-tutors.the-more-detail-you.placeholder": "The more detail you give, the better tutors can judge if they can help."
+  "find-tutors.the-more-detail-you.placeholder": "The more detail you give, the better tutors can judge if they can help.",
+  "find-tutors.hero-eyebrow": "Peer tutoring · online",
+  "find-tutors.hero-title": "Find the person who <em>knows your course.</em>",
+  "find-tutors.hero-sub": "Learn from students who have already passed your exact university course.",
+  "find-tutors.filters": "Filters",
+  "find-tutors.f-day": "Available on",
+  "find-tutors.f-price": "Price per hour",
+  "find-tutors.f-lang": "Teaching language",
+  "find-tutors.f-country": "Country",
+  "find-tutors.f-sort": "Sort by",
+  "find-tutors.help-title": "Can’t find your course?",
+  "find-tutors.help-text": "Post a request. Tutors who passed it get notified.",
+  "find-tutors.help-btn": "Request a course"
 }
