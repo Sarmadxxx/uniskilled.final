@@ -28,6 +28,8 @@ async function fakeDatabase(page: Page) {
 test('Find a Tutor: "Teaches in" filter and card line', async ({ page }) => {
   await fakeDatabase(page);
   await page.goto('/find-tutors.html');
+  // On phones and tablets the filters start folded; open them first.
+  if (await page.locator('#ftFold:not([open])').count()) await page.locator('#ftFold summary').click();
   const filter = page.locator('#filterLang');
   await expect(filter).toBeVisible();
   await expect(filter.locator('option')).toHaveText(['Any language', 'Teaches in Arabic', 'Teaches in English', 'Teaches in German', 'Teaches in Turkish']);

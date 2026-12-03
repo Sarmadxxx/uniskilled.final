@@ -219,6 +219,7 @@ a.cc:hover{background:#d7e8fb}
 .ft-card .teach .more{color:var(--mute)}
 .ft-card .meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.8rem;color:var(--ink-2)}
 .ft-card .meta > span{display:inline-flex;align-items:center;gap:6px}
+.ft-card .meta b{font-weight:700;color:var(--ink)}
 .ft-card .meta svg{width:15px;height:15px;fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .wk{gap:3px!important}
 .wk i{font-style:normal;font-size:.62rem;font-weight:800;width:22px;height:22px;display:grid;place-items:center;border-radius:7px;color:#b3bcc8;background:#f6f7f9}
@@ -575,7 +576,7 @@ function renderTutors(tutors, q) {
       ${t.courses.length ? `<div class="crs"><span class="lbl">${T('passed', 'Passed')}</span>${courseChips}</div>` : ''}
       ${t.subjects.length ? `<div class="teach">${t.subjects.slice(0, 4).map(s => `<span>${__esc(s)}</span>`).join('')}${t.subjects.length > 4 ? `<span class="more">${H('more', '+{{n}} more', { n: t.subjects.length - 4 })}</span>` : ''}</div>` : ''}
       <div class="meta">
-        ${t.langs.length && window.USKLangs ? `<span>${ICO.lang}${__esc(USKLangs.list(t.langs))}</span>` : ''}
+        ${t.langs.length && window.USKLangs ? `<span>${ICO.lang}<span>${H('teachesInList', 'Teaches in: <b>{{languages}}</b>', { languages: USKLangs.list(t.langs) })}</span></span>` : ''}
         <span class="wk" aria-label="${H('available', 'Available: <b>{{days}}</b>', { days: daysLabel(t) || T('notSet', 'not set yet') }).replace(/<[^>]+>/g, '')}">${week}</span>
         ${t.times.length ? `<span class="tm">${__esc(timesLabel(t))}</span>` : ''}
       </div>
