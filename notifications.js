@@ -56,6 +56,8 @@
     if (c.section === 'messages') return 'messages.html';
     if (role === 'tutor') return 'tutor-dashboard.html?tab=' + (TUTOR_TABS[c.section] || 'overview');
     if (c.section === 'groupSessions') return 'group-sessions.html';
+    // Pages that host the bell themselves (Study Campus) can send booking updates to their own section.
+    if (S.home && (c.section === 'sessions' || c.section === 'subjectRequests')) return S.home[c.section] || link || 'student-dashboard.html';
     return link || 'student-dashboard.html';
   }
   function actionLabel(n, role) {
@@ -612,6 +614,7 @@
     mount: async function (opts) {
       S.sb = opts.sb; S.userId = opts.userId; S.role = opts.role || 'student';
       S.onSectionCounts = opts.onSectionCounts || null;
+      S.home = opts.home || null;   // optional { sessions: 'studyhq.html#/sessions', … } for pages other than the dashboards
       S.baseTitle = document.title;
       injectStyles();
       buildPanel();
