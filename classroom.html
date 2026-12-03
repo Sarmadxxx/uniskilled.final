@@ -326,7 +326,7 @@ button{font-family:inherit;cursor:pointer}
     $('pjMeta').innerHTML = [
       [T('m-subject', 'Subject'), L.subject], [T('m-with', 'With'), cfg.other?.name], [T('m-time', 'Time'), L.when], [T('m-role', 'You join as'), cfg.me.role === 'tutor' ? T('tutor', 'Tutor') : T('student', 'Student')],
     ].filter(([, v]) => v).map(([k, v]) => `<div><span style="color:var(--mid)">${esc(k)}${esc(T('colon', ':'))}</span> <b>${esc(v)}</b></div>`).join('');
-    $('dashLink').href = cfg.dashboard || (cfg.me.role === 'tutor' ? 'tutor-dashboard.html?tab=sessions' : 'student-dashboard.html');
+    $('dashLink').href = cfg.dashboard || (cfg.me.role === 'tutor' ? 'tutor-dashboard.html?tab=sessions' : 'studyhq.html#/sessions');
 
     room = new UsClassroom({
       me: cfg.me, iceServers: cfg.iceServers && cfg.iceServers.length ? cfg.iceServers : undefined,

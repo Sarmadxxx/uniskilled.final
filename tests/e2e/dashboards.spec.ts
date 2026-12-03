@@ -103,10 +103,10 @@ test('tutor dashboard: an unknown tab falls back to the overview', async ({ page
   await expect(page.locator('#page-overview')).toBeVisible();
 });
 
-test('student dashboard: sidebar Notifications scrolls to the notifications card', async ({ page }) => {
+test('old student dashboard links open My sessions in Study Campus, with the notification bell', async ({ page }) => {
   await signIn(page, 'student');
-  await page.goto('student-dashboard.html');
+  await page.goto('student-dashboard.html#notifsCard');
+  await page.waitForURL(/studyhq\.html#\/sessions/);
   await expect(page.locator('#uskBell')).toBeVisible();
-  await page.locator('.sidebar-nav a.nav-item[href="#notifsCard"]').click();
-  await expect(page.locator('#notifsCard')).toBeInViewport();
+  await expect(page.getByRole('heading', { name: 'My sessions & bookings' })).toBeVisible();
 });

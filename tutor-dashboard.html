@@ -616,8 +616,12 @@ async function init() {
   userId = session.user.id;
   const meta = session.user.user_metadata || {};
   // Allow students to view tutor dashboard when switching modes
-  const switchingMode = new URLSearchParams(window.location.search).get('mode') === 'tutor';
-  if (meta.role === 'student' && !switchingMode) { window.location.href = 'student-dashboard.html'; return; }
+  // Who may use this dashboard is decided by having a tutor profile (the same thing the database
+  // checks), not by the sign-up role: students who later became tutors keep role 'student'.
+  if (meta.role !== 'tutor') {
+    const { data: tp } = await _sb.from('tutor_profiles').select('user_id').eq('user_id', userId).maybeSingle();
+    if (!tp) { window.location.href = 'studyhq.html#/teach'; return; }
+  }
 
   // Check payout setup status after profile loads
   setTimeout(checkPayoutStatus, 800);
@@ -1312,7 +1316,8 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleNav(null, false); });
 
 function switchToStudent() {
-  window.location.href = 'student-dashboard.html?mode=student';
+  // Student mode is Study Campus (the old student dashboard was folded into it on 3 Dec 2026).
+  window.location.href = 'studyhq.html';
 }
 
 function openBecomeStudentModal() {
@@ -1348,7 +1353,7 @@ async function submitBecomeStudent() {
 
   alertEl.textContent = T('bs.created', '✓ Student profile created! Redirecting...');
   alertEl.className = 'dm-alert success';
-  setTimeout(() => window.location.href = 'student-dashboard.html', 1200);
+  setTimeout(() => window.location.href = 'studyhq.html', 1200);
 }
 
 function dashSignOut() {

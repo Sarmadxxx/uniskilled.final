@@ -63,6 +63,7 @@
     cap: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/>',
     chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
     users: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><path d="M16 5.2a3 3 0 0 1 0 5.6M17.5 14.6c1.6.5 2.7 1.9 3 4.4"/>',
+    gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
     campus: '<g transform="scale(.75)" stroke-width="2.2"><circle cx="16" cy="16" r="13.5"/><path d="M15.4 9.2c-1.9-1.4-5-.8-5.8 1.6-2 .3-3 2.6-1.8 4.3-1.2 1.6-.5 4 1.4 4.4.5 2.1 2.9 3.1 4.8 2.1.5.6 1 1 1.4 1"/><path d="M16.6 9.2c1.9-1.4 5-.8 5.8 1.6 2 .3 3 2.6 1.8 4.3 1.2 1.6.5 4-1.4 4.4-.5 2.1-2.9 3.1-4.8 2.1-.5.6-1 1-1.4 1"/><path d="M16 9v14"/></g>',
     brain: '<path d="M9 4a3 3 0 00-3 3v.5A3 3 0 004 10.5 3 3 0 005 13a3 3 0 001 5.5A3 3 0 009 20h1V4z"/><path d="M15 4a3 3 0 013 3v.5a3 3 0 012 3 3 3 0 01-1 2.5 3 3 0 01-1 5.5A3 3 0 0115 20h-1V4z"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
@@ -1088,7 +1089,9 @@
     ['settings', 'gear', function () { return T('nav.settings', 'Settings'); }, 'account'],
     // Tutoring (studyhq-tutoring.js): the student's lessons and requests; payments and the classroom stay server-checked.
     ['sessions', 'user', function () { return T('nav.sessions', 'My sessions'); }, 'tutoring'],
-    ['requests', 'flag', function () { return T('nav.requests', 'My requests'); }, 'tutoring']
+    ['requests', 'flag', function () { return T('nav.requests', 'My requests'); }, 'tutoring'],
+    ['refer', 'gift', function () { return T('nav.refer', 'Refer & earn'); }, 'account'],
+    ['teach', 'cap', function () { return T('nav.teach', 'Teach on UniSkilled'); }, 'account']
   ];
   function tutoringCounts() { return window.StudyTutoring ? window.StudyTutoring.counts() : { pay: 0, unread: 0, isTutor: false, ready: false }; }
   function route() {
@@ -1126,7 +1129,7 @@
     else if (r.name === 'learn') html = (v.learn || learnView)(api, learnModel());
     else if (r.name === 'library') html = libraryView(libraryModel());
     else if (r.name === 'settings') html = settingsView();
-    else if (r.name === 'sessions' || r.name === 'requests') html = window.StudyTutoring ? window.StudyTutoring.view(r.name, api) : '';
+    else if (r.name === 'sessions' || r.name === 'requests' || r.name === 'refer' || r.name === 'teach') html = window.StudyTutoring ? window.StudyTutoring.view(r.name, api) : '';
     else if (r.name === 'overview' && needsOnboarding()) html = onboardingView();
     else html = (v[r.name] || v.overview)(api, ({ overview: overviewModel, courses: function () { return { courses: S.courses.list.map(courseModel), suggestions: S.courses.suggestions }; }, planner: plannerModel, assignments: deadlinesModel, exams: examsModel, notes: notesModel, progress: progressModel })[r.name]());
     hq.innerHTML = skin.shell(api, navModel(r)).replace('<!--VIEW-->', function () { return html; });
@@ -1834,7 +1837,7 @@
       render();
       flushOutbox();
       loadHelp().then(render, function () {});
-      if (window.StudyTutoring) window.StudyTutoring.load({ sb: window._sb, uid: S.uid, demo: DEMO, render: render }).then(render, function () {});
+      if (window.StudyTutoring) window.StudyTutoring.load({ sb: window._sb, uid: S.uid, demo: DEMO, render: render, api: api }).then(render, function () {});
       // The UniSkilled notification bell in the header (same as the dashboards); booking updates open My sessions.
       if (!DEMO && window.USKNotify) try { window.USKNotify.mount({ sb: window._sb, userId: S.uid, role: 'student', home: { sessions: 'studyhq.html#/sessions', subjectRequests: 'studyhq.html#/requests' } }); } catch (e) {}
       if (store.loadReminders) store.loadReminders().then(render, function () { S.remReady = false; });

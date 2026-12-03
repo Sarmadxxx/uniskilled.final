@@ -99,7 +99,8 @@
   var meta = (user && user.user_metadata) || {};
   var role = meta.role || 'student';
   var isTutor = role === 'tutor';
-  var dash = isTutor ? 'tutor-dashboard.html' : 'student-dashboard.html';
+  // Students' bookings live in Study Campus (My sessions); the old student dashboard only redirects there.
+  var dash = isTutor ? 'tutor-dashboard.html' : 'studyhq.html#/sessions';
   // Students start in Study Campus; their tutoring dashboard (bookings, sessions) sits next to it.
   var isStudent = role === 'student';
   var home = isStudent ? 'studyhq.html' : dash;
@@ -121,7 +122,7 @@
   var items;
   if (mode === 'app' && user) {
     items = isTutor
-      ? [[dash, L('nav.dashboard', 'Dashboard')], ['messages.html', L('nav.messages', 'Messages')], ['calendar.html', L('nav.calendar', 'Calendar')], ['manage-availability.html', L('nav.availability', 'Availability')]]
+      ? [[dash, L('nav.dashboard', 'Dashboard')], ['studyhq.html', L('nav.studyWorkspace', 'Study Campus')], ['messages.html', L('nav.messages', 'Messages')], ['calendar.html', L('nav.calendar', 'Calendar')], ['manage-availability.html', L('nav.availability', 'Availability')]]
       : isStudent ? [['studyhq.html', L('nav.studyWorkspace', 'Study Campus')], [dash, L('nav.tutoring', 'Tutoring')], ['find-tutors.html', L('nav.findTutors', 'Find Tutors')], ['courses.html', L('nav.courses', 'Courses')], ['messages.html', L('nav.messages', 'Messages')], ['calendar.html', L('nav.calendar', 'Calendar')]]
       : [[dash, L('nav.dashboard', 'Dashboard')], ['find-tutors.html', L('nav.findTutors', 'Find Tutors')], ['courses.html', L('nav.courses', 'Courses')], ['messages.html', L('nav.messages', 'Messages')], ['calendar.html', L('nav.calendar', 'Calendar')]];
   } else {
