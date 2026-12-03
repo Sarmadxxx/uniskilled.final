@@ -61,6 +61,8 @@
     flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
     seal: '<circle cx="12" cy="10" r="6"/><path d="M9 15l-2 6 5-3 5 3-2-6"/>',
     cap: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/>',
+    chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    users: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><path d="M16 5.2a3 3 0 0 1 0 5.6M17.5 14.6c1.6.5 2.7 1.9 3 4.4"/>',
     campus: '<g transform="scale(.75)" stroke-width="2.2"><circle cx="16" cy="16" r="13.5"/><path d="M15.4 9.2c-1.9-1.4-5-.8-5.8 1.6-2 .3-3 2.6-1.8 4.3-1.2 1.6-.5 4 1.4 4.4.5 2.1 2.9 3.1 4.8 2.1.5.6 1 1 1.4 1"/><path d="M16.6 9.2c1.9-1.4 5-.8 5.8 1.6 2 .3 3 2.6 1.8 4.3 1.2 1.6.5 4-1.4 4.4-.5 2.1-2.9 3.1-4.8 2.1-.5.6-1 1-1.4 1"/><path d="M16 9v14"/></g>',
     brain: '<path d="M9 4a3 3 0 00-3 3v.5A3 3 0 004 10.5 3 3 0 005 13a3 3 0 001 5.5A3 3 0 009 20h1V4z"/><path d="M15 4a3 3 0 013 3v.5a3 3 0 012 3 3 3 0 01-1 2.5 3 3 0 01-1 5.5A3 3 0 0115 20h-1V4z"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
@@ -1059,7 +1061,7 @@
     daily: dailyModel, learn: learnModel, classesBlock: classesBlock, reviewBlock: reviewBlock, suggestBlock: suggestBlock, recordBlock: recordBlock,
     reviewSession: reviewSession, askBlock: askBlock, conceptsBlock: conceptsBlock, decksBlock: decksBlock, ideasBlock: ideasBlock, formatHelp: formatHelp, learnView: learnView, capWord: capWord,
     filesBlock: filesBlock, fileRow: fileRow, captureButtons: captureButtons, bytes: bytes,
-    deadlines: deadlinesModel, qaPreview: qaPreview, brainOn: brainOn
+    deadlines: deadlinesModel, qaPreview: qaPreview, brainOn: brainOn, tutoring: tutoringCounts, toast: toast
   };
 
   /* ---------------------------------------------------------------- skins */
@@ -1083,8 +1085,12 @@
     ['assignments', 'check', function () { return T('nav.exams-deadlines', 'Exams & deadlines'); }, 'plan'],
     ['planner', 'cal', function () { return T('nav.planner', 'Planner'); }, 'plan'],
     ['progress', 'chart', function () { return T('nav.progress', 'My progress'); }, 'track'],
-    ['settings', 'gear', function () { return T('nav.settings', 'Settings'); }, 'account']
+    ['settings', 'gear', function () { return T('nav.settings', 'Settings'); }, 'account'],
+    // Tutoring (studyhq-tutoring.js): the student's lessons and requests; payments and the classroom stay server-checked.
+    ['sessions', 'user', function () { return T('nav.sessions', 'My sessions'); }, 'tutoring'],
+    ['requests', 'flag', function () { return T('nav.requests', 'My requests'); }, 'tutoring']
   ];
+  function tutoringCounts() { return window.StudyTutoring ? window.StudyTutoring.counts() : { pay: 0, unread: 0, isTutor: false, ready: false }; }
   function route() {
     var h = location.hash.replace(/^#\/?/, '');
     var parts = h.split('/');
@@ -1101,7 +1107,7 @@
     return {
       items: NAV.map(function (n) {
         return { id: n[0], icon: n[1], label: n[2](), group: n[3], href: '#/' + n[0], current: r.name === n[0] || (r.name === 'course' && n[0] === 'courses') || (r.name === 'exams' && n[0] === 'assignments'),
-          count: n[0] === 'assignments' ? soonCount() : n[0] === 'exams' ? upExams : n[0] === 'learn' && S.dailyReady ? queueNow(allCards()).total : 0, warn: n[0] === 'assignments' && overdue > 0 };
+          count: n[0] === 'assignments' ? soonCount() : n[0] === 'exams' ? upExams : n[0] === 'learn' && S.dailyReady ? queueNow(allCards()).total : n[0] === 'sessions' ? tutoringCounts().pay : 0, warn: (n[0] === 'assignments' && overdue > 0) || (n[0] === 'sessions' && tutoringCounts().pay > 0) };
       }),
       courses: S.courses.list.map(function (c) { return { key: c.key, label: c.label, color: colorOf(c.key), href: courseHref(c.key), current: r.name === 'course' && r.key === c.key }; }),
       route: r, term: term(), profile: S.profile, user: S.user
@@ -1120,6 +1126,7 @@
     else if (r.name === 'learn') html = (v.learn || learnView)(api, learnModel());
     else if (r.name === 'library') html = libraryView(libraryModel());
     else if (r.name === 'settings') html = settingsView();
+    else if (r.name === 'sessions' || r.name === 'requests') html = window.StudyTutoring ? window.StudyTutoring.view(r.name, api) : '';
     else if (r.name === 'overview' && needsOnboarding()) html = onboardingView();
     else html = (v[r.name] || v.overview)(api, ({ overview: overviewModel, courses: function () { return { courses: S.courses.list.map(courseModel), suggestions: S.courses.suggestions }; }, planner: plannerModel, assignments: deadlinesModel, exams: examsModel, notes: notesModel, progress: progressModel })[r.name]());
     hq.innerHTML = skin.shell(api, navModel(r)).replace('<!--VIEW-->', function () { return html; });
@@ -1612,6 +1619,7 @@
     var b = e.target.closest('[data-act]');
     if (!b || b.tagName === 'SELECT' || b.disabled) return;
     var act = b.getAttribute('data-act'), id = b.getAttribute('data-id');
+    if (/^tut-/.test(act)) { if (window.StudyTutoring) window.StudyTutoring.act(b, api); return; }
     try {
       if (act === 'add') openItem(b.getAttribute('data-kind'), null, { course_label: b.getAttribute('data-course') || '', planned_for: b.getAttribute('data-date') || '' });
       else if (act === 'add-course') openCourse();
@@ -1826,6 +1834,9 @@
       render();
       flushOutbox();
       loadHelp().then(render, function () {});
+      if (window.StudyTutoring) window.StudyTutoring.load({ sb: window._sb, uid: S.uid, demo: DEMO, render: render }).then(render, function () {});
+      // The UniSkilled notification bell in the header (same as the dashboards); booking updates open My sessions.
+      if (!DEMO && window.USKNotify) try { window.USKNotify.mount({ sb: window._sb, userId: S.uid, role: 'student', home: { sessions: 'studyhq.html#/sessions', subjectRequests: 'studyhq.html#/requests' } }); } catch (e) {}
       if (store.loadReminders) store.loadReminders().then(render, function () { S.remReady = false; });
       // Installable app + offline: the service worker only controls Study Campus pages (scope /studyhq).
       if ('serviceWorker' in navigator && !DEMO && location.protocol === 'https:') { try { navigator.serviceWorker.register('studyhq-sw.js', { scope: './studyhq' }); } catch (e) {} }

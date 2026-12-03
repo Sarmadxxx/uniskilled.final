@@ -740,8 +740,13 @@ html:not([data-theme="dark"]) .gd-termbox{background:#f6f7f9}
       tab('plan', 'cal', a.T('grp-plan', 'Plan'), '#/assignments').replace('</a>', late ? '<span class="n" aria-label="' + a.esc(a.T('late-items', 'Something is late')) + '"></span></a>' : '</a>') + tab('track', 'chart', a.T('grp-track', 'Track'), '#/progress');
     var name = String(u.full_name || p.full_name || '').trim();
     var initials = name ? name.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase() : '';
+    var tcm = a.tutoring ? a.tutoring() : { pay: 0, unread: 0, isTutor: false };
     var acct = '<details class="gd-acct"><summary aria-label="' + a.esc(a.T('account-menu', 'Settings and tutoring dashboard')) + '">' + (initials ? a.esc(initials) : a.ic('user', 18)) + '</summary><div class="gd-more">' +
-      '<a href="#/settings">' + a.ic('gear', 18) + a.esc(settings.label) + '</a><a href="student-dashboard.html">' + a.ic('user', 18) + a.esc(a.T('tutoring-dashboard', 'Tutoring dashboard')) + '</a>' + themeBtn(a) + '</div></details>';
+      '<a href="#/sessions">' + a.ic('user', 18) + a.esc(a.T('nav.sessions', 'My sessions')) + (tcm.pay ? ' <span class="n">' + tcm.pay + '</span>' : '') + '</a>' +
+      '<a href="messages.html">' + a.ic('chat', 18) + a.esc(a.T('nav.messages', 'Messages')) + (tcm.unread ? ' <span class="n">' + tcm.unread + '</span>' : '') + '</a>' +
+      '<a href="find-tutors.html">' + a.ic('search', 18) + a.esc(a.T('find-a-tutor', 'Find a tutor')) + '</a><a href="group-sessions.html">' + a.ic('users', 18) + a.esc(a.T('nav.groups', 'Group sessions')) + '</a>' +
+      '<a href="#/requests">' + a.ic('flag', 18) + a.esc(a.T('nav.requests', 'My requests')) + '</a>' +
+      '<a href="#/settings">' + a.ic('gear', 18) + a.esc(settings.label) + '</a>' + (tcm.isTutor ? '<a href="tutor-dashboard.html?mode=tutor">' + a.ic('cap', 18) + a.esc(a.T('nav.tutor-dash', 'Tutor Dashboard')) + '</a>' : '') + '<a href="student-dashboard.html">' + a.ic('user', 18) + a.esc(a.T('tutoring-dashboard', 'Tutoring dashboard')) + '</a>' + themeBtn(a) + '</div></details>';
     // Phone: the pages of the current group as a switch at the top.
     var sub = g && byGroup(g).length > 1 ? '<nav class="gd-subnav" aria-label="' + a.esc(a.T('grp-' + g, g)) + '">' + byGroup(g).map(function (n) { return '<a href="' + n.href + '"' + (n.current ? ' aria-current="page"' : '') + '>' + a.esc(n.label) + '</a>'; }).join('') + '</nav>' : '';
     // Desktop side menu: the classic Study Campus menu (kept by request), in its original order.
@@ -755,13 +760,20 @@ html:not([data-theme="dark"]) .gd-termbox{background:#f6f7f9}
     // Light mode shows the menu in three soft groups; in dark mode the groups are invisible (display:contents).
     var grp = function (key, fallback, html) { return '<div class="gd-grp"><span class="gd-grpcap" aria-hidden="true">' + a.esc(a.T(key, fallback)) + '</span>' + html + '</div>'; };
     var tutorLink = '<a href="student-dashboard.html" class="gd-navext"><span class="ib">' + a.ic('user', 17) + '</span>' + a.esc(a.T('tutoring-dashboard', 'Tutoring dashboard')) + '</a>';
-    items = grp('grp-study', 'Study', items.slice(0, 4).join('')) + grp('grp-plan', 'Plan', items.slice(4, 7).join('')) + grp('grp-account', 'Account', items.slice(7).join('') + tutorLink);
+    // Tutoring: existing UniSkilled pages and the student's own lessons, all in one menu.
+    var tc = a.tutoring ? a.tutoring() : { pay: 0, unread: 0, isTutor: false };
+    var ext = function (href, icon, label, count) { return '<a href="' + href + '" class="gd-navext2"><span class="ib">' + a.ic(icon, 17) + '</span>' + a.esc(label) + (count ? '<span class="n">' + count + '</span>' : '') + '</a>'; };
+    var own = function (id) { var n = nav.items.filter(function (x) { return x.id === id; })[0]; if (!n) return ''; var c = n.count ? '<span class="n' + (n.warn ? ' warn' : '') + '">' + n.count + '</span>' : ''; return '<a href="' + n.href + '"' + (n.current ? ' aria-current="page"' : '') + '><span class="ib">' + a.ic(n.icon, 17) + '</span>' + a.esc(n.label) + c + '</a>'; };
+    var tutoring = ext('find-tutors.html', 'search', a.T('find-a-tutor', 'Find a tutor')) + own('sessions') + ext('group-sessions.html', 'users', a.T('nav.groups', 'Group sessions')) + ext('messages.html', 'chat', a.T('nav.messages', 'Messages'), tc.unread) + own('requests');
+    var tutorDash = tc.isTutor ? ext('tutor-dashboard.html?mode=tutor', 'cap', a.T('nav.tutor-dash', 'Tutor Dashboard')) : '';
+    items = grp('grp-study', 'Study', items.slice(0, 4).join('')) + grp('grp-plan', 'Plan', items.slice(4, 7).join('') + ext('calendar.html', 'cal', a.T('nav.calendar', 'Calendar'))) +
+      grp('grp-tutoring', 'Tutoring', tutoring) + grp('grp-account', 'Account', items.slice(7).join('') + tutorDash + tutorLink);
     var cnav = nav.courses.map(function (c) { return '<a href="' + c.href + '"' + (c.current ? ' aria-current="page"' : '') + '><i style="background:' + c.color + '"></i>' + a.esc(c.label) + '</a>'; }).join('') || '<a href="#" data-act="add-course">+ ' + a.esc(a.T('add-course', 'Add a course')) + '</a>';
     var termbox = t ? '<div class="gd-termbox">' + ring(t.pct, '#5a6fd1', 52, a.esc(a.T('term-pct', '{{n}}% of the term', { n: t.pct }))) + '<div><b>' + a.esc(termWord(a, t)) + '</b><small>' + a.esc(t.name) + '</small><button type="button" data-act="term">' + a.esc(a.T('edit-term', 'Edit term')) + '</button></div></div>'
       : '<div class="gd-termbox"><div><b>' + a.esc(a.T('set-term-q', 'When does your term end?')) + '</b><small>' + a.esc(a.T('set-term-sub', 'Add your term dates to see your week.')) + '</small><button type="button" data-act="term">' + a.esc(a.T('set-term', 'Set term dates')) + '</button></div></div>';
     return '<div class="gd"><div class="gd-app"><aside class="gd-side" aria-label="Study Campus"><div class="gd-brand"><span class="gd-logo">' + a.ic('campus', 22) + '</span><div><b>Study Campus</b><small>' + a.esc(p.university || a.T('your-workspace', 'Your study space')) + '</small></div></div>' +
       '<button type="button" class="shq-btn primary gd-capside" data-act="quick-capture">' + a.ic('plus', 16) + a.esc(a.T('capture-h', 'Quick add')) + '</button><nav class="gd-nav" aria-label="Study Campus sections">' + items + '</nav><h4>' + a.esc(a.T('my-courses', 'My courses')) + '</h4><nav class="gd-cnav" aria-label="My courses">' + cnav + '</nav>' + termbox +
-      '<div class="gd-sidelinks"><a href="find-tutors.html">' + a.esc(a.T('find-a-tutor', 'Find a tutor')) + ' →</a>' + themeBtn(a) + '</div></aside>' +
+      '<div class="gd-sidelinks">' + themeBtn(a) + '</div></aside>' +
       
       '<main id="main" tabindex="-1"><div class="gd-mobilehead"><b><span class="gd-logo">' + a.ic('campus', 15) + '</span>Study Campus</b>' + acct + '</div>' + sub + '<!--VIEW--></main></div>' +
       '<nav class="gd-tabbar" aria-label="Study Campus">' + tabbar + '</nav></div>';

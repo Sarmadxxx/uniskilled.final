@@ -20,7 +20,7 @@
 <script src="studyhq-logic.js?v=17"></script>
 <script src="studyhq-sky.js?v=17"></script>
 <script src="studyhq-brain.js?v=18"></script>
-<script src="studyhq-skin-garden.js?v=18"></script>
+<script src="studyhq-skin-garden.js?v=19"></script>
 <style>
 /* Shared by every Study Campus design: reset, the form dialog, toasts, the preview bar.
    Each design (studyhq-skin-*.js) brings its own layout and sets the --d-* colours used here. */
@@ -205,6 +205,21 @@ dialog::backdrop{background:rgba(15,23,42,.42)}
 .shq-where ul{list-style:none;display:grid;gap:8px;margin:8px 0}.shq-where li{line-height:1.45;color:var(--d-ink2,#334155)}.shq-where b{color:var(--d-ink,#0f172a)}
 [dir="rtl"] .shq-steps li{padding:18px 64px 18px 20px}[dir="rtl"] .shq-steps li::before{left:auto;right:20px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Tutoring section (studyhq-tutoring.js) */
+.shq-btn.small{min-height:36px;padding:0 14px;font-size:.8rem}
+.shq-list li.shq-tut-row{flex-wrap:wrap;row-gap:8px}
+.shq-tut-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.shq-tut-rr{flex-basis:100%}
+@media (max-width:640px){.shq-tut-acts{flex-basis:100%;justify-content:flex-start}}
+dialog.shq-tdlg{padding:22px 22px 18px}
+.shq-tdlg h2{font-size:1.1rem;font-weight:800;margin-bottom:10px}
+.shq-tdlg .tdlg-body p{font-size:.92rem;line-height:1.5;margin-bottom:10px}
+.shq-tdlg .tdlg-fine{color:var(--d-muted,#64748b);font-size:.85rem!important}
+.shq-tdlg .tdlg-lbl{display:block;font-weight:700;font-size:.85rem;margin-bottom:6px}
+.shq-tdlg textarea{width:100%;font:inherit;font-size:.92rem;padding:10px 12px;border-radius:12px;border:1px solid var(--d-line,#d8dce3);background:var(--d-field,#fff);color:inherit;resize:vertical}
+.shq-tdlg .tdlg-err{color:#b42318;font-size:.85rem;min-height:1em;margin:6px 0 0}
+.shq-tdlg .tdlg-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px}
+.gd-acct .gd-more .n,.gd-nav .gd-navext2 .n{margin-left:auto;font-size:.72rem;font-weight:800;border-radius:999px;padding:1px 7px;background:var(--sage-l,#e3edf9);color:var(--sage,#1d4f91)}
 </style>
 <link rel="stylesheet" href="site.css">
 <script src="ui.js"></script>
@@ -234,6 +249,10 @@ dialog::backdrop{background:rgba(15,23,42,.42)}
   </form>
 </dialog>
 
-<script src="studyhq.js?v=19"></script>
+<script src="auth-guard.js"></script>
+<script src="reschedule.js"></script>
+<script src="notifications.js?v=3"></script>
+<script src="studyhq-tutoring.js?v=1"></script>
+<script src="studyhq.js?v=20"></script>
 </body>
 </html>
