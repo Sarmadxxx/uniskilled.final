@@ -222,6 +222,27 @@ a.profile-av{text-decoration:none;}
   #page-overview .request-actions > button{flex:1 1 auto}
   #page-overview .btn-accept,#page-overview .btn-decline,#page-overview .btn-msg,#page-overview .btn-msg-wide,#page-overview .btn-join,.sidebar-nav .nav-item{min-height:44px}
 }
+
+/* ===== Study Campus look (3 Dec 2026): look only. Same tabs, addresses and scripts. ===== */
+:root{--blue:#1d4f91}
+body{background:#f6f6f3}
+.profile-card,.sidebar-nav,.card,.stat-card,.ov-stat{border-color:#e8eaee!important;border-radius:16px!important;box-shadow:none!important}
+.profile-cover{background:#0a1729 url(studyhq-brain-poster-phone.webp) center 35%/cover no-repeat}
+.profile-av{background:linear-gradient(135deg,#0f2240,#2f7fd0)}
+.profile-btn{background:#0f2240;border-radius:999px;padding:.6rem}
+.profile-btn:hover{background:#1b3560}
+.sidebar-nav{padding:10px;gap:0}
+.td-grp{display:flex;flex-direction:column;gap:2px;background:#f6f7f9;border-radius:14px;padding:4px;margin-bottom:6px}
+.td-grp:last-child{margin-bottom:0}
+.sidebar-nav .td-grp .nav-group{font-size:.66rem;font-weight:800;letter-spacing:.08em;color:#8a95a8;padding:6px 9px 2px}
+.sidebar-nav .nav-item{border-radius:10px;color:#3a4860}
+.sidebar-nav .nav-item:hover{background:rgba(255,255,255,.75);color:#14243b}
+.sidebar-nav .nav-item.active{background:#fff;color:#14243b;font-weight:700;box-shadow:0 1px 3px rgba(20,36,59,.10)}
+.sidebar-nav .nav-item.active svg.ico{color:#2f7fd0}
+.sidebar-nav .nav-badge{background:#0f2240}
+.switch-btn{background:#fff;color:#0f2240;border:1.5px solid #cfddf1;border-radius:999px}
+.become-btn{border-radius:999px}
+#page-overview .card-head a{color:#1d4f91!important}
 </style>
 <link rel="stylesheet" href="site.css">
 <script src="ui.js"></script>
@@ -269,9 +290,15 @@ a.profile-av{text-decoration:none;}
       </div>
     </div>
     <div data-i18n-attr="aria-label:tutor-dashboard.dashboard-sections.arialabel" class="sidebar-nav" role="navigation" aria-label="Dashboard sections">
+      <div class="td-grp">
       <a class="nav-item active" href="tutor-dashboard.html?tab=overview">
         <div data-i18n="tutor-dashboard.overview" class="nav-item-left"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</div>
       </a>
+      <a class="nav-item" href="studyhq.html">
+        <div data-i18n="tutor-dashboard.study-campus" class="nav-item-left"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true" style="stroke-width:2.4"><circle cx="16" cy="16" r="13.5"/><path d="M15.4 9.2c-1.9-1.4-5-.8-5.8 1.6-2 .3-3 2.6-1.8 4.3-1.2 1.6-.5 4 1.4 4.4.5 2.1 2.9 3.1 4.8 2.1.5.6 1 1 1.4 1"/><path d="M16.6 9.2c1.9-1.4 5-.8 5.8 1.6 2 .3 3 2.6 1.8 4.3 1.2 1.6.5 4-1.4 4.4-.5 2.1-2.9 3.1-4.8 2.1-.5.6-1 1-1.4 1"/><path d="M16 9v14"/></svg>Study Campus</div>
+      </a>
+      </div>
+      <div class="td-grp">
       <div data-i18n="tutor-dashboard.inbox" class="nav-group">Inbox</div>
       <a class="nav-item" href="messages.html">
         <div data-i18n="tutor-dashboard.messages" class="nav-item-left"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Messages</div>
@@ -281,6 +308,8 @@ a.profile-av{text-decoration:none;}
         <div data-i18n="tutor-dashboard.notifications" class="nav-item-left"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Notifications</div>
         <span class="nav-badge" id="badgeNotifs" style="display:none">0</span>
       </a>
+      </div>
+      <div class="td-grp">
       <div data-i18n="tutor-dashboard.teaching" class="nav-group">Teaching</div>
       <a class="nav-item" href="tutor-dashboard.html?tab=requests">
         <div data-i18n="tutor-dashboard.booking-requests" class="nav-item-left"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>Booking requests</div>
@@ -300,6 +329,8 @@ a.profile-av{text-decoration:none;}
         <div data-i18n="tutor-dashboard.group-sessions" class="nav-item-left"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Group sessions</div>
         <span class="usk-sec-dot" data-sec="groupSessions" hidden></span>
       </a>
+      </div>
+      <div class="td-grp">
       <div data-i18n="tutor-dashboard.grow" class="nav-group">Grow</div>
       <a class="nav-item" href="tutor-dashboard.html?tab=subjectRequests">
         <div data-i18n="tutor-dashboard.open-subject-requests" class="nav-item-left"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v4H9z"/><path d="M16 5h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg>Open subject requests</div>
@@ -316,6 +347,7 @@ a.profile-av{text-decoration:none;}
       <a class="nav-item" href="feed.html">
         <div data-i18n="tutor-dashboard.feeds" class="nav-item-left"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>Feeds</div>
       </a>
+      </div>
     </div>
   </div>
 
