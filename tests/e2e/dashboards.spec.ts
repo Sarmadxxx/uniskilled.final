@@ -81,8 +81,17 @@ for (const role of ['student', 'tutor'] as const) {
 
   test(`${role} dashboard: Messages link opens the inbox`, async ({ page }) => {
     await signIn(page, role);
-    await page.goto(file);
-    await page.locator('.sidebar-nav a.nav-item[href="messages.html"]').first().click();
+    if (role === 'tutor') {
+      await page.goto(file);
+      await page.locator('.sidebar-nav a.nav-item[href="messages.html"]').first().click();
+    } else {
+      // Students: the old dashboard now forwards to Study Campus, whose menu holds Messages
+      // (side menu on desktop, the account menu behind the initials on phones).
+      await page.goto('studyhq.html');
+      await expect(page.locator('.gd')).toBeVisible();
+      if (!(await page.locator('.gd-side a[href="messages.html"]').isVisible())) await page.locator('.gd-acct summary').click();
+      await page.locator('.gd a[href="messages.html"]:visible').first().click();
+    }
     await expect(page).toHaveURL(/messages\.html/);
   });
 }
