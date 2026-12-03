@@ -135,7 +135,9 @@
     var out = [];
     var rate = lessonOver(s) ? link('rate-lesson.html?session=' + encodeURIComponent(s.id), D.rated[s.id] ? T('edit-rating', 'Edit rating') : T('rate', 'Rate lesson')) : '';
     if (s.status === 'awaiting_payment') {
-      var left = s.payment_due_at ? Math.max(0, new Date(s.payment_due_at).getTime() - Date.now()) : 0;
+      var left = s.payment_due_at ? new Date(s.payment_due_at).getTime() - Date.now() : 0;
+      // Past the deadline the server refuses checkout and the hourly job expires the booking; don't offer to pay.
+      if (left <= 0) return '<span class="shq-d-fine">' + esc(T('pay-closed', 'Payment window closed')) + '</span>';
       out.push(link('complete-payment.html?session=' + encodeURIComponent(s.id), T('pay-now', 'Pay now ({{h}}h {{m}}m left)', { h: Math.floor(left / 3600000), m: Math.floor((left % 3600000) / 60000) }), 'primary'));
       if (canResched(s)) out.push(btn('tut-resched', s.id, T('reschedule', 'Reschedule')));
       out.push(btn('tut-cancel', s.id, T('cancel', 'Cancel')));
