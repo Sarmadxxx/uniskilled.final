@@ -142,7 +142,126 @@ select.req-form-input,input.req-form-input{height:44px;padding:0 12px}
   .req-form-input{font-size:16px}
   .req-form-row{grid-template-columns:1fr}
 }
+/* ===== "Modern Learning Network" redesign (3 Dec 2026) =====
+   Warm ivory page, a calm search hero, a filter column and portfolio-style tutor cards.
+   Navy ink; blue is for actions only. Every badge is backed by data (verification, course rows, reviews). */
+:root{--bg:#f7f6f2;--ink:#14243b;--ink-2:#34445e;--mute:#64748b;--line:#e2e7ee;--line-2:#d5dce6;--navy:#14243b;--blue:#2f7fd0;--blue-2:#2366ad;--wash:#eaf3ff;--ok:#287b60;--ok-wash:#eaf5f0}
+.hero{padding:48px 0 28px;gap:18px}
+.ft-eyebrow{font-size:.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
+.hero h1{font-size:clamp(2rem,4.2vw,3.3rem);letter-spacing:-.04em;line-height:1.04;max-width:18ch}
+.hero h1 em{font-family:inherit;font-style:normal;font-weight:800;background:none;color:var(--blue)}
+.ft-sub{font-size:1.1rem;color:var(--ink-2);max-width:52ch;margin-top:-4px}
+.two{border:0;border-radius:20px;box-shadow:0 1px 2px rgba(20,36,59,.06),0 24px 48px -30px rgba(20,36,59,.45),0 0 0 1px #e7ebf1;max-width:880px}
+.two label{padding:14px 20px}
+.two span{font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.two label:focus-within{background:#f7f9fc}
+.two button{background:var(--navy);border-radius:14px;padding:0 28px}
+.two button:hover{background:var(--blue)}
+.qs-chip{border-color:var(--line);background:#fff;color:var(--ink)}
+.qs-chip:hover{border-color:var(--blue);color:var(--blue)}
+.qs-chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.qs-link{color:var(--blue)}
+.trust{color:var(--ink-2);font-weight:600}
+/* body: filters + results */
+.ft-body{display:grid;grid-template-columns:248px minmax(0,1fr);gap:28px;align-items:start;padding-bottom:120px}
+.ft-filters{position:sticky;top:84px;display:grid;gap:14px}
+.ft-fold{background:#fff;border-radius:18px;box-shadow:0 0 0 1px #e7ebf1}
+.ft-fold summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:16px 18px 6px;font-size:.75rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);cursor:default}
+.ft-fold summary::-webkit-details-marker{display:none}
+.ft-fold summary svg{width:18px;height:18px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round}
+.ft-fbody{display:grid;gap:12px;padding:8px 18px 18px}
+.ft-f{display:grid;gap:6px;font-size:.8rem;font-weight:700;color:var(--ink-2)}
+.ft-f:has(select[hidden]){display:none}
+.ft-f select,.ft-sort select{height:42px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:600 .875rem 'Manrope',sans-serif;background:#fff;color:var(--ink);appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:16px;padding-right:34px;cursor:pointer;transition:border-color .15s ease}
+.ft-f select:hover,.ft-sort select:hover{border-color:var(--line-2)}
+.ft-f select.is-set{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+.ft-filters .mine{font-size:.85rem;padding:2px 0 4px}
+.ft-filters .clear{justify-self:start;padding:4px 0;color:var(--blue)}
+.ft-help{background:#14243b;color:#dfe8f5;border-radius:18px;padding:18px;display:grid;gap:6px}
+.ft-help b{color:#fff;font-size:.95rem}
+.ft-help p{font-size:.82rem;line-height:1.5;color:#b9c6da}
+.ft-help button{justify-self:start;margin-top:6px;border:0;border-radius:999px;background:#7fddf7;color:#06101f;font-weight:800;font-size:.82rem;padding:8px 14px;cursor:pointer}
+.ft-help button:hover{background:#a6e9fa}
+.ft-results .bar{border-top:0;padding:0 0 14px}
+.ft-sort{display:flex;align-items:center;gap:10px;font-size:.8rem;font-weight:700;color:var(--mute)}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding-bottom:0}
+/* the card */
+.ft-card{border:0;border-radius:22px;padding:22px;gap:14px;box-shadow:0 1px 2px rgba(20,36,59,.05),0 0 0 1px #e7ebf1;transition:box-shadow .25s ease,transform .25s ease}
+.ft-card:hover{box-shadow:0 2px 4px rgba(20,36,59,.05),0 22px 44px -26px rgba(20,36,59,.45),0 0 0 1px #dbe3ee;transform:translateY(-2px)}
+.ft-hit{position:absolute;inset:0;border-radius:22px;z-index:0}
+.ft-card > *:not(.ft-hit){position:relative;z-index:1}
+.ft-card .ct{align-items:flex-start;gap:14px}
+.ft-card .av{width:64px;height:64px;flex:0 0 64px;border-radius:20px;background:linear-gradient(150deg,#eaf3ff,#d7e6f8);color:#14243b;font-size:1.15rem}
+.ft-card img.av{object-fit:cover}
+.ft-card .who{min-width:0}
+.ft-card h2{font-size:1.15rem;font-weight:800;letter-spacing:-.02em}
+.ft-card h2 a{text-decoration:none}
+.ft-card .uni{display:flex;gap:6px;align-items:flex-start;font-size:.85rem;font-weight:700;color:var(--ink);margin-top:4px}
+.ft-card .uni svg{width:16px;height:16px;flex:0 0 16px;margin-top:2px;fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ft-card .prog{font-size:.82rem;color:var(--mute);margin-top:2px}
+.sig{display:flex;gap:6px;flex-wrap:wrap}
+.sig span{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:800;border-radius:999px;padding:4px 10px}
+.sig svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sig .vb{color:var(--ok);background:var(--ok-wash)}
+.sig .su{color:#14243b;background:var(--wash)}
+.sig .rb{color:#7a5200;background:#fdf3dc}
+.sig .rb svg{fill:#d29a12;stroke:#d29a12}
+.sig .rb small{font-weight:700;opacity:.75}
+.sig .nb{color:var(--ink-2);background:#f1f3f6}
+.match{display:flex;gap:8px;align-items:flex-start;font-size:.82rem;font-weight:800;color:var(--ok);background:var(--ok-wash);padding:9px 12px;border-radius:12px}
+.match svg{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
+.crs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.crs .lbl{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-right:2px}
+.cc{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.74rem;font-weight:700;color:#14243b;background:var(--wash);border-radius:8px;padding:4px 8px;text-decoration:none}
+a.cc:hover{background:#d7e8fb}
+.cc.more{font-family:inherit;background:#f1f3f6;color:var(--ink-2)}
+.ft-card .teach span{border:0;background:#f4f5f7;color:var(--ink);font-size:.76rem;padding:5px 10px}
+.ft-card .teach .more{color:var(--mute)}
+.ft-card .meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.8rem;color:var(--ink-2)}
+.ft-card .meta > span{display:inline-flex;align-items:center;gap:6px}
+.ft-card .meta b{font-weight:700;color:var(--ink)}
+.ft-card .meta svg{width:15px;height:15px;fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wk{gap:3px!important}
+.wk i{font-style:normal;font-size:.62rem;font-weight:800;width:22px;height:22px;display:grid;place-items:center;border-radius:7px;color:#b3bcc8;background:#f6f7f9}
+.wk i.on{color:#14243b;background:var(--wash)}
+.ft-card .tm{color:var(--mute)}
+.ft-card .foot{border-top:1px solid #eef1f5;padding-top:14px}
+.ft-card .price b{font-size:1.5rem;letter-spacing:-.03em;color:#14243b}
+.ft-card .price small{margin-left:4px}
+.ft-card .acts{display:flex;gap:8px}
+.ft-card .btn{border-radius:12px;min-height:42px}
+.ft-card .btn.p{background:var(--navy);color:#fff;padding:0 20px}
+.ft-card .btn.p:hover{background:var(--blue)}
+.ft-card .btn.s{border:1px solid var(--line);background:#fff}
+.ft-card .btn.s:hover{border-color:var(--ink)}
+.skel{border-radius:22px;height:320px}
+@media (min-width:1340px){.wrap{max-width:1360px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1000px){.ft-body{grid-template-columns:1fr}.ft-filters{position:static;grid-template-columns:1fr}.ft-help{display:none}.ft-fold summary{cursor:pointer;padding-bottom:16px}.ft-fold[open] summary{padding-bottom:6px}.ft-fbody{grid-template-columns:repeat(2,minmax(0,1fr))}.ft-fbody .mine,.ft-fbody .clear{grid-column:1/-1}}
+@media (max-width:680px){
+  .hero{padding:28px 0 18px}
+  .ft-sub{font-size:1rem}
+  .grid{grid-template-columns:1fr}
+  .ft-results .bar{flex-direction:row;align-items:center}
+  .ft-sort span{display:none}
+  .ft-f select,.ft-sort select{font-size:16px}
+  .ft-card{padding:18px}
+}
+@media (prefers-reduced-motion:reduce){.ft-card:hover{transform:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Hero artwork "Aurora" (4 Dec 2026): midnight band (option A) carrying the UniSkilled default cover art. Art only, layout unchanged. */
+.hero{position:relative;isolation:isolate;padding-top:56px;padding-bottom:44px}
+.hero::before{content:"";position:absolute;inset:0 calc(50% - 50vw);z-index:-1;background:linear-gradient(180deg,transparent 52%,rgba(11,26,47,.72)),url(cover-aurora.webp) 74% 30%/cover no-repeat,#0b1a2f}
+.hero::after{content:"";position:absolute;inset:0 calc(50% - 50vw);z-index:-1;background:radial-gradient(circle at 1px 1px,rgba(127,221,247,.13) 1px,transparent 0) 0 0/22px 22px;-webkit-mask:linear-gradient(90deg,#000 0,transparent 55%);mask:linear-gradient(90deg,#000 0,transparent 55%)}
+.hero h1{color:#fff}.hero h1 em{color:#7fddf7}
+.ft-eyebrow{color:#7fddf7}.ft-sub,.hero .trust{color:#c6d3e6}.hero .trust svg{stroke:#7fddf7}
+.quick .ql{color:#9fb0c9}.hero .qs-chip{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18);color:#e6ecf6}
+.hero .qs-chip:hover{border-color:#7fddf7;color:#fff}.hero .qs-chip[aria-pressed="true"]{background:#fff;border-color:#fff;color:#14243b}
+.hero .qs-link{color:#7fddf7}.ft-body{padding-top:28px}
+@media (max-width:680px){
+  .hero{padding-top:32px;padding-bottom:30px}
+  .hero::before{background:linear-gradient(180deg,rgba(11,26,47,.35),rgba(11,26,47,.78) 70%),url(cover-aurora-sm.webp) 86% 0/auto 340px no-repeat,#0b1a2f}
+}
 </style>
 <link rel="stylesheet" href="site.css">
 <script src="analytics.js" defer></script>
@@ -155,31 +274,44 @@ select.req-form-input,input.req-form-input{height:44px;padding:0 12px}
 
 <main id="main" class="wrap">
   <section class="hero" aria-labelledby="t">
-    <h1 data-i18n="find-tutors.find-someone-who-already" id="t">Find someone who <em>already passed</em> your course</h1>
+    <p data-i18n="find-tutors.hero-eyebrow" class="ft-eyebrow">Peer tutoring · online</p>
+    <h1 data-i18n="find-tutors.hero-title" id="t">Find the person who <em>knows your course.</em></h1>
+    <p data-i18n="find-tutors.hero-sub" class="ft-sub">Learn from students who have already passed your exact university course.</p>
     <form class="two" id="sf" role="search">
       <label><span data-i18n="find-tutors.what-do-you-need">What do you need help with?</span><input data-i18n-attr="placeholder:find-tutors.subject-course-code-professor.placeholder" id="searchInput" type="search" placeholder="Subject, course code, professor or name" enterkeyhint="search" autocomplete="off"></label>
       <label><span data-i18n="find-tutors.which-university">Which university?</span><select id="filterUniversity"><option data-i18n="find-tutors.any-university" value="">Any university</option></select></label>
       <button data-i18n="find-tutors.find-tutors" type="submit">Find tutors</button>
     </form>
     <div data-i18n-attr="aria-label:find-tutors.popular-subjects.arialabel" class="quick" id="quickSubjects" aria-label="Popular subjects"></div>
-    <label data-i18n="find-tutors.only-tutors-from-my" class="mine" id="mineWrap" hidden><input type="checkbox" id="mine">Only tutors from my university</label>
     <ul class="trust">
       <li data-i18n="find-tutors.pay-only-after-your"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Pay only after your tutor accepts</li>
       <li data-i18n="find-tutors.payment-held-until-48"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Payment held until 48 hours after the lesson</li>
       <li data-i18n="find-tutors.tutor-cancels-automatic-full"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Tutor cancels? Automatic full refund</li>
     </ul>
   </section>
-  <div class="bar"><p data-i18n="find-tutors.loading-tutors" id="resultsCount" role="status" aria-live="polite">Loading tutors…</p>
-    <div class="f">
-      <select data-i18n-attr="aria-label:find-tutors.available-on.arialabel" id="filterDay" aria-label="Available on"><option data-i18n="find-tutors.any-day" value="">Any day</option><option data-i18n="find-tutors.available-mon" value="mon">Available Mon</option><option data-i18n="find-tutors.available-tue" value="tue">Available Tue</option><option data-i18n="find-tutors.available-wed" value="wed">Available Wed</option><option data-i18n="find-tutors.available-thu" value="thu">Available Thu</option><option data-i18n="find-tutors.available-fri" value="fri">Available Fri</option><option data-i18n="find-tutors.available-sat" value="sat">Available Sat</option><option data-i18n="find-tutors.available-sun" value="sun">Available Sun</option></select>
-      <select data-i18n-attr="aria-label:find-tutors.maximum-price.arialabel" id="filterPrice" aria-label="Maximum price"><option data-i18n="find-tutors.any-price" value="">Any price</option></select>
-      <select data-i18n-attr="aria-label:find-tutors.teaches-in.arialabel" id="filterLang" aria-label="Teaches in" hidden><option data-i18n="find-tutors.any-language" value="">Any language</option></select>
-      <select data-i18n-attr="aria-label:find-tutors.country.arialabel" id="filterCountry" aria-label="Country" hidden><option data-i18n="find-tutors.any-country" value="">Any country</option></select>
-      <select data-i18n-attr="aria-label:find-tutors.sort.arialabel" id="sortBy" aria-label="Sort"><option data-i18n="find-tutors.recommended" value="best">Recommended</option><option data-i18n="find-tutors.lowest-price" value="price-asc">Lowest price</option><option data-i18n="find-tutors.highest-price" value="price-desc">Highest price</option><option data-i18n="find-tutors.most-available" value="days">Most available</option></select>
-      <button data-i18n="find-tutors.clear-filters" type="button" class="clear" id="clearFilters" hidden>Clear filters</button>
-    </div></div>
+  <div class="ft-body">
+    <aside class="ft-filters" aria-labelledby="ftFiltersH">
+      <details class="ft-fold" id="ftFold" open>
+        <summary><span data-i18n="find-tutors.filters" id="ftFiltersH">Filters</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M7 12h10M10 18h4"/></svg></summary>
+        <div class="ft-fbody">
+          <label data-i18n="find-tutors.only-tutors-from-my" class="mine" id="mineWrap" hidden><input type="checkbox" id="mine">Only tutors from my university</label>
+          <label class="ft-f"><span data-i18n="find-tutors.f-day">Available on</span><select data-i18n-attr="aria-label:find-tutors.available-on.arialabel" id="filterDay" aria-label="Available on"><option data-i18n="find-tutors.any-day" value="">Any day</option><option data-i18n="find-tutors.available-mon" value="mon">Available Mon</option><option data-i18n="find-tutors.available-tue" value="tue">Available Tue</option><option data-i18n="find-tutors.available-wed" value="wed">Available Wed</option><option data-i18n="find-tutors.available-thu" value="thu">Available Thu</option><option data-i18n="find-tutors.available-fri" value="fri">Available Fri</option><option data-i18n="find-tutors.available-sat" value="sat">Available Sat</option><option data-i18n="find-tutors.available-sun" value="sun">Available Sun</option></select></label>
+          <label class="ft-f"><span data-i18n="find-tutors.f-price">Price per hour</span><select data-i18n-attr="aria-label:find-tutors.maximum-price.arialabel" id="filterPrice" aria-label="Maximum price"><option data-i18n="find-tutors.any-price" value="">Any price</option></select></label>
+          <label class="ft-f"><span data-i18n="find-tutors.f-lang">Teaching language</span><select data-i18n-attr="aria-label:find-tutors.teaches-in.arialabel" id="filterLang" aria-label="Teaches in" hidden><option data-i18n="find-tutors.any-language" value="">Any language</option></select></label>
+          <label class="ft-f"><span data-i18n="find-tutors.f-country">Country</span><select data-i18n-attr="aria-label:find-tutors.country.arialabel" id="filterCountry" aria-label="Country" hidden><option data-i18n="find-tutors.any-country" value="">Any country</option></select></label>
+          <button data-i18n="find-tutors.clear-filters" type="button" class="clear" id="clearFilters" hidden>Clear filters</button>
+        </div>
+      </details>
+      <div class="ft-help"><b data-i18n="find-tutors.help-title">Can’t find your course?</b><p data-i18n="find-tutors.help-text">Post a request. Tutors who passed it get notified.</p><button data-i18n="find-tutors.help-btn" type="button" onclick="openRequestModal()">Request a course</button></div>
+    </aside>
+    <div class="ft-results">
+      <div class="bar"><p data-i18n="find-tutors.loading-tutors" id="resultsCount" role="status" aria-live="polite">Loading tutors…</p>
+        <label class="ft-sort"><span data-i18n="find-tutors.f-sort">Sort by</span><select data-i18n-attr="aria-label:find-tutors.sort.arialabel" id="sortBy" aria-label="Sort"><option data-i18n="find-tutors.recommended" value="best">Recommended</option><option data-i18n="find-tutors.lowest-price" value="price-asc">Lowest price</option><option data-i18n="find-tutors.highest-price" value="price-desc">Highest price</option><option data-i18n="find-tutors.most-available" value="days">Most available</option></select></label>
+      </div>
   <div data-i18n="find-tutors.cant-find-your-subject" id="postRequestBanner" class="reqline" style="display:none">Can't find your subject? <button type="button" onclick="openRequestModal()">Post a request</button> and tutors who can help will reach out.</div>
   <section data-i18n-attr="aria-label:find-tutors.tutors.arialabel" class="grid" id="tutorGrid" aria-label="Tutors"><div class="skel" aria-hidden="true"></div><div class="skel" aria-hidden="true"></div><div class="skel" aria-hidden="true"></div></section>
+    </div>
+  </div>
 </main>
 
 
@@ -253,7 +385,11 @@ const LEVELS = { bachelor: T('level.bachelor', "Bachelor's"), master: T('level.m
 const ICO = {
   uni: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5-10-5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg>',
   book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>',
-  star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>'
+  star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>',
+  // Lucide-style (ISC licence), inline: no icon package is loaded
+  shield: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
+  check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+  lang: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg>'
 };
 
 async function loadTutors() {
@@ -432,19 +568,35 @@ function renderTutors(tutors, q) {
   }
   grid.innerHTML = tutors.map(t => {
     const why = whyMatch(t, q), p = priceLabel(t), own = t.user_id === currentUserId;
-    const courses = J(t.courses.slice(0, 2).map(c => c.course_key ? `<a href="course.html?c=${encodeURIComponent(c.course_key)}">${__esc(c.course_code || c.course_name)}</a>` : __esc(c.course_code || c.course_name)));
-    return `<article class="card">
-      <div class="ct">${avatarHtml(t, 'av')}<div style="min-width:0"><h2><a href="${profileUrl(t)}">${__esc(t.fullName)}</a></h2><div class="bdg">
-        ${t.university_verified_at ? `<span class="vb" title="${t.verified_university ? H('verifiedAt', 'University email verified — {{university}}', { university: t.verified_university }) : T('verified.title', 'University email verified')}">✓ ${T('verified', 'Verified student')}</span>` : ''}
-        ${t.avgRating ? `<span class="rb" aria-label="${H('rated', 'Rated {{rating}} out of 5 from {{count}} reviews', { rating: t.avgRating, count: t.reviewCount })}">★ ${__esc(t.avgRating)} · ${H('reviews', { one: '{{count}} review', other: '{{count}} reviews' }, { count: t.reviewCount })}</span>` : '<span class="nb">' + T('new', 'New tutor') + '</span>'}</div></div></div>
-      <div class="acad">${t.location ? `<div>${ICO.uni}<span>${H('studiesAt', 'Studies at <b>{{university}}</b>', { university: t.location })}</span></div>` : ''}${t.study ? `<div>${ICO.book}<span>${__esc(t.study)}</span></div>` : ''}${courses ? `<div>${ICO.star}<span>${T('passedList', 'Passed {{courses}}', { courses })}${t.courses.length > 2 ? ' +' + (t.courses.length - 2) : ''}</span></div>` : ''}${!t.location && !t.study && !courses ? '<div><span class="note">' + T('noAcademic', 'No academic details added yet') + '</span></div>' : ''}</div>
-      ${why ? `<div class="match">✓ ${__esc(why)}</div>` : ''}
-      ${t.subjects.length ? `<div class="teach">${t.subjects.slice(0, 4).map(s => `<span>${__esc(s)}</span>`).join('')}${t.subjects.length > 4 ? `<span>${H('more', '+{{n}} more', { n: t.subjects.length - 4 })}</span>` : ''}</div>` : ''}
-      ${t.langs.length && window.USKLangs ? `<div class="avail"><span>${H('teachesInList', 'Teaches in: <b>{{languages}}</b>', { languages: USKLangs.list(t.langs) })}</span></div>` : ''}
-      <div class="avail"><span>${H('available', 'Available: <b>{{days}}</b>', { days: daysLabel(t) || T('notSet', 'not set yet') })}</span>${t.times.length ? `<span class="note">${__esc(timesLabel(t))}</span>` : ''}</div>
-      <div class="foot"><span class="price">${p ? `<b>${__esc(p)}</b> <small>${T('perHour', '/ hour')}</small>` : '<small>' + T('rateOnRequest', 'Rate on request') + '</small>'}</span>
-        <a class="btn s" href="${profileUrl(t)}">${own ? T('yourProfile', 'Your profile') : T('profile', 'Profile')}</a>
-        ${canBook(t) ? `<a class="btn p" href="${bookUrl(t)}" aria-label="${H('bookWith', 'Book a session with {{name}}', { name: t.fullName })}">${T('book', 'Book')}</a>` : ''}</div>
+    const sameUni = currentStudentUni && __sameUni(t.location || '', currentStudentUni);
+    const courseChips = t.courses.slice(0, 3).map(c => {
+      const label = __esc(c.course_code || c.course_name);
+      return c.course_key ? `<a class="cc" href="course.html?c=${encodeURIComponent(c.course_key)}">${label}</a>` : `<span class="cc">${label}</span>`;
+    }).join('') + (t.courses.length > 3 ? `<span class="cc more">${H('more', '+{{n}} more', { n: t.courses.length - 3 })}</span>` : '');
+    const week = DAYS.map(d => `<i class="${t.availability.includes(d[0]) ? 'on' : ''}" title="${__esc(d[1])}">${__esc(d[1].slice(0, 2))}</i>`).join('');
+    return `<article class="card ft-card">
+      <a class="ft-hit" href="${profileUrl(t)}" aria-label="${H('openProfile', 'Open {{name}}’s profile', { name: t.fullName })}" tabindex="-1"></a>
+      <header class="ct">${avatarHtml(t, 'av')}<div class="who">
+        <h2><a href="${profileUrl(t)}">${__esc(t.fullName)}</a></h2>
+        ${t.location ? `<p class="uni">${ICO.uni}<span>${__esc(t.location)}</span></p>` : ''}
+        ${t.study ? `<p class="prog">${__esc(t.study)}</p>` : ''}
+      </div></header>
+      <div class="sig">
+        ${t.university_verified_at ? `<span class="vb" title="${t.verified_university ? H('verifiedAt', 'University email verified — {{university}}', { university: t.verified_university }) : T('verified.title', 'University email verified')}">${ICO.shield}${T('verified', 'Verified student')}</span>` : ''}
+        ${sameUni ? `<span class="su">${T('sameUni', 'Your university')}</span>` : ''}
+        ${t.avgRating ? `<span class="rb" aria-label="${H('rated', 'Rated {{rating}} out of 5 from {{count}} reviews', { rating: t.avgRating, count: t.reviewCount })}">${ICO.star}${__esc(t.avgRating)} <small>(${t.reviewCount})</small></span>` : `<span class="nb">${T('newTutor', 'New tutor')}</span>`}
+      </div>
+      ${why ? `<div class="match">${ICO.check}<span>${__esc(why)}</span></div>` : ''}
+      ${t.courses.length ? `<div class="crs"><span class="lbl">${T('passed', 'Passed')}</span>${courseChips}</div>` : ''}
+      ${t.subjects.length ? `<div class="teach">${t.subjects.slice(0, 4).map(s => `<span>${__esc(s)}</span>`).join('')}${t.subjects.length > 4 ? `<span class="more">${H('more', '+{{n}} more', { n: t.subjects.length - 4 })}</span>` : ''}</div>` : ''}
+      <div class="meta">
+        ${t.langs.length && window.USKLangs ? `<span>${ICO.lang}<span>${H('teachesInList', 'Teaches in: <b>{{languages}}</b>', { languages: USKLangs.list(t.langs) })}</span></span>` : ''}
+        <span class="wk" aria-label="${H('available', 'Available: <b>{{days}}</b>', { days: daysLabel(t) || T('notSet', 'not set yet') }).replace(/<[^>]+>/g, '')}">${week}</span>
+        ${t.times.length ? `<span class="tm">${__esc(timesLabel(t))}</span>` : ''}
+      </div>
+      <footer class="foot"><span class="price">${p ? `<b>${__esc(p)}</b><small>${T('perHour', '/ hour')}</small>` : '<small>' + T('rateOnRequest', 'Rate on request') + '</small>'}</span>
+        <span class="acts"><a class="btn s" href="${profileUrl(t)}">${own ? T('yourProfile', 'Your profile') : T('profile', 'Profile')}</a>
+        ${canBook(t) ? `<a class="btn p" href="${bookUrl(t)}" aria-label="${H('bookWith', 'Book a session with {{name}}', { name: t.fullName })}">${T('book', 'Book')}</a>` : ''}</span></footer>
     </article>`;
   }).join('');
 }
@@ -457,6 +609,8 @@ document.getElementById('searchInput').addEventListener('input', function () { i
 document.getElementById('filterUniversity').addEventListener('change', () => { document.getElementById('mine').checked = false; filterTutors(); });
 document.getElementById('mine').addEventListener('change', filterTutors);
 document.getElementById('clearFilters').addEventListener('click', clearFilters);
+// Phones and tablets: filters start folded so results come first.
+if (window.matchMedia && matchMedia('(max-width:1000px)').matches) document.getElementById('ftFold').removeAttribute('open');
 document.getElementById('quickSubjects').addEventListener('click', e => {
   const b = e.target.closest('.qs-chip'); if (!b) return;
   const input = document.getElementById('searchInput');

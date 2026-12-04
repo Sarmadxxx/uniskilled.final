@@ -241,6 +241,189 @@ body{background:#f4f6f9;--blue-pale:#eef4ff}
   .card-head,.card-body{padding-left:16px;padding-right:16px}
   .reviews-empty{margin:16px}
 }
+/* ===== Tutor profile — "Modern Learning Network" redesign (3 Dec 2026) =====
+   Warm ivory page, one white portfolio surface, a sticky booking panel. Navy ink, blue only for actions.
+   Pop-up windows and the shared header are unchanged. */
+body{background:#f7f6f2;--ink:#14243b;--ink2:#34445e;--mid:#64748b;--border:#e2e7ee;--blue:#2f7fd0;--blue-pale:#eaf3ff;--green:#287b60;color:#14243b}
+.tp-page{max-width:1180px;margin:0 auto;padding:0 28px 72px}
+.cover-wrap{display:none;height:184px;margin:24px 0 0;border-radius:24px;background:#0a1729;overflow:hidden}
+.cover-wrap:has(img),body.is-owner .cover-wrap{display:block}
+.cover-default{background:#0a1729 radial-gradient(circle at 1px 1px,rgba(127,221,247,.14) 1px,transparent 0) 0 0/22px 22px!important}
+.cover-edit{background:rgba(10,23,41,.72);backdrop-filter:blur(6px);border-radius:999px;padding:8px 14px;font-weight:700}
+.tp-layout{max-width:none!important;margin:0!important;padding:28px 0 0!important;display:grid!important;grid-template-columns:minmax(0,1fr) 360px!important;gap:32px!important;align-items:start}
+.tp-main{display:flex;flex-direction:column;gap:20px}
+/* identity */
+.tp-identity.profile-header{background:none;border:0;padding:0}
+.tp-identity .profile-header-inner{max-width:none;padding:0}
+.tp-identity .identity-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:24px;align-items:start;padding:8px 0 0}
+.tp-identity .avatar-wrap{margin-top:0}
+.tp-identity .avatar{width:124px;height:124px;border-radius:32px;border:0;background:linear-gradient(150deg,#eaf3ff,#d7e6f8);color:#14243b;font-size:2.2rem;font-weight:800;box-shadow:0 1px 2px rgba(20,36,59,.06),0 12px 32px -12px rgba(20,36,59,.28)}
+.tp-identity .avatar img{border-radius:32px}
+.tp-identity .avatar-overlay{border-radius:32px;background:rgba(10,23,41,.5)}
+.tp-identity .avatar-overlay svg,.edit-btn svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tp-identity .identity-info{padding-top:4px;min-width:0}
+.tp-eyebrow{font-size:.75rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#2f7fd0;margin-bottom:8px}
+.tp-eyebrow:empty{display:none}
+.tp-identity .profile-name{font-size:2.6rem;line-height:1.08;letter-spacing:-.03em;font-weight:800;color:#14243b}
+.tp-identity .profile-title{font-size:1.05rem;color:#34445e;margin:8px 0 0}
+.tp-chiprow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.tp-chiprow:not(:has(> :not([style*="none"]))){display:none}
+.tp-identity .verified-badge{display:inline-flex;align-items:center;gap:6px;background:#eaf5f0;color:#287b60;border:1px solid #cfe7dc;border-radius:999px;font-size:.8rem;font-weight:800;padding:5px 12px}
+#verifyNudge{margin:0!important;font-size:.8rem!important;color:#2f7fd0!important}
+.tp-identity .profile-meta{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:14px;font-size:.9rem;color:#34445e}
+.tp-identity .profile-meta span{display:inline-flex;align-items:center;gap:7px}
+.tp-identity .profile-meta svg{width:16px;height:16px;fill:none;stroke:#64748b;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tp-identity .profile-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.tp-identity .profile-actions .btn{border-radius:999px;min-height:40px;padding:0 16px;font-weight:700}
+.tp-identity .profile-tags{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}
+.subject-tag{background:#fff;color:#14243b;border:1px solid #e2e7ee;border-radius:999px;font-size:.82rem;font-weight:700;padding:6px 13px}
+.tp-identity .profile-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:24px;border:0;background:#fff;border-radius:20px;box-shadow:0 1px 2px rgba(20,36,59,.05),0 0 0 1px #edf0f4}
+.tp-identity .stat-item{padding:16px 20px;border:0;border-right:1px solid #edf0f4;text-align:left}
+.tp-identity .stat-item:last-child{border-right:0}
+.tp-identity .stat-num{font-size:1.3rem;font-weight:800;letter-spacing:-.01em;color:#14243b}
+.tp-identity .stat-lbl{font-size:.78rem;font-weight:600;color:#64748b;margin-top:2px}
+/* the portfolio surface */
+.tp-paper{background:#fff;border-radius:24px;box-shadow:0 1px 2px rgba(20,36,59,.05),0 0 0 1px #edf0f4;overflow:hidden}
+.tp-sec.card{background:none;border:0!important;border-radius:0!important;box-shadow:none!important;border-top:1px solid #eef1f5!important;margin:0}
+.tp-sec .card-head{border:0!important;padding:28px 32px 6px!important;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tp-sec .card-title,.tp-book .card-title{font-size:.75rem!important;font-weight:800!important;letter-spacing:.09em!important;text-transform:uppercase!important;color:#64748b!important}
+.tp-sec .card-body{padding:6px 32px 28px!important}
+.edit-btn{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:999px;background:#fff;border:1px solid #e2e7ee;color:#14243b;font-size:.78rem;font-weight:700;cursor:pointer}
+.edit-btn svg{width:15px;height:15px;stroke:#34445e}
+.edit-btn:hover{border-color:#2f7fd0;color:#2f7fd0}
+.about-text{font-size:1.06rem!important;line-height:1.75!important;color:#24344d!important;max-width:64ch}
+.empty{color:#64748b;font-size:.9rem}
+/* courses: the signature section */
+.tp-sec-courses{background:linear-gradient(180deg,#fbfaf6,#fff)!important}
+.tp-courses{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.tp-course{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:16px;padding:14px 16px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px #e9edf2;transition:box-shadow .2s ease,transform .2s ease}
+.tp-course:hover{box-shadow:0 0 0 1px #cfdcee,0 8px 24px -14px rgba(20,36,59,.35)}
+.tp-course-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.78rem;font-weight:700;color:#14243b;background:#eaf3ff;border-radius:10px;padding:8px 10px;white-space:nowrap}
+.tp-course-name{font-weight:800;font-size:.98rem;color:#14243b}
+.tp-course-name a{color:inherit;text-decoration:none;background-image:linear-gradient(#cfdcee,#cfdcee);background-size:100% 1px;background-position:0 100%;background-repeat:no-repeat}
+.tp-course-name a:hover{color:#2f7fd0}
+.tp-course-meta{font-size:.82rem;color:#64748b;margin-top:3px}
+.tp-course-grade{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1}
+.tp-course-grade b{font-size:1.05rem;color:#287b60}
+.tp-course-grade span{font-size:.68rem;color:#64748b;margin-top:3px;white-space:nowrap}
+.tp-course-book{font-size:.82rem;font-weight:800;color:#fff;background:#14243b;border-radius:999px;padding:8px 14px;text-decoration:none;white-space:nowrap}
+.tp-course-book:hover{background:#2f7fd0}
+.tp-sec-courses > p.owner-only{margin:0 32px 24px!important}
+/* facts (academic, teaching, levels) */
+.info-row{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid #f0f2f5}
+.info-row:last-child{border-bottom:0}
+.info-label{font-size:.88rem;color:#64748b}
+.info-value{font-size:.9rem;font-weight:700;color:#14243b;text-align:right}
+.tp-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
+.tp-facts .info-row:nth-last-child(2):nth-child(odd){border-bottom:0}
+.tp-facts > .empty{grid-column:1/-1}
+/* track record */
+.tp-track{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.tp-track li{display:grid;grid-template-columns:minmax(120px,200px) 1fr auto;align-items:center;gap:16px;font-size:.88rem}
+.tp-track-name{font-weight:700;color:#14243b}
+.tp-track-bar{height:8px;border-radius:99px;background:#f0f2f5;overflow:hidden}
+.tp-track-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#14243b,#2f7fd0)}
+.tp-track-n{color:#64748b;white-space:nowrap}
+/* certificates */
+.cert-icon{background:#eaf3ff!important;border-radius:12px!important}
+.cert-grade{color:#287b60!important}
+.cert-view-btn{border-radius:999px!important;border:1px solid #e2e7ee!important}
+/* reviews */
+.tp-avg{font-size:.85rem;font-weight:800;color:#a16207}
+#reviewsBody{padding:0 32px 8px}
+.review-row{padding:18px 0;border-bottom:1px solid #f0f2f5}
+.review-row:last-child{border-bottom:0}
+.review-text{font-size:.95rem;line-height:1.65;color:#24344d}
+.review-stars{color:#d29a12}
+.reviews-empty{margin:4px 0 24px!important;background:#f7f6f2!important;border-radius:14px!important}
+.tp-reviewform{border-top:1px solid #eef1f5;padding:22px 32px 28px}
+.tp-reviewform .btn{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;text-decoration:none;margin-top:10px}
+/* booking panel */
+.tp-side{position:sticky;top:88px}
+.tp-book.card{background:#fff;border:0!important;border-radius:24px!important;box-shadow:0 1px 2px rgba(20,36,59,.06),0 24px 48px -28px rgba(20,36,59,.35),0 0 0 1px #edf0f4!important;overflow:hidden}
+.tp-book > .card-body{padding:24px 24px 20px!important}
+.tp-price{display:flex;align-items:baseline;gap:8px;margin-bottom:16px}
+.tp-price .rate-big{font-size:2.4rem;font-weight:800;letter-spacing:-.03em;color:#14243b;line-height:1}
+.tp-price .rate-sub{font-size:.92rem;color:#64748b;margin:0}
+#bookActions{display:flex;flex-direction:column;gap:8px}
+.book-btn{display:flex!important;align-items:center;justify-content:center;min-height:52px;border-radius:14px!important;background:#14243b!important;color:#fff!important;font-weight:800;font-size:1rem!important;text-decoration:none;transition:background .2s ease,transform .15s ease}
+.book-btn:hover{background:#2f7fd0!important}
+.book-btn:active{transform:scale(.99)}
+.msg-btn{display:flex!important;align-items:center;justify-content:center;min-height:48px;border-radius:14px!important;border:1px solid #e2e7ee!important;color:#14243b!important;font-weight:700;background:#fff;text-decoration:none;margin:0!important}
+.msg-btn:hover{border-color:#2f7fd0!important;color:#2f7fd0!important}
+#bookActions .btn-primary{border-radius:14px;min-height:48px;background:#14243b}
+#bookActions a[href^="tutor-certificate"],#bookActions a[href="manage-availability.html"]{color:#2f7fd0!important;font-size:.85rem!important;padding:6px 0!important;margin:0!important}
+.book-trust{display:none;gap:10px;align-items:flex-start;background:#f3f8f5;border-radius:14px;margin-top:14px!important;padding:12px 14px!important;border:0!important;font-size:.8rem;line-height:1.5;color:#2c4a3e}
+.book-trust svg{stroke:#287b60!important}
+.tp-book-sec{border-top:1px solid #eef1f5}
+.tp-book-sec .card-head{padding:18px 24px 4px!important;border:0!important;display:flex;justify-content:space-between;align-items:center}
+.tp-book-sec .card-body{padding:8px 24px 20px!important}
+.tp-book-sec .edit-btn{padding:0 8px}
+.avail-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.avail-chip{height:46px;border-radius:12px!important;font-size:.72rem;font-weight:800}
+.avail-chip.on{background:#eaf3ff!important;color:#14243b!important;border:1px solid #cfe1f6!important}
+.avail-chip.off{background:#fff!important;color:#a3acb9!important;border:1px dashed #e2e7ee!important}
+#prefTimeDisplay{font-size:.85rem;color:#34445e;margin-top:10px}
+#prefTimeDisplay:empty{display:none}
+/* phone booking bar */
+.tp-mobilebar{display:none}
+@media (max-width:980px){
+  .tp-layout{grid-template-columns:minmax(0,1fr)!important}
+  .tp-side{position:static}
+}
+@media (max-width:760px){
+  .tp-page{padding:0 14px 96px}
+  .cover-wrap{height:120px;border-radius:18px;margin-top:14px}
+  .tp-identity .identity-row{grid-template-columns:auto minmax(0,1fr);gap:16px}
+  .tp-identity .profile-actions{grid-column:1/-1;justify-content:flex-start}
+  .tp-identity .avatar,.tp-identity .avatar img,.tp-identity .avatar-overlay{width:84px;height:84px;border-radius:24px}
+  .tp-identity .profile-name{font-size:1.75rem}
+  .tp-identity .profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tp-identity .stat-item:nth-child(2){border-right:0}
+  .tp-identity .stat-item:nth-child(-n+2){border-bottom:1px solid #edf0f4}
+  .tp-sec .card-head{padding:22px 20px 4px!important}
+  .tp-sec .card-body,#reviewsBody{padding-left:20px!important;padding-right:20px!important}
+  .tp-facts{grid-template-columns:1fr}
+  .tp-course{grid-template-columns:auto minmax(0,1fr);gap:10px 12px}
+  .tp-course-grade{grid-column:2;flex-direction:row;align-items:baseline;gap:6px}
+  .tp-course-book{grid-column:1/-1;text-align:center}
+  .tp-track li{grid-template-columns:1fr auto;gap:6px 12px}
+  .tp-track-bar{grid-column:1/-1;grid-row:2}
+  body.has-mobilebar .tp-mobilebar:not([hidden]){display:flex;position:fixed;left:0;right:0;bottom:0;z-index:150;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-top:1px solid #e9edf2}
+  .tp-mb-price b{font-size:1.25rem;font-weight:800;color:#14243b;display:block;line-height:1.1}
+  .tp-mb-price span{font-size:.75rem;color:#64748b}
+  .tp-mb-btn{flex:1;max-width:240px;display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;background:#14243b;color:#fff;font-weight:800;text-decoration:none}
+}
+
+.tp-paper > .tp-sec:first-child{border-top:0!important}
+.review-row{padding:18px 0!important;margin:0!important}
+.cert-icon{display:grid!important;place-items:center;width:40px!important;height:40px!important}
+.cert-icon svg{width:20px;height:20px;fill:none;stroke:#14243b;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cert-missing{font-size:.78rem;color:#64748b;background:#f7f6f2;border-radius:999px;padding:4px 10px}
+.tp-identity .verified-badge{white-space:normal;max-width:100%}
+.tp-main,.tp-side,.identity-info,.profile-meta span{min-width:0}
+.info-value{overflow-wrap:anywhere}
+@media (max-width:980px){.tp-main{order:1}.tp-side{order:2}}
+.tp-identity .identity-row{grid-template-columns:auto minmax(0,1fr)!important}
+.tp-identity .profile-actions{grid-column:2;justify-content:flex-start;margin:2px 0 0!important}
+.tp-identity .profile-actions:empty{display:none}
+.tp-identity .profile-actions .btn-primary{background:#14243b;border-color:#14243b;color:#fff}
+.tp-identity .profile-actions .btn-primary:hover{background:#2f7fd0;border-color:#2f7fd0}
+.tp-identity .profile-actions .btn-outline{background:#fff;border:1px solid #e2e7ee;color:#14243b}
+@media (prefers-reduced-motion:reduce){.tp-course,.book-btn{transition:none}}
+
+/* Default cover artwork "Aurora" + midnight header band (option A), 4 Dec 2026. A tutor's own cover image (img inside #coverContent) always sits on top of the default art. */
+.tp-page{position:relative;isolation:isolate}
+.tp-identity{position:relative}
+.tp-identity::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:-236px;bottom:42px;border-image:linear-gradient(#0b1a2f,#0b1a2f) fill 0/0/0 100vw}
+.cover-wrap,.cover-wrap:has(img),body.is-owner .cover-wrap{display:block;background:#0b1a2f;box-shadow:0 0 0 1px rgba(127,221,247,.10)}
+.cover-default{background:url(cover-aurora.webp) 74% 44%/cover no-repeat,#0b1a2f!important}
+.tp-identity .profile-name{color:#fff}
+.tp-identity .profile-title,.tp-identity .profile-meta{color:#c6d3e6}.tp-identity .profile-meta svg{stroke:#9fb0c9}
+.tp-eyebrow{color:#7fddf7}
+.tp-identity .verified-badge{background:rgba(40,123,96,.2);border-color:rgba(127,221,183,.32);color:#9fe3c6}
+.tp-identity #verifyNudge{color:#7fddf7!important}
+@media (max-width:760px){.tp-identity::before{top:-162px}.cover-default{background:url(cover-aurora-sm.webp) 78% 46%/cover no-repeat,#0b1a2f!important}}
 </style>
 <link rel="stylesheet" href="site.css">
 <script src="ui.js"></script>
@@ -253,194 +436,184 @@ body{background:#f4f6f9;--blue-pale:#eef4ff}
 <header id="site-nav"></header>
 <script src="site-nav.js"></script>
 
-<!-- COVER -->
+<!-- PROFILE (redesign 3 Dec 2026: editorial academic portfolio). Every id the page script uses is kept. -->
+<div class="tp-page">
+<!-- COVER: only shown when the tutor uploaded one (or to the owner, to add one) -->
 <div class="cover-wrap" id="coverWrap">
   <div id="coverContent" class="cover-default"></div>
-  <button data-i18n="tutor-profile.change-cover" class="cover-edit" id="coverEditBtn" style="display:none;" onclick="document.getElementById('coverInput').click()">📷 Change cover</button>
+  <button data-i18n="tutor-profile.change-cover" class="cover-edit" id="coverEditBtn" style="display:none;" onclick="document.getElementById('coverInput').click()">Change cover</button>
   <input type="file" id="coverInput" accept="image/*" style="display:none;">
 </div>
 
-<!-- PROFILE HEADER -->
-<div class="profile-header">
-  <div class="profile-header-inner">
-    <div class="identity-row">
-      <div class="avatar-wrap" id="avatarWrap">
-        <div class="avatar" id="avatarEl">?</div>
-        <div class="avatar-overlay">📷</div>
-        <input type="file" id="avatarInput" accept="image/*" style="display:none;">
-      </div>
-      <div class="identity-info">
-        <div class="identity-name-row">
-          <h1 data-i18n="tutor-profile.loading" class="profile-name" id="profileName">Loading...</h1>
-          <div data-i18n="tutor-profile.verified-tutor" class="verified-badge" id="verifiedBadge" style="display:none;">✓ Verified Tutor</div>
+<div class="page-layout tp-layout">
+  <div class="main-col tp-main">
+
+    <!-- IDENTITY -->
+    <header class="profile-header tp-identity">
+      <div class="profile-header-inner">
+        <div class="identity-row">
+          <div class="avatar-wrap" id="avatarWrap">
+            <div class="avatar" id="avatarEl">?</div>
+            <div class="avatar-overlay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg></div>
+            <input type="file" id="avatarInput" accept="image/*" style="display:none;">
+          </div>
+          <div class="identity-info">
+            <div class="tp-eyebrow" id="tpEyebrow"></div>
+            <div class="identity-name-row">
+              <h1 data-i18n="tutor-profile.loading" class="profile-name" id="profileName">Loading...</h1>
+            </div>
+            <div class="profile-title" id="profileTitle"></div>
+            <div class="tp-chiprow"><div data-i18n="tutor-profile.verified-tutor" class="verified-badge" id="verifiedBadge" style="display:none;">✓ Verified Tutor</div><a data-i18n="tutor-profile.get-your-verified-badge" id="verifyNudge" href="tutor-dashboard.html#verify" style="display:none;margin-top:0.35rem;font-size:0.78rem;font-weight:700;color:var(--blue);text-decoration:none;" class="hit">Get your Verified badge — verify your university email →</a></div>
+            <div class="profile-meta" id="profileMeta"></div>
+          </div>
+          <div class="profile-actions" id="profileActions"></div>
         </div>
-        <a data-i18n="tutor-profile.get-your-verified-badge" id="verifyNudge" href="tutor-dashboard.html#verify" style="display:none;margin-top:0.35rem;font-size:0.78rem;font-weight:700;color:var(--blue);text-decoration:none;" class="hit">Get your Verified badge — verify your university email →</a>
-        <div class="profile-title" id="profileTitle"></div>
-        <div class="profile-meta" id="profileMeta"></div>
         <div class="profile-tags" id="profileTags"></div>
+        <div class="profile-stats" id="profileStats">
+          <div class="stat-item"><div class="stat-num" id="statSessions">0</div><div data-i18n="tutor-profile.sessions" class="stat-lbl">Sessions</div></div>
+          <div class="stat-item"><div data-i18n="tutor-profile.new" class="stat-num" id="statRating">New</div><div data-i18n="tutor-profile.rating" class="stat-lbl">Rating</div></div>
+          <div class="stat-item"><div class="stat-num" id="statReviews">0</div><div data-i18n="tutor-profile.reviews" class="stat-lbl">Reviews</div></div>
+          <div class="stat-item"><div class="stat-num" id="statMemberSince">—</div><div data-i18n="tutor-profile.member-since" class="stat-lbl">Member since</div></div>
+        </div>
       </div>
-      <div class="profile-actions" id="profileActions"></div>
-    </div>
-    <div class="profile-stats" id="profileStats">
-      <div class="stat-item"><div class="stat-num" id="statSessions">0</div><div data-i18n="tutor-profile.sessions" class="stat-lbl">Sessions</div></div>
-      <div class="stat-item"><div data-i18n="tutor-profile.new" class="stat-num" id="statRating">New</div><div data-i18n="tutor-profile.rating" class="stat-lbl">Rating</div></div>
-      <div class="stat-item"><div class="stat-num" id="statReviews">0</div><div data-i18n="tutor-profile.reviews" class="stat-lbl">Reviews</div></div>
-      <div class="stat-item"><div class="stat-num" id="statMemberSince" style="font-size:0.95rem;">—</div><div data-i18n="tutor-profile.member-since" class="stat-lbl">Member since</div></div>
-    </div>
-  </div>
-</div>
+    </header>
 
-<!-- PAGE LAYOUT -->
-<div class="page-layout">
-  <div class="main-col">
-
-    <!-- ABOUT -->
-    <div class="card">
+    <!-- The portfolio: one surface, editorial sections -->
+    <div class="tp-paper">
+    <section class="card tp-sec">
       <div class="card-head">
         <h2 data-i18n="tutor-profile.about" class="card-title">About</h2>
-        <button data-i18n="tutor-profile.edit" class="edit-btn owner-only" onclick="openModal('modalBio')" style="display:none;">✏️ Edit</button>
+        <button data-i18n="tutor-profile.edit" class="edit-btn owner-only" onclick="openModal('modalBio')" style="display:none;">Edit</button>
       </div>
       <div class="card-body">
         <p data-i18n="tutor-profile.no-bio-added-yet" class="about-text" id="bioText"><span class="empty">No bio added yet.</span></p>
       </div>
-    </div>
+    </section>
 
-    <!-- SUBJECTS -->
-    <div class="card">
-      <div class="card-head">
-        <h2 data-i18n="tutor-profile.subjects-i-teach" class="card-title">Subjects I teach</h2>
-        <button data-i18n="tutor-profile.edit-2" class="edit-btn owner-only" onclick="openModal('modalSubjects')" style="display:none;">✏️ Edit</button>
-      </div>
-      <div data-i18n="tutor-profile.no-subjects-added-yet" class="card-body" id="subjectsBody">
-        <span class="empty">No subjects added yet.</span>
-      </div>
-    </div>
-
-    <!-- COURSES -->
-    <div class="card">
+    <section class="card tp-sec tp-sec-courses">
       <div class="card-head">
         <h2 data-i18n="tutor-profile.courses-ive-passed" class="card-title">Courses I've passed</h2>
-        <button data-i18n="tutor-profile.edit-3" class="edit-btn owner-only" onclick="openModal('modalCourses')" style="display:none;">✏️ Edit</button>
+        <button data-i18n="tutor-profile.edit-3" class="edit-btn owner-only" onclick="openModal('modalCourses')" style="display:none;">Edit</button>
       </div>
       <div data-i18n="tutor-profile.no-courses-added-yet" class="card-body" id="coursesBody">
         <span class="empty">No courses added yet.</span>
       </div>
       <p data-i18n="tutor-profile.add-the-exact-courses" class="owner-only" style="display:none;font-size:0.75rem;color:var(--mid);margin:0 1.4rem 1.2rem;">Add the exact courses you passed and where. Students search for their own course, so this is how they find you.</p>
-    </div>
+    </section>
 
-    <!-- ACADEMIC -->
-    <div class="card">
+    <section class="card tp-sec">
+      <div class="card-head">
+        <h2 data-i18n="tutor-profile.subjects-i-teach" class="card-title">Subjects I teach</h2>
+        <button data-i18n="tutor-profile.edit-2" class="edit-btn owner-only" onclick="openModal('modalSubjects')" style="display:none;">Edit</button>
+      </div>
+      <div data-i18n="tutor-profile.no-subjects-added-yet" class="card-body" id="subjectsBody">
+        <span class="empty">No subjects added yet.</span>
+      </div>
+    </section>
+
+    <section class="card tp-sec">
       <div class="card-head">
         <h2 data-i18n="tutor-profile.academic-background" class="card-title">Academic background</h2>
-        <button data-i18n="tutor-profile.edit-4" class="edit-btn owner-only" onclick="openModal('modalAcademic')" style="display:none;">✏️ Edit</button>
+        <button data-i18n="tutor-profile.edit-4" class="edit-btn owner-only" onclick="openModal('modalAcademic')" style="display:none;">Edit</button>
       </div>
-      <div data-i18n="tutor-profile.no-academic-info-added" class="card-body" id="academicBody">
+      <div data-i18n="tutor-profile.no-academic-info-added" class="card-body tp-facts" id="academicBody">
         <span class="empty">No academic info added yet.</span>
       </div>
-    </div>
+    </section>
 
-    <!-- CERTIFICATES -->
-    <div class="card" id="certificates">
-      <div class="card-head">
-        <h2 data-i18n="tutor-profile.certificates-grades" class="card-title">Certificates &amp; grades</h2>
-        <button data-i18n="tutor-profile.edit-5" class="edit-btn owner-only" onclick="openModal('modalCerts')" style="display:none;">✏️ Edit</button>
-      </div>
-      <div data-i18n="tutor-profile.no-certificates-added-yet" class="card-body" id="certsBody">
-        <span class="empty">No certificates added yet.</span>
-      </div>
-      <div class="card-body owner-only" id="certsAccess" style="display:none;border-top:1px solid var(--border);"></div>
-    </div>
-
-    <!-- TEACHING LEVELS & LANGUAGES -->
-    <div class="card">
+    <section class="card tp-sec">
       <div class="card-head">
         <h2 data-i18n="tutor-profile.levels-languages" class="card-title">Levels &amp; languages</h2>
-        <button data-i18n="tutor-profile.edit-6" class="edit-btn owner-only" onclick="openModal('modalLevels')" style="display:none;">✏️ Edit</button>
+        <button data-i18n="tutor-profile.edit-6" class="edit-btn owner-only" onclick="openModal('modalLevels')" style="display:none;">Edit</button>
       </div>
       <div data-i18n="tutor-profile.not-set-yet" class="card-body" id="levelsBody">
         <span class="empty">Not set yet.</span>
       </div>
-    </div>
+    </section>
 
-    <!-- TRACK RECORD -->
-    <div class="card">
+    <section class="card tp-sec" id="certificates">
+      <div class="card-head">
+        <h2 data-i18n="tutor-profile.certificates-grades" class="card-title">Certificates &amp; grades</h2>
+        <button data-i18n="tutor-profile.edit-5" class="edit-btn owner-only" onclick="openModal('modalCerts')" style="display:none;">Edit</button>
+      </div>
+      <div data-i18n="tutor-profile.no-certificates-added-yet" class="card-body" id="certsBody">
+        <span class="empty">No certificates added yet.</span>
+      </div>
+      <div class="card-body owner-only" id="certsAccess" style="display:none;"></div>
+    </section>
+
+    <section class="card tp-sec">
       <div class="card-head">
         <h2 data-i18n="tutor-profile.track-record" class="card-title">Track record</h2>
       </div>
       <div data-i18n="tutor-profile.no-completed-sessions-yet" class="card-body" id="trackRecordBody">
         <span class="empty">No completed sessions yet.</span>
       </div>
-    </div>
+    </section>
 
-    <!-- MEETING LINK (owner only — never shown to visitors) -->
-    <div class="card owner-only" style="display:none;">
+    <section class="card tp-sec owner-only" style="display:none;">
       <div class="card-head">
         <h2 data-i18n="tutor-profile.backup-meeting-link" class="card-title">Backup meeting link</h2>
-        <button data-i18n="tutor-profile.edit-7" class="edit-btn owner-only" onclick="openMeetingLinkModal()" style="display:none;">✏️ Edit</button>
+        <button data-i18n="tutor-profile.edit-7" class="edit-btn owner-only" onclick="openMeetingLinkModal()" style="display:none;">Edit</button>
       </div>
       <div data-i18n="tutor-profile.not-set-yet-2" class="card-body" id="meetingLinkBody">
         <span class="empty">Not set yet.</span>
       </div>
-    </div>
+    </section>
 
-    <!-- REVIEWS -->
-    <div class="card">
+    <section class="card tp-sec" id="reviews">
       <div class="card-head">
         <h2 data-i18n="tutor-profile.student-reviews" class="card-title">Student reviews</h2>
-        <div style="font-size:0.85rem;font-weight:700;color:var(--yellow);" id="avgRatingDisplay"></div>
+        <div class="tp-avg" id="avgRatingDisplay"></div>
       </div>
       <div id="reviewsBody">
         <div data-i18n="tutor-profile.no-reviews-yet-only" class="reviews-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg><span><strong>No reviews yet.</strong> Only students who completed a paid session with this tutor on UniSkilled can leave a review.</span></div>
       </div>
-      <div id="reviewFormWrap" style="display:none;border-top:1px solid var(--border);padding:1.4rem;">
+      <div id="reviewFormWrap" class="tp-reviewform" style="display:none;">
         <div data-i18n="tutor-profile.had-a-lesson-with" style="font-weight:700;font-size:0.88rem;margin-bottom:0.4rem;">Had a lesson with this tutor?</div>
         <p data-i18n="tutor-profile.each-lesson-can-be" style="font-size:0.83rem;color:var(--mid);line-height:1.55;margin-bottom:0.8rem;">Each lesson can be rated once, by the student who had it. Rate your finished lessons from your dashboard.</p>
-        <a data-i18n="tutor-profile.rate-my-lessons" class="btn btn-primary" href="student-dashboard.html" style="width:100%;text-align:center;text-decoration:none;display:block;">Rate my lessons</a>
+        <a data-i18n="tutor-profile.rate-my-lessons" class="btn btn-primary" href="studyhq.html#/sessions">Rate my lessons</a>
       </div>
+    </section>
     </div>
-
   </div>
 
-  <!-- SIDE COL -->
-  <div class="side-col">
-
-    <!-- BOOK / EDIT CARD -->
-    <div class="card">
+  <!-- BOOKING PANEL (sticky on desktop) -->
+  <aside class="side-col tp-side">
+    <div class="card tp-book">
       <div class="card-body">
-        <div class="rate-big" id="rateDisplay">—</div>
-        <div data-i18n="tutor-profile.per-hour" class="rate-sub">per hour</div>
+        <div class="tp-price"><span class="rate-big" id="rateDisplay">—</span><span data-i18n="tutor-profile.per-hour" class="rate-sub">per hour</span></div>
         <div id="bookActions"></div>
         <div data-i18n="tutor-profile.youre-not-charged-until" class="book-trust" id="bookTrust"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg><span>You're not charged until the tutor accepts. Payment is held for 48 hours after the session.</span></div>
       </div>
-    </div>
-
-    <!-- AVAILABILITY -->
-    <div class="card">
-      <div class="card-head">
-        <h2 data-i18n="tutor-profile.availability" class="card-title">Availability</h2>
-        <button class="edit-btn owner-only" onclick="openModal('modalTeaching')" style="display:none;">✏️</button>
-      </div>
-      <div class="card-body">
-        <div class="avail-grid" id="availGrid">
-          <div data-i18n="tutor-profile.mo" class="avail-chip off">Mo</div><div data-i18n="tutor-profile.tu" class="avail-chip off">Tu</div><div data-i18n="tutor-profile.we" class="avail-chip off">We</div>
-          <div data-i18n="tutor-profile.th" class="avail-chip off">Th</div><div data-i18n="tutor-profile.fr" class="avail-chip off">Fr</div><div data-i18n="tutor-profile.sa" class="avail-chip off">Sa</div><div data-i18n="tutor-profile.su" class="avail-chip off">Su</div>
+      <div class="tp-book-sec">
+        <div class="card-head">
+          <h2 data-i18n="tutor-profile.availability" class="card-title">Availability</h2>
+          <button class="edit-btn owner-only" onclick="openModal('modalTeaching')" style="display:none;" aria-label="Edit availability"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
         </div>
-        <div style="font-size:0.78rem;color:var(--mid);margin-top:0.7rem;" id="prefTimeDisplay"></div>
+        <div class="card-body">
+          <div class="avail-grid" id="availGrid">
+            <div data-i18n="tutor-profile.mo" class="avail-chip off">Mo</div><div data-i18n="tutor-profile.tu" class="avail-chip off">Tu</div><div data-i18n="tutor-profile.we" class="avail-chip off">We</div>
+            <div data-i18n="tutor-profile.th" class="avail-chip off">Th</div><div data-i18n="tutor-profile.fr" class="avail-chip off">Fr</div><div data-i18n="tutor-profile.sa" class="avail-chip off">Sa</div><div data-i18n="tutor-profile.su" class="avail-chip off">Su</div>
+          </div>
+          <div id="prefTimeDisplay"></div>
+        </div>
+      </div>
+      <div class="tp-book-sec">
+        <div class="card-head">
+          <h2 data-i18n="tutor-profile.teaching" class="card-title">Teaching</h2>
+          <button class="edit-btn owner-only" onclick="openModal('modalTeaching')" style="display:none;" aria-label="Edit teaching"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+        </div>
+        <div data-i18n="tutor-profile.not-set-yet-3" class="card-body" id="teachingBody">
+          <span class="empty">Not set yet.</span>
+        </div>
       </div>
     </div>
+  </aside>
+</div>
 
-    <!-- TEACHING -->
-    <div class="card">
-      <div class="card-head">
-        <h2 data-i18n="tutor-profile.teaching" class="card-title">Teaching</h2>
-        <button class="edit-btn owner-only" onclick="openModal('modalTeaching')" style="display:none;">✏️</button>
-      </div>
-      <div data-i18n="tutor-profile.not-set-yet-3" class="card-body" id="teachingBody">
-        <span class="empty">Not set yet.</span>
-      </div>
-    </div>
-
-  </div>
+<!-- Phone: the booking action stays one tap away -->
+<div class="tp-mobilebar" id="tpMobileBar" hidden></div>
 </div>
 
 <!-- ══ MODALS ══ -->
@@ -689,9 +862,16 @@ async function init() {
     const meta = session.user.user_metadata || {};
     const role = meta.role || 'student';
     viewerRole = role;
-    tutorId = urlId || (role === 'tutor' ? currentUserId : null);
+    // Your own profile = you have a tutor profile (what the database checks), whatever your sign-up role.
+    let ownTp = false;
+    if (!urlId || urlId === currentUserId) {
+      const { data: mine } = await _supabase.from('tutor_profiles').select('user_id').eq('user_id', currentUserId).maybeSingle();
+      ownTp = !!mine;
+    }
+    tutorId = urlId || (ownTp ? currentUserId : null);
     if (!tutorId) { window.location.href = 'find-tutors.html'; return; }
-    isOwner = (tutorId === currentUserId && role === 'tutor');
+    isOwner = (tutorId === currentUserId && ownTp);
+    if (isOwner) document.body.classList.add('is-owner');
 
     // Nav
 
@@ -701,7 +881,7 @@ async function init() {
       document.getElementById('avatarWrap').style.cursor = 'pointer';
       document.getElementById('avatarWrap').onclick = () => document.getElementById('avatarInput').click();
       document.getElementById('profileActions').innerHTML = `
-        <button class="btn btn-outline" onclick="openModal('modalBio')">✏️ ${H('edit-profile', 'Edit profile')}</button>
+        <button class="btn btn-outline" onclick="openModal('modalBio')">${H('edit-profile', 'Edit profile')}</button>
         <a href="tutor-dashboard.html" class="btn btn-primary">${window.I18N && I18N.dir === 'rtl' ? '→' : '←'} ${H('dashboard', 'Dashboard')}</a>`;
     } else {
       document.getElementById('avatarWrap').style.cursor = 'default';
@@ -714,6 +894,7 @@ async function init() {
   }
 
   await loadProfile();
+  mobileBookBar();
   // Coming from the dashboard's "Add courses" button: open the courses window straight away
   if (isOwner && new URLSearchParams(location.search).get('edit') === 'courses') openModal('modalCourses');
   if (isOwner) await loadMeetingLink();
@@ -857,11 +1038,23 @@ async function loadProfile() {
   const titleParts = [tp?.degree_level ? T('degree-student.' + tp.degree_level, cap(tp.degree_level) + "'s student") : '', tp?.major || '', tp?.location || ''].filter(Boolean);
   document.getElementById('profileTitle').textContent = titleParts.join(' · ');
 
+  // Lucide-style line icons (ISC licence), drawn inline: no icon library is loaded.
+  const ICO = {
+    pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+    lang: '<path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/>',
+    screen: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>'
+  };
+  const ic = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
   const metaParts = [];
-  if (p?.country) metaParts.push(`📍 ${p.country}`);
-  if (teachLanguages.length) metaParts.push(`🌐 ${USKLangs.list(teachLanguages)}`);
-  metaParts.push('💻 ' + T('online-sessions', 'Online sessions')); // all sessions are online
-  document.getElementById('profileMeta').innerHTML = metaParts.map(m => `<span>${__esc(m)}</span>`).join('');
+  if (p?.country) metaParts.push([ic('pin'), [p.city, p.country].filter(Boolean).join(', ')]);
+  if (teachLanguages.length) metaParts.push([ic('lang'), USKLangs.list(teachLanguages)]);
+  metaParts.push([ic('screen'), T('online-sessions', 'Online sessions')]); // all sessions are online
+  document.getElementById('profileMeta').innerHTML = metaParts.map(m => `<span>${m[0]}${__esc(m[1])}</span>`).join('');
+  const uni = tp?.verified_university || tp?.location || '';
+  const eb = document.getElementById('tpEyebrow');
+  if (eb) eb.textContent = courses.length
+    ? T('eyebrow-courses', { one: 'Peer tutor · passed {{count}} course you can book', other: 'Peer tutor · passed {{count}} courses you can book' }, { count: courses.length })
+    : T('eyebrow', 'Peer tutor');
 
   document.getElementById('profileTags').innerHTML = subjects.map(s => `<span class="subject-tag">${__esc(s)}</span>`).join('');
 
@@ -901,16 +1094,11 @@ async function loadProfile() {
   const subjectEntries = Object.entries(bySubject).sort((a, b) => b[1] - a[1]);
   const maxCount = subjectEntries.length ? subjectEntries[0][1] : 1;
   document.getElementById('trackRecordBody').innerHTML = subjectEntries.length > 0
-    ? subjectEntries.map(([subj, count]) => `
-        <div style="margin-bottom:0.7rem;">
-          <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:0.3rem;">
-            <span style="font-weight:600;color:var(--ink);">${__esc(subj === 'Other' ? T('other-subject', 'Other') : subj)}</span>
-            <span style="color:var(--mid);">${H('sessions-count', { one: '{{count}} session', other: '{{count}} sessions' }, { count })}</span>
-          </div>
-          <div style="background:var(--off);border-radius:100px;height:6px;overflow:hidden;">
-            <div style="background:var(--blue);height:100%;width:${(count / maxCount * 100).toFixed(0)}%;border-radius:100px;"></div>
-          </div>
-        </div>`).join('')
+    ? `<ul class="tp-track">${subjectEntries.map(([subj, count]) => `<li>
+          <span class="tp-track-name">${__esc(subj === 'Other' ? T('other-subject', 'Other') : subj)}</span>
+          <span class="tp-track-bar"><i style="width:${(count / maxCount * 100).toFixed(0)}%"></i></span>
+          <span class="tp-track-n">${H('sessions-count', { one: '{{count}} session', other: '{{count}} sessions' }, { count })}</span>
+        </li>`).join('')}</ul>`
     : '<span class="empty">' + H('no-sessions', 'No completed sessions yet.') + '</span>';
 
   // Member since
@@ -931,23 +1119,23 @@ async function loadProfile() {
   const canBookCourse = !isOwner && viewerRole !== 'tutor';
   const courseUniDefault = tp?.verified_university || tp?.location || '';
   document.getElementById('coursesBody').innerHTML = courses.length > 0
-    ? `<div style="display:flex;flex-direction:column;gap:0.6rem;">${courses.map(c => {
+    ? `<ul class="tp-courses">${courses.map(c => {
         const title = __courseTitle(c);
-        const meta = [c.university || courseUniDefault, c.semester ? T('passed-in', 'passed {{semester}}', { semester: c.semester }) : ''].filter(Boolean).join(' · ');
+        const where = [c.university || courseUniDefault, c.semester ? T('passed-in', 'passed {{semester}}', { semester: c.semester }) : ''].filter(Boolean).join(' · ');
         const bookHref = currentUserId
           ? `book-session.html?tutor=${encodeURIComponent(tutorId)}&name=${encodeURIComponent(fullName)}&subject=${encodeURIComponent(c.course_name || c.course_code || '')}`
           : 'signin.html';
-        return `
-        <div style="display:flex;align-items:center;gap:0.7rem;padding:0.6rem 0;border-bottom:1px solid var(--border);flex-wrap:wrap;">
-          <div style="width:36px;height:36px;background:var(--blue-pale);border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:0.9rem;">🎓</div>
-          <div style="flex:1;min-width:180px;">
-            <div style="font-weight:700;font-size:0.85rem;">${c.course_key ? `<a href="course.html?c=${encodeURIComponent(c.course_key)}" style="color:inherit;text-decoration:underline;text-decoration-color:#c9d8f5;text-underline-offset:3px;">${__esc(title)}</a>` : __esc(title)}</div>
-            ${meta ? `<div style="font-size:0.75rem;color:var(--mid);">${__esc(meta)}</div>` : ''}
-            ${c.grade ? `<div style="font-size:0.75rem;color:#065f46;font-weight:600;">${H('grade-self', 'Grade {{grade}} <span style="color:var(--mid);font-weight:400;">(self-reported)</span>', { grade: c.grade })}</div>` : ''}
-            ${c.professor_name ? `<div style="font-size:0.75rem;color:var(--mid);">${H('prof', 'Prof. {{name}}', { name: c.professor_name })}</div>` : ''}
+        const label = c.course_code && c.course_name ? c.course_name : title;
+        const name = c.course_key ? `<a href="course.html?c=${encodeURIComponent(c.course_key)}">${__esc(label)}</a>` : __esc(label);
+        return `<li class="tp-course">
+          <span class="tp-course-code">${__esc(c.course_code || '—')}</span>
+          <div class="tp-course-main">
+            <div class="tp-course-name">${name}</div>
+            ${where ? `<div class="tp-course-meta">${__esc(where)}${c.professor_name ? ' · ' + H('prof', 'Prof. {{name}}', { name: c.professor_name }) : ''}</div>` : ''}
           </div>
-          ${canBookCourse ? `<a href="${__safeUrl(bookHref)}" style="font-size:0.8rem;font-weight:700;color:var(--blue);text-decoration:none;white-space:nowrap;">${H('book-course', 'Book this course →')}</a>` : ''}
-        </div>`; }).join('')}</div>`
+          ${c.grade ? `<div class="tp-course-grade"><b>${__esc(c.grade)}</b><span>${H('grade-label', 'grade, self-reported')}</span></div>` : ''}
+          ${canBookCourse ? `<a class="tp-course-book" href="${__safeUrl(bookHref)}">${H('book-course-short', 'Book')}</a>` : ''}
+        </li>`; }).join('')}</ul>`
     : '<span class="empty">' + H('no-courses', 'No courses added yet.') + '</span>';
 
   // Academic
@@ -1147,15 +1335,15 @@ async function renderCertificates() {
   const signinHref = 'signin.html?redirect=' + encodeURIComponent(location.pathname + location.search + '#certificates');
   body.innerHTML = certificates.map((c, i) => {
     const isPdf = (c.fileName || '').toLowerCase().endsWith('.pdf');
-    const icon = c.fileUrl ? (isPdf ? '📄' : '🖼️') : '🏅';
+    const icon = '';  // drawn by CSS (line icon) — no emoji
     const iconClass = c.fileUrl && isPdf ? 'cert-icon pdf' : 'cert-icon';
     let rightSide = '';
     if (c.fileUrl) {
-      if (certCanView) rightSide = `<button type="button" class="cert-view-btn" onclick="openCertificate(${i})" style="cursor:pointer;font-family:inherit;">${__esc(isPdf ? '📄' : '🖼️')} ${isPdf ? H('view-pdf', 'View PDF') : H('view-image', 'View Image')}</button>`;
-      else rightSide = '<span class="cert-missing">🔒 ' + H('file', 'File') + '</span>';
+      if (certCanView) rightSide = `<button type="button" class="cert-view-btn" onclick="openCertificate(${i})" style="cursor:pointer;font-family:inherit;">${isPdf ? H('view-pdf', 'View PDF') : H('view-image', 'View Image')}</button>`;
+      else rightSide = '<span class="cert-missing">' + H('file-private', 'Private file') + '</span>';
     } else if (c.fileName) rightSide = '<span class="cert-missing">' + H('file-pending', 'File pending') + '</span>';
     return `<div class="cert-row">
-      <div class="${__esc(iconClass)}">${__esc(icon)}</div>
+      <div class="${__esc(iconClass)}" aria-hidden="true"><svg viewBox="0 0 24 24">${c.fileUrl ? '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>' : '<circle cx="12" cy="9" r="6"/><path d="m8.2 13.8-1.7 7.2 5.5-3 5.5 3-1.7-7.2"/>'}</svg></div>
       <div style="flex:1;">
         <div class="cert-name">${__esc(c.subject)}</div>
         <div class="cert-grade">${c.grade ? H('grade-colon', 'Grade: {{grade}}', { grade: c.grade }) : H('no-grade', 'No grade specified')}</div>
@@ -1482,6 +1670,16 @@ function openModal(id) {
 
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 function showAlert(id, msg, type) { const el = document.getElementById(id); el.textContent = msg; el.className = 'alert-bar ' + type; }
+// Phone: keep the main booking action one tap away (copies the panel's first action, same link).
+function mobileBookBar() {
+  const bar = document.getElementById('tpMobileBar');
+  const first = document.querySelector('#bookActions a.book-btn, #bookActions a.msg-btn');
+  if (!bar || !first || isOwner) return;
+  const rate = document.getElementById('rateDisplay').textContent;
+  bar.innerHTML = `<div class="tp-mb-price"><b>${__esc(rate)}</b><span>${H('per-hour-short', 'per hour')}</span></div><a class="tp-mb-btn" href="${__safeUrl(first.getAttribute('href'))}">${__esc(first.textContent.trim())}</a>`;
+  bar.hidden = false;
+  document.body.classList.add('has-mobilebar');
+}
 function hideEmptySectionsForVisitors() {
   ['subjectsBody','coursesBody','trackRecordBody','levelsBody','academicBody','certsBody','teachingBody'].forEach(id => {
     const body = document.getElementById(id);
