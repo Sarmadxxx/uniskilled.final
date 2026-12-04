@@ -1,0 +1,45 @@
+// Study Campus: the AI companion page (#/companion), on the in-browser sample data (?demo=1), signed out.
+// Checks the page draws in light and dark mode on desktop and phone, that Ask shows passages from the
+// student's own notes, that Explain it back compares with the notes, and that nothing crashes.
+import { test, expect } from '@playwright/test';
+
+const IGNORED = [/ResizeObserver loop/i];
+
+test.beforeEach(async ({ page }) => {
+  await page.route(/posthog\.com|sentry\.io/, (route) => route.abort());
+});
+
+for (const theme of ['light', 'dark']) {
+  test(`AI companion page works (${theme} mode)`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => { if (!IGNORED.some((r) => r.test(e.message))) errors.push(e.message); });
+    await page.addInitScript((t) => { try { localStorage.setItem('shq_theme', JSON.stringify(t)); } catch (e) {} }, theme);
+    await page.goto('studyhq.html?demo=1#/companion');
+
+    await expect(page.locator('.cmp-hero h1')).toContainText('understand');
+    await expect(page.locator('.cmp-card')).toHaveCount(6);
+    await expect(page.locator('.cmp-soon')).toContainText('Coming in January');
+    // The menu shows the new page as current (side menu on desktop, the group switch on phones).
+    await expect(page.locator('.gd a[href="#/companion"][aria-current="page"]:visible').first()).toBeVisible();
+
+    // Ask: answers come from the student's own notes and files.
+    await page.fill('#cmpQ', 'confidence interval');
+    await page.click('form[data-form="cmp-ask"] button[type=submit]');
+    await expect(page.locator('.cmp-res .cmp-hit').first()).toBeVisible();
+
+    // Explain it back: a word check against the notes on that topic.
+    await page.click('[data-act="cmp-explain"]');
+    await expect(page.locator('.cmp-ex h1')).toBeVisible();
+    await page.fill('#cmpT', 'confidence interval');
+    await page.fill('#cmpX', 'A range where the true mean probably lies.');
+    await page.click('form[data-form="cmp-explain"] button[type=submit]');
+    await expect(page.locator('.cmp-two, .cmp-box:has-text("No notes on this topic")').first()).toBeVisible();
+    await page.click('[data-act="cmp-home"]');
+    await expect(page.locator('.cmp-cards')).toBeVisible();
+
+    // Nothing on the page is wider than the screen (phones).
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+    expect(errors).toEqual([]);
+  });
+}
