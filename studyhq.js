@@ -639,7 +639,7 @@
       dests: {
         learning: { name: T('br.learning', 'My learning'), href: '#/courses', tip: T('br.learning-tip', 'Your courses, notes, files and the topics inside them.'),
           meta: nCourses ? T(nCourses === 1 ? 'br.courses-1' : 'br.courses-n', nCourses === 1 ? '1 course' : '{{n}} courses', { n: nCourses }) + (studyN ? ' · ' + T(studyN === 1 ? 'br.items-1' : 'br.items-n', studyN === 1 ? '1 note or file' : '{{n}} notes and files', { n: studyN }) : '') : T('br.learning-none', 'Add your first course') },
-        ai: { name: T('br.ai', 'AI companion'), href: '#/learn', tip: T('br.ai-tip', 'Ask your notes. Searches your own notes; in Chrome an on-device model can answer. Nothing leaves your device.'),
+        ai: { name: T('br.ai', 'AI companion'), href: '#/companion', tip: T('br.ai-tip2', 'Ask your notes, explain a topic back in your own words, and review the questions you got wrong.'),
           meta: nNotes ? T(nNotes === 1 ? 'br.ask-1' : 'br.ask-n', nNotes === 1 ? 'Ask your 1 note' : 'Ask your {{n}} notes', { n: nNotes }) : T('br.ask-none', 'Ask your notes') },
         practice: { name: T('br.practice', 'Practice & improve'), href: '#/learn', tip: T('br.practice-tip', 'Quiz me: spaced review, question ideas from your notes and your learning record.'),
           meta: due ? T(due === 1 ? 'br.due-q-1' : 'br.due-q-n', due === 1 ? '1 question due' : '{{n}} questions due', { n: due }) : T('br.quiz', 'Quiz me') },
@@ -1062,7 +1062,10 @@
     daily: dailyModel, learn: learnModel, classesBlock: classesBlock, reviewBlock: reviewBlock, suggestBlock: suggestBlock, recordBlock: recordBlock,
     reviewSession: reviewSession, askBlock: askBlock, conceptsBlock: conceptsBlock, decksBlock: decksBlock, ideasBlock: ideasBlock, formatHelp: formatHelp, learnView: learnView, capWord: capWord,
     filesBlock: filesBlock, fileRow: fileRow, captureButtons: captureButtons, bytes: bytes,
-    deadlines: deadlinesModel, qaPreview: qaPreview, brainOn: brainOn, tutoring: tutoringCounts, toast: toast
+    deadlines: deadlinesModel, qaPreview: qaPreview, brainOn: brainOn, tutoring: tutoringCounts, toast: toast,
+    // for the AI companion page (studyhq-companion.js)
+    allCards: allCards, render: function () { render(); }, newNote: function (d) { openItem('note', null, d); },
+    reviewCards: function (ids) { ui.review = ids.length ? { ids: ids.slice(), i: 0, shown: false, n: 0, right: 0, graded: {}, again: {} } : null; if (location.hash !== '#/learn') location.hash = '#/learn'; else render(); track('studyhq_review_start', { cards: ids.length, from: 'mistakes' }); }
   };
 
   /* ---------------------------------------------------------------- skins */
@@ -1081,6 +1084,8 @@
   var NAV = [
     ['overview', 'home', function () { return T('nav.home', 'Home'); }, ''],
     ['courses', 'book', function () { return T('nav.courses', 'Courses'); }, 'learn'],
+    // AI companion (studyhq-companion.js): ask your notes, explain it back, mistake notebook.
+    ['companion', 'spark', function () { return T('nav.companion', 'AI companion'); }, 'learn'],
     ['library', 'note', function () { return T('nav.library', 'Notes & files'); }, 'learn'],
     ['learn', 'brain', function () { return T('nav.quiz', 'Quiz me'); }, 'learn'],
     ['assignments', 'check', function () { return T('nav.exams-deadlines', 'Exams & deadlines'); }, 'plan'],
@@ -1127,6 +1132,7 @@
     var html;
     if (r.name === 'course') { var m = courseWorkspace(r.key); html = m ? v.course(api, m) : v.notFound(api); }
     else if (r.name === 'learn') html = (v.learn || learnView)(api, learnModel());
+    else if (r.name === 'companion') html = window.StudyCompanion ? window.StudyCompanion.view(api) : (v.notFound ? v.notFound(api) : '');
     else if (r.name === 'library') html = libraryView(libraryModel());
     else if (r.name === 'settings') html = settingsView();
     else if (r.name === 'sessions' || r.name === 'requests' || r.name === 'refer' || r.name === 'teach') html = window.StudyTutoring ? window.StudyTutoring.view(r.name, api) : '';
@@ -1623,6 +1629,7 @@
     if (!b || b.tagName === 'SELECT' || b.disabled) return;
     var act = b.getAttribute('data-act'), id = b.getAttribute('data-id');
     if (/^tut-/.test(act)) { if (window.StudyTutoring) window.StudyTutoring.act(b, api); return; }
+    if (/^cmp-/.test(act)) { if (window.StudyCompanion) window.StudyCompanion.act(b, api); return; }
     try {
       if (act === 'add') openItem(b.getAttribute('data-kind'), null, { course_label: b.getAttribute('data-course') || '', planned_for: b.getAttribute('data-date') || '' });
       else if (act === 'add-course') openCourse();
@@ -1762,6 +1769,8 @@
     if (e.target && e.target.id === 'qaInput') { var pv = document.getElementById('qaPreview'); if (pv) pv.innerHTML = qaPreview(e.target.value); }
   });
   hq.addEventListener('submit', function (e) {
+    var cf = e.target.closest('[data-form^="cmp-"]');
+    if (cf) { e.preventDefault(); if (window.StudyCompanion) window.StudyCompanion.submit(cf, api); return; }
     var qf = e.target.closest('[data-form="qa"]');
     if (qf) { e.preventDefault(); qaAdd(qf.querySelector('input').value); return; }
     var lf = e.target.closest('[data-form="lib"]');
