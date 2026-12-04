@@ -415,15 +415,18 @@ body{background:#f7f6f2;--ink:#14243b;--ink2:#34445e;--mid:#64748b;--border:#e2e
 /* Default cover artwork "Aurora" + midnight header band (option A), 4 Dec 2026. A tutor's own cover image (img inside #coverContent) always sits on top of the default art. */
 .tp-page{position:relative;isolation:isolate}
 .tp-identity{position:relative}
-.tp-identity::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:-236px;bottom:42px;border-image:linear-gradient(#0b1a2f,#0b1a2f) fill 0/0/0 100vw}
-.cover-wrap,.cover-wrap:has(img),body.is-owner .cover-wrap{display:block;background:#0b1a2f;box-shadow:0 0 0 1px rgba(127,221,247,.10)}
-.cover-default{background:url(cover-aurora.webp) 74% 44%/cover no-repeat,#0b1a2f!important}
+.tp-identity::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:-236px;bottom:42px;border-image:linear-gradient(180deg,transparent 0,transparent 450px,#0b1a2f 450px) fill 0/0/0 100vw}
+/* Full-width artwork behind the cover area and the tutor's name; fades into the midnight band. */
+.tp-art{position:relative;height:0}
+.tp-art::before{content:"";position:absolute;left:0;right:0;top:0;height:460px;background:linear-gradient(180deg,rgba(11,26,47,.15) 0,rgba(11,26,47,0) 30%,rgba(11,26,47,.55) 68%,#0b1a2f 97%),url(cover-aurora.webp) 72% 30%/cover no-repeat,#0b1a2f}
+.cover-wrap,.cover-wrap:has(img),body.is-owner .cover-wrap{display:block;background:none;box-shadow:none}
+.cover-default{background:none!important}
 .tp-identity .profile-name{color:#fff}
 .tp-identity .profile-title,.tp-identity .profile-meta{color:#c6d3e6}.tp-identity .profile-meta svg{stroke:#9fb0c9}
 .tp-eyebrow{color:#7fddf7}
 .tp-identity .verified-badge{background:rgba(40,123,96,.2);border-color:rgba(127,221,183,.32);color:#9fe3c6}
 .tp-identity #verifyNudge{color:#7fddf7!important}
-@media (max-width:760px){.tp-identity::before{top:-162px}.cover-default{background:url(cover-aurora-sm.webp) 78% 46%/cover no-repeat,#0b1a2f!important}}
+@media (max-width:760px){.tp-identity::before{top:-162px;border-image:linear-gradient(180deg,transparent 0,transparent 330px,#0b1a2f 330px) fill 0/0/0 100vw}.tp-art::before{height:340px;background:linear-gradient(180deg,rgba(11,26,47,0) 25%,rgba(11,26,47,.6) 66%,#0b1a2f 97%),url(cover-aurora-sm.webp) 80% 20%/cover no-repeat,#0b1a2f}}
 </style>
 <link rel="stylesheet" href="site.css">
 <script src="ui.js"></script>
@@ -437,12 +440,11 @@ body{background:#f7f6f2;--ink:#14243b;--ink2:#34445e;--mid:#64748b;--border:#e2e
 <script src="site-nav.js"></script>
 
 <!-- PROFILE (redesign 3 Dec 2026: editorial academic portfolio). Every id the page script uses is kept. -->
+<div class="tp-art" aria-hidden="true"></div>
 <div class="tp-page">
-<!-- COVER: only shown when the tutor uploaded one (or to the owner, to add one) -->
+<!-- COVER: the UniSkilled artwork for every tutor (covers can no longer be changed). The art itself is .tp-art, full width behind the header. -->
 <div class="cover-wrap" id="coverWrap">
   <div id="coverContent" class="cover-default"></div>
-  <button data-i18n="tutor-profile.change-cover" class="cover-edit" id="coverEditBtn" style="display:none;" onclick="document.getElementById('coverInput').click()">Change cover</button>
-  <input type="file" id="coverInput" accept="image/*" style="display:none;">
 </div>
 
 <div class="page-layout tp-layout">
@@ -877,7 +879,6 @@ async function init() {
 
     if (isOwner) {
       document.querySelectorAll('.owner-only').forEach(el => el.style.display = '');
-      document.getElementById('coverEditBtn').style.display = 'block';
       document.getElementById('avatarWrap').style.cursor = 'pointer';
       document.getElementById('avatarWrap').onclick = () => document.getElementById('avatarInput').click();
       document.getElementById('profileActions').innerHTML = `
@@ -912,7 +913,6 @@ async function init() {
   }
 
   document.getElementById('avatarInput').addEventListener('change', uploadAvatar);
-  document.getElementById('coverInput').addEventListener('change', uploadCover);
   document.querySelectorAll('.star-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       selectedRating = parseInt(btn.getAttribute('data-v'));
@@ -1028,10 +1028,7 @@ async function loadProfile() {
   if (avatarUrl) av.innerHTML = `<img src="${__safeUrl(avatarUrl)}" alt="${__esc(fullName)}">`;
   else av.textContent = initials;
 
-  // Cover
-  if (tp?.cover_url) {
-    document.getElementById('coverContent').innerHTML = `<img src="${__safeUrl(tp.cover_url)}" alt="${H('cover-alt', 'Cover photo')}" style="width:100%;height:100%;object-fit:cover;">`;
-  }
+  // Cover: every profile shows the UniSkilled artwork; uploaded covers are no longer shown or changeable.
 
   // Header
   document.getElementById('profileName').textContent = fullName;
@@ -1261,27 +1258,6 @@ async function uploadAvatar() {
     }
   } catch (e) {
     showToast(T('upload.photo-net', 'Photo upload failed — check your connection and try again.'), 'error');
-  }
-}
-
-async function uploadCover() {
-  const file = this.files[0]; if (!file) return;
-  const r = new FileReader(); r.onload = e => { document.getElementById('coverContent').innerHTML = `<img src="${__safeUrl(e.target.result)}" alt="${H('preview', 'Preview')}" style="width:100%;height:100%;object-fit:cover;">`; }; r.readAsDataURL(file);
-
-  const fd = new FormData();
-  fd.append('user_id', currentUserId);
-  fd.append('file', file);
-  fd.append('fixed_filename', 'cover');
-  try {
-    const res = await fetch('https://orghkbbohnabcietidiv.supabase.co/functions/v1/upload-certificate', { method: 'POST', headers: await _authBearer(_supabase), body: fd });
-    const result = await res.json();
-    if (res.ok && result.fileUrl) {
-      await _supabase.from('tutor_profiles').upsert({ user_id: currentUserId, cover_url: result.fileUrl }, { onConflict: 'user_id' });
-    } else {
-      showToast(T('upload.cover', 'Cover photo upload failed. Please try again, or try a different image.'), 'error');
-    }
-  } catch (e) {
-    showToast(T('upload.cover-net', 'Cover photo upload failed — check your connection and try again.'), 'error');
   }
 }
 
