@@ -239,7 +239,7 @@ async function init() {
   const { data: u } = await _sb.from('users').select('full_name, roles').eq('id', currentUser.id).single();
   currentUserName = u?.full_name || 'You';
   isTutor = Array.isArray(u?.roles) && u.roles.includes('tutor');
-  document.getElementById('navRight').innerHTML = `<a href="${__safeUrl(isTutor ? 'tutor-dashboard.html' : 'student-dashboard.html')}">${H('dashboard', '← Dashboard')}</a>`;
+  document.getElementById('navRight').innerHTML = `<a href="${__safeUrl(isTutor ? 'tutor-dashboard.html' : 'studyhq.html')}">${H('dashboard', '← Dashboard')}</a>`;
 
   // Students ask questions; tutors share resources/tips with an optional
   // attachment — two genuinely different actions, not one generic box.

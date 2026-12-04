@@ -163,7 +163,7 @@ async function init() {
   currentUser = session.user;
   const meta = currentUser.user_metadata || {};
   userRole = meta.role === 'tutor' ? 'tutor' : 'student';
-  renderSimpleNav(userRole === 'tutor' ? 'tutor-dashboard.html' : 'student-dashboard.html');
+  renderSimpleNav(userRole === 'tutor' ? 'tutor-dashboard.html' : 'studyhq.html');
 
   const today = new Date();
   viewYear = today.getFullYear();
@@ -270,7 +270,7 @@ function selectDay(key, dayNum, skipRerender) {
         const time = s.scheduled_time ? s.scheduled_time.slice(0, 5) + __tzNote(s.timezone) : '';
         let action = '';
         if (s.status === 'confirmed') {
-          action = `<a href="${__safeUrl(userRole === 'tutor' ? 'tutor-dashboard.html' : 'student-dashboard.html')}" style="font-size:0.78rem;font-weight:700;color:var(--blue);text-decoration:none;">${H('go', 'Go to session →')}</a>`;
+          action = `<a href="${__safeUrl(userRole === 'tutor' ? 'tutor-dashboard.html' : 'studyhq.html')}" style="font-size:0.78rem;font-weight:700;color:var(--blue);text-decoration:none;">${H('go', 'Go to session →')}</a>`;
         } else if (s.status === 'awaiting_payment' && userRole === 'student') {
           action = `<a href="complete-payment.html?session=${__safeUrl(s.id)}" style="font-size:0.78rem;font-weight:700;color:var(--blue);text-decoration:none;">${H('pay', 'Pay now →')}</a>`;
         }

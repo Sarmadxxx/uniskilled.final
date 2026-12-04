@@ -499,7 +499,7 @@ async function submitBooking(){
   setLoading(false);
   showAlert(T('sent',"✅ Request sent! We'll notify you the moment {{name}} responds. If they accept, you'll have up to 24 hours to pay and lock in the session (or until 1 hour before it starts, if that's sooner).",{ name: tutorName }),'success');
   document.getElementById('submitBtn').style.display='none';
-  setTimeout(()=>window.location.href='student-dashboard.html',3500);
+  setTimeout(()=>window.location.href='studyhq.html#/sessions',3500);
 }
 
 

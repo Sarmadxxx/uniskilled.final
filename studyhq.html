@@ -20,7 +20,7 @@
 <script src="studyhq-logic.js?v=17"></script>
 <script src="studyhq-sky.js?v=17"></script>
 <script src="studyhq-brain.js?v=18"></script>
-<script src="studyhq-skin-garden.js?v=19"></script>
+<script src="studyhq-skin-garden.js?v=20"></script>
 <style>
 /* Shared by every Study Campus design: reset, the form dialog, toasts, the preview bar.
    Each design (studyhq-skin-*.js) brings its own layout and sets the --d-* colours used here. */
@@ -219,6 +219,13 @@ dialog.shq-tdlg{padding:22px 22px 18px}
 .shq-tdlg textarea{width:100%;font:inherit;font-size:.92rem;padding:10px 12px;border-radius:12px;border:1px solid var(--d-line,#d8dce3);background:var(--d-field,#fff);color:inherit;resize:vertical}
 .shq-tdlg .tdlg-err{color:#b42318;font-size:.85rem;min-height:1em;margin:6px 0 0}
 .shq-tdlg .tdlg-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px}
+.shq-input{border:1px solid var(--d-line,#dfe4ec);border-radius:calc(var(--d-radius,16px) * .6);padding:10px 12px;font-size:.95rem;background:var(--d-field,#fff);width:100%}
+.shq-input:focus{outline:2px solid var(--d-accent,#1a6bff);outline-offset:1px;border-color:transparent}
+textarea.shq-input{resize:vertical;line-height:1.5}
+.shq-ref{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 8px}.shq-ref .shq-input{flex:1;min-width:220px}
+.shq-ref-credit{font-size:1.8rem;font-weight:800;letter-spacing:-.02em;margin:2px 0 4px}
+.shq-teach{display:grid;gap:8px;max-width:560px}.shq-teach-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shq-lbl{font-weight:700;font-size:.85rem;margin-top:6px}
 .gd-acct .gd-more .n,.gd-nav .gd-navext2 .n{margin-left:auto;font-size:.72rem;font-weight:800;border-radius:999px;padding:1px 7px;background:var(--sage-l,#e3edf9);color:var(--sage,#1d4f91)}
 </style>
 <link rel="stylesheet" href="site.css">
@@ -252,7 +259,7 @@ dialog.shq-tdlg{padding:22px 22px 18px}
 <script src="auth-guard.js"></script>
 <script src="reschedule.js"></script>
 <script src="notifications.js?v=3"></script>
-<script src="studyhq-tutoring.js?v=2"></script>
-<script src="studyhq.js?v=20"></script>
+<script src="studyhq-tutoring.js?v=3"></script>
+<script src="studyhq.js?v=21"></script>
 </body>
 </html>

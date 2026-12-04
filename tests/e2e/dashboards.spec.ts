@@ -81,8 +81,17 @@ for (const role of ['student', 'tutor'] as const) {
 
   test(`${role} dashboard: Messages link opens the inbox`, async ({ page }) => {
     await signIn(page, role);
-    await page.goto(file);
-    await page.locator('.sidebar-nav a.nav-item[href="messages.html"]').first().click();
+    if (role === 'tutor') {
+      await page.goto(file);
+      await page.locator('.sidebar-nav a.nav-item[href="messages.html"]').first().click();
+    } else {
+      // Students: the old dashboard now forwards to Study Campus, whose menu holds Messages
+      // (side menu on desktop, the account menu behind the initials on phones).
+      await page.goto('studyhq.html');
+      await expect(page.locator('.gd')).toBeVisible();
+      if (!(await page.locator('.gd-side a[href="messages.html"]').isVisible())) await page.locator('.gd-acct summary').click();
+      await page.locator('.gd a[href="messages.html"]:visible').first().click();
+    }
     await expect(page).toHaveURL(/messages\.html/);
   });
 }
@@ -103,10 +112,10 @@ test('tutor dashboard: an unknown tab falls back to the overview', async ({ page
   await expect(page.locator('#page-overview')).toBeVisible();
 });
 
-test('student dashboard: sidebar Notifications scrolls to the notifications card', async ({ page }) => {
+test('old student dashboard links open My sessions in Study Campus, with the notification bell', async ({ page }) => {
   await signIn(page, 'student');
-  await page.goto('student-dashboard.html');
+  await page.goto('student-dashboard.html#notifsCard');
+  await page.waitForURL(/studyhq\.html#\/sessions/);
   await expect(page.locator('#uskBell')).toBeVisible();
-  await page.locator('.sidebar-nav a.nav-item[href="#notifsCard"]').click();
-  await expect(page.locator('#notifsCard')).toBeInViewport();
+  await expect(page.getByRole('heading', { name: 'My sessions & bookings' })).toBeVisible();
 });

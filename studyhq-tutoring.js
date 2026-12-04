@@ -19,7 +19,7 @@
 (function (root) {
   'use strict';
   var FN = 'https://orghkbbohnabcietidiv.supabase.co/functions/v1/';
-  var D = { ready: false, failed: false, demo: false, sessions: [], rated: {}, resched: {}, seats: [], requests: [], unread: 0, isTutor: false };
+  var D = { ready: false, failed: false, demo: false, sessions: [], rated: {}, resched: {}, seats: [], requests: [], unread: 0, isTutor: false, ref: null };
   var ctx = null;
 
   function esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
@@ -72,7 +72,7 @@
       ],
       seats: [{ id: 'demo-seat', status: 'confirmed', group_sessions: { subject: 'STAT 201 exam prep', tutor_name: 'Mira K.', starts_at: at(6 * day), status: 'open', price_per_student: 12, currency: 'EUR' } }],
       requests: [{ id: 'demo-req', subject: 'HIST 230', status: 'open', created_at: new Date(now - 3 * day).toISOString() }],
-      unread: 2, isTutor: false
+      unread: 2, isTutor: false, ref: { code: 'SARA10', credit: 10, total: 2, qualified: 1 }
     };
   }
   async function load(c) {
@@ -96,6 +96,12 @@
       D.requests = r[3].data || [];
       D.unread = r[4].count || 0;
       D.isTutor = !!(r[5].data);
+      // Refer & earn (moved here from the old student dashboard): same RPC and table.
+      try {
+        var me = (await sb.rpc('get_my_account').maybeSingle()).data;
+        var refs = (await sb.from('referrals').select('status').eq('referrer_id', uid)).data || [];
+        D.ref = me ? { code: me.referral_code, credit: Number(me.credit_balance || 0), total: refs.length, qualified: refs.filter(function (x) { return x.status === 'qualified'; }).length } : null;
+      } catch (e) { D.ref = null; }
       D.resched = {};
       shimReschedule();
       if (root.UsResched) {
@@ -204,7 +210,45 @@
       return '<li><span class="grow"><b>' + esc(q.subject) + '</b><small>' + esc(T('asked', 'Asked {{d}}', { d: new Date(q.created_at).toLocaleDateString([], { day: 'numeric', month: 'short' }) })) + '</small></span><span class="shq-d-tag' + (open ? ' now' : ' ok') + '">' + esc(open ? T('r-open', 'Open') : T('st.' + q.status, String(q.status).replace(/_/g, ' '))) + '</span></li>';
     }).join('') + '</ul></section></div>';
   }
-  function view(name) { return name === 'requests' ? requestsView() : sessionsView(); }
+  function refLink() { return D.ref && D.ref.code ? 'https://uniskilled.com/?ref=' + encodeURIComponent(D.ref.code) : ''; }
+  function referView() {
+    var top = head(T('ref-h', 'Refer & earn'), T('ref-sub', 'Invite a friend. You both get €10 credit once they complete their first session.'));
+    if (!D.ready) return '<div class="shq-page">' + top + '</div>';
+    if (!D.ref) return '<div class="shq-page">' + top + '<section class="shq-sec"><p class="shq-d-muted">' + esc(T('ref-fail', 'Your referral link could not be loaded. Please reload the page.')) + '</p></section></div>';
+    var stats = D.ref.total ? T('ref-friends', '{{n}} friends referred · {{q}} qualified', { n: D.ref.total, q: D.ref.qualified }) : T('ref-none', 'No referrals yet. Share your link to get started.');
+    return '<div class="shq-page">' + top + '<section class="shq-sec"><h2>' + esc(T('ref-link', 'Your link')) + '</h2>' +
+      '<div class="shq-ref"><input class="shq-input" readonly value="' + esc(refLink()) + '" aria-label="' + esc(T('ref-link', 'Your link')) + '" id="tutRefLink"><button type="button" class="shq-btn primary" data-act="tut-copy">' + esc(T('copy', 'Copy link')) + '</button><button type="button" class="shq-btn ghost" data-act="tut-share">' + esc(T('share', 'Share')) + '</button></div>' +
+      '<p class="shq-d-fine">' + esc(stats) + '</p></section>' +
+      '<section class="shq-sec"><h2>' + esc(T('credit', 'Your credit')) + '</h2><p class="shq-ref-credit">€' + D.ref.credit.toFixed(2) + '</p><p class="shq-d-fine">' + esc(T('credit-note', 'Credit is applied automatically at checkout, up to the platform fee of each booking.')) + '</p></section></div>';
+  }
+  function teachView() {
+    var top = head(T('teach-h', 'Teach on UniSkilled'), T('teach-sub', 'Passed a course? Help other students with it and get paid per lesson.'));
+    if (!D.ready) return '<div class="shq-page">' + top + '</div>';
+    if (D.isTutor) return '<div class="shq-page">' + top + '<section class="shq-sec"><p>' + esc(T('teach-already', 'You already have a tutor profile.')) + '</p><div class="shq-row">' + link('tutor-dashboard.html?mode=tutor', T('nav.tutor-dash', 'Tutor Dashboard'), 'primary') + '</div></section></div>';
+    return '<div class="shq-page">' + top + '<section class="shq-sec"><form class="shq-teach" data-tut-form="teach" novalidate>' +
+      '<label class="shq-lbl" for="tTeachSubj">' + esc(T('teach-subj', 'Courses or subjects you can teach')) + '</label><input class="shq-input" id="tTeachSubj" required placeholder="' + esc(T('teach-subj-ph', 'e.g. STAT 201, Microeconomics, Python')) + '">' +
+      '<div class="shq-teach-row"><div><label class="shq-lbl" for="tTeachRate">' + esc(T('teach-rate', 'Hourly rate')) + '</label><input class="shq-input" id="tTeachRate" type="number" min="15" step="1" placeholder="20"></div>' +
+      '<div><label class="shq-lbl" for="tTeachCur">' + esc(T('teach-cur', 'Currency')) + '</label><select class="shq-input" id="tTeachCur"><option value="EUR">€ EUR</option><option value="USD">$ USD</option></select></div></div>' +
+      '<label class="shq-lbl" for="tTeachBio">' + esc(T('teach-bio', 'Short bio')) + '</label><textarea class="shq-input" id="tTeachBio" rows="3" maxlength="1000" placeholder="' + esc(T('teach-bio-ph', 'Your course, grade and how you explain things')) + '"></textarea>' +
+      '<p class="shq-d-fine">' + esc(T('teach-note', 'All lessons are online. The minimum rate is €15 / $17 per hour. Once you have a tutor profile, this account teaches; booking lessons as a student from it is not possible yet.')) + '</p>' +
+      '<p class="tdlg-err" role="alert" id="tTeachErr"></p><div class="shq-row"><button class="shq-btn primary" type="submit">' + esc(T('teach-go', 'Create my tutor profile')) + '</button></div></form></section></div>';
+  }
+  async function submitTeach(form, api) {
+    var err = form.querySelector('#tTeachErr'); err.textContent = '';
+    if (D.demo) { if (api && api.toast) api.toast(T('demo', 'This is a preview with sample data. Nothing happens here.')); return; }
+    var subjects = form.querySelector('#tTeachSubj').value.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+    var rate = form.querySelector('#tTeachRate').value, cur = form.querySelector('#tTeachCur').value || 'EUR';
+    var min = cur === 'USD' ? 17 : 15;
+    if (!subjects.length) { err.textContent = T('teach-need', 'Please enter at least one course or subject.'); return; }
+    if (rate && parseFloat(rate) < min) { err.textContent = T('teach-min', 'The minimum hourly rate is {{m}}.', { m: cur === 'USD' ? '$17' : '€15' }); return; }
+    var btn = form.querySelector('button[type=submit]'); btn.disabled = true;
+    // Same write the old student dashboard made; the database guard decides what is allowed.
+    var res = await ctx.sb.from('tutor_profiles').upsert({ user_id: ctx.uid, subjects: subjects, hourly_rate: rate ? parseFloat(rate) : null, currency: cur, teaching_format: 'online', bio: form.querySelector('#tTeachBio').value.trim() || null }, { onConflict: 'user_id' });
+    btn.disabled = false;
+    if (res.error) { err.textContent = srv(res.error.message); return; }
+    location.href = 'tutor-dashboard.html?mode=tutor';
+  }
+  function view(name) { return name === 'requests' ? requestsView() : name === 'refer' ? referView() : name === 'teach' ? teachView() : sessionsView(); }
 
   /* ------------------------------------------------------------------ actions */
   var dlg = null, target = null;
@@ -284,8 +328,14 @@
   }
   function act(b, api) {
     var k = b.getAttribute('data-act'), id = b.getAttribute('data-id');
-    if (D.demo) { if (api && api.toast) api.toast(T('demo', 'This is a preview with sample data. Nothing happens here.')); return; }
+    if (D.demo && k !== 'tut-copy' && k !== 'tut-share') { if (api && api.toast) api.toast(T('demo', 'This is a preview with sample data. Nothing happens here.')); return; }
     target = id;
+    if (k === 'tut-copy' || k === 'tut-share') {
+      var url = refLink(); if (!url) return;
+      if (k === 'tut-share' && navigator.share) { navigator.share({ title: 'Join me on UniSkilled', text: 'Use my link and we both get €10 credit on UniSkilled:', url: url }).catch(function () {}); return; }
+      (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { if (api && api.toast) api.toast(T('copied', 'Link copied')); }, function () { var i = document.getElementById('tutRefLink'); if (i) i.select(); });
+      return;
+    }
     if (k === 'tut-join') join(id);
     else if (k === 'tut-cancel') runCancel(false);
     else if (k === 'tut-resched') { if (root.UsResched) root.UsResched.open(id); }
@@ -297,5 +347,12 @@
     }
   }
 
+  // Form submits inside the Tutoring pages (Teach on UniSkilled).
+  document.addEventListener('submit', function (e) {
+    var f = e.target.closest && e.target.closest('[data-tut-form="teach"]');
+    if (!f) return;
+    e.preventDefault(); e.stopPropagation();
+    submitTeach(f, ctx && ctx.api);
+  }, true);
   root.StudyTutoring = { load: load, reload: reload, view: view, act: act, counts: counts, _data: D };
 })(window);

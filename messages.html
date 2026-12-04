@@ -391,7 +391,7 @@ async function init(){
 
   const dashLink = document.getElementById('dashLink');
   const dashLinkMobile = document.getElementById('dashLinkMobile');
-  const dashHref = currentRole==='tutor'?'tutor-dashboard.html':'student-dashboard.html';
+  const dashHref = currentRole==='tutor'?'tutor-dashboard.html':'studyhq.html';
   const dashLabel = currentRole==='tutor'?'📊 Tutor Dashboard':'📊 Student Dashboard';
   if(dashLink){dashLink.href=dashHref;dashLink.textContent=dashLabel;}
   if(dashLinkMobile){dashLinkMobile.href=dashHref;dashLinkMobile.textContent=dashLabel;}
