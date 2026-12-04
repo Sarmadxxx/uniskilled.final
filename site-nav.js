@@ -1,7 +1,7 @@
 /* UniSkilled — the one shared site header (navy bar, white logo, account menu).
    Usage: put  <header id="site-nav"></header>  as the first thing in <body>,
    then  <script src="site-nav.js"></script>  right after it.
-     data-nav="public" (default): About · Find Tutors · Group Sessions · How it Works
+     data-nav="public" (default): About · Find Tutors · Courses · Study Campus · How it Works
      data-nav="app": the signed-in member's own links (student or tutor)
    Signed-in state is read straight from Supabase's stored session, so it works
    whatever each page names its own Supabase client (_sb, _supabase, ...).
@@ -126,7 +126,7 @@
       : isStudent ? [['studyhq.html', L('nav.studyWorkspace', 'Study Campus')], [dash, L('nav.tutoring', 'Tutoring')], ['find-tutors.html', L('nav.findTutors', 'Find Tutors')], ['courses.html', L('nav.courses', 'Courses')], ['messages.html', L('nav.messages', 'Messages')], ['calendar.html', L('nav.calendar', 'Calendar')]]
       : [[dash, L('nav.dashboard', 'Dashboard')], ['find-tutors.html', L('nav.findTutors', 'Find Tutors')], ['courses.html', L('nav.courses', 'Courses')], ['messages.html', L('nav.messages', 'Messages')], ['calendar.html', L('nav.calendar', 'Calendar')]];
   } else {
-    items = [['about.html', L('nav.about', 'About')], ['find-tutors.html', L('nav.findTutors', 'Find Tutors')], ['courses.html', L('nav.courses', 'Courses')], ['group-sessions.html', L('nav.groupSessions', 'Group Sessions')], ['index.html#how-it-works', L('nav.howItWorks', 'How it Works')]];
+    items = [['about.html', L('nav.about', 'About')], ['find-tutors.html', L('nav.findTutors', 'Find Tutors')], ['courses.html', L('nav.courses', 'Courses')], ['studyhq.html', L('nav.studyWorkspace', 'Study Campus')], ['index.html#how-it-works', L('nav.howItWorks', 'How it Works')]];
   }
   var main = items.map(function (i) { return link(i[0], i[1]); }).join('');
 
