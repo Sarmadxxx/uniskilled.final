@@ -203,8 +203,6 @@ body{background:#f4f6f9}
 
 <div class="cover-wrap" id="coverWrap">
   <img data-i18n-attr="alt:student-profile.cover.alt" class="cover-img" id="coverImg" style="display:none;" alt="Cover">
-  <button data-i18n="student-profile.change-cover" type="button" class="cover-edit" onclick="document.getElementById('coverInput').click()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M12 16.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/></svg>Change cover</button>
-  <input type="file" id="coverInput" accept="image/*" style="display:none;" onchange="uploadCover(this)">
 </div>
 
 <div class="profile-header">
@@ -495,17 +493,6 @@ async function uploadAvatar(input){
   const {data:urlData}=_sb.storage.from('avatars').getPublicUrl(path);
   await _sb.from('users').update({avatar_url:urlData.publicUrl}).eq('id',currentUserId);
   showToast(T('photo-updated','Photo updated ✓'));await loadProfile();
-}
-
-async function uploadCover(input){
-  const file=input.files[0];if(!file)return;
-  const ext=file.name.split('.').pop();
-  const path=currentUserId+'/student-cover.'+ext;
-  const {error:upErr}=await _sb.storage.from('covers').upload(path,file,{upsert:true});
-  if(upErr){showToast(T('upload-failed','Upload failed: {{msg}}',{msg:SRV(upErr.message)}));return;}
-  const {data:urlData}=_sb.storage.from('covers').getPublicUrl(path);
-  await _sb.from('users').update({cover_url:urlData.publicUrl}).eq('id',currentUserId);
-  showToast(T('cover-updated','Cover updated ✓'));await loadProfile();
 }
 
 function renderSubjectTags(){
