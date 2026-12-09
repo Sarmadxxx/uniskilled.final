@@ -401,12 +401,20 @@
       '<a class="snav-lang-opt-go" href="' + esc(langHref(want)) + '" lang="' + want + '">' + esc(BANNER[want][1]) + '</a>' +
       '<button type="button" data-stay>' + esc(L('lang.banner.stay', 'Stay in English')) + '</button>' +
       '<button type="button" data-close aria-label="' + esc(L('lang.banner.close', 'Close')) + '">✕</button>';
+    // On the homepage the header floats over the video: the bar then sits fixed above it, and the
+    // header moves down by the bar's height until the bar is closed.
+    var overlay = root.classList.contains('snav-overlay');
+    function closeBar() { bar.remove(); if (overlay) root.style.top = ''; }
     bar.addEventListener('click', function (e) {
       if (e.target.closest('.snav-lang-opt-go')) { e.preventDefault(); choose(want, langHref(want)); }
-      else if (e.target.closest('[data-stay]')) { store(PREF, 'en'); store(BANNER_KEY, 'stay'); bar.remove(); }
-      else if (e.target.closest('[data-close]')) { store(BANNER_KEY, 'closed'); bar.remove(); }
+      else if (e.target.closest('[data-stay]')) { store(PREF, 'en'); store(BANNER_KEY, 'stay'); closeBar(); }
+      else if (e.target.closest('[data-close]')) { store(BANNER_KEY, 'closed'); closeBar(); }
     });
     root.parentNode.insertBefore(bar, root);
+    if (overlay) {
+      bar.style.position = 'fixed'; bar.style.top = '0'; bar.style.left = '0'; bar.style.right = '0'; bar.style.zIndex = '901';
+      root.style.top = bar.offsetHeight + 'px';
+    }
   })();
 
   // Sign out: use the page's Supabase client if it has one, otherwise clear the stored session
