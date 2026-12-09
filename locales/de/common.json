@@ -41,5 +41,7 @@
   "langs.levelFor": "Niveau für {{language}}",
   "langs.level.native": "Muttersprache",
   "langs.level.fluent": "Fließend",
-  "langs.level.conversational": "Gute Kenntnisse"
+  "langs.level.conversational": "Gute Kenntnisse",
+  "nav.aiCompanion": "KI-Begleiter",
+  "nav.findCourse": "Kurs finden"
 }

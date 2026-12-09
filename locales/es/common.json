@@ -41,5 +41,7 @@
   "langs.levelFor": "Nivel de {{language}}",
   "langs.level.native": "Lengua materna",
   "langs.level.fluent": "Fluido",
-  "langs.level.conversational": "Nivel conversacional"
+  "langs.level.conversational": "Nivel conversacional",
+  "nav.aiCompanion": "Compañero de IA",
+  "nav.findCourse": "Encuentre su asignatura"
 }
