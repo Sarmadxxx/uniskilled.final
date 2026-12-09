@@ -340,6 +340,25 @@ footer{background:var(--ink);padding:4.5rem 6% 2.5rem}
 @media (min-width:721px){.vhero{min-height:clamp(600px,100vh,900px);padding-top:calc(64px + clamp(40px,5.5vw,80px))}}
 .pc-check{display:flex;gap:8px;align-items:flex-start}
 .pc-check .ico{flex:0 0 auto;width:20px;height:20px;margin-top:2px;color:var(--ok);fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* ── Brand palette (Dec 2026): navy #0F2460 and sky #28A9E0 from the logo, one action blue #1A6BFF ── */
+:root{--navy:#0f2460;--ink:#0f2460;--blue:#1a6bff;--blue-hover:#1558e0;--blue-text:#1a6bff;--blue-mid:#1a6bff;--blue-light:#eef3ff;--blue-pale:#eef3ff;--sky:#28a9e0;--text:#0f2460}
+.vhero{--ov:15,36,96;background:#0f2460}
+.vhero h1 em{color:#28a9e0}
+.door-tag{color:#28a9e0}
+.door-main{background:#1a6bff;border-color:#1a6bff}
+.door-main .door-tag{color:rgba(255,255,255,.85)}
+.door-main:hover{background:#1558e0}
+.vtrust .ico{color:#28a9e0}
+.ws{background:#eef3ff}
+.ws-badge{border-color:#d6e2fb}
+.ws-frame-dark{background:#0f2460;border-color:#0f2460}
+.ws-phone-dark{background:#0f2460}
+footer{background:#0f2460}
+.steps3 .st-tag,.pc .pc-tag,.kicker{color:#1a6bff}
+.pc-link{color:#1a6bff}
+.pc-navy .pc-tag{color:#28a9e0}
+.pc-navy .pc-link{color:#ffffff}
+@media (max-width:720px){.vhero{background:#0f2460}.vhero::before{background:linear-gradient(180deg,rgba(15,36,96,.06) 0,rgba(15,36,96,.22) 190px,rgba(15,36,96,.90) 360px,#0f2460 540px)}}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
