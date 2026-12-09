@@ -32,6 +32,11 @@
     '.snav-text:hover{color:#dbe6ff}' +
     '.snav-cta{font-size:.85rem;font-weight:800;background:#fff;color:' + NAVY + ';padding:.55rem 1.1rem;border-radius:8px;text-decoration:none;white-space:nowrap;transition:background .15s}' +
     '.snav-cta:hover{background:#e6eeff}' +
+    '.snav-find{display:flex;align-items:center;gap:8px;font-size:.875rem;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;padding:8px 14px;border:1px solid rgba(255,255,255,.3);border-radius:10px;transition:background .15s,border-color .15s}' +
+    '.snav-find:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.55)}' +
+    // Homepage: the header sits on the hero video, see-through until the page scrolls
+    '.snav.snav-overlay{position:fixed;left:0;right:0;background:linear-gradient(180deg,rgba(8,16,40,.55) 0%,rgba(8,16,40,0) 100%);border-bottom:1px solid rgba(255,255,255,.14);transition:background .2s,box-shadow .2s}' +
+    '.snav.snav-overlay.scrolled,.snav.snav-overlay:has(.snav-m.open){background:' + NAVY + ';border-bottom-color:transparent}' +
     '.snav-acct{position:relative}' +
     '.snav-acct-btn{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:999px;' +
       'padding:3px 10px 3px 3px;color:#fff;font-size:.85rem;font-weight:600;cursor:pointer;max-width:200px;transition:background .15s}' +
@@ -60,6 +65,7 @@
       '.snav-acct-btn{padding:3px;background:none;border-color:transparent;pointer-events:none}' +
       '.snav-cta{padding:.45rem .8rem;font-size:.8rem}' +
       '.snav-burger{display:flex}' +
+      '.snav-find{padding:0;width:40px;height:40px;justify-content:center;border-color:rgba(255,255,255,.28)}.snav-find span{display:none}' +
       '.snav-m.open{display:flex;flex-direction:column;position:absolute;top:58px;left:0;right:0;background:' + NAVY + ';' +
         'padding:4px max(20px,env(safe-area-inset-right,0px)) 18px max(20px,env(safe-area-inset-left,0px));' +
         'box-shadow:0 18px 30px rgba(8,18,48,.3);max-height:calc(100vh - 58px);overflow-y:auto}' +
@@ -126,7 +132,8 @@
       : isStudent ? [['studyhq.html', L('nav.studyWorkspace', 'Study Campus')], [dash, L('nav.tutoring', 'Tutoring')], ['find-tutors.html', L('nav.findTutors', 'Find Tutors')], ['courses.html', L('nav.courses', 'Courses')], ['messages.html', L('nav.messages', 'Messages')], ['calendar.html', L('nav.calendar', 'Calendar')]]
       : [[dash, L('nav.dashboard', 'Dashboard')], ['find-tutors.html', L('nav.findTutors', 'Find Tutors')], ['courses.html', L('nav.courses', 'Courses')], ['messages.html', L('nav.messages', 'Messages')], ['calendar.html', L('nav.calendar', 'Calendar')]];
   } else {
-    items = [['about.html', L('nav.about', 'About')], ['find-tutors.html', L('nav.findTutors', 'Find Tutors')], ['courses.html', L('nav.courses', 'Courses')], ['studyhq.html', L('nav.studyWorkspace', 'Study Campus')], ['index.html#how-it-works', L('nav.howItWorks', 'How it Works')]];
+    // Public menu (Dec 2026): Study Campus first, the AI Companion (signed-out visitors see it with sample data).
+    items = [['studyhq.html', L('nav.studyWorkspace', 'Study Campus')], ['find-tutors.html', L('nav.findTutors', 'Find a tutor')], [user ? 'studyhq.html#/companion' : 'studyhq.html?demo=1#/companion', L('nav.aiCompanion', 'AI Companion')], ['about.html', L('nav.about', 'About')]];
   }
   var main = items.map(function (i) { return link(i[0], i[1]); }).join('');
 
@@ -140,6 +147,8 @@
     return '<a class="snav-mi" role="menuitem" href="' + href + '"' + cur + '>' + label + '</a>';
   }
 
+  var SEARCH = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
+  var FIND = mode === 'public' ? '<a href="courses.html" class="snav-find" aria-label="' + esc(L('nav.findCourse', 'Find your course')) + '">' + SEARCH + '<span>' + L('nav.findCourse', 'Find your course') + '</span></a>' : '';
   var end, mEnd;
   if (user) {
     // Students and tutors (tutors are university students too) each have their own study workspace.
@@ -155,8 +164,8 @@
     mEnd = mAcct + '<button type="button" class="snav-out" data-signout>' + L('nav.signOut', 'Sign out') + '</button>';
     document.body.classList.add('signed-in');
   } else {
-    end = '<a href="signin.html" class="snav-text">' + L('nav.signIn', 'Sign in') + '</a><a href="onboarding.html" class="snav-cta">' + L('nav.getStarted', 'Get started') + '</a>';
-    mEnd = '<a href="signin.html">' + L('nav.signIn', 'Sign in') + '</a><a href="onboarding.html" class="snav-cta">' + L('nav.getStarted', 'Get started') + '</a>';
+    end = '<a href="signin.html" class="snav-text">' + L('nav.signIn', 'Sign in') + '</a>' + (mode === 'public' ? '' : '<a href="onboarding.html" class="snav-cta">' + L('nav.getStarted', 'Get started') + '</a>');
+    mEnd = (mode === 'public' ? '<a href="courses.html">' + L('nav.findCourse', 'Find your course') + '</a>' : '') + '<a href="signin.html">' + L('nav.signIn', 'Sign in') + '</a><a href="onboarding.html" class="snav-cta">' + L('nav.getStarted', 'Get started') + '</a>';
   }
 
   // ── Website language (NOT the languages a tutor teaches in) ──────────────────────────────
@@ -244,11 +253,11 @@
       '.snav-m .snav-lang-row .t{flex:1}.snav-m .snav-lang-row .v{color:rgba(255,255,255,.7);font-weight:500}}';
   if (langOn) { var langStyle = document.createElement('style'); langStyle.textContent = langCss; document.head.appendChild(langStyle); }
 
-  root.className = 'snav';
+  root.className = 'snav' + (root.hasAttribute('data-overlay') ? ' snav-overlay' : '');
   root.innerHTML =
     '<a class="snav-logo" href="index.html" aria-label="' + esc(L('nav.home', 'UniSkilled home')) + '"><img src="uniskilled-logo-white-sm.png?v=20261101" alt="UniSkilled" width="153" height="38"></a>' +
     '<div class="snav-links" role="navigation" aria-label="' + esc(L('nav.main', 'Main')) + '">' + main + '</div>' +
-    '<div class="snav-end">' + LANG_BTN + end + '</div>' +
+    '<div class="snav-end">' + LANG_BTN + FIND + end + '</div>' +
     '<button class="snav-burger" type="button" aria-label="' + esc(L('nav.openMenu', 'Open menu')) + '" aria-expanded="false" aria-controls="snavMenu">' + BURGER + CLOSE + '</button>' +
     '<div class="snav-m" id="snavMenu" role="navigation" aria-label="' + esc(L('nav.mainMenu', 'Main menu')) + '">' + main + LANG_ROW + mEnd + '</div>';
 
@@ -392,12 +401,20 @@
       '<a class="snav-lang-opt-go" href="' + esc(langHref(want)) + '" lang="' + want + '">' + esc(BANNER[want][1]) + '</a>' +
       '<button type="button" data-stay>' + esc(L('lang.banner.stay', 'Stay in English')) + '</button>' +
       '<button type="button" data-close aria-label="' + esc(L('lang.banner.close', 'Close')) + '">✕</button>';
+    // On the homepage the header floats over the video: the bar then sits fixed above it, and the
+    // header moves down by the bar's height until the bar is closed.
+    var overlay = root.classList.contains('snav-overlay');
+    function closeBar() { bar.remove(); if (overlay) root.style.top = ''; }
     bar.addEventListener('click', function (e) {
       if (e.target.closest('.snav-lang-opt-go')) { e.preventDefault(); choose(want, langHref(want)); }
-      else if (e.target.closest('[data-stay]')) { store(PREF, 'en'); store(BANNER_KEY, 'stay'); bar.remove(); }
-      else if (e.target.closest('[data-close]')) { store(BANNER_KEY, 'closed'); bar.remove(); }
+      else if (e.target.closest('[data-stay]')) { store(PREF, 'en'); store(BANNER_KEY, 'stay'); closeBar(); }
+      else if (e.target.closest('[data-close]')) { store(BANNER_KEY, 'closed'); closeBar(); }
     });
     root.parentNode.insertBefore(bar, root);
+    if (overlay) {
+      bar.style.position = 'fixed'; bar.style.top = '0'; bar.style.left = '0'; bar.style.right = '0'; bar.style.zIndex = '901';
+      root.style.top = bar.offsetHeight + 'px';
+    }
   })();
 
   // Sign out: use the page's Supabase client if it has one, otherwise clear the stored session
