@@ -359,6 +359,14 @@ footer{background:#0f2460}
 .pc-navy .pc-tag{color:#28a9e0}
 .pc-navy .pc-link{color:#ffffff}
 @media (max-width:720px){.vhero{background:#0f2460}.vhero::before{background:linear-gradient(180deg,rgba(15,36,96,.06) 0,rgba(15,36,96,.22) 190px,rgba(15,36,96,.90) 360px,#0f2460 540px)}}
+/* ── Hero video in its original colours (Dec 2026): no tint over the video; a soft neutral shadow keeps the text readable ── */
+.vhero::before{content:none}
+.vhero h1{text-shadow:0 2px 18px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.4)}
+.vhero-p,.vtrust li{text-shadow:0 1px 10px rgba(0,0,0,.6),0 1px 2px rgba(0,0,0,.45)}
+.vtrust{border-top-color:rgba(255,255,255,.3)}
+.door:not(.door-main){background:rgba(0,0,0,.42);border-color:rgba(255,255,255,.26);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.door:not(.door-main):hover{background:rgba(0,0,0,.5)}
+@media (max-width:720px){.vhero{padding-top:calc(64px + 56.25vw + 24px)}.vhero-media{height:calc(64px + 56.25vw)}.vhero h1,.vhero-p,.vtrust li{text-shadow:none}.door:not(.door-main){background:rgba(255,255,255,.08)}}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -378,7 +386,6 @@ footer{background:#0f2460}
 <section class="vhero" aria-labelledby="hero-title">
   <div class="vhero-media" aria-hidden="true">
     <video id="heroVideo" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback poster="media/hero/montage-poster.jpg">
-      <source src="media/hero/montage-720.mp4" type="video/mp4" media="(max-width: 720px)">
       <source src="media/hero/montage-1080.mp4" type="video/mp4">
     </video>
   </div>
