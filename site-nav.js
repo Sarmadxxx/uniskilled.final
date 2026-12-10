@@ -35,7 +35,9 @@
     '.snav-find{display:flex;align-items:center;gap:8px;font-size:.875rem;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;padding:8px 14px;border:1px solid rgba(255,255,255,.3);border-radius:10px;transition:background .15s,border-color .15s}' +
     '.snav-find:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.55)}' +
     // Homepage: the header sits on the hero video, see-through until the page scrolls
-    '.snav.snav-overlay{position:fixed;left:0;right:0;background:linear-gradient(180deg,rgba(15,36,96,.6) 0%,rgba(8,16,40,0) 100%);border-bottom:1px solid rgba(255,255,255,.14);transition:background .2s,box-shadow .2s}' +
+    '.snav.snav-overlay:not(.scrolled) a,.snav.snav-overlay:not(.scrolled) button{text-shadow:0 1px 8px rgba(0,0,0,.55)}' +
+    '.snav.snav-overlay:not(.scrolled) .snav-links>a{color:#fff;font-weight:600}' +
+    '.snav.snav-overlay{position:fixed;left:0;right:0;background:linear-gradient(180deg,rgba(0,0,0,.38) 0%,rgba(0,0,0,0) 100%);border-bottom:1px solid rgba(255,255,255,.14);transition:background .2s,box-shadow .2s}' +
     '.snav.snav-overlay.scrolled,.snav.snav-overlay:has(.snav-m.open){background:' + NAVY + ';border-bottom-color:transparent}' +
     '.snav-acct{position:relative}' +
     '.snav-acct-btn{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:999px;' +
