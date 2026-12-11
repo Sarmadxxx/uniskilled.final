@@ -367,6 +367,31 @@ footer{background:#0f2460}
 .door:not(.door-main){background:rgba(0,0,0,.42);border-color:rgba(255,255,255,.26);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .door:not(.door-main):hover{background:rgba(0,0,0,.5)}
 @media (max-width:720px){.vhero{padding-top:calc(64px + 56.25vw + 24px)}.vhero-media{height:calc(64px + 56.25vw)}.vhero h1,.vhero-p,.vtrust li{text-shadow:none}.door:not(.door-main){background:rgba(255,255,255,.08)}}
+
+/* ── Homepage hero A (11 Dec 2026): video fills the first screen, text bottom left, one blue ── */
+.vhero-a{min-height:100vh;min-height:100svh;align-items:flex-end;padding-bottom:clamp(40px,6vh,72px)}
+.vhero-a .vhero-media::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,31,61,.78) 0%,rgba(14,31,61,.45) 38%,rgba(14,31,61,0) 64%),linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 18%,rgba(0,0,0,0) 70%,rgba(14,31,61,.55) 100%)}
+.ha-copy{max-width:900px;gap:18px}
+.vhero-a .vhero-p{max-width:540px}
+.ha-kicker{font-size:.8125rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#28a9e0}
+.vhero-a h1{font-size:40px;line-height:1.1;letter-spacing:-.03em;max-width:620px}
+.ha-ctas{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:4px}
+.ha-btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 22px;border-radius:10px;font-weight:700;font-size:.9375rem;text-decoration:none;transition:background .15s,border-color .15s}
+.ha-primary{background:#0b6faf;color:#fff;box-shadow:0 8px 24px rgba(11,111,175,.35)}
+.ha-primary:hover{background:#095d93}
+.ha-ghost{color:#fff;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.08)}
+.ha-ghost:hover{border-color:#fff;background:rgba(255,255,255,.16)}
+.ha-btn:focus-visible,.ha-link:focus-visible{outline:3px solid #28a9e0;outline-offset:3px}
+.ha-link{margin-left:6px;color:#fff;font-weight:600;font-size:.9375rem;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.5)}
+.ha-link:hover{text-decoration-color:#fff}
+.module{padding-top:clamp(40px,4vw,56px)}
+@media (max-width:720px){
+  .vhero-a{min-height:0;align-items:stretch}
+  .vhero-a .vhero-media::after{background:linear-gradient(180deg,rgba(0,0,0,.3) 0%,rgba(0,0,0,0) 30%)}
+  .vhero-a h1{font-size:32px}
+  .ha-ctas{flex-direction:column;align-items:stretch}
+  .ha-link{margin:4px 0 0;text-align:center}
+}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -383,29 +408,22 @@ footer{background:#0f2460}
 <header id="site-nav" data-overlay></header>
 <script src="site-nav.js"></script>
 <main id="main">
-<section class="vhero" aria-labelledby="hero-title">
+<section class="vhero vhero-a" aria-labelledby="hero-title">
   <div class="vhero-media" aria-hidden="true">
     <video id="heroVideo" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback poster="media/hero/montage-poster.jpg">
+      <source src="media/hero/montage-720.mp4" type="video/mp4" media="(max-width: 900px)">
       <source src="media/hero/montage-1080.mp4" type="video/mp4">
     </video>
   </div>
   <div class="wrap">
-    <div class="vhero-copy vhero-wide">
-      <h1 data-i18n="index.hero.title" id="hero-title">Study smarter. Get help from someone <em>who passed your course.</em></h1>
-      <p data-i18n="index.hero.sub" class="vhero-p">One account for both: a free study workspace, and online tutoring with students who sat the same exam.</p>
-      <div class="doors">
-        <a class="door" data-ws-start href="onboarding.html?role=student&amp;redirect=studyhq.html">
-          <span data-i18n="index.door.study.tag" class="door-tag">Study Campus · free</span>
-          <span data-i18n="index.door.study.title" class="door-title">I want to study</span>
-          <span data-i18n="index.door.study.text" class="door-text">Deadlines, exams, notes and daily review in one place, with a Companion that checks what you understand.</span>
-          <span data-i18n="index.door.study.cta" class="door-btn">Open Study Campus</span>
-        </a>
-        <a class="door door-main" href="onboarding.html">
-          <span data-i18n="index.door.tutor.tag" class="door-tag">Online peer tutoring</span>
-          <span data-i18n="index.door.tutor.title" class="door-title">I need online tutoring</span>
-          <span data-i18n="index.door.tutor.text" class="door-text">Learn from a student who passed your module, or become a tutor for the courses you've passed.</span>
-          <span data-i18n="index.door.tutor.cta" class="door-btn">Get started</span>
-        </a>
+    <div class="vhero-copy ha-copy">
+      <p data-i18n="index.hero.kicker" class="ha-kicker">For university students</p>
+      <h1 data-i18n="index.hero.title" id="hero-title">Plan your semester. Get help from students who passed it.</h1>
+      <p data-i18n="index.hero.sub" class="vhero-p">Study Campus keeps your deadlines, exams and notes in one place. When a module gets hard, book a student who already passed it.</p>
+      <div class="ha-ctas">
+        <a data-i18n="index.hero.start" data-ws-start class="ha-btn ha-primary" href="onboarding.html?role=student&amp;redirect=studyhq.html">Start free</a>
+        <a data-i18n="index.find-a-tutor" class="ha-btn ha-ghost" href="find-tutors.html">Find a tutor</a>
+        <a data-i18n="index.ws.demo" class="ha-link" href="studyhq.html?demo=1">Explore with sample data</a>
       </div>
       <ul data-i18n-attr="aria-label:index.why-uniskilled.arialabel" class="vtrust" aria-label="Why UniSkilled">
         <li data-i18n="index.university-verified-tutors"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>University-verified tutors</li>
@@ -540,7 +558,7 @@ _supabase.auth.getSession().then(function (r) {
   if (!(r && r.data && r.data.session)) return;
   document.querySelectorAll('[data-ws-start]').forEach(function (a) {
     a.setAttribute('href', 'studyhq.html');
-    if (a.classList.contains('btn')) a.textContent = window.I18N ? I18N.t('index.js.wsOpen', 'Open Study Campus') : 'Open Study Campus';
+    if (a.classList.contains('btn') || a.classList.contains('ha-btn')) a.textContent = window.I18N ? I18N.t('index.js.wsOpen', 'Open Study Campus') : 'Open Study Campus';
   });
 }).catch(function () {});
 
