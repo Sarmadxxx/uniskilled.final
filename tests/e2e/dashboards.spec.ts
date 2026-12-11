@@ -86,11 +86,11 @@ for (const role of ['student', 'tutor'] as const) {
       await page.locator('.sidebar-nav a.nav-item[href="messages.html"]').first().click();
     } else {
       // Students: the old dashboard now forwards to Study Campus, whose menu holds Messages
-      // (side menu on desktop, the account menu behind the initials on phones).
+      // (side menu on desktop; on phones the menu slides in from "More" in the tab bar).
       await page.goto('studyhq.html');
-      await expect(page.locator('.gd')).toBeVisible();
-      if (!(await page.locator('.gd-side a[href="messages.html"]').isVisible())) await page.locator('.gd-acct summary').click();
-      await page.locator('.gd a[href="messages.html"]:visible').first().click();
+      await expect(page.locator('.cp')).toBeVisible();
+      if ((page.viewportSize()?.width ?? 1280) <= 760) await page.locator('.cp-tabbar [data-cp="menu"]').click();
+      await page.locator('.cp-side a[href="messages.html"]').click();
     }
     await expect(page).toHaveURL(/messages\.html/);
   });
