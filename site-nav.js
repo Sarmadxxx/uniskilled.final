@@ -135,7 +135,7 @@
       : [[dash, L('nav.dashboard', 'Dashboard')], ['find-tutors.html', L('nav.findTutors', 'Find Tutors')], ['courses.html', L('nav.courses', 'Courses')], ['messages.html', L('nav.messages', 'Messages')], ['calendar.html', L('nav.calendar', 'Calendar')]];
   } else {
     // Public menu (Dec 2026): Study Campus first, the AI Companion (signed-out visitors see it with sample data).
-    items = [['studyhq.html', L('nav.studyWorkspace', 'Study Campus')], ['find-tutors.html', L('nav.findTutors', 'Find a tutor')], [user ? 'studyhq.html#/companion' : 'studyhq.html?demo=1#/companion', L('nav.aiCompanion', 'AI Companion')], ['about.html', L('nav.about', 'About')]];
+    items = [[user ? 'studyhq.html' : 'study-campus.html', L('nav.studyWorkspace', 'Study Campus')], ['find-tutors.html', L('nav.findTutors', 'Find a tutor')], [user ? 'studyhq.html#/companion' : 'studyhq.html?demo=1#/companion', L('nav.aiCompanion', 'AI Companion')], ['about.html', L('nav.about', 'About')]];
   }
   var main = items.map(function (i) { return link(i[0], i[1]); }).join('');
 
