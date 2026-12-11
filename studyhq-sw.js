@@ -2,8 +2,8 @@
  * Study Campus pages and nothing else on uniskilled.com. It keeps a copy of Study Campus's own files so the
  * page opens offline (notes written offline wait on the device and sync later). It never touches
  * requests to other sites (Supabase, payments, analytics) and never caches API responses. */
-var CACHE = 'studyhq-v20';
-var SHELL = ['studyhq.html', 'studyhq.js', 'studyhq-logic.js', 'studyhq-sky.js', 'studyhq-brain.js', 'studyhq-tutoring.js', 'studyhq-companion.js', 'studyhq-brain-poster.webp', 'studyhq-brain-poster-phone.webp', 'studyhq-skin-garden.js', 'studyhq.webmanifest',
+var CACHE = 'studyhq-v21';
+var SHELL = ['studyhq.html', 'studyhq.js', 'studyhq-logic.js', 'studyhq-sky.js', 'studyhq-brain.js', 'studyhq-tutoring.js', 'studyhq-companion.js', 'studyhq-brain-poster.webp', 'studyhq-brain-poster-phone.webp', 'studyhq-skin-garden.js', 'studyhq-skin-campus.js', 'studyhq.webmanifest',
   'site.css', 'ui.js', 'site-nav.js', 'supabase-config.js', 'vendor/supabase-js/2.39.3/supabase.js', 'fonts/fonts.css',
   'vendor/three/0.170.0/three.module.min.js', 'vendor/three/0.170.0/addons/postprocessing/EffectComposer.js', 'vendor/three/0.170.0/addons/postprocessing/RenderPass.js',
   'vendor/three/0.170.0/addons/postprocessing/UnrealBloomPass.js', 'vendor/three/0.170.0/addons/postprocessing/OutputPass.js', 'vendor/three/0.170.0/addons/postprocessing/Pass.js',

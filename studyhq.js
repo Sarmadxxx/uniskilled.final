@@ -651,6 +651,12 @@
       }
     };
   }
+  // A skin can rename the brain's destinations so they match its own menu.
+  function skinBrain(m) {
+    var n = skin && skin.brainNames, k = (skin && skin.brainKeys) || {};
+    if (n) Object.keys(n).forEach(function (d) { if (m.dests[d]) m.dests[d].name = T(k[d] || ('cp.' + d), n[d]); });
+    return m;
+  }
   function weekEntries(days) {
     // Each entry gets what a skin needs to draw it: kind, title, course key/colour, minutes, done.
     return days.map(function (d) {
@@ -1070,7 +1076,10 @@
 
   /* ---------------------------------------------------------------- skins */
   // Study Garden is the chosen design (decided by Sarmad, 25 Nov 2026).
-  var skin = (window.StudyHQSkins || {}).garden;
+  // Campus (the 2026/27 redesign) is shown only on request: open Study Campus with ?design=campus to try it, ?design=garden to go back.
+  // The choice is remembered on that device; everyone else keeps Study Garden until the switch is made.
+  (function () { var d = params.get('design'); if (d === 'campus' || d === 'garden') lsSet('shq_design', d); })();
+  var skin = (window.StudyHQSkins || {})[lsGet('shq_design', 'garden')] || (window.StudyHQSkins || {}).garden;
   function applySkin() {
     var st = document.getElementById('shqSkinCss');
     if (!st) { st = document.createElement('style'); st.id = 'shqSkinCss'; document.head.appendChild(st); }
@@ -1140,7 +1149,7 @@
     else html = (v[r.name] || v.overview)(api, ({ overview: overviewModel, courses: function () { return { courses: S.courses.list.map(courseModel), suggestions: S.courses.suggestions }; }, planner: plannerModel, assignments: deadlinesModel, exams: examsModel, notes: notesModel, progress: progressModel })[r.name]());
     hq.innerHTML = skin.shell(api, navModel(r)).replace('<!--VIEW-->', function () { return html; });
     var brainSlot = hq.querySelector('[data-brain]');
-    if (window.StudyBrain) { if (brainSlot) { try { window.StudyBrain.mount(brainSlot, brainModel()); } catch (e) { console.error(e); } } else window.StudyBrain.unmount(); }
+    if (window.StudyBrain) { if (brainSlot) { try { window.StudyBrain.mount(brainSlot, skinBrain(brainModel())); } catch (e) { console.error(e); } } else window.StudyBrain.unmount(); }
     var key = r.name + (r.key || '');
     if (key !== lastRoute) {
       if (lastRoute !== null) { window.scrollTo(0, 0); var mn = document.getElementById('main'); if (mn) mn.focus({ preventScroll: true }); }
