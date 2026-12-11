@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="sentry.js"></script>
+<script src="i18n.js"></script>
+<link rel="icon" href="favicon.ico?v=20261101" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261101">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261101">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#050A16">
+<title>Study Campus by UniSkilled: your semester in one place</title>
+<meta name="description" content="Study Campus is a free study workspace for university students: deadlines and exams, a daily plan, notes, practice and help from students who passed your course.">
+<link rel="canonical" href="https://uniskilled.com/study-campus.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="UniSkilled">
+<meta property="og:title" content="Study Campus by UniSkilled: your semester in one place">
+<meta property="og:description" content="Deadlines, notes, practice and help from students who passed your course. One free workspace.">
+<meta property="og:url" content="https://uniskilled.com/study-campus.html">
+<meta property="og:image" content="https://uniskilled.com/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:dark;--bg:#050A16;--ink:#fff;--sky:#28A9E0;--blue:#0B6FAF;--navy:#1A3763;--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 17px/1.6 'Manrope',system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+h1,h2,h3{font-weight:800;letter-spacing:-.035em;line-height:1.02;margin:0}
+.pill{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 24px;border-radius:999px;border:1px solid rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:15px;transition:background .3s,color .3s,transform .3s,border-color .3s;cursor:pointer;background:transparent;font-family:inherit}
+.pill:hover{background:#fff;color:var(--navy);transform:scale(1.05)}
+.pill.solid{background:var(--blue);border-color:var(--blue)}
+.pill.solid:hover{background:#fff;border-color:#fff;color:var(--navy)}
+.pill:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.rv{opacity:0;transform:translateY(50px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.proto{font-size:13px;color:rgba(255,255,255,.55)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<style>
+.skip-link{position:absolute;left:-9999px;top:8px;z-index:100;background:#fff;color:#1A3763;padding:10px 16px;border-radius:8px;font-weight:700}
+.skip-link:focus{left:16px}
+</style>
+<script src="analytics.js" defer></script>
+<a class="skip-link" href="#main">Skip to content</a>
+<header id="site-nav" data-overlay></header>
+<script src="site-nav.js"></script>
+<main id="main">
+
+<style>
+#top{position:relative;height:100vh;height:100svh;overflow:hidden}
+#top video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(1.5px)}
+#top .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.8) 0%,rgba(0,0,0,.58) 45%,#050A16 100%);pointer-events:none}
+#top .in{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 20px;gap:28px;will-change:transform,opacity}
+#top .eb{font-size:13px;font-weight:500;letter-spacing:.4em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+#top h1{font-size:clamp(56px,11vw,168px);display:flex;flex-direction:column}
+#top h1 span:last-child{color:var(--sky)}
+#top p{max-width:560px;margin:0;font-size:18px;color:rgba(255,255,255,.78)}
+#top .cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+#top .cue{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+#top .cue::after{content:"";display:block;width:1px;height:40px;margin:10px auto 0;background:linear-gradient(#fff,transparent);animation:cue 2s infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+</style>
+<section id="top" aria-label="Study Campus">
+  <video autoplay muted loop playsinline poster="media/study-campus/poster.webp" aria-hidden="true"><source src="media/study-campus/product.mp4" type="video/mp4"></video>
+  <div class="shade"></div>
+  <div class="in" id="heroIn">
+    <span class="eb rv">Study Campus by UniSkilled</span>
+    <h1><span class="rv">Your semester,</span><span class="rv">in one place.</span></h1>
+    <p class="rv">Deadlines, notes, practice and help from students who passed your course. One free workspace.</p>
+    <div class="cta rv"><a class="pill solid" data-ws-start href="onboarding.html?role=student&amp;redirect=studyhq.html">Start free</a><a class="pill" href="studyhq.html?demo=1">Explore with sample data</a></div>
+  </div>
+  <span class="cue" aria-hidden="true">Scroll</span>
+</section>
+
+<style>
+#features{position:relative;height:500vh}
+#features .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,2.3fr) minmax(0,.9fr);align-items:center;gap:32px;padding:96px clamp(16px,4vw,56px) 56px}
+#features .morph{position:absolute;inset:0;transition:background 1.2s ease;z-index:0}
+#features canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#features .col{position:relative;z-index:1}
+.fl .num{font-size:14px;font-weight:700;color:var(--sky);letter-spacing:.2em}
+.fl h2{font-size:clamp(40px,5vw,76px);margin:14px 0 18px}
+.fl h3{font-size:20px;font-weight:500;letter-spacing:-.01em;line-height:1.35;color:rgba(255,255,255,.8);margin-bottom:28px}
+.fc{height:100%;display:flex;align-items:center;justify-content:center}
+.fc figure{margin:0;width:100%;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.16);box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 1px rgba(40,169,224,.08);background:#0E1828}
+.fc img{display:block;width:100%;height:auto}
+.fr p{margin:0 0 28px;color:rgba(255,255,255,.72)}
+.specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.specs div{background:rgba(5,10,22,.7);padding:16px}
+.specs dt{font-size:12px;color:rgba(255,255,255,.5);margin-bottom:4px}
+.specs dd{margin:0;font-weight:700;font-size:15px;line-height:1.35}
+.swap{transition:opacity .6s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.swap.out{opacity:0;transform:translateY(30px)}
+.fc .swap.out{transform:translateY(100%)}
+.dots{position:absolute;right:clamp(16px,2vw,28px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;z-index:2}
+.dots button{width:10px;height:10px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:transparent;padding:0;cursor:pointer}
+.dots button[aria-current="true"]{background:var(--sky);border-color:var(--sky)}
+.soon{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(40,169,224,.16);color:var(--sky);vertical-align:middle}
+@media(max-width:900px){
+  #features{height:auto}
+  #features .pin{position:relative;height:auto;display:block;padding:72px 16px}
+  #features .dots,#features canvas{display:none}
+  .fstack>section{padding:48px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:22px}
+  .fstack img{display:block;width:100%;height:auto}
+}
+</style>
+<section id="features" aria-label="What Study Campus does">
+  <div class="pin" id="fpin">
+    <div class="morph" id="morph"></div>
+    <canvas id="dust" aria-hidden="true"></canvas>
+    <div class="col fl swap" id="fL"></div>
+    <div class="col fc"><figure class="swap" id="fC"></figure></div>
+    <div class="col fr swap" id="fR"></div>
+    <div class="dots" id="dots" role="tablist" aria-label="Features"></div>
+  </div>
+</section>
+
+<style>
+#origin{background:#03060D;padding:clamp(96px,14vw,180px) clamp(16px,4vw,56px);display:flex;flex-wrap:wrap;gap:clamp(40px,6vw,96px);align-items:center;max-width:1400px;margin:0 auto}
+#origin .img{flex:1 1 460px;height:clamp(380px,70vh,640px);overflow:hidden;border-radius:4px;clip-path:inset(12% 12% 12% 12%);transition:clip-path 1.6s cubic-bezier(.2,.7,.2,1)}
+#origin .img.in{clip-path:inset(0 0 0 0)}
+#origin .img img{width:100%;height:130%;object-fit:cover;object-position:50% 25%;filter:grayscale(1) contrast(1.05);mix-blend-mode:luminosity;will-change:transform}
+#origin .txt{flex:1 1 420px;display:flex;flex-direction:column;gap:22px}
+#origin .eb{color:var(--sky);font-weight:700;font-size:13px;letter-spacing:.3em;text-transform:uppercase}
+#origin h2{font-size:clamp(40px,5vw,72px)}
+#origin p{margin:0;color:rgba(255,255,255,.72);max-width:560px}
+</style>
+<section id="origin" aria-labelledby="oh">
+  <div class="img" id="oImg"><img src="media/study-campus/campus.webp" alt="A university campus" id="oPar"></div>
+  <div class="txt">
+    <span class="eb rv">Built for university</span>
+    <h2 class="rv" id="oh">Help from people who sat the same exam.</h2>
+    <p class="rv">UniSkilled started as a peer tutoring platform for university students. Study Campus brings the rest of the semester into the same account, so planning, studying and help sit side by side.</p>
+    <p class="rv">Tutors confirm their university with a university email check, and you pay for a lesson only after the tutor accepts. Payment is held until after the lesson.</p>
+  </div>
+</section>
+
+<style>
+#map{position:relative;height:160vh}
+#map .stk{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#map .bg{position:absolute;inset:-10%;background:url(media/study-campus/brain.webp) center/cover;opacity:.55;will-change:transform}
+#map .bg::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at center,rgba(5,10,22,.2) 0%,rgba(5,10,22,.92) 70%)}
+#map .ring{position:absolute;width:min(78vh,78vw);aspect-ratio:1;border:1px dashed rgba(40,169,224,.45);border-radius:50%;animation:spin 120s linear infinite}
+#map .ring.r2{width:min(58vh,58vw);border-color:rgba(255,255,255,.18);animation-duration:90s;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+#map .msg{position:relative;text-align:center;max-width:760px;padding:0 20px;opacity:0;will-change:opacity,transform}
+#map h2{font-size:clamp(44px,7vw,108px)}
+#map p{margin:22px auto 0;max-width:520px;color:rgba(255,255,255,.75)}
+</style>
+<section id="map" aria-labelledby="mh">
+  <div class="stk">
+    <div class="bg" id="mBg"></div>
+    <div class="ring" aria-hidden="true"></div><div class="ring r2" aria-hidden="true"></div>
+    <div class="msg" id="mMsg"><h2 id="mh">One map of everything you study.</h2><p>Every course is a node in your brain map. Deadlines, notes and quiz results light it up, so you see at a glance what is on track and what needs work.</p></div>
+  </div>
+</section>
+
+<style>
+#gallery{position:relative}
+#gallery .stk{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:40px}
+#gallery header{padding:0 clamp(16px,4vw,56px);display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+#gallery h2{font-size:clamp(40px,6vw,88px)}
+#track{display:flex;gap:28px;padding:0 clamp(16px,4vw,56px);will-change:transform}
+.gi{flex:none;width:min(62vw,820px);border:0;padding:0;background:none;color:#fff;text-align:left;cursor:zoom-in;font:inherit}
+.gi .fr{border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.14);transition:transform .2s}
+.gi img{display:block;width:100%;height:auto}
+.gi span{display:block;margin-top:14px;font-weight:700}
+.gi small{display:block;color:rgba(255,255,255,.6);font-size:14px}
+@media(max-width:900px){#gallery{height:auto!important}#gallery .stk{position:relative;height:auto;padding:80px 0}#track{overflow-x:auto;scroll-snap-type:x mandatory;transform:none!important}.gi{width:85vw;scroll-snap-align:start}}
+dialog{border:0;padding:0;background:transparent;max-width:min(1200px,94vw);color:#fff}
+dialog::backdrop{background:rgba(2,5,12,.92);backdrop-filter:blur(6px)}
+dialog img{display:block;width:100%;height:auto;border-radius:12px}
+dialog .bar{display:flex;align-items:center;gap:16px;margin-top:16px}
+dialog .bar p{margin:0 auto 0 0}
+dialog .ib{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-size:20px;cursor:pointer}
+dialog .ib:hover{background:#fff;color:var(--navy)}
+</style>
+<section id="gallery" aria-labelledby="gh">
+  <div class="stk">
+    <header><h2 class="rv" id="gh">Inside Study Campus</h2><span class="proto">Real screens, sample semester</span></header>
+    <div id="track"></div>
+  </div>
+</section>
+<dialog id="modal" aria-label="Screen preview">
+  <img id="mImg" alt="">
+  <div class="bar"><p id="mCap"></p><button class="ib" id="mPrev" aria-label="Previous screen">&#8592;</button><button class="ib" id="mNext" aria-label="Next screen">&#8594;</button><button class="ib" id="mClose" aria-label="Close">&#10005;</button></div>
+</dialog>
+
+<style>
+#start{padding:clamp(100px,14vw,180px) clamp(16px,4vw,56px) 80px;text-align:center;background:radial-gradient(ellipse 70% 60% at 50% 100%,rgba(11,111,175,.35),transparent 70%),var(--bg)}
+#start h2{font-size:clamp(48px,8vw,120px);max-width:1100px;margin:0 auto}
+#start p{color:rgba(255,255,255,.72);margin:24px auto 0;max-width:520px}
+#start form{margin:44px auto 0;max-width:560px;display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+#start label{flex:1 1 260px;text-align:left;font-size:13px;color:rgba(255,255,255,.6);display:flex;flex-direction:column;gap:6px}
+#start input{background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.25);color:#fff;font:inherit;font-size:18px;padding:10px 0;outline:0}
+#start input:focus{border-color:var(--sky)}
+#start .note{font-size:14px;margin-top:16px;min-height:22px;color:var(--sky)}
+.scf{padding:56px clamp(16px,4vw,56px) 32px;border-top:1px solid var(--line);font-size:14px;color:rgba(255,255,255,.62)}
+.scf-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:32px;max-width:1240px;margin:0 auto}
+.scf strong{color:#fff;font-size:18px}.scf p{margin:8px 0 0}
+.scf h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#fff;margin:0 0 12px;font-weight:700}
+.scf nav a{display:block;text-decoration:none;padding:4px 0}.scf nav a:hover{color:#fff}
+.scf .scf-co{max-width:1240px;margin:40px auto 0;font-size:13px;color:rgba(255,255,255,.5)}
+</style>
+<section id="start" aria-labelledby="sh">
+  <h2 class="rv" id="sh">Start with one course.</h2>
+  <p class="rv">Free to start, no card. Add the rest of your semester when you are ready.</p>
+  <form class="rv" id="sForm"><label for="sEmail">Your email<input id="sEmail" type="email" required placeholder="you@university.edu" autocomplete="email"></label><button class="pill solid" type="submit">Create free account</button></form>
+  <p class="note" id="sNote" role="status"></p>
+</section>
+</main>
+<footer class="scf">
+  <div class="scf-cols">
+    <div><strong>UniSkilled</strong><p>Study Campus and peer tutoring for university students.</p></div>
+    <nav aria-label="Study Campus"><h2>Study Campus</h2><a href="studyhq.html?demo=1">Explore with sample data</a><a href="onboarding.html?role=student&amp;redirect=studyhq.html">Start free</a><a href="signin.html">Sign in</a></nav>
+    <nav aria-label="Tutoring"><h2>Peer tutoring</h2><a href="find-tutors.html">Find a tutor</a><a href="courses.html">Find your course</a><a href="onboarding.html">Become a tutor</a></nav>
+    <nav aria-label="Company"><h2>Company</h2><a href="about.html">About</a><a href="mailto:info@uniskilled.com">info@uniskilled.com</a><a href="https://www.instagram.com/uni.skilled/" rel="noopener">Instagram</a></nav>
+    <nav aria-label="Legal"><h2>Legal</h2><a href="legal.html">Terms of Service</a><a href="legal.html#privacy">Privacy Policy</a><a href="legal.html#refund">Refund Policy</a></nav>
+  </div>
+  <p class="scf-co">© 2026 UniSkilled. UniSkilled is operated by UNISKILLED LTD, registered in England and Wales, company number 17574736. Registered office: 65 London Wall, London EC2M 5TU, United Kingdom.</p>
+</footer>
+
+<script>
+{
+const F=[
+ {n:'01',t:'Today',h:'Start every day knowing what comes next.',img:'media/study-campus/today.webp',alt:'Study Campus Today screen with the brain map',d:'Today puts your next deadline, your plan for the day and the brain map of your courses on one screen.',s:[['Daily plan','Fits the time you have'],['Brain map','One node per course'],['Quick add','From any page'],['Dark mode','Yes']],bg:'radial-gradient(ellipse 60% 70% at 50% 50%,rgba(11,111,175,.45),transparent 70%),#050A16'},
+ {n:'02',t:'Deadlines and exams',h:'No exam sneaks up on you.',img:'media/study-campus/assignments.webp',alt:'Deadlines and exams screen',d:'Every deadline and exam, sorted by course and week, with an early warning when an exam is close and topics are still untouched.',s:[['Views','Overdue, this week, later'],['Morning email','Opt-in'],['Calendar link','Google, Apple, Outlook'],['Sunday summary','Opt-in']],bg:'radial-gradient(ellipse 55% 60% at 60% 45%,rgba(180,83,9,.32),transparent 70%),#0A1020'},
+ {n:'03',t:'Campus AI',soon:1,h:'Ask your own notes.',img:'media/study-campus/companion.webp',alt:'Campus AI screen',d:'Campus AI works from the lectures and files you upload, and shows the page each answer came from. Explain a topic back in your own words and see what you left out.',s:[['Sources','Your own files'],['Modes','Ask, Explain back, Mistakes'],['Your files','Private to you'],['AI answers','From January']],bg:'radial-gradient(ellipse 60% 70% at 45% 55%,rgba(40,169,224,.38),transparent 70%),#04101F'},
+ {n:'04',t:'Find help',h:'When it gets hard, ask someone who passed.',img:'media/study-campus/courses.webp',alt:'Courses screen with tutoring help',d:'Study Campus knows your courses, so it can show tutors who passed the same module. Sending a request is free.',s:[['Tutors','University email check'],['Payment','Held until after the lesson'],['Lessons','Online, built-in classroom'],['Request','Free to send']],bg:'radial-gradient(ellipse 60% 70% at 50% 60%,rgba(26,55,99,.9),transparent 75%),#0B1730'}
+];
+const G=[['media/study-campus/today.webp','Today','Your day and the brain map'],['media/study-campus/assignments.webp','Deadlines and exams','Every date, by course'],['media/study-campus/companion.webp','Campus AI','Answers from your files'],['media/study-campus/planner.webp','Planner','A week around your lectures'],['media/study-campus/courses.webp','Courses','Notes and files per course']];
+const $=s=>document.querySelector(s);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobile=()=>innerWidth<=900;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L=f=>`<span class="num">${f.n} / 04</span><h2>${esc(f.t)}${f.soon?'<span class="soon">January</span>':''}</h2><h3>${esc(f.h)}</h3><a class="pill" href="studyhq.html?demo=1">See it with sample data</a>`;
+const C=f=>`<img src="${f.img}" alt="${esc(f.alt)}">`;
+const R=f=>`<p>${esc(f.d)}</p><dl class="specs">${f.s.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`;
+
+/* features */
+const fL=$('#fL'),fC=$('#fC'),fR=$('#fR'),morph=$('#morph'),dots=$('#dots'),fsec=$('#features');
+let cur=-1;
+dots.innerHTML=F.map((f,i)=>`<button role="tab" aria-label="${esc(f.t)}" data-i="${i}"></button>`).join('');
+function show(i){
+  if(i===cur||!fL.isConnected)return;cur=i;const f=F[i];
+  [fL,fC,fR].forEach(el=>el.classList.add('out'));
+  morph.style.background=f.bg;
+  dots.querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-current',k===i));
+  setTimeout(()=>{fL.innerHTML=L(f);fC.innerHTML=C(f);fR.innerHTML=R(f);requestAnimationFrame(()=>[fL,fC,fR].forEach((el,k)=>setTimeout(()=>el.classList.remove('out'),k*90)))},reduce?0:380);
+}
+function stackMobile(){
+  const pin=$('#fpin');
+  pin.innerHTML='<div class="fstack">'+F.map(f=>`<section id="f${F.indexOf(f)}"><figure style="margin:0;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.16)">${C(f)}</figure><div class="fl">${L(f)}</div><div class="fr">${R(f)}</div></section>`).join('')+'</div>';
+}
+dots.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;const top=fsec.offsetTop+(fsec.offsetHeight-innerHeight)*(i+.5)/F.length;scrollTo({top,behavior:reduce?'auto':'smooth'})});
+
+/* dust particles */
+const cv=$('#dust'),cx=cv.getContext('2d');let P=[];
+function sizeDust(){cv.width=cv.clientWidth;cv.height=cv.clientHeight;P=Array.from({length:mobile()?0:70},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*1.6+.3,v:Math.random()*.25+.05,a:Math.random()*.6+.2}))}
+function dust(){cx.clearRect(0,0,cv.width,cv.height);for(const p of P){p.y-=p.v;if(p.y<0)p.y=cv.height;cx.globalAlpha=p.a;cx.fillStyle='#BFE8F8';cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()}if(!reduce)requestAnimationFrame(dust)}
+
+/* gallery */
+const track=$('#track'),gal=$('#gallery');
+track.innerHTML=G.map(([src,t,c],i)=>`<button class="gi" data-i="${i}"><div class="fr"><img src="${src}" alt="${esc(t)} screen" loading="lazy"></div><span>${esc(t)}</span><small>${esc(c)}</small></button>`).join('');
+function sizeGal(){if(mobile()){gal.style.height='auto';return}gal.style.height=(track.scrollWidth-innerWidth+innerHeight)+'px'}
+const modal=$('#modal');let gi=0;
+function openG(i){gi=(i+G.length)%G.length;$('#mImg').src=G[gi][0];$('#mImg').alt=G[gi][1]+' screen';$('#mCap').textContent=G[gi][1]+'. '+G[gi][2];if(!modal.open)modal.showModal()}
+track.addEventListener('click',e=>{const b=e.target.closest('.gi');b&&openG(+b.dataset.i)});
+$('#mPrev').addEventListener('click',()=>openG(gi-1));$('#mNext').addEventListener('click',()=>openG(gi+1));$('#mClose').addEventListener('click',()=>modal.close());
+modal.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')openG(gi-1);if(e.key==='ArrowRight')openG(gi+1)});
+modal.addEventListener('click',e=>{if(e.target===modal)modal.close()});
+
+/* reveals */
+const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{threshold:.3});
+document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(el.closest('#top')?i*.12:0)+'s';io.observe(el)});
+const ioImg=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');ioImg.unobserve(en.target)}}),{threshold:.25});
+ioImg.observe($('#oImg'));
+
+/* scroll loop */
+const hero=$('#heroIn'),oPar=$('#oPar'),mBg=$('#mBg'),mMsg=$('#mMsg'),map=$('#map');
+let lastY=scrollY,skew=0;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function onScroll(){
+  const y=scrollY,vh=innerHeight;
+  if(reduce)return;
+  const hp=clamp(y/vh,0,1);hero.style.transform=`scale(${1-.15*hp})`;hero.style.opacity=1-hp*1.1;
+  if(!mobile()){
+    const fp=clamp((y-fsec.offsetTop)/(fsec.offsetHeight-vh),0,.9999);show(Math.floor(fp*F.length));
+    const r=oPar.parentElement.getBoundingClientRect();oPar.style.transform=`translateY(${clamp((vh-r.top)/(vh+r.height),0,1)*-20}%)`;
+    const mp=clamp((y-map.offsetTop)/(map.offsetHeight-vh),0,1);mBg.style.transform=`scale(${1+mp*.25}) translateY(${mp*8}%)`;
+    const o=mp<.15?mp/.15:mp>.8?(1-mp)/.2:1;mMsg.style.opacity=o;mMsg.style.transform=`translateY(${(1-o)*30}px)`;
+    const gp=clamp((y-gal.offsetTop)/(gal.offsetHeight-vh),0,1);const tx=-(track.scrollWidth-innerWidth)*gp;
+    const v=clamp((y-lastY)*.6,-15,15);skew+=(v-skew)*.25;
+    track.style.transform=`translateX(${tx}px)`;track.querySelectorAll('.fr').forEach(el=>el.style.transform=`skewX(${skew.toFixed(2)}deg)`);
+  }else{mMsg.style.opacity=1}
+  lastY=y;
+}
+let ticking=false;
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(()=>{onScroll();ticking=false})}},{passive:true});
+function settle(){skew*=.8;if(Math.abs(skew)>.05){track.querySelectorAll('.fr').forEach(el=>el.style.transform=`skewX(${skew.toFixed(2)}deg)`)}requestAnimationFrame(settle)}
+function layout(){if(mobile()){stackMobile()}else if(!$('#fL')){location.reload()}else{show(Math.max(cur,0))}sizeDust();sizeGal();onScroll()}
+addEventListener('resize',()=>{sizeDust();sizeGal();onScroll()});
+$('#sForm').addEventListener('submit',e=>{e.preventDefault();const em=$('#sEmail').value.trim();location.href='onboarding.html?role=student&redirect=studyhq.html'+(em?'&email='+encodeURIComponent(em):'')});
+layout();if(!mobile())show(0);if(!reduce){dust();settle()}
+}
+</script>
+<script src="vendor/supabase-js/2.39.3/supabase.js"></script>
+<script src="supabase-config.js"></script>
+<script>
+(function(){try{var sb=window.supabase.createClient(USK_CONFIG.url,USK_CONFIG.anonKey);sb.auth.getSession().then(function(r){if(!(r&&r.data&&r.data.session))return;document.querySelectorAll('[data-ws-start]').forEach(function(a){a.setAttribute('href','studyhq.html');a.textContent='Open Study Campus'})}).catch(function(){})}catch(e){}})();
+</script>
+</body>
+</html>
