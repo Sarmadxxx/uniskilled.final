@@ -1150,6 +1150,7 @@
     hq.innerHTML = skin.shell(api, navModel(r)).replace('<!--VIEW-->', function () { return html; });
     var brainSlot = hq.querySelector('[data-brain]');
     if (window.StudyBrain) { if (brainSlot) { try { window.StudyBrain.mount(brainSlot, skinBrain(brainModel())); } catch (e) { console.error(e); } } else window.StudyBrain.unmount(); }
+    if (skin.after) { try { skin.after(api, r); } catch (e) { console.error(e); } }
     var key = r.name + (r.key || '');
     if (key !== lastRoute) {
       if (lastRoute !== null) { window.scrollTo(0, 0); var mn = document.getElementById('main'); if (mn) mn.focus({ preventScroll: true }); }

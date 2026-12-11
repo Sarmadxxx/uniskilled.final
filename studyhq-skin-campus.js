@@ -49,6 +49,18 @@ body[data-concept="campus"] #site-nav{display:none}
 .cp-body .gd{background:transparent}
 .cp-tabbar{display:none}
 .cp-scrim{display:none}
+
+/* course universe */
+.cp-uni{position:relative;height:clamp(420px,58vh,600px);border-radius:26px;overflow:hidden;background:radial-gradient(120% 100% at 50% 50%,#0d1b38 0%,#070e1f 60%,#04080f 100%);color:#E7EEF8;margin-top:6px}
+.cp-uni canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.cp-uni-lbl{position:absolute;transform:translate(-50%,-150%);display:none;background:rgba(7,14,31,.62);backdrop-filter:blur(6px);color:#fff!important;border-radius:10px;padding:5px 10px;text-decoration:none;white-space:nowrap;z-index:2}
+.cp-uni-lbl b{display:block;font-size:12.5px}.cp-uni-lbl small{display:block;font-size:11px;color:#9FB3CF;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.cp-uni-lbl:focus-visible{outline:2px solid #9BE3FF}
+.cp-uni-help{position:absolute;left:16px;bottom:12px;margin:0;font-size:11.5px;color:#9FB3CF;z-index:2}
+.cp-uni-still{position:absolute;inset:0;display:none;place-items:center;color:#9FB3CF;font-size:13px}
+.cp-uni.flat{height:120px}.cp-uni.flat .cp-uni-still{display:grid}.cp-uni.flat .cp-uni-help{display:none}
+html[data-theme="dark"] .cp-uni{box-shadow:0 0 0 1px rgba(155,227,255,.10)}
+@media (max-width:760px){.cp-uni{height:360px}.cp-uni-help{display:none}.cp-uni-lbl small{display:none}.cp-uni-lbl{padding:4px 8px}}
 /* Home */
 .cp .shqb-hud [data-act="theme"]{display:none}
 .cp .shqb{margin-bottom:0}
@@ -238,11 +250,114 @@ html[data-theme="dark"] body[data-concept="campus"]{--d-ink:#EEF5FF;--d-ink2:#C9
     return hero + a.storageNotice() + courseCards(a, m.courses) + '<div class="cp-cols">' + todayPanel(a, m) + comingPanel(a, m.upcoming) + '</div>';
   }
 
+
+  /* ---------------------------------------------------------------- My courses: the course universe */
+  // Each course is a planet; its ring is the share of work done; moons are its upcoming deadlines and exams,
+  // closer when sooner. Clicking a planet opens the course. A list of the same courses sits under the stage,
+  // so everything also works without 3D, by keyboard and with a screen reader.
+  function moonsOf(a, key) {
+    var now = a.H.startOfDay(new Date()), out = [];
+    a.S.items.forEach(function (i) { var d = a.H.dueOf(i); if (i.kind === 'assignment' && i.status !== 'done' && d && d >= a.H.addDays(now, -7) && a.keyOf(i) === key) out.push({ t: i.title, d: d, exam: false }); });
+    a.S.exams.forEach(function (x) { var d = a.H.parseDay(x.exam_date); if (d >= now && a.keyOf(x) === key) out.push({ t: x.title, d: d, exam: true }); });
+    return out.sort(function (p, q) { return p.d - q.d; }).slice(0, 4);
+  }
+  function courses(a, m) {
+    var list = m.courses.map(function (c) {
+      var p = c.p;
+      return { label: c.label, color: c.color, href: c.href, pct: p.pct || 0, sub: (p.total ? a.T('done-of', '{{d}} of {{t}} done', { d: p.done, t: p.total }) : a.T('nothing-yet', 'Nothing added yet')) + ' · ' + nextText(a, p),
+        moons: moonsOf(a, c.key).map(function (x) { var n = a.daysUntil(x.d); return { t: x.t, n: n, exam: x.exam, txt: n < 0 ? a.T('overdue', 'Overdue') : n === 0 ? a.T('today', 'Today') : a.T('in-days', 'in {{n}} d', { n: n }) }; }) };
+    });
+    uniData = list;
+    var sugg = m.suggestions.length ? '<div class="cp-panel" style="margin-top:16px"><h2>' + a.esc(a.T('from-lessons', 'From your lessons')) + '</h2><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">' + m.suggestions.slice(0, 5).map(function (s) {
+      return '<button type="button" class="cp-btn" data-act="follow" data-label="' + a.esc(s.label) + '">' + a.ic('plus', 14) + a.esc(s.label) + '</button>'; }).join('') + '</div></div>' : '';
+    var stage = list.length ? '<section class="cp-uni" data-cp-uni aria-label="' + a.esc(a.T('cp.uni', 'Your courses as planets')) + '"><div class="cp-uni-lbls"></div><p class="cp-uni-help">' + a.esc(a.T('cp.uni-help', 'Ring = how much is done · moons = deadlines and exams, closer when sooner · drag to turn · click a planet')) + '</p><div class="cp-uni-still">' + a.esc(a.T('cp.uni-still', 'Your courses are listed below.')) + '</div></section>' : '';
+    var cards = m.courses.map(function (c) {
+      var p = c.p;
+      return '<a class="cp-card" style="--c:' + c.color + '" href="' + c.href + '"><span class="cp-pl"></span><b>' + a.esc(c.label) + '</b><small>' + a.esc(p.total ? a.T('done-of', '{{d}} of {{t}} done', { d: p.done, t: p.total }) : a.T('nothing-yet', 'Nothing added yet')) + '</small>' +
+        '<span class="cp-bar"><i style="width:' + (p.pct || 0) + '%"></i></span><small>' + a.esc(nextText(a, p)) + '</small></a>';
+    }).join('');
+    return '<div class="cp-sec" style="margin-top:4px"><span class="m">' + a.esc(a.T('cp.courses-intro', 'Every course has its own space for assignments, exams, notes and tutoring.')) + '</span><span style="flex:1"></span>' +
+      '<button type="button" class="cp-btn" data-act="ical"' + a.storageOff() + '>' + a.ic('cal', 16) + a.esc(a.T('import-tt', 'Import timetable')) + '</button><button type="button" class="cp-btn pri" data-act="add-course">' + a.ic('plus', 16) + a.esc(a.T('add-course', 'Add a course')) + '</button></div>' +
+      stage + sugg + '<div class="cp-sec"><h2>' + a.esc(a.T('all-courses', 'All courses')) + '</h2></div><div class="cp-cards">' + cards + '<button type="button" class="cp-card add" data-act="add-course">' + a.ic('plus', 22) + a.esc(a.T('add-course', 'Add a course')) + '</button></div>' +
+      (list.length ? '' : '<p class="cp-muted" style="margin-top:12px">' + a.esc(a.T('cp.uni-empty', 'Import your timetable and each course appears as a planet here.')) + '</p>');
+  }
+  var uniData = [], uni = null, threeP = null;
+  function webgl() { try { var c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } }
+  function stopUni() { if (uni) { try { uni.stop(); } catch (e) {} uni = null; } }
+  function after() {
+    var host = document.querySelector('[data-cp-uni]');
+    if (!host) { stopUni(); return; }
+    if (uni && uni.host === host) return;
+    stopUni();
+    var saveData = navigator.connection && navigator.connection.saveData;
+    if (!webgl() || saveData) { host.classList.add('flat'); return; }
+    threeP = threeP || import('./vendor/three/0.170.0/three.module.min.js');
+    threeP.then(function (THREE) { if (document.body.contains(host)) uni = buildUni(THREE, host, uniData); }).catch(function () { host.classList.add('flat'); });
+  }
+  function buildUni(THREE, host, data) {
+    var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var r = new THREE.WebGLRenderer({ antialias: true, alpha: true }); r.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+    host.insertBefore(r.domElement, host.firstChild); r.domElement.setAttribute('aria-hidden', 'true');
+    var scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(45, 1, 0.1, 300);
+    var sp = []; for (var i = 0; i < 1400; i++) { var v = new THREE.Vector3(Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1).normalize().multiplyScalar(50 + Math.random() * 50); sp.push(v.x, v.y, v.z); }
+    var sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
+    scene.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xbfd9ff, size: 0.14, transparent: true, opacity: 0.7 })));
+    var texCache = {};
+    function glow(col, s) {
+      if (!texCache[col]) { var c = document.createElement('canvas'); c.width = c.height = 128; var x = c.getContext('2d'); var g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, col); g.addColorStop(0.35, col + '88'); g.addColorStop(1, col + '00'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); texCache[col] = new THREE.CanvasTexture(c); }
+      var spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: texCache[col], blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); spr.scale.set(s, s, 1); return spr;
+    }
+    scene.add(glow('#9BE3FF', 3.4));
+    scene.add(new THREE.Mesh(new THREE.SphereGeometry(0.5, 32, 32), new THREE.MeshBasicMaterial({ color: 0xcff2ff })));
+    scene.add(new THREE.AmbientLight(0xffffff, 1.2)); var pl = new THREE.PointLight(0x9BE3FF, 40, 0, 1.2); scene.add(pl);
+    var lbl = host.querySelector('.cp-uni-lbls');
+    var P = data.map(function (c, i) {
+      var rad = 4.4 + i * 2.4, inc = ((i % 3) - 1) * 0.13;
+      var orbit = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.012, 6, 200), new THREE.MeshBasicMaterial({ color: new THREE.Color(c.color).lerp(new THREE.Color('#4a6a9a'), 0.5), transparent: true, opacity: 0.45 }));
+      orbit.rotation.x = Math.PI / 2 + inc; scene.add(orbit);
+      var g = new THREE.Group(); scene.add(g);
+      var size = 0.72;
+      var planet = new THREE.Mesh(new THREE.SphereGeometry(size, 32, 32), new THREE.MeshPhongMaterial({ color: c.color, emissive: new THREE.Color(c.color), emissiveIntensity: 0.3, shininess: 30 }));
+      g.add(planet); g.add(glow(c.color, size * 4.2));
+      var track = new THREE.Mesh(new THREE.TorusGeometry(size * 1.65, 0.012, 6, 80), new THREE.MeshBasicMaterial({ color: 0x2a3d5c })); track.rotation.x = 1.2; g.add(track);
+      if (c.pct > 0) { var ring = new THREE.Mesh(new THREE.TorusGeometry(size * 1.65, 0.03, 6, 80, Math.PI * 2 * c.pct / 100), new THREE.MeshBasicMaterial({ color: 0x9BE3FF })); ring.rotation.x = 1.2; g.add(ring); }
+      var moons = c.moons.map(function (x, j) { var m = new THREE.Mesh(new THREE.SphereGeometry(x.exam ? 0.16 : 0.1, 12, 12), new THREE.MeshBasicMaterial({ color: x.exam ? 0xFFB86B : 0xFFE2B8 })); g.add(m); return { m: m, dist: size * 1.95 + Math.min(Math.max(x.n, 1), 60) / 22, sp: 0.5 + ((j * 37) % 10) / 14, ph: j * 1.9 }; });
+      var b = document.createElement('a'); b.className = 'cp-uni-lbl'; b.href = c.href; b.innerHTML = '<b></b><small></small>'; b.firstChild.textContent = c.label; b.lastChild.textContent = c.sub; lbl.appendChild(b);
+      return { c: c, g: g, rad: rad, inc: inc, ph: i * 1.7 + 0.4, sp: 0.05 / (1 + i * 0.5), moons: moons, planet: planet, el: b };
+    });
+    var yaw = 0.4, pitch = 0.55, dist = Math.max(16, 9 + data.length * 2.7), tYaw = yaw, tPitch = pitch, drag = null;
+    function size() { var w = host.clientWidth, h = host.clientHeight; if (!w) return; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+    size(); var ro = new ResizeObserver(size); ro.observe(host);
+    var cv = r.domElement;
+    cv.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, a: tYaw, b: tPitch, moved: 0 }; });
+    function up() { setTimeout(function () { drag = null; }); }
+    addEventListener('pointerup', up);
+    cv.addEventListener('pointermove', function (e) { if (!drag) return; drag.moved += Math.abs(e.movementX) + Math.abs(e.movementY); tYaw = drag.a - (e.clientX - drag.x) * 0.005; tPitch = Math.max(0.15, Math.min(1.25, drag.b + (e.clientY - drag.y) * 0.004)); });
+    var ray = new THREE.Raycaster(), mv = new THREE.Vector2();
+    cv.addEventListener('click', function (e) { if (drag && drag.moved > 6) return; var bb = cv.getBoundingClientRect(); mv.set(((e.clientX - bb.left) / bb.width) * 2 - 1, -((e.clientY - bb.top) / bb.height) * 2 + 1); ray.setFromCamera(mv, cam); var hit = ray.intersectObjects(P.map(function (p) { return p.planet; }))[0]; if (hit) { var p = P.filter(function (q) { return q.planet === hit.object; })[0]; location.hash = p.c.href.replace(/^#/, ''); } });
+    var run = true, raf, t0 = performance.now(), tmp = new THREE.Vector3(), visible = true;
+    var io = new IntersectionObserver(function (en) { visible = en[0].isIntersecting; }); io.observe(host);
+    function loop(now) {
+      if (!run) return; raf = requestAnimationFrame(loop);
+      if (!visible || document.hidden) return;
+      var t = reduce ? 0 : (now - t0) / 1000;
+      P.forEach(function (p) { var an = p.ph + t * p.sp; p.g.position.set(Math.cos(an) * p.rad, Math.sin(an) * p.rad * Math.sin(p.inc), Math.sin(an) * p.rad * Math.cos(p.inc)); p.planet.rotation.y = t * 0.3;
+        p.moons.forEach(function (m) { var bb = m.ph + t * m.sp; m.m.position.set(Math.cos(bb) * m.dist, Math.sin(bb * 1.3) * 0.2, Math.sin(bb) * m.dist); }); });
+      yaw += (tYaw - yaw) * 0.08; pitch += (tPitch - pitch) * 0.08; if (!drag && !reduce) tYaw += 0.0006;
+      cam.position.set(Math.sin(yaw) * Math.cos(pitch) * dist, Math.sin(pitch) * dist, Math.cos(yaw) * Math.cos(pitch) * dist); cam.lookAt(0, 0, 0); r.render(scene, cam);
+      var w = host.clientWidth, h = host.clientHeight;
+      P.forEach(function (p) { tmp.copy(p.g.position).project(cam); p.el.style.left = ((tmp.x + 1) / 2 * w) + 'px'; p.el.style.top = ((1 - tmp.y) / 2 * h) + 'px'; p.el.style.display = tmp.z < 1 ? 'block' : 'none'; });
+    }
+    raf = requestAnimationFrame(loop); host.classList.add('ready');
+    return { host: host, stop: function () { run = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); removeEventListener('pointerup', up); scene.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); r.dispose(); } };
+  }
+
   var views = {};
   Object.keys(G.views).forEach(function (k) { views[k] = G.views[k]; });
   views.overview = overview;
+  views.courses = courses;
 
-  window.StudyHQSkins.campus = { id: 'campus', name: 'Campus', palette: ['#0B6FAF', '#B45309', '#7A3E9D', '#2F7D32', '#C2185B', '#00838F', '#5D4037', '#3949AB'], css: css, shell: shell, views: views,
+  window.StudyHQSkins.campus = { id: 'campus', name: 'Campus', palette: ['#0B6FAF', '#B45309', '#7A3E9D', '#2F7D32', '#C2185B', '#00838F', '#5D4037', '#3949AB'], css: css, shell: shell, views: views, after: after,
     // Names of the brain's six destinations, matching this skin's menu.
     brainNames: { learning: 'My courses', ai: 'Campus AI', practice: 'Quiz me', exams: 'Deadlines & exams', journey: 'My journey', together: 'Tutors' },
     brainKeys: { learning: 'cp.courses', ai: 'cp.ai', practice: 'nav.quiz', exams: 'cp.deadlines', journey: 'br.journey', together: 'cp.tutors' } };
