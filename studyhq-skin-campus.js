@@ -11,12 +11,11 @@
 
   var css = G.css.split('body[data-concept="garden"]').join('body[data-concept="campus"]') + `
 body[data-concept="campus"]{background:#F5F6F3}
-body[data-concept="campus"] #site-nav{display:none}
 .cp{--cp-ink:#1A3763;--cp-tx:#22324F;--cp-mu:#5B6B85;--cp-ln:#E3E8F0;--cp-act:#0B6FAF;--cp-sky:#28A9E0;--cp-card:#fff;--cp-page:#F5F6F3;--cp-side:#fff;--cp-soft:#F3F6FA;
   display:flex;min-height:100vh;background:var(--cp-page);color:var(--cp-tx);font-family:Manrope,system-ui,sans-serif}
 .cp *{box-sizing:border-box;min-width:0}
 .cp a{color:inherit}
-.cp-side{position:sticky;top:0;height:100vh;flex:none;width:248px;display:flex;flex-direction:column;padding:14px 10px;background:var(--cp-side);border-right:1px solid #E7EAEE;transition:width .25s ease;z-index:30}
+.cp-side{position:sticky;top:var(--cp-navh,64px);height:calc(100vh - var(--cp-navh,64px));flex:none;width:248px;display:flex;flex-direction:column;padding:14px 10px;background:var(--cp-side);border-right:1px solid #E7EAEE;transition:width .25s ease;z-index:30}
 .cp-brand{display:flex;align-items:center;gap:10px;height:42px;padding:0 6px;margin-bottom:6px}
 .cp-logo{flex:none;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#1B4F8A,#0B1730 70%);display:grid;place-items:center;color:#9BE3FF}
 .cp-brand b{display:block;font-size:15.5px;color:var(--cp-ink);white-space:nowrap}.cp-brand small{display:block;font-size:11px;color:var(--cp-mu);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -38,7 +37,7 @@ body[data-concept="campus"] #site-nav{display:none}
 .cp.mini .cp-nav a,.cp.mini .cp-nav button{justify-content:center;padding:0}
 .cp.hide .cp-side{display:none}
 .cp-main{flex:1;min-width:0;display:flex;flex-direction:column}
-.cp-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;height:64px;padding:0 24px;background:color-mix(in srgb,var(--cp-page) 88%,transparent);backdrop-filter:blur(10px)}
+.cp-top{position:relative;z-index:20;display:flex;align-items:center;gap:12px;height:64px;padding:0 24px;background:color-mix(in srgb,var(--cp-page) 88%,transparent);backdrop-filter:blur(10px)}
 .cp-top h1{margin:0;font-size:18px;font-weight:800;color:var(--cp-ink);letter-spacing:-.01em;white-space:nowrap}
 .cp-sp{flex:1}
 .cp-btn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--cp-ln);background:var(--cp-card);color:var(--cp-ink);font:700 13.5px Manrope,system-ui,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
@@ -141,12 +140,12 @@ html[data-theme="dark"] .cp-ringn{background:conic-gradient(#3FAE46 0 var(--p,70
 .cp-muted{color:var(--cp-mu);font-size:13.5px}
 @media (max-width:1100px){.cp-cols{grid-template-columns:1fr}}
 @media (max-width:760px){
-  .cp-side{position:fixed;top:0;bottom:0;left:0;width:min(300px,86vw)!important;transform:translateX(-105%);transition:transform .3s ease;box-shadow:20px 0 50px rgba(14,31,61,.2);display:flex!important}
+  .cp-side{position:fixed;top:0;bottom:0;left:0;height:100vh;z-index:1100;width:min(300px,86vw)!important;transform:translateX(-105%);transition:transform .3s ease;box-shadow:20px 0 50px rgba(14,31,61,.2);display:flex!important}
   .cp.open .cp-side{transform:none}
   .cp .cp-lbl,.cp .cp-side h4,.cp .cp-n,.cp .cp-brand div{display:revert!important}
   .cp .cp-nav a,.cp .cp-nav button{justify-content:flex-start!important;padding:0 11px!important}
   .cp-brand .cp-ib{display:none}
-  .cp.open .cp-scrim{display:block;position:fixed;inset:0;background:rgba(14,22,40,.35);z-index:25}
+  .cp.open .cp-scrim{display:block;position:fixed;inset:0;background:rgba(14,22,40,.35);z-index:1050}
   .cp-top{padding:0 14px;height:58px}.cp-top h1{font-size:16.5px}
   .cp-top .cp-hide-ph{display:none}
   .cp-body{padding:0 12px 96px}
@@ -242,7 +241,7 @@ html[data-theme="dark"] body[data-concept="campus"]{--d-ink:#EEF5FF;--d-ink2:#C9
       '<h1>' + a.esc(title) + '</h1><span class="cp-sp"></span>' +
       '<button type="button" class="cp-btn cp-sq" data-act="theme" role="switch" aria-checked="' + dark + '" aria-label="' + a.esc(a.T('dark-mode', 'Dark mode')) + '" title="' + a.esc(dark ? a.T('br.light', 'Light mode') : a.T('br.dark', 'Dark mode')) + '">' + a.ic(dark ? 'sun' : 'moon', 18) + '</button>' +
       '<button type="button" class="cp-btn pri" data-act="quick-capture">' + a.ic('plus', 16) + '<span class="cp-hide-ph">' + a.esc(a.T('capture-h', 'Quick add')) + '</span></button>' +
-      '<a class="cp-av" href="#/settings" aria-label="' + a.esc(a.T('nav.settings', 'Settings')) + '">' + (initials ? a.esc(initials) : a.ic('user', 17)) + '</a></header>' +
+      '</header>' +
       '<main id="main" tabindex="-1" class="cp-body"><div class="gd"><!--VIEW--></div></main></div>' +
       '<nav class="cp-tabbar" aria-label="Study Campus">' + tabbar + '</nav></div>';
   }

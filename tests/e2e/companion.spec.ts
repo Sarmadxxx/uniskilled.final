@@ -19,8 +19,8 @@ for (const theme of ['light', 'dark']) {
     await expect(page.locator('.cmp-hero h1')).toContainText('understand');
     await expect(page.locator('.cmp-card')).toHaveCount(6);
     await expect(page.locator('.cmp-soon')).toContainText('Coming in January');
-    // The menu shows the new page as current (side menu on desktop, the group switch on phones).
-    await expect(page.locator('.gd a[href="#/companion"][aria-current="page"]:visible').first()).toBeVisible();
+    // The menu shows the page as current (side menu on desktop, the tab bar on phones).
+    await expect(page.locator(':is(.cp, .gd) a[href="#/companion"][aria-current="page"]:visible').first()).toBeVisible();
 
     // Ask: answers come from the student's own notes and files.
     await page.fill('#cmpQ', 'confidence interval');
