@@ -370,10 +370,9 @@ footer{background:#0f2460}
 
 /* ── Homepage hero A (11 Dec 2026): video fills the first screen, text bottom left, one blue ── */
 .vhero-a{min-height:100vh;min-height:100svh;align-items:flex-end;padding-bottom:clamp(40px,6vh,72px)}
-.vhero-a .vhero-media::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,31,61,.78) 0%,rgba(14,31,61,.45) 38%,rgba(14,31,61,0) 64%),linear-gradient(180deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,0) 18%,rgba(0,0,0,0) 70%,rgba(14,31,61,.55) 100%)}
 .ha-copy{max-width:900px;gap:18px}
 .vhero-a .vhero-p{max-width:540px}
-.ha-kicker{font-size:.8125rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#28a9e0}
+.ha-kicker{font-size:.8125rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#28a9e0;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 .vhero-a h1{font-size:40px;line-height:1.1;letter-spacing:-.03em;max-width:620px}
 .ha-ctas{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:4px}
 .ha-btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 22px;border-radius:10px;font-weight:700;font-size:.9375rem;text-decoration:none;transition:background .15s,border-color .15s}
@@ -387,7 +386,6 @@ footer{background:#0f2460}
 .module{padding-top:clamp(40px,4vw,56px)}
 @media (max-width:720px){
   .vhero-a{min-height:0;align-items:stretch}
-  .vhero-a .vhero-media::after{background:linear-gradient(180deg,rgba(0,0,0,.3) 0%,rgba(0,0,0,0) 30%)}
   .vhero-a h1{font-size:32px}
   .ha-ctas{flex-direction:column;align-items:stretch}
   .ha-link{margin:4px 0 0;text-align:center}
@@ -411,7 +409,6 @@ footer{background:#0f2460}
 <section class="vhero vhero-a" aria-labelledby="hero-title">
   <div class="vhero-media" aria-hidden="true">
     <video id="heroVideo" autoplay muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback poster="media/hero/montage-poster.jpg">
-      <source src="media/hero/montage-720.mp4" type="video/mp4" media="(max-width: 900px)">
       <source src="media/hero/montage-1080.mp4" type="video/mp4">
     </video>
   </div>
