@@ -55,13 +55,8 @@ h1,h2,h3{font-weight:800;letter-spacing:-.035em;line-height:1.02;margin:0}
 
 <style>
 #top{position:relative;overflow:hidden;padding:clamp(120px,16vh,170px) 20px 0;background:#050A16;isolation:isolate}
-#top .beams{position:absolute;inset:-20% -10% auto;height:120%;z-index:-1;pointer-events:none;filter:blur(40px);opacity:.9}
-#top .beams i{position:absolute;top:0;left:50%;width:34vw;height:90vh;transform-origin:50% 0;border-radius:50%;background:linear-gradient(180deg,rgba(40,169,224,.55),rgba(40,169,224,0) 70%);animation:sway 14s ease-in-out infinite alternate}
-#top .beams i:nth-child(1){transform:translateX(-50%) rotate(-28deg)}
-#top .beams i:nth-child(2){transform:translateX(-50%) rotate(0deg);background:linear-gradient(180deg,rgba(11,111,175,.7),rgba(11,111,175,0) 70%);animation-delay:-5s}
-#top .beams i:nth-child(3){transform:translateX(-50%) rotate(28deg);animation-delay:-9s}
-@keyframes sway{to{margin-left:4vw;opacity:.55}}
-#top .grid{position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(ellipse 70% 60% at 50% 30%,#000,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 30%,#000,transparent 75%)}
+#top .bgv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:brightness(.62) saturate(1.1)}
+#top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;z-index:-1;background:linear-gradient(180deg,rgba(5,10,22,0),#050A16);pointer-events:none}
 #top .in{display:flex;flex-direction:column;align-items:center;text-align:center;gap:24px;max-width:1000px;margin:0 auto}
 #top .heb{display:inline-flex;flex-direction:row;white-space:nowrap;align-items:center;gap:10px;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);font-size:13px;font-weight:600;color:rgba(255,255,255,.85)}
 #top .heb b{width:7px;height:7px;border-radius:50%;background:var(--sky);box-shadow:0 0 12px var(--sky)}
@@ -70,16 +65,17 @@ h1,h2,h3{font-weight:800;letter-spacing:-.035em;line-height:1.02;margin:0}
 #top p{max-width:600px;margin:0;font-size:19px;color:rgba(255,255,255,.8)}
 #top .hcta{display:flex;flex-direction:row;gap:12px;flex-wrap:wrap;justify-content:center}
 #top .small{font-size:13px;color:rgba(255,255,255,.55)}
-#top .stage{perspective:1600px;margin:64px auto 0;max-width:1180px}
-#top .shot{margin:0;border-radius:18px 18px 0 0;overflow:hidden;border:1px solid rgba(255,255,255,.18);border-bottom:0;box-shadow:0 -10px 120px rgba(40,169,224,.28),0 40px 120px rgba(0,0,0,.6);transform:rotateX(22deg) scale(.94);transform-origin:50% 0;will-change:transform;background:#0E1828}
+#top .stage{perspective:1600px;margin:64px auto 0;max-width:1180px;padding-bottom:72px}
+#top .shot{position:relative;margin:0;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.18);box-shadow:0 -10px 120px rgba(40,169,224,.28),0 40px 120px rgba(0,0,0,.6);transform:rotateX(22deg) scale(.94);transform-origin:50% 0;will-change:transform;background:#0E1828}
 #top .shot .bar{display:flex;align-items:center;gap:7px;height:34px;padding:0 14px;background:#111c33}
 #top .shot .bar i{width:10px;height:10px;border-radius:50%;background:#2c3a57}
 #top .shot .bar span{margin-left:10px;font-size:12px;color:rgba(255,255,255,.5)}
-#top .shot img{display:block;width:100%;height:auto}
+#top .shot video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#0E1828}
+#top .replay{position:absolute;right:16px;bottom:16px;height:36px;padding:0 14px;font-size:13px;opacity:0;pointer-events:none;background:rgba(5,10,22,.6);backdrop-filter:blur(6px)}
+#top .replay.on{opacity:1;pointer-events:auto}
 </style>
 <section id="top" aria-labelledby="hero-title">
-  <div class="beams" aria-hidden="true"><i></i><i></i><i></i></div>
-  <div class="grid" aria-hidden="true"></div>
+  <video class="bgv" autoplay muted loop playsinline preload="auto" poster="media/study-campus/hero-bg.webp" aria-hidden="true"><source src="media/study-campus/hero-bg.mp4" type="video/mp4"></video>
   <div class="in" id="heroIn">
     <span class="heb rv"><b aria-hidden="true"></b>Study Campus by UniSkilled</span>
     <h1 id="hero-title"><span class="rv">Your semester,</span><span class="rv">sorted.</span></h1>
@@ -87,7 +83,7 @@ h1,h2,h3{font-weight:800;letter-spacing:-.035em;line-height:1.02;margin:0}
     <div class="hcta rv"><a class="pill solid" data-ws-start href="onboarding.html?role=student&amp;redirect=studyhq.html">Start free</a><a class="pill" href="studyhq.html?demo=1">Try it with sample data</a></div>
     <span class="small rv">Free to start. No card. Your notes stay private.</span>
   </div>
-  <div class="stage"><figure class="shot" id="heroShot"><div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>uniskilled.com/study-campus</span></div><img src="media/study-campus/today.webp" alt="Study Campus Today screen: greeting, brain map of four courses and the day's plan" width="1600" height="900"></figure></div>
+  <div class="stage"><figure class="shot" id="heroShot"><video id="heroFilm" muted playsinline preload="auto" poster="media/study-campus/hero-film-start.webp" aria-label="Short film: a student at a laptop, the camera moves into the screen and Study Campus opens"><source src="media/study-campus/hero-film.mp4" type="video/mp4"></video><button class="pill replay" id="replay" type="button">Replay</button></figure></div>
 </section>
 
 <style>
@@ -319,6 +315,16 @@ addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame((
 function settle(){skew*=.8;if(Math.abs(skew)>.05){track.querySelectorAll('.fr').forEach(el=>el.style.transform=`skewX(${skew.toFixed(2)}deg)`)}requestAnimationFrame(settle)}
 function layout(){if(mobile()){stackMobile()}else if(!$('#fL')){location.reload()}else{show(Math.max(cur,0))}sizeDust();sizeGal();onScroll()}
 addEventListener('resize',()=>{sizeDust();sizeGal();onScroll()});
+const film=$('#heroFilm'),rep=$('#replay');
+if(film){
+  if(reduce){film.poster='media/study-campus/hero-film-end.webp'}
+  else{
+    const playFilm=()=>{rep.classList.remove('on');film.currentTime=0;const p=film.play();p&&p.catch(()=>{film.poster='media/study-campus/hero-film-end.webp'})};
+    const fio=new IntersectionObserver(es=>{if(es[0].isIntersecting){playFilm();fio.disconnect()}},{threshold:.35});fio.observe(film);
+    film.addEventListener('ended',()=>rep.classList.add('on'));
+    rep.addEventListener('click',playFilm);
+  }
+}
 $('#sForm').addEventListener('submit',e=>{e.preventDefault();const em=$('#sEmail').value.trim();location.href='onboarding.html?role=student&redirect=studyhq.html'+(em?'&email='+encodeURIComponent(em):'')});
 layout();if(!mobile())show(0);if(!reduce){dust();settle()}
 }
