@@ -212,11 +212,15 @@ html[data-theme="dark"] body[data-concept="campus"]{--d-ink:#EEF5FF;--d-ink2:#C9
     var study = link(byId('overview'), a.T('nav.home', 'Home')) + link(byId('courses'), a.T('cp.courses', 'My courses')) + link(byId('companion'), a.T('cp.ai', 'Campus AI')) + link(byId('learn')) +
       link(byId('library')) + link(byId('assignments'), a.T('cp.deadlines', 'Deadlines & exams')) + link(byId('planner')) + link(byId('progress'));
     var sess = byId('sessions');
-    var tutoring = ext('find-tutors.html', 'search', a.T('find-a-tutor', 'Find a tutor')) + link(sess, a.T('cp.lessons', 'My lessons')) + link(byId('requests'), a.T('cp.requests', 'Requests')) +
+    // Tutoring: the existing UniSkilled pages. Tutors get their dashboard and their own profile
+    // (tutor-profile.html without an id opens the signed-in tutor's profile); everyone else can apply to teach.
+    var tutorLinks = tc.isTutor ? ext('tutor-dashboard.html?mode=tutor', 'grid', a.T('nav.tutor-dash', 'Tutor dashboard')) + ext('tutor-profile.html', 'user', a.T('cp.tutor-profile', 'My tutor profile'))
+      : (tc.ready ? link(byId('teach'), a.T('cp.become-tutor', 'Become a tutor'), 'cap') : '');
+    var tutoring = ext('find-tutors.html', 'search', a.T('find-a-tutor', 'Find a tutor')) + tutorLinks + link(sess, a.T('cp.lessons', 'My lessons')) + link(byId('requests'), a.T('cp.requests', 'Requests')) +
       ext('messages.html', 'chat', a.T('nav.messages', 'Messages'), tc.unread) + ext('group-sessions.html', 'users', a.T('nav.groups', 'Group sessions'));
     var courses = nav.courses.map(function (c) { return '<a href="' + c.href + '" title="' + a.esc(c.label) + '"' + (c.current ? ' aria-current="page"' : '') + '><span class="cp-dot" style="background:' + c.color + '"></span><span class="cp-lbl">' + a.esc(c.label) + '</span></a>'; }).join('') +
       '<button type="button" data-act="add-course" title="' + a.esc(a.T('add-course', 'Add a course')) + '" style="color:var(--cp-act)">' + a.ic('plus', 18) + '<span class="cp-lbl">' + a.esc(a.T('add-course', 'Add a course')) + '</span></button>';
-    var foot = link(byId('refer')) + (tc.isTutor ? ext('tutor-dashboard.html?mode=tutor', 'cap', a.T('nav.tutor-dash', 'Tutor Dashboard')) : (tc.ready ? link(byId('teach')) : '')) + link(byId('settings'));
+    var foot = link(byId('refer')) + link(byId('settings'));
     var cur = nav.items.filter(function (n) { return n.current; })[0];
     var title = nav.route.name === 'overview' ? a.T('nav.home', 'Home') : nav.route.name === 'course' ? a.T('cp.courses', 'My courses') : cur ? ({ companion: a.T('cp.ai', 'Campus AI'), assignments: a.T('cp.deadlines', 'Deadlines & exams'), sessions: a.T('cp.lessons', 'My lessons'), courses: a.T('cp.courses', 'My courses') }[cur.id] || cur.label) : 'Study Campus';
     var name = String(u.full_name || p.full_name || '').trim();
