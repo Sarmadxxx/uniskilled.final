@@ -61,6 +61,53 @@ body[data-concept="campus"] #site-nav{display:none}
 .cp-uni.flat{height:120px}.cp-uni.flat .cp-uni-still{display:grid}.cp-uni.flat .cp-uni-help{display:none}
 html[data-theme="dark"] .cp-uni{box-shadow:0 0 0 1px rgba(155,227,255,.10)}
 @media (max-width:760px){.cp-uni{height:360px}.cp-uni-help{display:none}.cp-uni-lbl small{display:none}.cp-uni-lbl{padding:4px 8px}}
+
+/* Quiz me */
+.cp-qhero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;padding:28px;border-radius:26px;color:#fff;background:radial-gradient(120% 140% at 0% 0%,#1B4F8A 0%,#10264B 45%,#0B1730 100%);margin-top:4px}
+.cp-k{font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#9BE3FF}
+.cp-qhero h2{margin:6px 0;font-size:30px;letter-spacing:-.02em;line-height:1.1;color:#fff}.cp-qhero h2 b{font-size:50px;color:#9BE3FF}
+.cp-qhero p{margin:0 0 16px;color:#C9D8EA}
+.cp-big{height:48px;padding:0 22px;font-size:15px;border-radius:13px}
+.cp-btn kbd,.cp-grade kbd{font:700 11px Manrope,sans-serif;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.2)}
+.cp-qh-r{display:flex;flex-direction:column;gap:16px;justify-content:center}
+.cp-wk{display:flex;justify-content:space-between;gap:6px}
+.cp-wk span{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#A9C8E0}
+.cp-wk i{width:28px;height:28px;border-radius:50%;border:2px dashed rgba(255,255,255,.25)}
+.cp-wk .on i{border:0;background:linear-gradient(135deg,#9BE3FF,#28A9E0)}.cp-wk .today i{box-shadow:0 0 0 3px rgba(255,184,107,.5)}
+.cp-figs{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:#C9D8EA}.cp-figs b{display:block;font-size:22px;color:#fff}
+.cp-mmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+.cp-mt{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--lc) 30%,transparent);background:color-mix(in srgb,var(--lc) 7%,var(--cp-card))}
+.cp-mt .lv{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--lc)}.cp-mt b{font-size:13.5px;color:var(--cp-ink)}.cp-mt small{font-size:11px;color:var(--cp-mu)}
+.cp-mt .mb{height:5px;border-radius:9px;background:rgba(0,0,0,.07);margin-top:6px;overflow:hidden}.cp-mt .mb i{display:block;height:100%;background:var(--lc)}
+.cp-decks{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.cp-deck{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--cp-soft);border-left:4px solid var(--c)}
+.cp-deck>div{flex:1}.cp-deck b{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--cp-ink)}.cp-deck small{display:block;font-size:12px;color:var(--cp-mu)}.cp-deck small.ex{color:#8A5A00;font-weight:700}
+.cp-pc{font-size:20px;font-weight:800;color:var(--cp-ink);text-align:right;line-height:1}.cp-pc small{display:block;font-size:11px;font-weight:600;color:var(--cp-mu)}
+.cp-qrun{max-width:760px;margin:6px auto 0}
+.cp-qtop{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.cp-segs{flex:1;display:flex;gap:4px}.cp-segs i{flex:1;height:8px;border-radius:9px;background:#E3E8F0}.cp-segs i.cur{background:#9BC8E6}.cp-segs i.ok{background:#2F7D32}.cp-segs i.no{background:#D9534F}
+.cp-qn{font-size:13px;font-weight:800;color:var(--cp-mu)}
+.cp-qcard{background:var(--cp-card);border:1px solid #E7EAEE;border-top:4px solid var(--c);border-radius:24px;padding:26px;box-shadow:0 20px 50px rgba(14,31,61,.06);animation:cpIn .3s ease}
+@keyframes cpIn{from{opacity:0;transform:translateY(10px)}}
+.cp-qmeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--cp-mu)}.cp-qmeta b{color:var(--cp-ink);margin-right:6px}
+.cp-front{margin:14px 0 12px;font-size:22px;line-height:1.4;font-weight:700;color:var(--cp-ink);white-space:pre-wrap}
+.cp-back{margin:0 0 6px;padding:14px 16px;border-radius:14px;background:var(--cp-soft);font-size:16px;line-height:1.55;color:var(--cp-tx);white-space:pre-wrap;animation:cpIn .25s ease}
+.cp-qacts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.cp-grade{flex:1;min-width:150px;display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;gap:2px 8px;padding:14px 16px;border-radius:14px;border:1.5px solid;cursor:pointer;font-family:inherit}
+.cp-grade b{font-size:15px}.cp-grade small{grid-column:1;font-size:12px;opacity:.8}.cp-grade kbd{grid-row:1/3;grid-column:2;background:rgba(0,0,0,.06)}
+.cp-grade.no{border-color:#F3C5BF;background:#FDEEEC;color:#8A2017}.cp-grade.ok{border-color:#B9DDBB;background:#EEF7EE;color:#1F4D22}
+.cp-qdone{display:flex;gap:20px;align-items:center;padding:22px;border-radius:22px;background:var(--cp-card);border:1px solid #E7EAEE;margin:4px 0 16px}
+.cp-qdone h2{margin:0 0 4px;font-size:20px;color:var(--cp-ink)}.cp-qdone p{margin:0 0 10px;color:var(--cp-mu)}
+.cp-ringn{flex:none;width:86px;height:86px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#2F7D32 0 var(--p,70%),#E3E8F0 0);font-size:20px;font-weight:800;color:var(--cp-ink)}
+.cp-ringn b{display:grid;place-items:center;width:68px;height:68px;border-radius:50%;background:var(--cp-card)}
+@media (max-width:760px){.cp-qhero{grid-template-columns:1fr;padding:20px}.cp-qhero h2{font-size:24px}.cp-qhero h2 b{font-size:40px}.cp-qcard{padding:18px}.cp-front{font-size:19px}}
+html[data-theme="dark"] .cp-qhero{background:radial-gradient(120% 140% at 0% 0%,#1D5494 0%,#12305F 45%,#0C1D40 100%);box-shadow:0 0 0 1px rgba(155,227,255,.1)}
+html[data-theme="dark"] :is(.cp-qcard,.cp-qdone){background:linear-gradient(180deg,#112650,#0F2147);border-color:rgba(155,227,255,.1)}
+html[data-theme="dark"] .cp-segs i{background:rgba(155,227,255,.12)}html[data-theme="dark"] .cp-segs i.cur{background:#5BB8E8}
+html[data-theme="dark"] .cp-grade.no{background:rgba(229,83,75,.14);border-color:rgba(229,83,75,.5);color:#F8D2CF}
+html[data-theme="dark"] .cp-grade.ok{background:rgba(63,174,70,.15);border-color:rgba(63,174,70,.5);color:#CDEFD0}
+html[data-theme="dark"] .cp-mt{background:color-mix(in srgb,var(--lc) 9%,#10224A)}html[data-theme="dark"] .cp-deck small.ex{color:#FFD27A}
+html[data-theme="dark"] .cp-ringn{background:conic-gradient(#3FAE46 0 var(--p,70%),rgba(155,227,255,.12) 0)}
 /* Home */
 .cp .shqb-hud [data-act="theme"]{display:none}
 .cp .shqb{margin-bottom:0}
@@ -352,10 +399,58 @@ html[data-theme="dark"] body[data-concept="campus"]{--d-ink:#EEF5FF;--d-ink2:#C9
     return { host: host, stop: function () { run = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); removeEventListener('pointerup', up); scene.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); r.dispose(); } };
   }
 
+
+  /* ---------------------------------------------------------------- Quiz me */
+  // The same review flow as before (questions made from the student's notes, spaced repetition, "Not yet" /
+  // "I knew it"), laid out as: today's practice, the live question, how each idea is holding, decks, ideas.
+  function lvl(a, s) {
+    if (s == null) return { k: 'none', t: a.T('cp.lv-none', 'No questions yet'), c: '#8A94A6' };
+    return s >= 85 ? { k: 'm', t: a.T('cp.lv-m', 'Mastered'), c: '#2F7D32' } : s >= 70 ? { k: 's', t: a.T('cp.lv-s', 'Solid'), c: '#5B9E3A' } : s >= 50 ? { k: 'l', t: a.T('cp.lv-l', 'Learning'), c: '#C98A00' } : { k: 'w', t: a.T('cp.lv-w', 'Shaky'), c: '#D9534F' };
+  }
+  function liveCard(a, m) {
+    var r = m.review, c = m.current, pos = r.i + 1, tot = r.ids.length, key = a.H.courseKey(c.course);
+    var note = a.S.items.filter(function (i) { return i.id === c.noteId; })[0];
+    var segs = r.ids.map(function (id, i) { var g = r.graded && r.graded[id]; return '<i class="' + (i < r.i ? (g === 0 ? 'no' : 'ok') : i === r.i ? 'cur' : '') + '"></i>'; }).join('');
+    return '<section class="cp-qrun"><div class="cp-qtop"><button type="button" class="cp-btn" data-act="rv-close">' + a.esc(a.T('cp.stop', 'Stop')) + '</button><div class="cp-segs" role="progressbar" aria-valuemin="0" aria-valuemax="' + tot + '" aria-valuenow="' + r.i + '" aria-label="' + a.esc(a.T('rv-prog', 'Question {{i}} of {{n}}', { i: pos, n: tot })) + '">' + segs + '</div><span class="cp-qn">' + pos + ' / ' + tot + '</span></div>' +
+      '<div class="cp-qcard" style="--c:' + a.colorOf(key) + '"><div class="cp-qmeta">' + (c.course ? '<span class="cp-dot" style="background:' + a.colorOf(key) + '"></span><b>' + a.esc(c.course) + '</b>' : '') + (note ? '<span>' + a.esc(a.T('rv-from', 'From your note “{{t}}”', { t: note.title || '' })) + '</span>' : '') + '</div>' +
+      '<p class="cp-front">' + a.esc(c.front) + '</p>' + (r.shown ? '<div class="cp-back">' + a.esc(c.back) + '</div>' : '<p class="cp-muted">' + a.esc(a.T('cp.say-first', 'Say the answer to yourself first, then reveal it.')) + '</p>') +
+      '<div class="cp-qacts">' + (r.shown
+        ? '<button type="button" class="cp-grade no" data-act="rv-grade" data-v="0"><b>' + a.esc(a.T('rv-no', 'Not yet')) + '</b><small>' + a.esc(a.T('cp.no-sub', 'Comes back soon')) + '</small><kbd>1</kbd></button><button type="button" class="cp-grade ok" data-act="rv-grade" data-v="1"><b>' + a.esc(a.T('rv-yes', 'I knew it')) + '</b><small>' + a.esc(a.T('cp.ok-sub', 'Comes back later')) + '</small><kbd>2</kbd></button>'
+        : '<button type="button" class="cp-btn pri cp-big" data-act="rv-show">' + a.esc(a.T('rv-show', 'Show answer')) + ' <kbd>Space</kbd></button>') + '</div></div></section>';
+  }
+  function learn(a, m) {
+    if (!m.ready) return '<p class="cp-muted">' + a.esc(a.T('daily-off', 'Your timetable, Quiz me questions and weekly record arrive with the daily-learning update.')) + '</p>';
+    var r = m.review, q = m.queue, rec = m.record;
+    if (r && !r.finished && m.current) return liveCard(a, m);
+    var wd = [a.T('wd.mo', 'Mo'), a.T('wd.tu', 'Tu'), a.T('wd.we', 'We'), a.T('wd.th', 'Th'), a.T('wd.fr', 'Fr'), a.T('wd.sa', 'Sa'), a.T('wd.su', 'Su')];
+    var week = '<div class="cp-wk" role="img" aria-label="' + a.esc(a.T('rec-aria', 'Studied on {{n}} of 7 days this week', { n: rec.activeDays })) + '">' + rec.days.map(function (d, i) { return '<span class="' + (d.active ? 'on' : '') + (a.H.iso(new Date()) === d.iso ? ' today' : '') + '"><i></i>' + a.esc(wd[i]) + '</span>'; }).join('') + '</div>';
+    var done = r && r.finished ? '<section class="cp-qdone" role="status"><div class="cp-ringn" style="--p:' + (r.n ? Math.round(r.right / r.n * 100) : 0) + '%"><b>' + r.right + '/' + r.n + '</b></div><div><h2>' + a.esc(a.T('rv-done', 'Done for today')) + '</h2><p>' + a.esc(a.T('rv-done-sub', '{{n}} questions, {{k}} remembered. The ones you missed come back tomorrow.', { n: r.n, k: r.right })) + '</p><button type="button" class="cp-btn" data-act="rv-close">' + a.esc(a.T('rv-close', 'Close')) + '</button></div></section>' : '';
+    var hero = '<section class="cp-qhero"><div class="cp-qh-l"><span class="cp-k">' + a.esc(a.T('today-review', 'Today’s questions')) + '</span>' +
+      (q.total ? '<h2><b>' + q.total + '</b> ' + a.esc(a.T('rv-cards', 'questions today')) + '</h2><p>' + a.esc(a.T('rv-time', 'About {{m}} min · {{d}} due again, {{f}} new', { m: q.minutes, d: q.due.length, f: q.fresh.length })) + '</p><button type="button" class="cp-btn pri cp-big" data-act="rv-start">' + a.ic('play', 16) + a.esc(a.T('rv-start', 'Start Quiz me')) + '</button>'
+        : '<h2>' + a.esc(a.T('rv-none', 'No questions due today')) + '</h2><p>' + a.esc(m.cards ? a.T('rv-none-sub', 'You are up to date. New questions appear as you write notes.') : a.T('rv-first', 'Write a note with “Q:” and “A:” lines and it becomes a Quiz me question.')) + '</p>') +
+      '</div><div class="cp-qh-r">' + week + '<div class="cp-figs"><span><b>' + rec.activeDays + '/7</b>' + a.esc(a.T('rec-days', 'days studied')) + '</span><span><b>' + rec.reviewed + '</b>' + a.esc(a.T('rec-cards', 'questions answered')) + '</span><span><b>' + (rec.recall == null ? '–' : rec.recall + '%') + '</b>' + a.esc(a.T('rec-recall', 'remembered')) + '</span></div></div></section>';
+    var map = m.concepts.length ? '<div class="cp-mmap">' + m.concepts.map(function (c) { var L = lvl(a, c.strength); return '<div class="cp-mt" style="--lc:' + L.c + '"><span class="lv">' + a.esc(L.t) + '</span><b>' + a.esc(a.capWord(c.label)) + '</b><small>' + a.esc(c.courses.join(' · ') || a.T('no-course', 'No course')) + '</small><span class="mb"><i style="width:' + (c.strength || 0) + '%"></i></span></div>'; }).join('') + '</div>' +
+      '<p class="cp-muted" style="margin-top:8px">' + a.esc(a.T('cp.mmap-how', 'How well each idea is holding, from your answers. Ideas come from #tags and [[links]] in your notes.')) + '</p>'
+      : '<p class="cp-muted">' + a.esc(a.T('cx-none', 'Tag ideas in your notes with #tags or [[links]] and they connect here across courses.')) + '</p>';
+    var exams = a.S.exams.map(function (x) { return { x: x, n: a.daysUntil(a.H.parseDay(x.exam_date)) }; }).filter(function (e) { return e.n >= 0; }).sort(function (p, s) { return p.n - s.n; });
+    var decks = m.decks.map(function (d) {
+      var ex = exams.filter(function (e) { return a.H.courseKey(e.x.course_code || e.x.title) === d.key; })[0];
+      var pct = d.total ? Math.round(d.known / d.total * 100) : 0;
+      return '<div class="cp-deck" style="--c:' + d.color + '"><div><b><span class="cp-dot" style="background:' + d.color + '"></span>' + a.esc(d.label) + '</b><small>' + a.esc(a.T('dk-line', '{{t}} questions · {{d}} today · {{k}} well known', { t: d.total, d: d.due, k: d.known })) + '</small>' +
+        (ex ? '<small class="ex">' + a.esc(ex.n === 0 ? a.T('br.exam-today', 'Exam today') : a.T('cp.exam-in', '{{t}} in {{n}} days', { t: ex.x.title, n: ex.n })) + '</small>' : '') + '</div><span class="cp-pc">' + pct + '%<small>' + a.esc(a.T('cp.known', 'known')) + '</small></span></div>';
+    }).join('');
+    return done + hero +
+      '<div class="cp-cols"><section class="cp-panel"><h2>' + a.esc(a.T('cp.mmap', 'How your ideas are holding')) + '</h2>' + map + '</section>' +
+      '<section class="cp-panel"><h2>' + a.esc(a.T('decks', 'Your decks')) + '</h2>' + (decks ? '<div class="cp-decks">' + decks + '</div>' : '<p class="cp-muted">' + a.esc(a.T('rv-first', 'Write a note with “Q:” and “A:” lines and it becomes a Quiz me question.')) + '</p>') + '</section></div>' +
+      '<div class="cp-cols"><section class="cp-panel"><h2>' + a.esc(a.T('ask-h', 'Ask your notes')) + '</h2>' + a.askBlock(m) + '</section>' +
+      '<section class="cp-panel"><h2>' + a.esc(a.T('ideas', 'Question ideas from your notes')) + '</h2>' + (m.ideas.length ? a.ideasBlock(m) : '<p class="cp-muted">' + a.esc(a.T('cp.no-ideas', 'No new ideas right now.')) + '</p>') + a.formatHelp() + '</section></div>';
+  }
+
   var views = {};
   Object.keys(G.views).forEach(function (k) { views[k] = G.views[k]; });
   views.overview = overview;
   views.courses = courses;
+  views.learn = learn;
 
   window.StudyHQSkins.campus = { id: 'campus', name: 'Campus', palette: ['#0B6FAF', '#B45309', '#7A3E9D', '#2F7D32', '#C2185B', '#00838F', '#5D4037', '#3949AB'], css: css, shell: shell, views: views, after: after,
     // Names of the brain's six destinations, matching this skin's menu.
