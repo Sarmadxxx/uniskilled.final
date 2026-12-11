@@ -1076,10 +1076,10 @@
 
   /* ---------------------------------------------------------------- skins */
   // Study Garden is the chosen design (decided by Sarmad, 25 Nov 2026).
-  // Campus (the 2026/27 redesign) is shown only on request: open Study Campus with ?design=campus to try it, ?design=garden to go back.
-  // The choice is remembered on that device; everyone else keeps Study Garden until the switch is made.
+  // Campus (the 2026/27 redesign) is the design for everyone (switched on by Sarmad, 12 Dec 2026).
+  // ?design=garden brings back Study Garden on that device; ?design=campus returns to the new design.
   (function () { var d = params.get('design'); if (d === 'campus' || d === 'garden') lsSet('shq_design', d); })();
-  var skin = (window.StudyHQSkins || {})[lsGet('shq_design', 'garden')] || (window.StudyHQSkins || {}).garden;
+  var skin = (window.StudyHQSkins || {})[lsGet('shq_design', 'campus')] || (window.StudyHQSkins || {}).garden;
   function applySkin() {
     var st = document.getElementById('shqSkinCss');
     if (!st) { st = document.createElement('style'); st.id = 'shqSkinCss'; document.head.appendChild(st); }

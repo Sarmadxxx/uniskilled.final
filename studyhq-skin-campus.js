@@ -3,7 +3,7 @@
  * or hidden; a top bar; Home led by the living brain with My courses right under it; a phone tab bar; and a
  * dark mode in the brain's navy. Layout only: all data and actions come from studyhq.js, exactly as with the
  * Study Garden skin, whose screens are reused for every page this skin does not redraw yet.
- * Shown only when the student opens Study Campus with ?design=campus (remembered on that device). */
+ * The default design since 12 Dec 2026; ?design=garden switches a device back to Study Garden. */
 (function () {
   'use strict';
   var G = (window.StudyHQSkins || {}).garden;
