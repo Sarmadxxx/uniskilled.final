@@ -155,6 +155,9 @@ html[data-theme="dark"] .cp-ringn{background:conic-gradient(#3FAE46 0 var(--p,70
   .cp-tabbar [aria-current="page"]{color:var(--cp-act)}
   .cp-tabbar .cp-n{position:absolute;top:0;left:calc(50% + 6px);margin:0;background:#D9534F;color:#fff;font-size:9.5px;padding:0 5px;line-height:15px}
 }
+/* While the analytics cookie choice is open it sits over the bottom of the screen: leave room to scroll past it. */
+body:has(#us-consent) .cp-body{padding-bottom:240px}
+@media (max-width:760px){body:has(#us-consent) .cp-body{padding-bottom:300px}}
 @media (prefers-reduced-motion:reduce){.cp *{transition:none!important}}
 /* Dark mode: the brain's navy, cards one shade lighter */
 html[data-theme="dark"] body[data-concept="campus"]{background:#0A1630}
