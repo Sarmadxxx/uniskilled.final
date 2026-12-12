@@ -1142,7 +1142,7 @@
     var html;
     if (r.name === 'course') { var m = courseWorkspace(r.key); html = m ? v.course(api, m) : v.notFound(api); }
     else if (r.name === 'learn') html = (v.learn || learnView)(api, learnModel());
-    else if (r.name === 'companion') html = window.StudyCompanion ? window.StudyCompanion.view(api) : (v.notFound ? v.notFound(api) : '');
+    else if (r.name === 'companion') html = window.StudyCompanion ? window.StudyCompanion.view(api, skin.id) : (v.notFound ? v.notFound(api) : '');
     else if (r.name === 'library') html = libraryView(libraryModel());
     else if (r.name === 'settings') html = settingsView();
     else if (r.name === 'sessions' || r.name === 'requests' || r.name === 'refer' || r.name === 'teach') html = window.StudyTutoring ? window.StudyTutoring.view(r.name, api) : '';
