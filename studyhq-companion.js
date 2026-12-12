@@ -134,9 +134,155 @@
   }
 
   /* ---------------------------------------------------------------- the page */
-  function view(api) {
+  function view(api, layout) {
     css();
+    if (layout === 'campus') { campusCss(); return st.mode === 'explain' ? '<div class="cai-ex">' + explainView(api) + '</div>' : campusView(api); }
     return st.mode === 'explain' ? explainView(api) : homeView(api);
+  }
+
+  /* ---------------------------------------------------------------- Campus design (approved prototype, Dec 2026)
+   * Three columns: spaces and tools on the left, the conversation in the middle, the student's sources on the right.
+   * Same honest features as the page above: search of their own notes and files (plus Chrome's on-device model
+   * where installed), Explain it back, the mistake notebook. Written AI answers are labelled as coming in January. */
+  function campusCss() {
+    if (document.getElementById('cai-css')) return;
+    var s = document.createElement('style'); s.id = 'cai-css';
+    s.textContent = [
+      '.cai{display:grid;grid-template-columns:230px minmax(0,1fr) 290px;gap:14px;align-items:start}',
+      '.cai-l,.cai-r{position:sticky;top:calc(var(--cp-navh,64px) + 12px);display:flex;flex-direction:column;gap:6px;background:var(--cp-card);border:1px solid var(--cp-ln);border-radius:18px;padding:14px;max-height:calc(100vh - var(--cp-navh,64px) - 110px);overflow:auto}',
+      '.cai h4{margin:12px 4px 4px;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#8A94A6}',
+      '.cai-new{display:flex;align-items:center;justify-content:center;gap:8px;height:40px;border:0;border-radius:12px;background:var(--cp-act);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}',
+      '.cai-sp{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--cp-tx);padding:8px 9px;border-radius:10px;cursor:pointer;text-decoration:none}',
+      '.cai-sp:hover{background:var(--cp-soft)}.cai-sp[aria-current="true"]{background:color-mix(in srgb,var(--cp-act) 10%,transparent);color:var(--cp-act)}',
+      '.cai-sp small{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--cp-mu)}.cai-sp .n{margin-left:auto;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--cp-act) 12%,transparent);color:var(--cp-act)}',
+      '.cai-dot{flex:none;width:10px;height:10px;border-radius:50%}',
+      '.cai-sp svg{flex:none;color:var(--cp-mu)}',
+      '.cai-trust{margin-top:10px;display:flex;gap:8px;font-size:12px;line-height:1.45;color:var(--cp-mu);background:var(--cp-soft);border-radius:12px;padding:10px}',
+      '.cai-trust svg{flex:none;color:var(--cp-act);margin-top:1px}',
+      '.cai-c{display:flex;flex-direction:column;background:var(--cp-card);border:1px solid var(--cp-ln);border-radius:18px;min-height:calc(100vh - var(--cp-navh,64px) - 110px)}',
+      '.cai-h{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--cp-ln);flex-wrap:wrap}',
+      '.cai-em{flex:none;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#1B4F8A,#0B1730 70%);display:grid;place-items:center;color:#9BE3FF}',
+      '.cai-h b{display:block;font-size:16px;color:var(--cp-ink)}.cai-h .m{font-size:12.5px;color:var(--cp-mu)}',
+      '.cai-status{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:#7A4B00;background:#FFF4DC;border-radius:999px;padding:5px 11px}',
+      '.cai-status i{width:7px;height:7px;border-radius:50%;background:#E3A008}',
+      '.cai-msgs{flex:1;padding:22px 22px 8px;display:flex;flex-direction:column;gap:14px}',
+      '.cai-hello{margin:auto 0;text-align:center;padding:30px 10px}',
+      '.cai-hello h2{margin:12px 0 6px;font-size:clamp(22px,2.4vw,28px);letter-spacing:-.02em;color:var(--cp-ink)}',
+      '.cai-hello p{margin:0 auto;max-width:480px;color:var(--cp-mu);font-size:14.5px;line-height:1.5}',
+      '.cai-starts{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}',
+      '.cai-starts button{font:inherit;font-size:13.5px;font-weight:600;color:var(--cp-tx);background:var(--cp-soft);border:1px solid var(--cp-ln);border-radius:999px;padding:8px 14px;cursor:pointer}',
+      '.cai-starts button:hover{border-color:var(--cp-act);color:var(--cp-act)}',
+      '.cai-q{align-self:flex-end;max-width:80%;background:var(--cp-act);color:#fff;border-radius:16px 16px 4px 16px;padding:10px 14px;font-size:14.5px;line-height:1.5}',
+      '.cai-a{display:flex;gap:12px;align-items:flex-start}.cai-a .body{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}',
+      '.cai-tag{align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--cp-act);background:color-mix(in srgb,var(--cp-act) 9%,transparent);border-radius:999px;padding:3px 9px}',
+      '.cai-text{font-size:14.5px;line-height:1.6;color:var(--cp-tx)}',
+      '.cai-hit{border:1px solid var(--cp-ln);border-radius:14px;padding:12px 14px;background:var(--cp-card)}',
+      '.cai-hit b{font-size:13.5px;color:var(--cp-ink)}.cai-hit p{margin:6px 0 0;font-size:13.5px;line-height:1.55;color:var(--cp-tx)}',
+      '.cai-acts{display:flex;flex-wrap:wrap;gap:8px}',
+      '.cai-btn{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:10px;border:1px solid var(--cp-ln);background:var(--cp-card);color:var(--cp-ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none}',
+      '.cai-btn.pri{background:var(--cp-act);border-color:var(--cp-act);color:#fff}.cai-btn:hover{border-color:var(--cp-act)}',
+      '.cai-comp{padding:12px 16px 14px;border-top:1px solid var(--cp-ln)}',
+      '.cai-box{display:flex;align-items:flex-end;gap:10px;border:1px solid var(--cp-ln);border-radius:16px;padding:8px 8px 8px 14px;background:var(--cp-card)}',
+      '.cai-box:focus-within{border-color:var(--cp-act);box-shadow:0 0 0 3px color-mix(in srgb,var(--cp-act) 15%,transparent)}',
+      '.cai-box textarea{flex:1;border:0;outline:0;resize:none;background:transparent;color:var(--cp-ink);font:inherit;font-size:15px;line-height:1.5;padding:7px 0;max-height:160px}',
+      '.cai-box textarea::placeholder{color:var(--cp-mu)}',
+      '.cai-box select{flex:none;height:38px;max-width:150px;border:1px solid var(--cp-ln);border-radius:10px;background:var(--cp-soft);color:var(--cp-tx);font:inherit;font-size:13px;font-weight:700;padding:0 8px}',
+      '.cai-box button{flex:none;height:38px;padding:0 18px;border:0;border-radius:11px;background:var(--cp-act);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}',
+      '.cai-foot{margin:8px 2px 0;font-size:12px;color:var(--cp-mu)}',
+      '.cai-file{display:flex;gap:9px;align-items:flex-start;padding:9px 4px;border-top:1px solid var(--cp-ln)}.cai-file:first-of-type{border-top:0}',
+      '.cai-file svg{flex:none;color:var(--cp-mu);margin-top:2px}.cai-file b{display:block;font-size:13px;font-weight:600;color:var(--cp-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cai-file small{font-size:11.5px;color:var(--cp-mu)}',
+      '.cai-st{flex:none;margin-left:auto;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;white-space:nowrap}.cai-st.ok{color:#047857;background:#E7F8F0}.cai-st.warn{color:#9A5208;background:#FFF4E5}.cai-st.soon{color:#4B32B0;background:#F1ECFF}',
+      '.cai-empty{margin:4px 4px 0;font-size:12.5px;line-height:1.5;color:var(--cp-mu)}',
+      '.cai-soon{margin-top:8px;border-radius:14px;padding:12px;background:linear-gradient(160deg,#F1ECFF,var(--cp-card) 75%);border:1px solid #E2D8FF}',
+      '.cai-soon b{font-size:13px;color:#4B32B0}.cai-soon ul{margin:8px 0 0;padding:0 0 0 16px;font-size:12.5px;line-height:1.5;color:var(--cp-tx)}',
+      '.cai-link{font:inherit;font-size:12.5px;font-weight:700;color:var(--cp-act);background:none;border:0;padding:6px 4px;cursor:pointer;text-align:left;text-decoration:none}',
+      'html[data-theme="dark"] .cai-status{color:#FFD27A;background:rgba(255,196,120,.12)}',
+      'html[data-theme="dark"] .cai-st.ok{color:#7EF0C2;background:rgba(126,240,194,.1)}html[data-theme="dark"] .cai-st.warn{color:#FFC478;background:rgba(255,196,120,.1)}html[data-theme="dark"] .cai-st.soon{color:#E2D8FF;background:rgba(183,156,255,.12)}',
+      'html[data-theme="dark"] .cai-soon{background:rgba(183,156,255,.08);border-color:rgba(183,156,255,.22)}html[data-theme="dark"] .cai-soon b{color:#E2D8FF}',
+      '.cai-ex .cmp{max-width:900px}',
+      '@media (max-width:1180px){.cai{grid-template-columns:210px minmax(0,1fr)}.cai-r{display:none}}',
+      '@media (max-width:760px){.cai{grid-template-columns:minmax(0,1fr)}.cai-l{position:static;max-height:none;flex-direction:row;flex-wrap:wrap;gap:6px}.cai-l h4,.cai-l .cai-trust{display:none}.cai-l div.cai-tools{display:contents}.cai-l .cai-new{width:100%}.cai-l .cai-sp{width:auto;background:var(--cp-soft)}.cai-c{min-height:60vh}.cai-msgs{padding:16px 14px 8px}.cai-q{max-width:92%}.cai-box{flex-wrap:wrap;padding:8px}.cai-box textarea{flex:1 0 100%;padding:6px 6px 2px}.cai-box select{flex:1;max-width:none}}'
+    ].join('\n');
+    document.head.appendChild(s);
+  }
+  function campusView(api) {
+    var T = api.T, esc = api.esc, S = api.S, a = st.ask;
+    var courses = courseList(api), mis = mistakes(api), q = api.learn().queue || { total: 0 };
+    var all = searchable(api), inScope = searchable(api, st.course);
+    var cur = courses.filter(function (c) { return c.key === st.course; })[0];
+    var count = function (k) { return searchable(api, k).length; };
+    var sp = function (key, dot, label, n) {
+      return '<button type="button" class="cai-sp" data-act="cmp-scope" data-v="' + esc(key) + '" aria-current="' + (st.course === key) + '">' + dot + '<span>' + esc(label) + '</span><small>' + n + '</small></button>';
+    };
+    var tool = function (href, act, icon, label, n) {
+      var inner = svg(icon, 17) + '<span>' + esc(label) + '</span>' + (n ? '<span class="n">' + n + '</span>' : '');
+      return href ? '<a class="cai-sp" href="' + href + '"' + (act ? ' data-act="' + act + '"' : '') + '>' + inner + '</a>' : '<button type="button" class="cai-sp" data-act="' + act + '">' + inner + '</button>';
+    };
+    var left = '<aside class="cai-l" aria-label="' + esc(T('cai.spaces-l', 'Spaces and tools')) + '">' +
+      '<button type="button" class="cai-new" data-act="cmp-new">' + svg('<path d="M12 5v14M5 12h14"/>', 16) + esc(T('cai.new', 'New question')) + '</button>' +
+      '<h4>' + esc(T('cai.spaces', 'Spaces')) + '</h4>' +
+      sp('', svg('<circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4"/>', 16), T('cmp.all-courses', 'All courses'), all.length) +
+      courses.map(function (c) { return sp(c.key, '<span class="cai-dot" style="background:' + api.colorOf(c.key) + '"></span>', c.label, count(c.key)); }).join('') +
+      '<h4 class="cai-tools">' + esc(T('cai.tools', 'Tools')) + '</h4><div class="cai-tools">' +
+      tool('#/learn', 'rv-start', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>', T('cmp.c-quiz', 'Quiz me'), q.total) +
+      tool('', 'cmp-explain', MIC, T('cmp.c-ex', 'Explain it back')) +
+      tool('', 'cmp-mistakes', '<path d="M4 4h12l4 4v12H4zM8 12l3 3 5-6"/>', T('cmp.c-mis', 'Mistake notebook'), mis.length) +
+      tool('#/planner', '', '<path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/>', T('cmp.c-plan', 'Plan my week')) +
+      tool(st.course ? api.tutorHref(st.course) : 'find-tutors.html', '', '<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11l2 2 4-4"/>', T('cmp.c-tutor', 'Find a tutor')) + '</div>' +
+      '<div class="cai-trust">' + svg('<path d="' + STAR + '" fill="currentColor" stroke="none"/>', 14) + '<span>' + esc(T('cai.trust', 'Answers come only from your own notes and files. Nothing from the open web, and nothing is sent anywhere.')) + '</span></div></aside>';
+
+    var msgs;
+    if (!a) {
+      var titles = inScope.slice(0, 3).map(function (i) { return String(i.title || '').replace(/\.(pdf|docx?|txt)$/i, '').replace(/#[\w-]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 48); }).filter(Boolean);
+      var starts = titles.map(function (t) { return T('cai.start', 'What do my notes say about “{{t}}”?', { t: t }); });
+      msgs = '<div class="cai-hello"><span class="cai-em" style="margin:0 auto;width:52px;height:52px">' + svg('<path d="' + STAR + '" fill="currentColor" stroke="none"/>', 24) + '</span>' +
+        '<h2>' + esc(T('cmp.h1a', 'What do you want to') + ' ' + T('cmp.h1b', 'understand') + ' ' + T('cmp.h1c', 'today?')) + '</h2>' +
+        '<p>' + esc(all.length ? T('cai.hello', 'Ask anything about your courses. Campus AI finds the passages in your own notes and files that answer it.') : T('cmp.fine-empty', 'Add notes or PDFs first: answers come only from your own materials.')) + '</p>' +
+        (starts.length ? '<div class="cai-starts">' + starts.map(function (x) { return '<button type="button" data-act="cmp-start" data-v="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' : '') +
+        (all.length ? '' : '<div class="cai-starts"><a class="cai-btn pri" href="#/library">' + esc(T('cai.add-files', 'Add notes and files')) + '</a></div>') + '</div>';
+    } else {
+      var body = '';
+      if (a.busy) body = '<p class="cai-text">' + esc(T('cmp.busy', 'Reading your notes on this device…')) + '</p>';
+      else {
+        if (a.answer) body += '<span class="cai-tag">' + esc(T('cmp.from-notes', 'From your notes · written on this device')) + '</span><div class="cai-text">' + esc(a.answer) + '</div>';
+        else body += '<span class="cai-tag">' + esc(T('cai.search-tag', 'Search of your notes · not an AI answer yet')) + '</span>';
+        body += a.results.length ? (a.answer ? '' : '<div class="cai-text">' + esc(T('cai.found', 'Here is where your notes and files talk about this. From January, Campus AI will write the answer from these same passages.')) + '</div>') +
+          a.results.map(function (h) { return '<div class="cai-hit"><b>' + esc(h.item.title) + '</b> ' + api.courseTag(h.item.course_label, h.item.course_key) + '<p>' + esc(h.snippet) + '</p></div>'; }).join('')
+          : '<div class="cai-text"><b>' + esc(T('cmp.none', 'Nothing in your notes or files matches that yet.')) + '</b> ' + esc(T('cmp.none-s', 'Try other words, add the lecture PDF in Notes & files, or ask a tutor who passed the course.')) + '</div>';
+        body += '<div class="cai-acts"><a class="cai-btn pri" href="#/learn" data-act="rv-start">' + esc(T('cai.quiz', 'Quiz me')) + '</a><button type="button" class="cai-btn" data-act="cmp-explain-q">' + esc(T('cmp.c-ex', 'Explain it back')) + '</button>' +
+          '<a class="cai-btn" href="' + (st.course ? api.tutorHref(st.course) : 'find-tutors.html') + '">' + esc(T('cmp.c-tutor', 'Find a tutor')) + '</a></div>';
+        if (a.mode === 'ai') body += '<p class="cai-empty" style="margin:0">' + esc(T('cmp.mode-ai', 'Answered on your device by Chrome’s built-in model from the passages above. Check it against them.')) + '</p>';
+      }
+      msgs = '<div class="cai-q">' + esc(st.q) + '</div><div class="cai-a" aria-live="polite"><span class="cai-em">' + svg('<path d="' + STAR + '" fill="currentColor" stroke="none"/>', 18) + '</span><div class="body">' + body + '</div></div>';
+    }
+    var center = '<section class="cai-c" aria-label="Campus AI">' +
+      '<div class="cai-h"><span class="cai-em">' + svg('<path d="' + STAR + '" fill="currentColor" stroke="none"/>', 18) + '</span><div><b>Campus AI</b><div class="m">' +
+      esc((cur ? cur.label : T('cmp.all-courses', 'All courses')) + ' · ' + T('cai.in-use', '{{n}} notes and files searchable', { n: inScope.length })) + '</div></div>' +
+      '<span class="cai-status"><i></i>' + esc(T('cai.status', 'Full AI answers from January')) + '</span></div>' +
+      '<div class="cai-msgs">' + msgs + '</div>' +
+      '<div class="cai-comp"><form data-form="cmp-ask" class="cai-box"><label for="cmpQ" class="sr">' + esc(T('cmp.ask-label', 'Ask your notes')) + '</label>' +
+      '<textarea id="cmpQ" name="q" rows="1" maxlength="300" placeholder="' + esc(T('cai.ph', 'Ask about your courses')) + '">' + (a ? '' : esc(st.q)) + '</textarea>' +
+      '<label class="sr" for="cmpC">' + esc(T('cmp.course', 'Course')) + '</label><select id="cmpC" name="course">' + courseOptions(api, st.course) + '</select>' +
+      '<button type="submit">' + esc(T('cmp.ask', 'Ask')) + '</button></form>' +
+      '<p class="cai-foot">' + esc(window.LanguageModel ? T('cmp.fine-ai', 'Searches your notes and files. Chrome’s built-in model can answer on this device; nothing is sent anywhere.') : T('cai.foot', 'Today Campus AI searches your notes and files. Written answers start in January.')) + '</p></div></section>';
+
+    var files = S.files.filter(function (f) { return !st.course || f.course_key === st.course || api.H.courseKey(f.course_label) === st.course; }).slice(0, 8).map(function (f) {
+      var x = fileStatus(api, f);
+      return '<div class="cai-file">' + svg('<path d="M14 3H6v18h12V7zM14 3v4h4"/>', 15) + '<span style="min-width:0;flex:1"><b title="' + esc(f.name) + '">' + esc(f.name) + '</b><small>' + esc(f.course_label || T('no-course', 'No course')) + '</small></span><span class="cai-st ' + x.c + '">' + esc(x.t) + '</span></div>';
+    }).join('');
+    var notesN = inScope.filter(function (i) { return !i.file; }).length;
+    var right = '<aside class="cai-r" aria-label="' + esc(T('cai.sources', 'Sources')) + '"><h4 style="margin-top:0">' + esc(T('cai.sources', 'Sources')) + '</h4>' +
+      '<p class="cai-empty" style="margin-bottom:6px">' + esc(T('cai.sources-s', 'Campus AI may use only these. Add a lecture PDF and it becomes searchable.')) + '</p>' +
+      (files || '<p class="cai-empty">' + esc(T('cmp.no-files', 'No files yet. Add lecture PDFs in Notes & files and they become searchable here.')) + '</p>') +
+      '<p class="cai-empty">' + esc(T('cai.notes-n', 'Plus {{n}} of your own notes.', { n: notesN })) + '</p><a class="cai-link" href="#/library">' + esc(T('cai.add-files', 'Add notes and files')) + '</a>' +
+      '<h4>' + esc(T('cmp.c-mis', 'Mistake notebook')) + '</h4>' +
+      (mis.length ? mis.slice(0, 3).map(function (c) { return '<div class="cai-file"><span style="min-width:0;flex:1"><b title="' + esc(c.front) + '">' + esc(c.front) + '</b><small>' + esc(c.course || T('no-course', 'No course')) + '</small></span></div>'; }).join('') +
+        '<button type="button" class="cai-link" data-act="cmp-mistakes">' + esc(T('cmp.review-mis', 'Review my mistakes')) + '</button>'
+        : '<p class="cai-empty" id="cmp-mis">' + esc(T('cmp.no-mis', 'Questions you answer with “Not yet” in Quiz me collect here until you know them well.')) + '</p>') +
+      '<div class="cai-soon"><b>' + esc(T('cmp.soon', 'Coming in January')) + '</b><ul>' +
+      ['cmp.s1|Answers from your PDFs with the page they came from', 'cmp.s2|“Likely on the exam” for topics your lectures keep repeating', 'cmp.s3|Practice exams built from your own materials', 'cmp.s4|AI feedback on your Explain it back answers'].map(function (x) { var p = x.split('|'); return '<li>' + esc(T(p[0], p[1])) + '</li>'; }).join('') +
+      '</ul></div></aside>';
+    return '<div class="cai">' + left + center + right + '</div>';
   }
   function homeView(api) {
     var T = api.T, esc = api.esc, S = api.S;
@@ -290,6 +436,10 @@
     if (a === 'cmp-explain') { st.mode = 'explain'; api.render(); window.scrollTo(0, 0); var tp = document.getElementById('cmpT'); if (tp) tp.focus(); return; }
     if (a === 'cmp-home') { if (st.rec) { try { recog && recog.stop(); } catch (e) {} st.rec = null; } st.mode = 'home'; api.render(); return; }
     if (a === 'cmp-rec') { toggleRec(api); return; }
+    if (a === 'cmp-scope') { st.course = b.getAttribute('data-v') || ''; api.render(); return; }
+    if (a === 'cmp-new') { st.ask = null; st.q = ''; api.render(); var nq = document.getElementById('cmpQ'); if (nq) nq.focus(); return; }
+    if (a === 'cmp-start') { ask(api, String(b.getAttribute('data-v') || '').slice(0, 300), st.course); return; }
+    if (a === 'cmp-explain-q') { st.ex.topic = st.q.slice(0, 120); st.ex.course = st.course; st.ex.text = ''; st.ex.result = null; st.mode = 'explain'; api.render(); window.scrollTo(0, 0); var tx = document.getElementById('cmpX'); if (tx) tx.focus(); return; }
     if (a === 'cmp-ex-again') { st.ex.text = ''; st.ex.result = null; api.render(); var x = document.getElementById('cmpX'); if (x) x.focus(); return; }
     if (a === 'cmp-ex-save') {
       var e = st.ex, course = (courseList(api).filter(function (c) { return c.key === e.course; })[0] || {}).label || '';
