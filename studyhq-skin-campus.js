@@ -202,6 +202,51 @@ body:has(#us-consent) .cp-body{padding-bottom:240px}
 @media (prefers-reduced-motion:reduce){.cp *{transition:none!important}}
 /* Dark mode: the brain's navy, cards one shade lighter */
 html[data-theme="dark"] body[data-concept="campus"]{background:#0A1630}
+/* ===== Campus look for the shared pages (Notes & files, Deadlines & exams, Planner, My progress, My lessons,
+   Requests, Settings): the same blue, cards, pills and type as Home, Courses and Campus AI. Behaviour is unchanged. ===== */
+body[data-concept="campus"]{--d-ink:#1A3763;--d-ink2:#22324F;--d-muted:#5B6B85;--d-line:#E3E8F0;--d-accent:#0B6FAF;--d-radius:18px;--d-surface:#fff;--d-field:#fff}
+.cp .gd{--bg:#F3F6FA;--card:#fff;--ink:#1A3763;--ink2:#22324F;--muted:#5B6B85;--line:#E3E8F0;--sage:#0B6FAF;--sage2:#28A9E0;--sage-l:#E6F2FA;--lav:#0B6FAF;--lav2:#28A9E0;--lav-l:#E6F2FA;--sky:#0B6FAF;--sky-l:#EEF5FB;--r:18px;--glass:#fff;--glass2:#fff;--btn:#0B6FAF;--btn2:#0B6FAF;--on-btn:#fff;color:var(--cp-tx);font-family:Manrope,system-ui,sans-serif}
+.cp :is(.gd-title,.shq-page-h h1){font-size:clamp(26px,2.6vw,32px);font-weight:800;letter-spacing:-.025em;line-height:1.15;color:var(--cp-ink);margin:0}
+.cp :is(.gd-sub,.shq-page-h p){color:var(--cp-mu);font-size:14.5px;line-height:1.5;max-width:640px}
+.cp :is(.gd-head,.shq-page-h){margin:4px 0 20px;align-items:flex-end}
+.cp :is(.gd-card,.shq-sec,.gd-day){background:var(--cp-card);border:1px solid var(--cp-ln);border-radius:20px;box-shadow:none}
+.cp :is(.gd-card,.shq-sec){padding:18px 20px}
+.cp :is(.gd-card,.shq-sec) h2,.cp .gd-card-h h2,.cp .gd-prod-h h2{font-size:17px;font-weight:800;letter-spacing:-.01em;color:var(--cp-ink)}
+.cp .shq-btn{border-radius:11px;font-weight:700;font-family:inherit;min-height:38px;padding:0 15px;box-shadow:none}
+.cp .shq-btn.small{min-height:34px;padding:0 12px;font-size:13px}
+.cp .shq-btn.primary{background:var(--cp-act);border-color:var(--cp-act);color:#fff;box-shadow:none}
+.cp .shq-btn.primary:hover{background:#0A5F96}
+.cp .shq-btn.ghost{background:var(--cp-card);border:1px solid var(--cp-ln);color:var(--cp-ink)}
+.cp .shq-btn.ghost:hover{border-color:var(--cp-act);color:var(--cp-act)}
+.cp :is(.shq-chips button,.gd-filters button,.gd-types button,.gd-seg button,.gd-filters a,.gd-types a){border-radius:999px;border:1px solid var(--cp-ln);background:var(--cp-card);color:var(--cp-tx);font-weight:700;font-family:inherit}
+.cp :is(.shq-chips button,.gd-filters button,.gd-types button,.gd-seg button)[aria-pressed="true"],.cp :is(.gd-filters,.gd-types,.gd-seg) :is([aria-current="page"],[aria-selected="true"],.on){background:var(--cp-act);border-color:var(--cp-act);color:#fff}
+.cp .gd-seg{background:var(--cp-soft);border-radius:12px;padding:3px;border:0}
+.cp :is(.shq-item,.shq-tut-row,.gd-done-row,.gd-rs-row){border-radius:14px}
+.cp .gd .shq-item{background:var(--cp-soft)}
+.cp .shq-pill{border-radius:999px;font-weight:700}
+.cp :is(.shq-lib-search,.gd-qa) input,.cp .shq-d-ask input,.cp .gd input[type=text],.cp .gd input[type=search],.cp .gd textarea,.cp .gd select{border-radius:12px;border-color:var(--cp-ln);font-family:inherit}
+.cp :is(.shq-lib-search,.gd-qa,.shq-d-ask){border-radius:14px}
+.cp :is(.shq-lib-search,.gd-qa) :focus-visible,.cp .gd :is(input,textarea,select):focus{outline:none;border-color:var(--cp-act);box-shadow:0 0 0 3px rgba(11,111,175,.15)}
+.cp .shq-check[aria-checked="true"],.cp a.shq-check.on{background:var(--cp-act);border-color:var(--cp-act);color:#fff}
+.cp .gd-day.today{border-color:var(--cp-act);box-shadow:0 0 0 1px var(--cp-act) inset}
+.cp .gd-day.today .date{background:var(--cp-act);color:#fff}
+.cp .gd-sec{color:var(--cp-mu);font-size:11.5px;letter-spacing:.09em;font-weight:800}
+.cp .shq-file{border-radius:14px;border-color:var(--cp-ln)}
+.cp .shq-note-c{border-radius:16px;border-color:var(--cp-ln)}
+.cp .gd-card > .gd-examcard{background:none;padding:2px}
+.cp .gd-examgrid{align-items:start}
+.cp .shq-page{max-width:none}
+html[data-theme="dark"] body[data-concept="campus"]{--d-ink:#EEF5FF;--d-ink2:#C9D6EA;--d-muted:#8FA3C1;--d-line:rgba(155,227,255,.12);--d-accent:#28A9E0;--d-surface:#10224A;--d-field:#0C1B3B}
+html[data-theme="dark"] .cp .gd{--bg:rgba(155,227,255,.06);--card:#10224A;--ink:#EEF5FF;--ink2:#C9D6EA;--muted:#8FA3C1;--line:rgba(155,227,255,.12);--sage:#9BE3FF;--sage2:#5FD4F5;--sage-l:rgba(95,212,245,.12);--lav:#9BE3FF;--lav2:#5FD4F5;--lav-l:rgba(95,212,245,.12);--sky:#9BE3FF;--sky-l:rgba(155,227,255,.07);--glass:#10224A;--glass2:#10224A;--btn:#28A9E0;--btn2:#28A9E0;--on-btn:#04121F}
+html[data-theme="dark"] .cp :is(.gd-card,.shq-sec,.gd-day){background:linear-gradient(180deg,#112650,#0F2147);border-color:rgba(155,227,255,.1)}
+html[data-theme="dark"] .cp .shq-btn.primary{background:#28A9E0;border-color:#28A9E0;color:#04121F}
+html[data-theme="dark"] .cp .shq-btn.primary:hover{background:#5FC4EE}
+html[data-theme="dark"] .cp .shq-btn.ghost{background:transparent;border-color:rgba(155,227,255,.18);color:#DCE8F8}
+html[data-theme="dark"] .cp :is(.shq-chips button,.gd-filters button,.gd-types button,.gd-seg button,.gd-filters a,.gd-types a){background:transparent;border-color:rgba(155,227,255,.16);color:#C9D6EA}
+html[data-theme="dark"] .cp :is(.shq-chips button,.gd-filters button,.gd-types button,.gd-seg button)[aria-pressed="true"],html[data-theme="dark"] .cp :is(.gd-filters,.gd-types,.gd-seg) :is([aria-current="page"],[aria-selected="true"],.on){background:#28A9E0;border-color:#28A9E0;color:#04121F}
+html[data-theme="dark"] .cp .shq-check[aria-checked="true"],html[data-theme="dark"] .cp a.shq-check.on{background:#28A9E0;border-color:#28A9E0;color:#04121F}
+html[data-theme="dark"] .cp .gd-day.today .date{background:#28A9E0;color:#04121F}
+html[data-theme="dark"] .cp :is(.shq-file,.shq-note-c){background:rgba(155,227,255,.04)}
 html[data-theme="dark"] .cp{--cp-ink:#EEF5FF;--cp-tx:#C9D6EA;--cp-mu:#8FA3C1;--cp-ln:rgba(155,227,255,.12);--cp-card:#10224A;--cp-side:#091530;--cp-soft:rgba(155,227,255,.07);
   --cp-page:#0A1630;background:radial-gradient(90% 60% at 50% -5%,#15305F 0%,rgba(21,48,95,0) 70%),linear-gradient(180deg,#0C1A36 0%,#0A1630 50%,#08122A 100%)}
 html[data-theme="dark"] .cp-side{border-color:rgba(155,227,255,.08)}
