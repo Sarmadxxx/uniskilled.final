@@ -298,7 +298,7 @@ html[data-theme="dark"] body[data-concept="campus"]{--d-ink:#EEF5FF;--d-ink2:#C9
     };
     var ext = function (href, icon, label, count, warn) { return '<a href="' + href + '" title="' + a.esc(label) + '">' + a.ic(icon, 19) + '<span class="cp-lbl">' + a.esc(label) + '</span>' + (count ? '<span class="cp-n' + (warn ? ' warn' : '') + '">' + count + '</span>' : '') + '</a>'; };
     var study = link(byId('overview'), a.T('nav.home', 'Home')) + link(byId('courses'), a.T('cp.courses', 'My courses')) + link(byId('companion'), a.T('cp.ai', 'Campus AI')) + link(byId('learn')) +
-      link(byId('library')) + link(byId('assignments'), a.T('cp.deadlines', 'Deadlines & exams')) + link(byId('planner')) + link(byId('progress'));
+      link(byId('library')) + link(byId('sources')) + link(byId('assignments'), a.T('cp.deadlines', 'Deadlines & exams')) + link(byId('planner')) + link(byId('progress'));
     var sess = byId('sessions');
     // Tutoring: the existing UniSkilled pages. Tutors get their dashboard and their own profile
     // (tutor-profile.html without an id opens the signed-in tutor's profile); everyone else can apply to teach.
