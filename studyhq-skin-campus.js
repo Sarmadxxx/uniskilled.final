@@ -117,7 +117,10 @@ html[data-theme="dark"] .cp-ringn{background:conic-gradient(#3FAE46 0 var(--p,70
 .cp .shqb-wide .shqb-cap{left:0;right:0;bottom:10px;text-align:center}
 .cp .shqb-wide .shqb-node b,.cp .shqb-wide .shqb-node small{text-shadow:0 1px 2px rgba(3,8,18,.95),0 0 12px rgba(3,8,18,.9)}
 .cp .shqb-wide .shqb-node small{color:#B9CCE2}
-.cp .shqb-wide.ready .shqb-poster{opacity:0;transition:opacity 1.2s ease}
+/* The still picture shows the old layout, so on desktop it is only the fallback when 3D can't run: no flash of the old brain on load or when switching light/dark. */
+.cp .shqb-wide .shqb-poster{display:none}
+.cp .shqb-wide.shqb-off .shqb-poster{display:block}
+.cp .shqb-wide canvas{transition-duration:.5s}
 }
 .cp .shqb-ask{position:absolute;z-index:5;left:50%;bottom:34px;transform:translateX(-50%);width:min(620px,calc(100% - 48px));display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:16px;background:rgba(7,15,30,.6);border:1px solid rgba(155,227,255,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .cp .shqb-ask svg{flex:none;color:#9BE3FF}
