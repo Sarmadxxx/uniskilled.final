@@ -110,6 +110,25 @@ html[data-theme="dark"] .cp-ringn{background:conic-gradient(#3FAE46 0 var(--p,70
 /* Home */
 .cp .shqb-hud [data-act="theme"]{display:none}
 .cp .shqb{margin-bottom:0}
+/* The Home stage from the approved prototype: a taller stage, the six destinations in two columns at the sides
+   (rings outside, labels reading in), and an ask bar along the bottom. Phones keep the grid under the brain. */
+@media (min-width:821px){
+.cp .shqb-wide{height:clamp(560px,72vh,700px)}
+.cp .shqb-wide .shqb-cap{left:0;right:0;bottom:10px;text-align:center}
+.cp .shqb-wide .shqb-node b,.cp .shqb-wide .shqb-node small{text-shadow:0 1px 2px rgba(3,8,18,.95),0 0 12px rgba(3,8,18,.9)}
+.cp .shqb-wide .shqb-node small{color:#B9CCE2}
+.cp .shqb-wide.ready .shqb-poster{opacity:0;transition:opacity 1.2s ease}
+}
+.cp .shqb-ask{position:absolute;z-index:5;left:50%;bottom:34px;transform:translateX(-50%);width:min(620px,calc(100% - 48px));display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:16px;background:rgba(7,15,30,.6);border:1px solid rgba(155,227,255,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.cp .shqb-ask svg{flex:none;color:#9BE3FF}
+.cp .shqb-ask input{flex:1;min-width:0;height:36px;border:0;background:transparent;color:#F2F6FC;font:inherit;font-size:15px;outline:none}
+.cp .shqb-ask input::placeholder{color:#93A7C0}
+.cp .shqb-ask:focus-within{border-color:rgba(155,227,255,.55);box-shadow:0 0 0 3px rgba(95,227,255,.15)}
+.cp .shqb-ask .chip{flex:none;font-size:11.5px;font-weight:700;color:#9BE3FF;background:rgba(95,227,255,.12);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.cp .shqb-ask button{flex:none;height:36px;padding:0 16px;border:0;border-radius:11px;background:#0B6FAF;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.cp .shqb-ask button:hover{background:#0A5F96}
+@media (max-width:820px){.cp .shqb-ask{display:none}}
+@media (max-width:1100px){.cp .shqb-ask .chip{display:none}}
 .cp-sec{display:flex;align-items:center;gap:10px;margin:26px 2px 12px;flex-wrap:wrap}
 .cp-sec h2{margin:0;font-size:18px;font-weight:800;color:var(--cp-ink);letter-spacing:-.01em}
 .cp-sec .m{color:var(--cp-mu);font-size:13px}
@@ -253,7 +272,12 @@ html[data-theme="dark"] body[data-concept="campus"]{--d-ink:#EEF5FF;--d-ink2:#C9
   function brainHero(a, m, line) {
     var t = m.term;
     var tw = !t ? '' : t.before ? a.T('term-starts-s', 'Starts {{d}}', { d: a.fmt(t.start, { day: 'numeric', month: 'short' }) }) : t.after ? a.T('term-over', 'Term finished') : a.T('week-of-n', 'Week {{w}} of {{n}}', { w: t.week, n: t.weeks });
-    return '<section class="shqb" data-brain><div class="shqb-greet"><div class="date">' + a.esc(m.dateText) + (tw ? ' · ' + a.esc(tw) : '') + '</div><h1>' + a.esc(m.greet + (m.first ? ', ' + m.first : '') + '.') + '</h1><p>' + a.esc(line) + '</p></div></section>';
+    return '<section class="shqb" data-brain><div class="shqb-greet"><div class="date">' + a.esc(m.dateText) + (tw ? ' · ' + a.esc(tw) : '') + '</div><h1>' + a.esc(m.greet + (m.first ? ', ' + m.first : '') + '.') + '</h1><p>' + a.esc(line) + '</p></div>' +
+      // Ask runs Campus AI's notes search (and Chrome's on-device model where it is installed). Full AI answers come in January.
+      '<form class="shqb-ask" data-cp-ask role="search"><label class="sr" for="cpAsk">' + a.esc(a.T('cp.ask-label', 'Ask Campus AI')) + '</label>' + a.ic('spark', 18) +
+      '<input id="cpAsk" name="q" maxlength="300" autocomplete="off" placeholder="' + a.esc(a.T('cp.ask-ph', 'Ask about any of your courses')) + '">' +
+      '<span class="chip" title="' + a.esc(a.T('cp.ask-tip', 'For now it searches your notes and files. Full AI answers arrive in January.')) + '">' + a.esc(a.T('cp.ask-chip', 'Searches your notes')) + '</span>' +
+      '<button type="submit">' + a.esc(a.T('cp.ask-go', 'Ask')) + '</button></form></section>';
   }
   function nextText(a, p) {
     if (!p.next) return a.T('all-calm', 'All calm here');
@@ -337,7 +361,22 @@ html[data-theme="dark"] body[data-concept="campus"]{--d-ink:#EEF5FF;--d-ink2:#C9
   var uniData = [], uni = null, threeP = null;
   function webgl() { try { var c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } }
   function stopUni() { if (uni) { try { uni.stop(); } catch (e) {} uni = null; } }
-  function after() {
+  // A question typed on Home opens Campus AI and runs there.
+  var pendingAsk = null;
+  function homeAsk(r) {
+    var f = document.querySelector('[data-cp-ask]');
+    if (f) f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var q = String(f.querySelector('[name=q]').value || '').trim().slice(0, 300); if (!q) return;
+      pendingAsk = q; location.hash = '#/companion';
+    });
+    if (r && r.name === 'companion' && pendingAsk) {
+      var cf = document.querySelector('[data-form="cmp-ask"]'), q = pendingAsk; pendingAsk = null;
+      if (cf && cf.querySelector('[name=q]')) { cf.querySelector('[name=q]').value = q; if (cf.requestSubmit) cf.requestSubmit(); else cf.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); }
+    }
+  }
+  function after(api, r) {
+    homeAsk(r);
     var host = document.querySelector('[data-cp-uni]');
     if (!host) { stopUni(); return; }
     if (uni && uni.host === host) return;
@@ -461,5 +500,7 @@ html[data-theme="dark"] body[data-concept="campus"]{--d-ink:#EEF5FF;--d-ink2:#C9
   window.StudyHQSkins.campus = { id: 'campus', name: 'Campus', palette: ['#0B6FAF', '#B45309', '#7A3E9D', '#2F7D32', '#C2185B', '#00838F', '#5D4037', '#3949AB'], css: css, shell: shell, views: views, after: after,
     // Names of the brain's six destinations, matching this skin's menu.
     brainNames: { learning: 'My courses', ai: 'Campus AI', practice: 'Quiz me', exams: 'Deadlines & exams', journey: 'My journey', together: 'Tutors' },
+    // Where the six destinations sit on Home: left column Campus AI, My courses, Tutors; right column Quiz me, Deadlines, My journey.
+    brainLayout: { cls: 'shqb-wide', scale: 0.8, pos: { ai: [0.19, 0.3], learning: [0.13, 0.5], together: [0.19, 0.7], practice: [0.81, 0.3], exams: [0.87, 0.5], journey: [0.81, 0.7] } },
     brainKeys: { learning: 'cp.courses', ai: 'cp.ai', practice: 'nav.quiz', exams: 'cp.deadlines', journey: 'br.journey', together: 'cp.tutors' } };
 })();

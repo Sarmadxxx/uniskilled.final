@@ -655,6 +655,7 @@
   function skinBrain(m) {
     var n = skin && skin.brainNames, k = (skin && skin.brainKeys) || {};
     if (n) Object.keys(n).forEach(function (d) { if (m.dests[d]) m.dests[d].name = T(k[d] || ('cp.' + d), n[d]); });
+    if (skin && skin.brainLayout) m.layout = skin.brainLayout;
     return m;
   }
   function weekEntries(days) {

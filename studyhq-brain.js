@@ -126,11 +126,14 @@
     if (!slot) return;
     injectCss();
     var greet = slot.querySelector('.shqb-greet');
-    var stage = el('div', 'shqb-stage');
+    var extra = slot.querySelector('.shqb-ask');     // a skin may put its own ask bar inside the stage
+    var L = data.layout || null;                     // a skin may place the destinations itself: { cls, scale, pos: { id: [x, y] } } (fractions of the stage)
+    var stage = el('div', 'shqb-stage' + (L && L.cls ? ' ' + L.cls : ''));
     stage.appendChild(el('div', 'shqb-poster'));    // still picture of the brain: shown at once, stays if 3D can't run
     var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'shqb-net'); svg.setAttribute('aria-hidden', 'true');
     stage.appendChild(svg);
     if (greet) stage.appendChild(greet);
+    if (extra) stage.appendChild(extra);
     // controls: motion + light/dark (the theme button reuses Study Campus's own handler through data-act="theme")
     var hud = el('div', 'shqb-hud');
     var mb = el('button'); mb.type = 'button'; mb.setAttribute('aria-pressed', String(motion));
@@ -148,7 +151,8 @@
     var nodes = {}, grid = el('nav', 'shqb-grid'); grid.setAttribute('aria-label', data.labels.nav);
     DEST.forEach(function (d) {
       var info = data.dests[d.id]; if (!info) return;
-      var a = el('a', 'shqb-node' + (d.angle > 90 || d.angle < -90 ? ' r' : '')); a.href = info.href; a.style.setProperty('--h', d.h); a.dataset.id = d.id;
+      var side = L && L.pos && L.pos[d.id] ? L.pos[d.id][0] > 0.5 : (d.angle > 90 || d.angle < -90);
+      var a = el('a', 'shqb-node' + (side ? ' r' : '')); a.href = info.href; a.style.setProperty('--h', d.h); a.dataset.id = d.id;
       a.setAttribute('aria-label', info.name + '. ' + info.meta + '. ' + info.tip);
       var ring = el('span', 'shqb-ring'); ring.appendChild(svgIcon(d)); a.appendChild(ring);
       var t = el('span'); t.appendChild(el('b', null, info.name)); t.appendChild(el('small', null, info.meta)); a.appendChild(t);
@@ -179,9 +183,19 @@
     if (!mounted) return;
     var r = mounted.stage.getBoundingClientRect(), W = r.width, H = r.height;
     mounted.W = W; mounted.H = H;
-    var rx = Math.min(W * 0.37, 500), ry = H * 0.36;
+    var rx = Math.min(W * 0.37, 500), ry = H * 0.36, L = mounted.data.layout;
     DEST.forEach(function (d) {
       var n = mounted.nodes[d.id]; if (!n) return;
+      var p = L && L.pos && L.pos[d.id];
+      if (p) {
+        // the ring sits on the given point and the label reads inwards; the pathway ends where the label ends
+        var w = n.offsetWidth, hw = w / 2, rx0 = p[0] * W, right = p[0] > 0.5;
+        d.x = right ? rx0 - hw + 32 : rx0 + hw - 32; d.y = p[1] * H;
+        d.x = Math.max(hw + 14, Math.min(W - hw - 14, d.x));
+        n.style.left = d.x + 'px'; n.style.top = d.y + 'px';
+        d.ox = right ? d.x - hw - 8 : d.x + hw + 8;
+        return;
+      }
       var a = d.angle * Math.PI / 180, half = n.offsetWidth / 2;
       d.x = W / 2 + Math.cos(a) * rx; d.y = H * 0.55 - Math.sin(a) * ry;
       d.x = Math.max(half + 14, Math.min(W - half - 14, d.x));        // the label always stays inside the stage
@@ -360,7 +374,7 @@
     var host = null, visible = true, running = false, io = null;
     var ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), ptrOn = false, ptrHit = null, ptrA = 0, mx = 0, my = 0;
     function pick(e) { var r = host.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); var h = ray.intersectObjects(proxies, false)[0]; return h ? brain.worldToLocal(h.point.clone()) : null; }
-    var UI = '.shqb-node,.shqb-hud,.shqb-greet';
+    var UI = '.shqb-node,.shqb-hud,.shqb-greet,.shqb-ask';
     function onMove(e) { var r = host.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width - 0.5; my = (e.clientY - r.top) / r.height - 0.5; if (e.target.closest(UI)) { ptrOn = false; return; } ptrHit = pick(e); ptrOn = !!ptrHit; host.style.cursor = ptrOn ? 'pointer' : ''; }
     function onLeave() { ptrOn = false; host.style.cursor = ''; }
     function onClick(e) { if (e.target.closest(UI)) return; var h = pick(e); if (h) { U.uWaveO.value.copy(h); U.uWaveT.value = 0; burst(h, 12); } }
@@ -400,12 +414,13 @@
       if (!running) return;
       requestAnimationFrame(frame);
       if (!visible || document.hidden || !host) { clock.getDelta(); return; }
-      var dt = Math.min(clock.getDelta(), 0.05), mv = motion;
+      var dt = Math.min(clock.getDelta(), 0.05), mv = motion, M0 = mounted;
       if (mv) { T += dt; U.uT.value = T; }
       brain.rotation.y = 1.2 + (mv ? Math.sin(T * 0.16) * 0.42 : 0) + mx * 0.3;
       brain.rotation.x = 0.12 + my * 0.1;
       brain.position.y = (W < 820 ? 0.34 : 0) + (mv ? Math.sin(T * 0.7) * 0.04 : 0);   // on phones the brain sits above the greeting
-      brain.scale.setScalar(baseScale * (1 + (mv ? Math.sin(T * 0.9) * 0.006 : 0)));
+      var lay = M0 && M0.data.layout, sc = (W >= 820 && lay && lay.scale) || 1;
+      brain.scale.setScalar(baseScale * sc * (1 + (mv ? Math.sin(T * 0.9) * 0.006 : 0)));
       dustPts.rotation.y = T * 0.01;
       U.uBreath.value = mv ? 0.5 + 0.5 * Math.sin(T * 0.9) : 0.5;
       var M = mounted, fid = M && (M.hover || M.sel), fd = fid && DEST.filter(function (x) { return x.id === fid; })[0];
