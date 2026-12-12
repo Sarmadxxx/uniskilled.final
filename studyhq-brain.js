@@ -167,7 +167,8 @@
       grid.appendChild(g);
     });
     slot.textContent = '';
-    slot.appendChild(stage); slot.appendChild(grid);
+    slot.appendChild(stage);
+    if (L && L.gridInside) stage.appendChild(grid); else slot.appendChild(grid);   // a skin may keep the phone grid inside the dark stage
     if (mounted && mounted.ro) mounted.ro.disconnect();
     mounted = { slot: slot, stage: stage, svg: svg, nodes: nodes, grid: grid, data: data, sel: null, hover: null };
     if (!motion) stage.classList.add('shqb-still');
@@ -374,7 +375,7 @@
     var host = null, visible = true, running = false, io = null;
     var ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), ptrOn = false, ptrHit = null, ptrA = 0, mx = 0, my = 0;
     function pick(e) { var r = host.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); var h = ray.intersectObjects(proxies, false)[0]; return h ? brain.worldToLocal(h.point.clone()) : null; }
-    var UI = '.shqb-node,.shqb-hud,.shqb-greet,.shqb-ask';
+    var UI = '.shqb-node,.shqb-hud,.shqb-greet,.shqb-ask,.shqb-grid';
     function onMove(e) { var r = host.getBoundingClientRect(); mx = (e.clientX - r.left) / r.width - 0.5; my = (e.clientY - r.top) / r.height - 0.5; if (e.target.closest(UI)) { ptrOn = false; return; } ptrHit = pick(e); ptrOn = !!ptrHit; host.style.cursor = ptrOn ? 'pointer' : ''; }
     function onLeave() { ptrOn = false; host.style.cursor = ''; }
     function onClick(e) { if (e.target.closest(UI)) return; var h = pick(e); if (h) { U.uWaveO.value.copy(h); U.uWaveT.value = 0; burst(h, 12); } }
@@ -418,9 +419,14 @@
       if (mv) { T += dt; U.uT.value = T; }
       brain.rotation.y = 1.2 + (mv ? Math.sin(T * 0.16) * 0.42 : 0) + mx * 0.3;
       brain.rotation.x = 0.12 + my * 0.1;
-      brain.position.y = (W < 820 ? 0.34 : 0) + (mv ? Math.sin(T * 0.7) * 0.04 : 0);   // on phones the brain sits above the greeting
-      var lay = M0 && M0.data.layout, sc = (W >= 820 && lay && lay.scale) || 1;
+      var lay = M0 && M0.data.layout, sc = (lay && (W >= 820 ? lay.scale : lay.phoneScale)) || 1, py = null;
+      if (lay && W < 820 && lay.phoneTop) {
+        // the skin's phone stage can be any height: keep the brain the size it has on a 380px stage, centred phoneTop px from the top
+        var vis = 2 * camera.position.z * Math.tan(camera.fov * Math.PI / 360);
+        sc *= 380 / H; py = camera.position.y + (H / 2 - lay.phoneTop) * vis / H;
+      }
       brain.scale.setScalar(baseScale * sc * (1 + (mv ? Math.sin(T * 0.9) * 0.006 : 0)));
+      brain.position.y = (W < 820 ? (py != null ? py : 0.34) : 0) + (mv ? Math.sin(T * 0.7) * 0.04 : 0);   // on phones the brain sits above the greeting
       dustPts.rotation.y = T * 0.01;
       U.uBreath.value = mv ? 0.5 + 0.5 * Math.sin(T * 0.9) : 0.5;
       var M = mounted, fid = M && (M.hover || M.sel), fd = fid && DEST.filter(function (x) { return x.id === fid; })[0];

@@ -130,7 +130,26 @@ html[data-theme="dark"] .cp-ringn{background:conic-gradient(#3FAE46 0 var(--p,70
 .cp .shqb-ask .chip{flex:none;font-size:11.5px;font-weight:700;color:#9BE3FF;background:rgba(95,227,255,.12);border-radius:999px;padding:4px 10px;white-space:nowrap}
 .cp .shqb-ask button{flex:none;height:36px;padding:0 16px;border:0;border-radius:11px;background:#0B6FAF;color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .cp .shqb-ask button:hover{background:#0A5F96}
-@media (max-width:820px){.cp .shqb-ask{display:none}}
+/* Phones, as in the prototype: one dark stage with the greeting on top, the brain, the ask bar and the six
+   destinations as dark tiles. The old still picture is only a fallback when 3D can't run. */
+@media (max-width:820px){
+.cp .shqb-wide{height:auto;padding:320px 12px 12px;display:flex;flex-direction:column;gap:10px}
+.cp .shqb-wide .shqb-poster{display:none}
+.cp .shqb-wide.shqb-off .shqb-poster{display:block;bottom:auto;height:300px}
+.cp .shqb-wide::after{background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(4,9,18,.5) 100%)}
+.cp .shqb-wide .shqb-greet{top:16px;bottom:auto;left:16px;max-width:calc(100% - 70px)}
+.cp .shqb-wide .shqb-greet h1{font-size:22px}
+.cp .shqb-ask{position:relative;left:auto;bottom:auto;width:auto;transform:none;padding:6px 6px 6px 12px}
+.cp .shqb-ask .chip{display:none}
+.cp .shqb-ask input{font-size:16px}
+.cp .shqb-wide .shqb-grid{position:relative;z-index:5;margin:0;gap:8px}
+.cp .shqb-wide .shqb-grid a{min-height:0;padding:12px 4px 10px;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(155,227,255,.14);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.cp .shqb-wide .shqb-grid .shqb-ring{width:40px;height:40px}
+.cp .shqb-wide .shqb-grid .shqb-ring::before{background:linear-gradient(135deg,#9BE3FF,#28A9E0 45%,#2A63D6)}
+.cp .shqb-wide .shqb-grid b{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:#fff}
+.cp .shqb-wide .shqb-grid small{color:#A9C8E0;font-size:11px}
+}
+}
 @media (max-width:1100px){.cp .shqb-ask .chip{display:none}}
 .cp-sec{display:flex;align-items:center;gap:10px;margin:26px 2px 12px;flex-wrap:wrap}
 .cp-sec h2{margin:0;font-size:18px;font-weight:800;color:var(--cp-ink);letter-spacing:-.01em}
@@ -504,6 +523,6 @@ html[data-theme="dark"] body[data-concept="campus"]{--d-ink:#EEF5FF;--d-ink2:#C9
     // Names of the brain's six destinations, matching this skin's menu.
     brainNames: { learning: 'My courses', ai: 'Campus AI', practice: 'Quiz me', exams: 'Deadlines & exams', journey: 'My journey', together: 'Tutors' },
     // Where the six destinations sit on Home: left column Campus AI, My courses, Tutors; right column Quiz me, Deadlines, My journey.
-    brainLayout: { cls: 'shqb-wide', scale: 0.8, pos: { ai: [0.19, 0.3], learning: [0.13, 0.5], together: [0.19, 0.7], practice: [0.81, 0.3], exams: [0.87, 0.5], journey: [0.81, 0.7] } },
+    brainLayout: { cls: 'shqb-wide', scale: 0.8, gridInside: true, phoneTop: 205, phoneScale: 0.66, pos: { ai: [0.19, 0.3], learning: [0.13, 0.5], together: [0.19, 0.7], practice: [0.81, 0.3], exams: [0.87, 0.5], journey: [0.81, 0.7] } },
     brainKeys: { learning: 'cp.courses', ai: 'cp.ai', practice: 'nav.quiz', exams: 'cp.deadlines', journey: 'br.journey', together: 'cp.tutors' } };
 })();
