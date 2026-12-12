@@ -228,6 +228,7 @@
       tool('', 'cmp-explain', MIC, T('cmp.c-ex', 'Explain it back')) +
       tool('', 'cmp-mistakes', '<path d="M4 4h12l4 4v12H4zM8 12l3 3 5-6"/>', T('cmp.c-mis', 'Mistake notebook'), mis.length) +
       tool('#/planner', '', '<path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/>', T('cmp.c-plan', 'Plan my week')) +
+      tool('#/sources', '', '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', T('nav.sources', 'Find sources')) +
       tool(st.course ? api.tutorHref(st.course) : 'find-tutors.html', '', '<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11l2 2 4-4"/>', T('cmp.c-tutor', 'Find a tutor')) + '</div>' +
       '<div class="cai-trust">' + svg('<path d="' + STAR + '" fill="currentColor" stroke="none"/>', 14) + '<span>' + esc(T('cai.trust', 'Answers come only from your own notes and files. Nothing from the open web, and nothing is sent anywhere.')) + '</span></div></aside>';
 
