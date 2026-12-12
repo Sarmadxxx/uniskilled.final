@@ -349,6 +349,8 @@
       '.srx-side.open{display:flex;position:fixed;z-index:1200;left:0;right:0;bottom:0;max-height:86vh;overflow:auto;border-radius:22px 22px 0 0;border:0;box-shadow:0 -20px 50px rgba(0,0,0,.35);padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}',
       '.srx-side-in{position:static}.srx-close{display:flex;align-self:flex-end;width:44px;height:44px;margin:-8px -8px 0 0;align-items:center;justify-content:center;border:0;background:none;color:var(--cp-mu,#5B6B85);cursor:pointer;font-size:22px}',
       '.srx-scrim.open{display:block;position:fixed;inset:0;z-index:1150;background:rgba(4,10,24,.5)}}',
+      // The cookie banner sits at the bottom of the screen until answered: leave room so Save can scroll above it.
+      '@media (max-width:900px){body:has(#us-consent) .srx-side.open{padding-bottom:calc(320px + env(safe-area-inset-bottom,0px))}}',
       '@media (max-width:760px){.srx{border-radius:18px}.srx-hero{min-height:0}.srx-copy{padding:20px 18px 0;max-width:70%}.srx-hero h1{font-size:24px}.srx-sub{display:none}',
       '.srx-tag,.srx-hint{display:none}.srx-tagrow{display:flex}.srx-form{margin:16px 14px 16px;flex-wrap:wrap;padding:7px}.srx-form input{flex:1 0 100%;padding:0 8px}.srx-form select{flex:1;max-width:none}',
       '.srx-bar{padding:10px 14px;gap:8px}.srx-seg{overflow-x:auto;max-width:100%}.srx-count{margin-left:0;width:100%}.srx-list{padding:12px 14px}}',
