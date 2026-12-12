@@ -1071,7 +1071,7 @@
     filesBlock: filesBlock, fileRow: fileRow, captureButtons: captureButtons, bytes: bytes,
     deadlines: deadlinesModel, qaPreview: qaPreview, brainOn: brainOn, tutoring: tutoringCounts, toast: toast,
     // for the AI companion page (studyhq-companion.js)
-    allCards: allCards, render: function () { render(); }, newNote: function (d) { openItem('note', null, d); },
+    allCards: allCards, render: function () { render(); }, addItem: function (row) { return store.addItem(row); }, newNote: function (d) { openItem('note', null, d); },
     reviewCards: function (ids) { ui.review = ids.length ? { ids: ids.slice(), i: 0, shown: false, n: 0, right: 0, graded: {}, again: {} } : null; if (location.hash !== '#/learn') location.hash = '#/learn'; else render(); track('studyhq_review_start', { cards: ids.length, from: 'mistakes' }); }
   };
 
@@ -1097,6 +1097,8 @@
     // AI companion (studyhq-companion.js): ask your notes, explain it back, mistake notebook.
     ['companion', 'spark', function () { return T('nav.companion', 'AI companion'); }, 'learn'],
     ['library', 'note', function () { return T('nav.library', 'Notes & files'); }, 'learn'],
+    // Find sources (studyhq-sources.js): free scholarly search through the find-sources server function.
+    ['sources', 'search', function () { return T('nav.sources', 'Find sources'); }, 'learn'],
     ['learn', 'brain', function () { return T('nav.quiz', 'Quiz me'); }, 'learn'],
     ['assignments', 'check', function () { return T('nav.exams-deadlines', 'Exams & deadlines'); }, 'plan'],
     ['planner', 'cal', function () { return T('nav.planner', 'Planner'); }, 'plan'],
@@ -1144,6 +1146,7 @@
     else if (r.name === 'learn') html = (v.learn || learnView)(api, learnModel());
     else if (r.name === 'companion') html = window.StudyCompanion ? window.StudyCompanion.view(api, skin.id) : (v.notFound ? v.notFound(api) : '');
     else if (r.name === 'library') html = libraryView(libraryModel());
+    else if (r.name === 'sources') html = window.StudySources ? window.StudySources.view(api) : (v.notFound ? v.notFound(api) : '');
     else if (r.name === 'settings') html = settingsView();
     else if (r.name === 'sessions' || r.name === 'requests' || r.name === 'refer' || r.name === 'teach') html = window.StudyTutoring ? window.StudyTutoring.view(r.name, api) : '';
     else if (r.name === 'overview' && needsOnboarding()) html = onboardingView();
@@ -1641,6 +1644,7 @@
     var act = b.getAttribute('data-act'), id = b.getAttribute('data-id');
     if (/^tut-/.test(act)) { if (window.StudyTutoring) window.StudyTutoring.act(b, api); return; }
     if (/^cmp-/.test(act)) { if (window.StudyCompanion) window.StudyCompanion.act(b, api); return; }
+    if (/^src-/.test(act)) { if (window.StudySources) window.StudySources.act(b, api); return; }
     try {
       if (act === 'add') openItem(b.getAttribute('data-kind'), null, { course_label: b.getAttribute('data-course') || '', planned_for: b.getAttribute('data-date') || '' });
       else if (act === 'add-course') openCourse();
@@ -1782,6 +1786,8 @@
   hq.addEventListener('submit', function (e) {
     var cf = e.target.closest('[data-form^="cmp-"]');
     if (cf) { e.preventDefault(); if (window.StudyCompanion) window.StudyCompanion.submit(cf, api); return; }
+    var sf = e.target.closest('[data-form^="src-"]');
+    if (sf) { e.preventDefault(); if (window.StudySources) window.StudySources.submit(sf, api); return; }
     var qf = e.target.closest('[data-form="qa"]');
     if (qf) { e.preventDefault(); qaAdd(qf.querySelector('input').value); return; }
     var lf = e.target.closest('[data-form="lib"]');
