@@ -10,6 +10,8 @@ let errors: string[] = [];
 test.beforeEach(async ({ page }) => {
   errors = [];
   page.on('pageerror', (e) => { if (!IGNORED.some((r) => r.test(e.message))) errors.push(e.message); });
+  // The cookie question is answered already, so its banner does not cover the buttons at the bottom.
+  await page.addInitScript(() => { try { localStorage.setItem('us_analytics_consent', 'no'); } catch (e) { /* storage off */ } });
   await page.route(/posthog\.com|sentry\.io/, (route) => route.abort());
 });
 test.afterEach(() => { expect(errors).toEqual([]); });
