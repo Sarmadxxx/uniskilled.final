@@ -14,6 +14,10 @@
       return Object.assign({ id: id('item'), status: 'todo', body: null, url: null, due_at: null, planned_for: null,
         weight_pct: null, estimate_min: null, done_at: null, created_at: at(-20, 9) }, o);
     }
+    function book(fid, title, course, pages, page, shelf, dayN) {
+      return { id: fid, name: title + '.pdf', path: 'demo/' + fid + '.pdf', sample: true, mime: 'application/pdf', size_bytes: pages * 9000 + 120000, pages: pages, course_label: course, course_key: H.courseKey(course), created_at: at(dayN, 11), text_content: null,
+        library: { shelf: shelf, page: page, opened: page ? at(fid === 'file4' ? -1 : dayN + 2, 18) : '' } };
+    }
     var exams = [
       { id: 'exam-stat', title: 'Statistics II midterm', course_code: 'STAT 201', exam_date: day(9), topics: ['Sampling distributions', 'Confidence intervals', 'Hypothesis tests', 'Regression'] },
       { id: 'exam-econ', title: 'Microeconomics final', course_code: 'ECON 110', exam_date: day(24), topics: ['Elasticity', 'Market structures', 'Game theory'] }
@@ -119,10 +123,27 @@
       ],
       items: items,
       files: [
-        { id: 'file1', name: 'STAT 201 · Lecture 9 slides.pdf', path: 'demo/1.pdf', mime: 'application/pdf', size_bytes: 2412000, pages: 38, course_label: 'STAT 201', course_key: 'stat201', created_at: at(-1, 10),
+        { id: 'file1', name: 'STAT 201 · Lecture 9 slides.pdf', path: 'demo/1.pdf', sample: true, mime: 'application/pdf', size_bytes: 2412000, pages: 38, course_label: 'STAT 201', course_key: 'stat201', created_at: at(-1, 10),
           text_content: 'Lecture 9: Hypothesis testing. The null hypothesis H0 states there is no effect. A p-value is the probability of data at least this extreme if H0 is true. Use the t-test when the population standard deviation is unknown and the sample is small. Type I error: rejecting a true H0.' },
         { id: 'file2', name: 'ECON 110 · Slide, ' + new Date(at(-2, 12)).getDate() + ' ' + new Date(at(-2, 12)).toLocaleDateString([], { month: 'short' }), path: 'demo/2.jpg', mime: 'image/jpeg', size_bytes: 412000, pages: null, course_label: 'ECON 110', course_key: 'econ110', created_at: at(-2, 12), text_content: null },
-        { id: 'file3', name: 'HIST 230 · Reading list.pdf', path: 'demo/3.pdf', mime: 'application/pdf', size_bytes: 188000, pages: 4, course_label: 'HIST 230', course_key: 'hist230', created_at: at(-9, 9), text_content: null }
+        { id: 'file3', name: 'HIST 230 · Reading list.pdf', path: 'demo/3.pdf', sample: true, mime: 'application/pdf', size_bytes: 188000, pages: 4, course_label: 'HIST 230', course_key: 'hist230', created_at: at(-9, 9), text_content: null },
+        // The shelves of the library
+        book('file4', 'Inference from Samples', 'STAT 201', 412, 186, 'book', -30),
+        book('file5', 'Probability Workbook', 'STAT 201', 220, 0, 'book', -28),
+        book('file6', 'Regression, Step by Step', 'STAT 201', 305, 61, 'book', -26),
+        book('file7', 'Markets and Choice', 'ECON 110', 520, 211, 'book', -40),
+        book('file8', 'Games and Strategy', 'ECON 110', 190, 0, 'book', -18),
+        book('file9', 'Python from Zero', 'CS 102', 348, 92, 'book', -45),
+        book('file10', 'Algorithms in Pictures', 'CS 102', 268, 40, 'book', -21),
+        book('file11', 'Reading Primary Sources', 'HIST 230', 164, 164, 'book', -50),
+        book('file12', 'The Modern Middle East: A Reader', 'HIST 230', 610, 148, 'book', -35),
+        book('file13', 'What a p-value can and cannot tell you', 'STAT 201', 14, 6, 'article', -12),
+        book('file14', 'Small samples in field studies', 'STAT 201', 18, 0, 'article', -5),
+        book('file15', 'Rent caps and housing supply in six cities', 'ECON 110', 31, 12, 'article', -7),
+        book('file16', 'Letters from 1916: who wrote to whom', 'HIST 230', 22, 22, 'article', -14),
+        book('file17', 'How beginners read code', 'CS 102', 12, 0, 'article', -4),
+        book('file18', 'Shared Housing and Student Budgets', 'ECON 110', 96, 34, 'thesis', -11),
+        book('file19', 'Teaching Loops with Drawings', 'CS 102', 88, 0, 'thesis', -9)
       ]
     };
   }
@@ -130,5 +151,20 @@
   function help() {
     return { ready: true, requested: [], tutorsByKey: { stat201: [{ id: 'demo-tutor', name: 'Jonas Weber', course: 'STAT 201', university: 'Demo University', verified: true, mine: true, rate: 22, currency: 'EUR', reviews: 14, stars: 4.9, score: 4.8 }] } };
   }
-  root.StudyHQDemo = { build: build, help: help };
+  // Sample PDFs for the library's reader, written page by page in the browser (short texts by UniSkilled, repeated).
+  var TXT = {'STAT 201':[['Samples and populations','A population is every case we want to describe. A sample is the part of it we actually measure. Inference is the step from one to the other, and it only works when we know how the sample was drawn.','In a simple random sample every case has the same chance of being picked. A survey answered only by volunteers does not have this property, however many people reply.'],['The standard error','Draw many samples from the same population and their means will differ. The standard error describes how much they differ. For a mean it is the standard deviation divided by the square root of the sample size.','Because of the square root, four times as many cases are needed to halve the standard error.'],['Confidence intervals','A 95% confidence interval for a mean is the estimate plus and minus about two standard errors. If we repeated the study many times, about 95% of the intervals built this way would contain the true mean.','Use the t distribution when the population standard deviation is unknown and has to be estimated from the sample. The smaller the sample, the more this matters.'],['Testing a hypothesis','The null hypothesis says there is no effect. The p-value is the probability of data at least as extreme as ours if the null hypothesis were true. It is not the probability that the null hypothesis is true.','Rejecting a true null hypothesis is a Type I error. Failing to reject a false one is a Type II error.']],
+'ECON 110':[['Demand and price','A demand curve shows how much buyers want at each price, with everything else held fixed. A change in price moves us along the curve. A change in income or taste shifts the whole curve.','This is why two years with the same price can show very different sales.'],['Elasticity','Price elasticity of demand is the percentage change in quantity demanded divided by the percentage change in price. Above one in absolute value, demand is elastic: quantity reacts more strongly than price.','Goods with few substitutes, such as insulin, tend to have inelastic demand.'],['Price ceilings','A price ceiling below the equilibrium price leads to a shortage: buyers want more than sellers offer. Sellers then have to choose who gets the good in some other way, such as waiting lists.','A ceiling above the equilibrium price changes nothing.'],['Games','In a game, the best choice depends on what others choose. A Nash equilibrium is a set of choices where no player gains by changing only their own.','An equilibrium can still be worse for everyone than another outcome, as in the prisoners dilemma.']],
+'CS 102':[['Lists','A list is an ordered collection that can change. The first item has index 0, so a list of five items ends at index 4.','Asking for index 5 in that list raises an error.'],['Loops','A for loop visits each item in order. The call range(3) produces 0, 1 and 2. The end value is never included.','A while loop repeats as long as its condition is true, so something inside the loop has to change that condition.'],['Functions','A function gives a name to a piece of work. Values go in as arguments and come back with return.','A function without a return statement gives back None in Python.'],['Sorting','Insertion sort takes one item at a time and places it among the items already sorted. It is quick on short or nearly sorted lists.','On long random lists merge sort does far fewer comparisons.']],
+'HIST 230':[['What is a primary source?','A primary source was made at the time by someone involved. A letter from 1916 is a primary source for 1916. A textbook chapter about that letter is a secondary source.','The same object can be both. A 1950 textbook is a primary source for how history was taught in 1950.'],['Three questions','Ask of every source who wrote it, for whom, and why then. The answers tell us what the writer could know and what they wanted the reader to believe.','A private letter and a newspaper report of the same event will rarely agree on everything.'],['The agreement of 1916','The Sykes-Picot agreement was a secret arrangement between Britain and France, with the assent of Russia, about spheres of influence in Ottoman lands. It was made in May 1916.','It became public in November 1917, when the new Russian government published the text.'],['Silence in the archive','Archives keep what offices and families chose to keep. People who could not write, or whose papers nobody saved, are harder to find.','Court records, tax lists and photographs can help to fill part of that gap.']]};
+  function pdf(it) { it = { title: String(it.name || '').replace(/\.pdf$/i, ''), course: it.course_label, type: /slides/i.test(it.name || '') ? 'slide' : '', pages: Math.min(it.pages || 4, 700) }; const S=TXT[it.course]||TXT['STAT 201'],wide=it.type=='slide',W=wide?720:432,H=wide?405:648,N=it.pages||1,O=[],m=document.createElement('canvas').getContext('2d'),x=s=>s.replace(/[^\x20-\x7e]/g,"'").replace(/[\\()]/g,'\\$&'),fit=(t,s,w)=>{m.font=`${s}px "Times New Roman",serif`;const o=[''];t.split(' ').forEach(k=>{const l=o.length-1,c=(o[l]+' '+k).trim();m.measureText(c).width>w&&o[l]?o.push(k):o[l]=c});return o};
+O.push('<</Type/Catalog/Pages 2 0 R>>',null,'<</Type/Font/Subtype/Type1/BaseFont/Times-Roman>>','<</Type/Font/Subtype/Type1/BaseFont/Times-Bold>>');const kids=[];
+for(let p=1;p<=N;p++){let c='';const t=(s,f,z,X,Y)=>c+=`BT /F${f} ${z} Tf ${X} ${Y.toFixed(1)} Td (${x(s)}) Tj ET\n`,L=wide?54:50,w=W-2*L;let y;
+if(p==1){y=H*.62;fit(it.title,30,w*.9).forEach(l=>{t(l,2,30,L,y);y-=36});t(it.course,1,14,L,y-8);t('Sample file for the Study Campus preview',1,11,L,40)}
+else{const k=(p-2)%(S.length*2),s=S[k>>1],a=k%2;y=H-(wide?70:84);if(!a){fit(s[0],wide?28:22,w).forEach(l=>{t(l,2,wide?28:22,L,y);y-=wide?36:30});y-=8}
+const z=wide?19:13.5;(wide?[s[a+1]]:a?[1,2,3].flatMap(j=>{const z=S[((k>>1)+j)%S.length];return j==1?[s[2],z[1]]:[z[2]]}):[s[1],s[2]]).forEach(q=>{fit(q,z,w).forEach(l=>{t(l,1,z,L,y);y-=z*1.48});y-=z*.8});if(!wide&&!a){y-=14;c+=`0.06 0.14 0.38 RG 1.4 w ${L} ${y} m ${L} ${y-120} l ${L+w} ${y-120} l S 0.16 0.66 0.88 RG 2.4 w ${L} ${y-118} m ${L+w*.3} ${y-116} ${L+w*.38} ${y-8} ${L+w*.5} ${y-8} c ${L+w*.62} ${y-8} ${L+w*.7} ${y-116} ${L+w} ${y-118} c S\n`;t('Figure '+p+'. '+s[0]+'.',1,11,L,y-138)}
+t(String(p),1,11,W/2-6,30)}
+kids.push(O.length+1+' 0 R');O.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents ${O.length+2} 0 R>>`,`<</Length ${c.length}>>stream\n${c}endstream`)}
+O[1]=`<</Type/Pages/Count ${N}/Kids[${kids.join(' ')}]>>`;let s='%PDF-1.4\n';const off=O.map((o,i)=>{const a=s.length;s+=`${i+1} 0 obj${o}endobj\n`;return a}),xr=s.length;s+=`xref\n0 ${O.length+1}\n0000000000 65535 f \n`+off.map(a=>String(a).padStart(10,'0')+' 00000 n \n').join('')+`trailer<</Size ${O.length+1}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`;return Uint8Array.from(s,c=>c.charCodeAt(0))}
+
+  root.StudyHQDemo = { build: build, help: help, pdf: pdf };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -490,3 +490,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ## IBM Plex Sans Arabic (Arabic pages only)
 
 Copyright 2019 IBM Corp. SIL Open Font License 1.1 — full text in `LICENSE-IBM-Plex-Sans-Arabic.txt`. Files: `ibm-plex-sans-arabic-arabic-{400,500,600,700}-normal.woff2`, from @fontsource/ibm-plex-sans-arabic 5.3.0. Loaded only by `fonts/arabic.css` on /ar/ pages.
+
+## Source Serif 4 and Source Sans 3 (the Study Campus library)
+
+Copyright 2014-2023 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. SIL Open Font License 1.1 (text above). Files: `source-serif-4-latin{,-ext}-opsz-normal.woff2` from @fontsource-variable/source-serif-4 5.3.2 and `source-sans-3-latin{,-ext}-wght-normal.woff2` from @fontsource-variable/source-sans-3 5.3.2.

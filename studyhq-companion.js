@@ -249,7 +249,7 @@
         else body += '<span class="cai-tag">' + esc(T('cai.search-tag', 'Search of your notes · not an AI answer yet')) + '</span>';
         body += a.results.length ? (a.answer ? '' : '<div class="cai-text">' + esc(T('cai.found', 'Here is where your notes and files talk about this. From January, Campus AI will write the answer from these same passages.')) + '</div>') +
           a.results.map(function (h) { return '<div class="cai-hit"><b>' + esc(h.item.title) + '</b> ' + api.courseTag(h.item.course_label, h.item.course_key) + '<p>' + esc(h.snippet) + '</p></div>'; }).join('')
-          : '<div class="cai-text"><b>' + esc(T('cmp.none', 'Nothing in your notes or files matches that yet.')) + '</b> ' + esc(T('cmp.none-s', 'Try other words, add the lecture PDF in Notes & files, or ask a tutor who passed the course.')) + '</div>';
+          : '<div class="cai-text"><b>' + esc(T('cmp.none', 'Nothing in your notes or files matches that yet.')) + '</b> ' + esc(T('cmp.none-s', 'Try other words, add the lecture PDF in your library, or ask a tutor who passed the course.')) + '</div>';
         body += '<div class="cai-acts"><a class="cai-btn pri" href="#/learn" data-act="rv-start">' + esc(T('cai.quiz', 'Quiz me')) + '</a><button type="button" class="cai-btn" data-act="cmp-explain-q">' + esc(T('cmp.c-ex', 'Explain it back')) + '</button>' +
           '<a class="cai-btn" href="' + (st.course ? api.tutorHref(st.course) : 'find-tutors.html') + '">' + esc(T('cmp.c-tutor', 'Find a tutor')) + '</a></div>';
         if (a.mode === 'ai') body += '<p class="cai-empty" style="margin:0">' + esc(T('cmp.mode-ai', 'Answered on your device by Chrome’s built-in model from the passages above. Check it against them.')) + '</p>';
@@ -274,7 +274,7 @@
     var notesN = inScope.filter(function (i) { return !i.file; }).length;
     var right = '<aside class="cai-r" aria-label="' + esc(T('cai.sources', 'Sources')) + '"><h4 style="margin-top:0">' + esc(T('cai.sources', 'Sources')) + '</h4>' +
       '<p class="cai-empty" style="margin-bottom:6px">' + esc(T('cai.sources-s', 'Campus AI may use only these. Add a lecture PDF and it becomes searchable.')) + '</p>' +
-      (files || '<p class="cai-empty">' + esc(T('cmp.no-files', 'No files yet. Add lecture PDFs in Notes & files and they become searchable here.')) + '</p>') +
+      (files || '<p class="cai-empty">' + esc(T('cmp.no-files', 'No files yet. Add lecture PDFs in your library and they become searchable here.')) + '</p>') +
       '<p class="cai-empty">' + esc(T('cai.notes-n', 'Plus {{n}} of your own notes.', { n: notesN })) + '</p><a class="cai-link" href="#/library">' + esc(T('cai.add-files', 'Add notes and files')) + '</a>' +
       '<h4>' + esc(T('cmp.c-mis', 'Mistake notebook')) + '</h4>' +
       (mis.length ? mis.slice(0, 3).map(function (c) { return '<div class="cai-file"><span style="min-width:0;flex:1"><b title="' + esc(c.front) + '">' + esc(c.front) + '</b><small>' + esc(c.course || T('no-course', 'No course')) + '</small></span></div>'; }).join('') +
@@ -313,7 +313,7 @@
       card('#/planner', '', '#22c3e6', '<path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/>', T('cmp.c-plan', 'Plan my week'), T('cmp.c-plan-s', 'Put study time next to your exams and deadlines')) +
       card(tutor, '', '#7c9cff', '<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 11l2 2 4-4"/>', T('cmp.c-tutor', 'Find a tutor'), T('cmp.c-tutor-s', 'A student who passed your course can help')) +
       '</div><div class="cmp-panels">' +
-      '<section class="cmp-panel"><h2>' + esc(T('cmp.materials', 'Your materials')) + '<a href="#/library">' + esc(T('cmp.open', 'Open')) + '</a></h2>' + (files || '<p class="cmp-empty">' + esc(T('cmp.no-files', 'No files yet. Add lecture PDFs in Notes & files and they become searchable here.')) + '</p>') +
+      '<section class="cmp-panel"><h2>' + esc(T('cmp.materials', 'Your materials')) + '<a href="#/library">' + esc(T('cmp.open', 'Open')) + '</a></h2>' + (files || '<p class="cmp-empty">' + esc(T('cmp.no-files', 'No files yet. Add lecture PDFs in your library and they become searchable here.')) + '</p>') +
       (hasNotes ? '' : '<p class="cmp-empty">' + esc(T('cmp.no-notes', 'Notes you write are searchable too.')) + '</p>') + '</section>' +
       '<section class="cmp-panel" id="cmp-mis"><h2>' + esc(T('cmp.c-mis', 'Mistake notebook')) + '<span>' + esc(T('cmp.to-review', '{{n}} to review', { n: mis.length })) + '</span></h2>' +
       (mis.length ? mlist + '<button type="button" class="cmp-go" style="width:100%;justify-content:center;margin-top:12px;min-height:40px;font-size:.85rem" data-act="cmp-mistakes">' + esc(T('cmp.review-mis', 'Review my mistakes')) + '</button>'
@@ -333,7 +333,7 @@
     if (!a.busy) {
       out += a.results.length ? a.results.map(function (h) {
         return '<div class="cmp-hit"><b>' + esc(h.item.title) + '</b> ' + api.courseTag(h.item.course_label, h.item.course_key) + '<p>' + esc(h.snippet) + '</p></div>';
-      }).join('') : '<div class="cmp-hit"><b>' + esc(T('cmp.none', 'Nothing in your notes or files matches that yet.')) + '</b><p>' + esc(T('cmp.none-s', 'Try other words, add the lecture PDF in Notes & files, or ask a tutor who passed the course.')) + '</p></div>';
+      }).join('') : '<div class="cmp-hit"><b>' + esc(T('cmp.none', 'Nothing in your notes or files matches that yet.')) + '</b><p>' + esc(T('cmp.none-s', 'Try other words, add the lecture PDF in your library, or ask a tutor who passed the course.')) + '</p></div>';
       out += '<p class="cmp-fine">' + esc(a.mode === 'ai' ? T('cmp.mode-ai', 'Answered on your device by Chrome’s built-in model from the passages above. Check it against them.') : T('cmp.mode-search', 'These are the closest passages in your own notes and files. No AI used.')) + '</p>';
     }
     return out + '</div>';
