@@ -2,7 +2,7 @@
  * Study Campus pages and nothing else on uniskilled.com. It keeps a copy of Study Campus's own files so the
  * page opens offline (notes written offline wait on the device and sync later). It never touches
  * requests to other sites (Supabase, payments, analytics) and never caches API responses. */
-var CACHE = 'studyhq-v34';
+var CACHE = 'studyhq-v35';
 var SHELL = ['studyhq.html', 'studyhq.js', 'studyhq-logic.js', 'studyhq-sky.js', 'studyhq-brain.js', 'studyhq-tutoring.js', 'studyhq-companion.js', 'studyhq-sources.js', 'studyhq-brain-poster.webp', 'studyhq-brain-poster-phone.webp', 'studyhq-skin-garden.js', 'studyhq-skin-campus.js', 'studyhq.webmanifest',
   'site.css', 'ui.js', 'site-nav.js', 'supabase-config.js', 'vendor/supabase-js/2.39.3/supabase.js', 'fonts/fonts.css',
   'vendor/three/0.170.0/three.module.min.js', 'vendor/three/0.170.0/addons/postprocessing/EffectComposer.js', 'vendor/three/0.170.0/addons/postprocessing/RenderPass.js',
@@ -19,10 +19,11 @@ self.addEventListener('fetch', function (e) {
   var req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;           // other sites: untouched
   var path = url.pathname.replace(/^\//, '');
+  if (path === 'studyhq') path = 'studyhq.html';                                     // clean address, same page
   if (SHELL.indexOf(path) === -1) return;                                             // only Study Campus's own files
   // Network first so updates arrive at once; the cached copy is used only when offline.
   e.respondWith(fetch(req).then(function (res) {
     if (res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); }); }
     return res;
-  }).catch(function () { return caches.match(req, { ignoreSearch: true }); }));
+  }).catch(function () { return caches.match(path === 'studyhq.html' ? 'studyhq.html' : req, { ignoreSearch: true }); }));
 });

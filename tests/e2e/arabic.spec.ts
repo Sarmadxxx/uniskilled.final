@@ -24,7 +24,8 @@ async function serveBuilt(page: Page) {
   await page.route(/posthog\.com|sentry\.io/, (r) => r.abort());
   await page.route(/supabase\.co\//, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
   await page.route(/127\.0\.0\.1:4173\/ar\//, (route) => {
-    const path = decodeURIComponent(new URL(route.request().url()).pathname);
+    let path = decodeURIComponent(new URL(route.request().url()).pathname);
+    if (!/\.[a-z0-9]+$/i.test(path) && existsSync(join(SITE, path + '.html'))) path += '.html';   // /ar/about = /ar/about.html, as on GitHub Pages
     const file = join(SITE, path);
     if (!existsSync(file)) return route.fulfill({ status: 404, body: 'missing' });
     const type = path.endsWith('.html') ? 'text/html' : path.endsWith('.js') ? 'text/javascript' : path.endsWith('.css') ? 'text/css'
@@ -67,7 +68,7 @@ test('language button: lists English and Arabic, switches page, remembers the ch
   await expect(opts.nth(0)).toContainText('English');
   await expect(opts.nth(1)).toHaveAttribute('aria-current', 'true');
   await opts.nth(0).click();
-  await page.waitForURL(/\/find-tutors\.html\?subject=x$/);
+  await page.waitForURL(/\/find-tutors(\.html)?\?subject=x$/);
   expect(page.url()).not.toContain('/ar/');
   expect(await page.evaluate(() => localStorage.getItem('uniskilled_lang'))).toBe('en');
 });

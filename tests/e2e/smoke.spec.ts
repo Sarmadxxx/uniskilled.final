@@ -64,5 +64,5 @@ test('find-tutors lists tutors from the live database', async ({ page }) => {
 
 test('signed-out visitor is sent to sign in from the student dashboard', async ({ page }) => {
   await page.goto('/student-dashboard.html');
-  await page.waitForURL(/signin\.html|index\.html/, { timeout: 15000 });
+  await page.waitForURL(/signin(\.html)?|index(\.html)?|127\.0\.0\.1:4173\/(\?|$)/, { timeout: 15000 });
 });

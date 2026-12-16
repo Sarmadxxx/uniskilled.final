@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="clean-url.js"></script>
 <script src="sentry.js"></script>
 <meta name="robots" content="noindex">
 <title data-i18n="classroom.title">Classroom · UniSkilled</title>
@@ -130,7 +131,7 @@ button{font-family:inherit;cursor:pointer}
 <body>
 
 <header class="top">
-  <a data-i18n-attr="aria-label:classroom.uniskilled-home.arialabel" href="index.html" class="brand" aria-label="UniSkilled home"><img src="uniskilled-logo-icon-white.png?v=20261101" alt="" onerror="this.style.display='none'"><span>UniSkilled</span></a>
+  <a data-i18n-attr="aria-label:classroom.uniskilled-home.arialabel" href="./" class="brand" aria-label="UniSkilled home"><img src="uniskilled-logo-icon-white.png?v=20261101" alt="" onerror="this.style.display='none'"><span>UniSkilled</span></a>
   <span class="sep"></span>
   <div style="min-width:0">
     <div data-i18n="classroom.classroom" class="title" id="topTitle">Classroom</div>
@@ -204,7 +205,7 @@ button{font-family:inherit;cursor:pointer}
   </div>
   <div data-i18n="classroom.rejoin-back-to-dashboard" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
     <button class="btn btn-primary" id="rejoinBtn">Rejoin</button>
-    <a class="btn" style="background:var(--panel2);color:var(--ink);text-decoration:none" id="dashLink" href="student-dashboard.html">Back to dashboard</a>
+    <a class="btn" style="background:var(--panel2);color:var(--ink);text-decoration:none" id="dashLink" href="student-dashboard">Back to dashboard</a>
   </div>
 </section>
 

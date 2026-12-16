@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="clean-url.js"></script>
 <script src="sentry.js"></script>
 <meta name="robots" content="noindex">
 <title data-i18n="rate-lesson.title">Rate your lesson · UniSkilled</title>
@@ -46,7 +47,7 @@ textarea:focus{border-color:var(--blue)}
 </style>
 </head>
 <body>
-<header><a href="index.html"><img src="uniskilled-logo-icon.png?v=20261101" alt="" onerror="this.style.display='none'"><span>UniSkilled</span></a></header>
+<header><a href="./"><img src="uniskilled-logo-icon.png?v=20261101" alt="" onerror="this.style.display='none'"><span>UniSkilled</span></a></header>
 <main>
   <div class="card" id="card">
     <p data-i18n="rate-lesson.loading-your-lesson" class="sub" id="loading">Loading your lesson…</p>
@@ -73,9 +74,9 @@ textarea:focus{border-color:var(--blue)}
       <div class="msg err hidden" id="err"></div>
       <div data-i18n="rate-lesson.submit-rating-not-now" class="actions">
         <button class="btn btn-primary" type="submit" id="submitBtn" disabled>Submit rating</button>
-        <a class="btn btn-light" href="student-dashboard.html">Not now</a>
+        <a class="btn btn-light" href="student-dashboard">Not now</a>
       </div>
-      <p data-i18n="rate-lesson.only-students-who-had" class="note">Only students who had the lesson can rate it, and each lesson can be rated once. You can change your rating for 14 days. If something went wrong in the lesson, you can also <a href="student-dashboard.html">report an issue</a> within 48 hours.</p>
+      <p data-i18n="rate-lesson.only-students-who-had" class="note">Only students who had the lesson can rate it, and each lesson can be rated once. You can change your rating for 14 days. If something went wrong in the lesson, you can also <a href="student-dashboard">report an issue</a> within 48 hours.</p>
     </form>
 
     <div class="done hidden" id="done">
@@ -83,15 +84,15 @@ textarea:focus{border-color:var(--blue)}
       <h1 data-i18n="rate-lesson.thank-you-for-your">Thank you for your feedback!</h1>
       <p data-i18n="rate-lesson.your-rating-helps-other" class="sub" id="doneText" style="margin-top:8px">Your rating helps other students choose the right tutor.</p>
       <div data-i18n="rate-lesson.book-another-lesson-go" class="actions" style="justify-content:center">
-        <a class="btn btn-primary" id="bookAgain" href="find-tutors.html">Book another lesson</a>
-        <a class="btn btn-light" href="student-dashboard.html">Go to dashboard</a>
+        <a class="btn btn-primary" id="bookAgain" href="find-tutors">Book another lesson</a>
+        <a class="btn btn-light" href="student-dashboard">Go to dashboard</a>
       </div>
     </div>
 
     <div class="hidden" id="blocked">
       <h1 data-i18n="rate-lesson.rating-unavailable">Rating unavailable</h1>
       <div class="msg info" id="blockedText"></div>
-      <div data-i18n="rate-lesson.go-to-dashboard" class="actions"><a class="btn btn-primary" href="student-dashboard.html">Go to dashboard</a></div>
+      <div data-i18n="rate-lesson.go-to-dashboard" class="actions"><a class="btn btn-primary" href="student-dashboard">Go to dashboard</a></div>
     </div>
   </div>
 </main>

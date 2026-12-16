@@ -148,6 +148,8 @@ export function rootRelative(html, translatedPages) {
   return html.replace(/(\s(?:src|href)=")(?![a-z]+:|\/|#|\{|\$)([^"]+)"/gi, (all, pre, url) => {
     const file = url.split(/[?#]/)[0];
     if (extname(file) === '.html' && translatedPages.has(file)) return all; // stays inside the language folder
+    if (file === './' || file === '') return translatedPages.has('index.html') ? all : `${pre}/${url.replace(/^\.\//, '')}"`;   // home
+    if (!extname(file) && translatedPages.has(file + '.html')) return all;  // short page address (/about)
     return `${pre}/${url}"`;
   });
 }
@@ -234,9 +236,9 @@ export function build({ site, preview = false, root = ROOT, log = console.log })
 
 // ---------- search engines: canonical + hreflang on translated pages ---------------------------
 const SITE_URL = 'https://uniskilled.com';
-/** The public address of a page in a language: /ar/find-tutors.html, and /ar/ for the home page. */
+/** The public address of a page in a language: /ar/find-tutors, and /ar/ for the home page (16 Dec 2026: no .html). */
 export function pageUrl(lang, page, def = 'en') {
-  return SITE_URL + (lang === def ? '' : '/' + lang) + '/' + (page === 'index.html' ? '' : page);
+  return SITE_URL + (lang === def ? '' : '/' + lang) + '/' + (page === 'index.html' ? '' : page.replace(/\.html$/, ''));
 }
 /** On a translated page that names an English canonical address for itself, point the canonical and
  *  og:url at the translated address and list every live language version (+ x-default = English).
@@ -270,7 +272,7 @@ export function mirrorStatic(site, lang, codes) {
 
 /** A page not translated yet: /de/<page> sends the visitor to the English page, keeping ?query and #hash. */
 export function redirectStub(page) {
-  const target = '/' + page;
+  const target = '/' + (page === 'index.html' ? '' : page.replace(/\.html$/, ''));
   return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="robots" content="noindex">\n' +
     `<link rel="canonical" href="https://uniskilled.com${target}">\n` +
     `<script>location.replace(${JSON.stringify(target)}+location.search+location.hash);</script>\n` +

@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="clean-url.js"></script>
 <script src="sentry.js"></script>
 <link rel="icon" href="favicon.ico?v=20261101" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261101">
@@ -14,12 +15,12 @@
 <meta property="og:locale" content="en_GB">
 <title data-i18n="onboarding.title">Get Started — UniSkilled</title>
 <meta data-i18n-attr="content:onboarding.meta.description" name="description" content="Create your free UniSkilled account as a student or tutor.">
-<link rel="canonical" href="https://uniskilled.com/onboarding.html">
+<link rel="canonical" href="https://uniskilled.com/onboarding">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="UniSkilled">
 <meta data-i18n-attr="content:onboarding.meta.og-title" property="og:title" content="Get Started — UniSkilled">
 <meta data-i18n-attr="content:onboarding.meta.og-description" property="og:description" content="Create your free UniSkilled account as a student or tutor.">
-<meta property="og:url" content="https://uniskilled.com/onboarding.html">
+<meta property="og:url" content="https://uniskilled.com/onboarding">
 <meta property="og:image" content="https://uniskilled.com/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -225,8 +226,8 @@ body:not([data-role="tutor"]) .why [data-for-role="tutor"],body[data-role="tutor
 </head>
 <body>
 <header class="top"><div class="in">
-  <a data-i18n-attr="aria-label:onboarding.uniskilled-home.arialabel" href="index.html" aria-label="UniSkilled home"><img src="uniskilled-logo-sm.png?v=20261101" alt="UniSkilled" width="129" height="32"></a>
-  <p data-i18n="onboarding.already-have-an-account"><span>Already have an account? </span><a href="signin.html">Sign in</a></p>
+  <a data-i18n-attr="aria-label:onboarding.uniskilled-home.arialabel" href="./" aria-label="UniSkilled home"><img src="uniskilled-logo-sm.png?v=20261101" alt="UniSkilled" width="129" height="32"></a>
+  <p data-i18n="onboarding.already-have-an-account"><span>Already have an account? </span><a href="signin">Sign in</a></p>
 </div></header>
 <main id="main" class="page">
   <div class="wrap" id="landing">
@@ -293,7 +294,7 @@ body:not([data-role="tutor"]) .why [data-for-role="tutor"],body[data-role="tutor
       </div>
     </section>
 
-    <p data-i18n="onboarding.already-have-an-account-2" class="end"><span>Already have an account? <a href="signin.html">Sign in</a></span><span>Hiring student talent? <a href="coming-soon.html">Business accounts are coming soon.</a></span></p>
+    <p data-i18n="onboarding.already-have-an-account-2" class="end"><span>Already have an account? <a href="signin">Sign in</a></span><span>Hiring student talent? <a href="coming-soon">Business accounts are coming soon.</a></span></p>
   </div>
 
   <div class="flow" id="flow">
@@ -438,7 +439,7 @@ body:not([data-role="tutor"]) .why [data-for-role="tutor"],body[data-role="tutor
       </div>
       <button class="btn-primary" id="submitBtn"><span data-i18n="onboarding.create-account" id="btnText">Create account</span><div class="spinner" id="spinner"></div></button>
       <button data-i18n="onboarding.back-3" class="btn-secondary" id="backBtn3">← Back</button>
-      <div data-i18n="onboarding.already-have-an-account-3" class="signin-link">Already have an account? <a href="signin.html" class="hit">Sign in</a></div>
+      <div data-i18n="onboarding.already-have-an-account-3" class="signin-link">Already have an account? <a href="signin" class="hit">Sign in</a></div>
     </div>
 
     <!-- SCREEN 5: Success -->
@@ -758,7 +759,7 @@ document.addEventListener('DOMContentLoaded', function() {
             courses: selectedRole === 'tutor' ? courses.map(c => ({ course_code: c.course_code, course_name: c.course_name, professor_name: c.professor_name, semester: c.semester, grade: c.grade, university: university || null })) : []
           }
         },
-        emailRedirectTo: NON_EN ? 'https://uniskilled.com/' + I18N.lang + '/signin.html' : 'https://uniskilled.com/signin.html'
+        emailRedirectTo: NON_EN ? 'https://uniskilled.com/' + I18N.lang + '/signin.html' : 'https://uniskilled.com/signin'
       }
     });
 
@@ -824,7 +825,7 @@ document.addEventListener('DOMContentLoaded', function() {
   document.getElementById('goSignin').addEventListener('click', function() {
     // Pass on where the visitor was heading (e.g. the study workspace); sign-in checks it is a same-site page.
     const next = new URLSearchParams(window.location.search).get('redirect');
-    window.location.href = next && /^[\w-]+\.html$/.test(next) ? 'signin.html?redirect=' + encodeURIComponent(next) : 'signin.html';
+    window.location.href = next && /^[\w-]+(\.html)?$/.test(next) ? 'signin.html?redirect=' + encodeURIComponent(next) : 'signin.html';
   });
 
 });

@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="clean-url.js"></script>
 <script src="sentry.js"></script>
 <script src="i18n.js"></script>
 <link rel="icon" href="favicon.ico?v=20261101" sizes="any">
@@ -395,7 +396,7 @@ footer{background:#0f2460}
 {"@context":"https://schema.org","@graph":[
  {"@type":"Organization","@id":"https://uniskilled.com/#org","name":"UniSkilled","url":"https://uniskilled.com/","logo":"https://uniskilled.com/icon-512.png","email":"info@uniskilled.com","description":"University-verified peer tutoring marketplace with escrow-protected payments."},
  {"@type":"WebSite","@id":"https://uniskilled.com/#website","url":"https://uniskilled.com/","name":"UniSkilled","publisher":{"@id":"https://uniskilled.com/#org"},
-  "potentialAction":{"@type":"SearchAction","target":"https://uniskilled.com/find-tutors.html?q={search_term_string}","query-input":"required name=search_term_string"}}
+  "potentialAction":{"@type":"SearchAction","target":"https://uniskilled.com/find-tutors?q={search_term_string}","query-input":"required name=search_term_string"}}
 ]}
 </script>
 <link rel="stylesheet" href="site.css">
@@ -418,9 +419,9 @@ footer{background:#0f2460}
       <h1 data-i18n="index.hero.title" id="hero-title">Plan your semester. Get help from students who passed it.</h1>
       <p data-i18n="index.hero.sub" class="vhero-p">Study Campus keeps your deadlines, exams and notes in one place. When a module gets hard, book a student who already passed it.</p>
       <div class="ha-ctas">
-        <a data-i18n="index.hero.start" data-ws-start class="ha-btn ha-primary" href="join.html">Start free</a>
-        <a data-i18n="index.find-a-tutor" class="ha-btn ha-ghost" href="find-tutors.html">Find a tutor</a>
-        <a data-i18n="index.ws.demo" class="ha-link" href="studyhq.html?demo=1">Explore with sample data</a>
+        <a data-i18n="index.hero.start" data-ws-start class="ha-btn ha-primary" href="join">Start free</a>
+        <a data-i18n="index.find-a-tutor" class="ha-btn ha-ghost" href="find-tutors">Find a tutor</a>
+        <a data-i18n="index.ws.demo" class="ha-link" href="studyhq?demo=1">Explore with sample data</a>
       </div>
       <ul data-i18n-attr="aria-label:index.why-uniskilled.arialabel" class="vtrust" aria-label="Why UniSkilled">
         <li data-i18n="index.university-verified-tutors"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>University-verified tutors</li>
@@ -473,8 +474,8 @@ footer{background:#0f2460}
       <h2 data-i18n="index.ws.title" class="h2" id="ws-title">Your university life. <em>Organised in one place.</em></h2>
       <p data-i18n="index.ws.lede" class="lede">Courses, deadlines, exams, notes and revision in one calm workspace that tells you what to do next. And when an exam gets close, help from students who passed your course is one click away.</p>
       <div class="ws-ctas">
-        <a data-i18n="index.ws.start" data-ws-start href="join.html" class="btn btn-primary">Get started free</a>
-        <a data-i18n="index.ws.demo" href="studyhq.html?demo=1" class="btn btn-secondary">Explore with sample data</a>
+        <a data-i18n="index.ws.start" data-ws-start href="join" class="btn btn-primary">Get started free</a>
+        <a data-i18n="index.ws.demo" href="studyhq?demo=1" class="btn btn-secondary">Explore with sample data</a>
       </div>
       <p data-i18n="index.ws.note" class="ws-note">Free for university students and tutors. Your study data stays private to you.</p>
     </div>
@@ -505,19 +506,19 @@ footer{background:#0f2460}
         <p data-i18n="index.for-students-who-need" class="pc-tag">For students who need help</p>
         <h3 data-i18n="index.someone-who-sat-the">Someone who sat the same exam explains it your way.</h3>
         <p data-i18n="index.search-by-your-exact" class="pc-check"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Search by your exact course and propose your own time and price</p>
-        <a data-i18n="index.find-a-tutor" href="find-tutors.html" class="pc-link">Find a tutor</a>
+        <a data-i18n="index.find-a-tutor" href="find-tutors" class="pc-link">Find a tutor</a>
       </article>
       <article class="pc">
         <p data-i18n="index.for-students-who-want" class="pc-tag">For students who want to earn</p>
         <h3 data-i18n="index.teach-the-courses-youve">Teach the courses you've passed, on your schedule.</h3>
         <p data-i18n="index.keep-80-of-every" class="pc-check"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Keep 80% of every one-to-one booking</p>
-        <a data-i18n="index.start-tutoring" href="onboarding.html?role=tutor" class="pc-link">Start tutoring</a>
+        <a data-i18n="index.start-tutoring" href="onboarding?role=tutor" class="pc-link">Start tutoring</a>
       </article>
       <article class="pc pc-navy">
         <p data-i18n="index.payment-protection" class="pc-tag">Payment protection</p>
         <h3 data-i18n="index.your-money-is-protected">Your money is protected at every step.</h3>
         <p data-i18n="index.sending-a-request-costs">Sending a request costs nothing. You pay by card only after your tutor accepts it.</p>
-        <a data-i18n="index.protect.link" href="legal.html#refund" class="pc-link">Read the full refund policy</a>
+        <a data-i18n="index.protect.link" href="legal#refund" class="pc-link">Read the full refund policy</a>
       </article>
     </div>
   </div>
@@ -526,14 +527,14 @@ footer{background:#0f2460}
 <footer>
   <div class="ft ft6">
     <div class="ft-brand"><div class="fl"><img class="fl-icon" src="uniskilled-logo-icon-white.png?v=20261101" alt="" width="28" height="28">UniSkilled</div><p data-i18n="index.ft.tagline" class="fd">Study your exact course, with Study Campus and peers who passed it.</p></div>
-    <div class="fcol"><h5 data-i18n="index.ft.campus">Study Campus</h5><a data-i18n="index.ft.overview" href="study-campus.html">Overview</a><a data-i18n="index.ft.companion" href="studyhq.html#/companion">Companion (AI)</a><a data-i18n="index.ft.quiz" href="studyhq.html#/learn">Quiz me and review</a><a data-i18n="index.ft.exams" href="studyhq.html#/assignments">Exams and deadlines</a><a data-i18n="index.ws.demo" href="studyhq.html?demo=1">Explore with sample data</a></div>
-    <div class="fcol"><h5 data-i18n="index.ft.tutoring">Peer tutoring</h5><a data-i18n="index.find-your-course" href="courses.html">Find your course</a><a data-i18n="index.find-a-tutor" href="find-tutors.html">Find a tutor</a><a data-i18n="index.group-sessions" href="group-sessions.html">Group Sessions</a><a data-i18n="index.ft.become" href="onboarding.html?role=tutor">Become a tutor</a></div>
-    <div class="fcol"><h5 data-i18n="index.company">Company</h5><a data-i18n="index.about" href="about.html">About</a><a data-i18n="index.partner-with-us" href="about.html">Partner with us</a><a data-i18n="index.contact" href="mailto:info@uniskilled.com">Contact</a></div>
-    <div class="fcol"><h5 data-i18n="index.legal">Legal</h5><a data-i18n="index.terms-of-service" href="legal.html">Terms of Service</a><a data-i18n="index.privacy-policy" href="legal.html#privacy">Privacy Policy</a><a data-i18n="index.cookie-policy" href="legal.html#cookies">Cookie Policy</a><a data-i18n="index.refund-policy" href="legal.html#refund">Refund Policy</a><a data-i18n="index.impressum" href="legal.html#impressum">Impressum</a></div>
+    <div class="fcol"><h5 data-i18n="index.ft.campus">Study Campus</h5><a data-i18n="index.ft.overview" href="study-campus">Overview</a><a data-i18n="index.ft.companion" href="studyhq#/companion">Companion (AI)</a><a data-i18n="index.ft.quiz" href="studyhq#/learn">Quiz me and review</a><a data-i18n="index.ft.exams" href="studyhq#/assignments">Exams and deadlines</a><a data-i18n="index.ws.demo" href="studyhq?demo=1">Explore with sample data</a></div>
+    <div class="fcol"><h5 data-i18n="index.ft.tutoring">Peer tutoring</h5><a data-i18n="index.find-your-course" href="courses">Find your course</a><a data-i18n="index.find-a-tutor" href="find-tutors">Find a tutor</a><a data-i18n="index.group-sessions" href="group-sessions">Group Sessions</a><a data-i18n="index.ft.become" href="onboarding?role=tutor">Become a tutor</a></div>
+    <div class="fcol"><h5 data-i18n="index.company">Company</h5><a data-i18n="index.about" href="about">About</a><a data-i18n="index.partner-with-us" href="about">Partner with us</a><a data-i18n="index.contact" href="mailto:info@uniskilled.com">Contact</a></div>
+    <div class="fcol"><h5 data-i18n="index.legal">Legal</h5><a data-i18n="index.terms-of-service" href="legal">Terms of Service</a><a data-i18n="index.privacy-policy" href="legal#privacy">Privacy Policy</a><a data-i18n="index.cookie-policy" href="legal#cookies">Cookie Policy</a><a data-i18n="index.refund-policy" href="legal#refund">Refund Policy</a><a data-i18n="index.impressum" href="legal#impressum">Impressum</a></div>
     <div class="fcol"><h5 data-i18n="index.get-in-touch">Get in touch</h5><a data-i18n="index.infouniskilledcom" href="mailto:info@uniskilled.com">info@uniskilled.com</a><a href="https://www.instagram.com/uni.skilled/" target="_blank" rel="noopener noreferrer" dir="ltr">Instagram</a><a href="https://www.linkedin.com/company/145492362/" target="_blank" rel="noopener noreferrer" dir="ltr">LinkedIn</a></div>
   </div>
   <div class="fb">
-    <p data-i18n="index.2026-uniskilled-all-rights">© 2026 UniSkilled. All rights reserved. · <a href="legal.html" style="color:rgba(255,255,255,0.75);text-decoration:underline;text-underline-offset:2px;">Legal & Privacy</a></p>
+    <p data-i18n="index.2026-uniskilled-all-rights">© 2026 UniSkilled. All rights reserved. · <a href="legal" style="color:rgba(255,255,255,0.75);text-decoration:underline;text-underline-offset:2px;">Legal & Privacy</a></p>
     <p data-i18n="index.company-details" class="fco">UniSkilled is operated by UNISKILLED LTD, registered in England and Wales, company number 17574736. Registered office: <span dir="ltr">65 London Wall, London EC2M 5TU, United Kingdom</span>.</p>
   </div>
 </footer>
@@ -600,7 +601,7 @@ function handleSignOut() {
   const storedRef = sessionStorage.getItem('uniskilled_ref_code');
   if (!storedRef) return;
 
-  document.querySelectorAll('a[href^="onboarding.html"]').forEach(function(a) {
+  document.querySelectorAll('a[href^="onboarding"]').forEach(function(a) {
     const url = new URL(a.getAttribute('href'), window.location.origin);
     url.searchParams.set('ref', storedRef);
     a.setAttribute('href', url.pathname + url.search);

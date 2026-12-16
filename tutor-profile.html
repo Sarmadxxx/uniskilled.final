@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="clean-url.js"></script>
 <script src="sentry.js"></script>
 <script src="i18n.js"></script>
 <link rel="icon" href="favicon.ico?v=20261101" sizes="any">
@@ -224,7 +225,7 @@ body{background:#f4f6f9;--blue-pale:#eef4ff}
 .msg-btn:hover{border-color:#1550d4;color:#1550d4}
 .book-trust{display:none;gap:10px;align-items:flex-start;border-top:1px solid #e3e8ef;margin-top:16px;padding-top:14px;font-size:0.8125rem;line-height:1.5;color:#334155}
 .book-trust svg{flex:none;width:18px;height:18px;fill:none;stroke:#047857;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
-#bookActions a[href^="tutor-certificate"],#bookActions a[href="manage-availability.html"]{color:#1550d4!important;font-size:0.875rem!important}
+#bookActions a[href^="tutor-certificate"],#bookActions a[href^="manage-availability"]{color:#1550d4!important;font-size:0.875rem!important}
 /* availability */
 .avail-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .avail-chip{width:auto;height:44px;border-radius:8px;flex-direction:column;gap:2px;font-size:0.75rem}
@@ -352,7 +353,7 @@ body{background:#f7f6f2;--ink:#14243b;--ink2:#34445e;--mid:#64748b;--border:#e2e
 .msg-btn{display:flex!important;align-items:center;justify-content:center;min-height:48px;border-radius:14px!important;border:1px solid #e2e7ee!important;color:#14243b!important;font-weight:700;background:#fff;text-decoration:none;margin:0!important}
 .msg-btn:hover{border-color:#2f7fd0!important;color:#2f7fd0!important}
 #bookActions .btn-primary{border-radius:14px;min-height:48px;background:#14243b}
-#bookActions a[href^="tutor-certificate"],#bookActions a[href="manage-availability.html"]{color:#2f7fd0!important;font-size:.85rem!important;padding:6px 0!important;margin:0!important}
+#bookActions a[href^="tutor-certificate"],#bookActions a[href^="manage-availability"]{color:#2f7fd0!important;font-size:.85rem!important;padding:6px 0!important;margin:0!important}
 .book-trust{display:none;gap:10px;align-items:flex-start;background:#f3f8f5;border-radius:14px;margin-top:14px!important;padding:12px 14px!important;border:0!important;font-size:.8rem;line-height:1.5;color:#2c4a3e}
 .book-trust svg{stroke:#287b60!important}
 .tp-book-sec{border-top:1px solid #eef1f5}
@@ -465,7 +466,7 @@ body{background:#f7f6f2;--ink:#14243b;--ink2:#34445e;--mid:#64748b;--border:#e2e
               <h1 data-i18n="tutor-profile.loading" class="profile-name" id="profileName">Loading...</h1>
             </div>
             <div class="profile-title" id="profileTitle"></div>
-            <div class="tp-chiprow"><div data-i18n="tutor-profile.verified-tutor" class="verified-badge" id="verifiedBadge" style="display:none;">✓ Verified Tutor</div><a data-i18n="tutor-profile.get-your-verified-badge" id="verifyNudge" href="tutor-dashboard.html#verify" style="display:none;margin-top:0.35rem;font-size:0.78rem;font-weight:700;color:var(--blue);text-decoration:none;" class="hit">Get your Verified badge — verify your university email →</a></div>
+            <div class="tp-chiprow"><div data-i18n="tutor-profile.verified-tutor" class="verified-badge" id="verifiedBadge" style="display:none;">✓ Verified Tutor</div><a data-i18n="tutor-profile.get-your-verified-badge" id="verifyNudge" href="tutor-dashboard#verify" style="display:none;margin-top:0.35rem;font-size:0.78rem;font-weight:700;color:var(--blue);text-decoration:none;" class="hit">Get your Verified badge — verify your university email →</a></div>
             <div class="profile-meta" id="profileMeta"></div>
           </div>
           <div class="profile-actions" id="profileActions"></div>
@@ -574,7 +575,7 @@ body{background:#f7f6f2;--ink:#14243b;--ink2:#34445e;--mid:#64748b;--border:#e2e
       <div id="reviewFormWrap" class="tp-reviewform" style="display:none;">
         <div data-i18n="tutor-profile.had-a-lesson-with" style="font-weight:700;font-size:0.88rem;margin-bottom:0.4rem;">Had a lesson with this tutor?</div>
         <p data-i18n="tutor-profile.each-lesson-can-be" style="font-size:0.83rem;color:var(--mid);line-height:1.55;margin-bottom:0.8rem;">Each lesson can be rated once, by the student who had it. Rate your finished lessons from your dashboard.</p>
-        <a data-i18n="tutor-profile.rate-my-lessons" class="btn btn-primary" href="studyhq.html#/sessions">Rate my lessons</a>
+        <a data-i18n="tutor-profile.rate-my-lessons" class="btn btn-primary" href="studyhq#/sessions">Rate my lessons</a>
       </div>
     </section>
     </div>
@@ -956,7 +957,7 @@ function applyTutorSeo(fullName, p, tp, subjects) {
     (tp?.university_verified_at ? T('seo-verified', 'University-verified tutor') : T('seo-tutor', 'Tutor')) + (subj.length ? T('seo-for', ' for {{subjects}}', { subjects: J(subj) }) : '') + (place ? ' · ' + place : '') +
     (tp?.hourly_rate ? ' · ' + T('seo-from', 'from {{price}}/hr', { price: sym + tp.hourly_rate }) : '') + T('seo-book', '. Book securely on UniSkilled.');
   // The address of this page in its own language (/ar/… on the Arabic page; unchanged in English)
-  const url = 'https://uniskilled.com' + (window.I18N && I18N.lang && I18N.lang !== 'en' ? '/' + I18N.lang : '') + '/tutor-profile.html?id=' + encodeURIComponent(tutorId);
+  const url = 'https://uniskilled.com' + (window.I18N && I18N.lang && I18N.lang !== 'en' ? '/' + I18N.lang : '') + '/tutor-profile?id=' + encodeURIComponent(tutorId);
   document.title = title;
   const set = (id, attr, v) => { const el = document.getElementById(id); if (el) el.setAttribute(attr, v); };
   // Canonical + og:url are only added once the tutor is known, so the static HTML never points every profile at another page

@@ -12,17 +12,18 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 test('pageUrl: English at the root, other languages in their folder, home page as /', () => {
   assert.equal(pageUrl('en', 'index.html'), 'https://uniskilled.com/');
   assert.equal(pageUrl('ar', 'index.html'), 'https://uniskilled.com/ar/');
-  assert.equal(pageUrl('ar', 'find-tutors.html'), 'https://uniskilled.com/ar/find-tutors.html');
+  assert.equal(pageUrl('ar', 'find-tutors.html'), 'https://uniskilled.com/ar/find-tutors');   // clean addresses (16 Dec 2026)
+  assert.equal(pageUrl('en', 'find-tutors.html'), 'https://uniskilled.com/find-tutors');
 });
 
 test('seoTags: canonical and og:url point at the translated page, with hreflang for each version', () => {
-  const html = '<head>\n<link rel="canonical" href="https://uniskilled.com/courses.html">\n<meta property="og:url" content="https://uniskilled.com/courses.html">\n</head>';
+  const html = '<head>\n<link rel="canonical" href="https://uniskilled.com/courses">\n<meta property="og:url" content="https://uniskilled.com/courses">\n</head>';
   const out = seoTags(html, { lang: 'ar', page: 'courses.html', langs: ['en', 'ar'] });
-  assert.match(out, /<link rel="canonical" href="https:\/\/uniskilled\.com\/ar\/courses\.html">/);
-  assert.match(out, /<meta property="og:url" content="https:\/\/uniskilled\.com\/ar\/courses\.html">/);
-  assert.match(out, /hreflang="en" href="https:\/\/uniskilled\.com\/courses\.html"/);
-  assert.match(out, /hreflang="ar" href="https:\/\/uniskilled\.com\/ar\/courses\.html"/);
-  assert.match(out, /hreflang="x-default" href="https:\/\/uniskilled\.com\/courses\.html"/);
+  assert.match(out, /<link rel="canonical" href="https:\/\/uniskilled\.com\/ar\/courses">/);
+  assert.match(out, /<meta property="og:url" content="https:\/\/uniskilled\.com\/ar\/courses">/);
+  assert.match(out, /hreflang="en" href="https:\/\/uniskilled\.com\/courses"/);
+  assert.match(out, /hreflang="ar" href="https:\/\/uniskilled\.com\/ar\/courses"/);
+  assert.match(out, /hreflang="x-default" href="https:\/\/uniskilled\.com\/courses"/);
 });
 
 test('seoTags: pages without their own canonical (private pages, other addresses) are left alone', () => {

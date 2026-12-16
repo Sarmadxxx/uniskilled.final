@@ -76,6 +76,12 @@ for f in PAGES + sorted(glob.glob('*.js')):
     for m in re.finditer(r'''location(?:\.href)?\s*=\s*['"]([a-z0-9_-]+\.html)''', s):
         if m.group(1) not in SITE_FILES:
             broken.setdefault(m.group(1), set()).add(f)
+# Short page addresses (href="about" = about.html, as GitHub Pages serves them; 16 Dec 2026)
+for f in PAGES:
+    for m in re.finditer(r'''\bhref=["']([a-z0-9_-]+)(?:[?#][^"']*)?["']''', read(f)):
+        u = m.group(1)
+        if not os.path.exists(u + '.html') and not os.path.isdir(u):
+            broken.setdefault(u, set()).add(f)
 check('No broken local links', not broken, '; '.join(f'{k} <- {sorted(v)}' for k, v in list(broken.items())[:5]))
 
 # 3. Fonts are self-hosted -----------------------------------------------------------------------

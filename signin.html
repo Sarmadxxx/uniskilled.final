@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="clean-url.js"></script>
 <script src="sentry.js"></script>
 <script src="i18n.js"></script>
 <link rel="icon" href="favicon.ico?v=20261101" sizes="any">
@@ -15,12 +16,12 @@
 <meta property="og:locale" content="en_GB">
 <title data-i18n="signin.title">Sign In — UniSkilled</title>
 <meta data-i18n-attr="content:signin.meta.description" name="description" content="Sign in to your UniSkilled account.">
-<link rel="canonical" href="https://uniskilled.com/signin.html">
+<link rel="canonical" href="https://uniskilled.com/signin">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="UniSkilled">
 <meta data-i18n-attr="content:signin.meta.og-title" property="og:title" content="Sign In — UniSkilled">
 <meta data-i18n-attr="content:signin.meta.og-description" property="og:description" content="Sign in to your UniSkilled account.">
-<meta property="og:url" content="https://uniskilled.com/signin.html">
+<meta property="og:url" content="https://uniskilled.com/signin">
 <meta property="og:image" content="https://uniskilled.com/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -151,7 +152,7 @@ body:has(#alert.error) #signinForm .form-input{border-color:#d92d20}
     <div class="card">
       <div>
         <h1 data-i18n="signin.sign-in">Sign in</h1>
-        <p data-i18n="signin.new-to-uniskilled-create" class="sub">New to UniSkilled? <a href="onboarding.html">Create a free account</a></p>
+        <p data-i18n="signin.new-to-uniskilled-create" class="sub">New to UniSkilled? <a href="onboarding">Create a free account</a></p>
       </div>
 
       <div id="alert" class="alert" role="alert"></div>
@@ -222,7 +223,7 @@ function safeRedirect(r) {
     const u = new URL(r, location.href);
     if (u.origin !== location.origin) return null;
     const page = u.pathname.split('/').pop();
-    if (!/^[\w-]+\.html$/.test(page) || /^(signin|onboarding|reset-password)\.html$/.test(page)) return null;
+    if (!/^[\w-]+(\.html)?$/.test(page) || /^(signin|onboarding|reset-password|join|auth-callback)(\.html)?$/.test(page)) return null;
     return page + u.search + u.hash;
   } catch (e) { return null; }
 }
