@@ -35,6 +35,18 @@ button,input,select,textarea{font:inherit;color:inherit}
 .shq-spin{width:28px;height:28px;border:3px solid rgba(26,107,255,.2);border-top-color:#1a6bff;border-radius:50%;animation:shqspin .7s linear infinite;margin:6rem auto}
 @keyframes shqspin{to{transform:rotate(360deg)}}
 #demoBar{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;background:#fff6e0;color:#6b4500;font-size:.8rem;font-weight:600;padding:8px 14px;border-bottom:1px solid #f3dfae}
+#demoBar a{color:#0B4F7C;font-weight:800;text-decoration:none;white-space:nowrap}#demoBar a:hover{text-decoration:underline}
+#shqInvite{position:fixed;z-index:2000;right:20px;bottom:20px;width:min(380px,calc(100vw - 32px));padding:20px 20px 16px;border-radius:18px;background:#0A1630;color:#EEF5FF;box-shadow:0 24px 60px rgba(4,10,24,.45);border:1px solid rgba(155,227,255,.2);font-family:Manrope,system-ui,sans-serif;animation:shqInv .35s ease both}
+@keyframes shqInv{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+#shqInvite .shq-inv-k{font-size:12px;font-weight:800;color:#9BE3FF;margin:0 0 6px}
+#shqInvite h2{font-size:19px;line-height:1.25;font-weight:800;margin:0 0 6px;color:#fff}
+#shqInvite p{font-size:14px;line-height:1.5;color:#B4C4DA;margin:0}
+#shqInvite .shq-inv-b{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}
+#shqInvite .shq-inv-go{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:#1A6BFF;color:#fff;font-weight:800;font-size:14.5px;text-decoration:none}
+#shqInvite .shq-inv-go:hover{background:#1559D6}
+#shqInvite .shq-inv-x{min-height:44px;padding:0 12px;border:0;background:none;color:#B4C4DA;font:700 14px Manrope,system-ui,sans-serif;cursor:pointer}
+@media (max-width:760px){#shqInvite{right:16px;left:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:auto}}
+@media (prefers-reduced-motion:reduce){#shqInvite{animation:none}}
 .shq-concepts{display:inline-flex;gap:4px;background:#fff;border:1px solid #efd9a3;border-radius:999px;padding:3px;flex-wrap:wrap}
 .shq-concepts button{border:0;background:none;border-radius:999px;padding:5px 12px;font-size:.78rem;font-weight:700;color:#6b4500;cursor:pointer;min-height:30px}
 .shq-concepts button[aria-pressed="true"]{background:#0f2460;color:#fff}
@@ -263,6 +275,6 @@ textarea.shq-input{resize:vertical;line-height:1.5}
 <script src="studyhq-tutoring.js?v=3"></script>
 <script src="studyhq-companion.js?v=3"></script>
 <script src="studyhq-sources.js?v=2"></script>
-<script src="studyhq.js?v=28"></script>
+<script src="studyhq.js?v=29"></script>
 </body>
 </html>

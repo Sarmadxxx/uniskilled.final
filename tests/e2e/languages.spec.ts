@@ -44,14 +44,11 @@ test('Find a Tutor: "Teaches in" filter and card line', async ({ page }) => {
   await expect(page.locator('article.card')).toHaveCount(3);
 });
 
-test('Sign-up: languages come from a fixed list with levels, label follows the role', async ({ page }) => {
+test('Sign-up: languages come from a fixed list with levels (tutor sign-up; students now use join.html)', async ({ page }) => {
   await fakeDatabase(page);
   await page.goto('/onboarding.html');
   await page.locator('.role-card[data-role="tutor"]').first().click();
   await expect(page.locator('#langLabel')).toHaveText('Languages you teach in *');
-  await page.goto('/onboarding.html');
-  await page.locator('.role-card[data-role="student"]').first().click();
-  await expect(page.locator('#langLabel')).toHaveText('Languages you speak *');
   const picker = page.locator('#langPicker');
   await picker.locator('select.ulp-add').selectOption('ar');
   await picker.locator('select.ulp-add').selectOption('en');
@@ -64,5 +61,9 @@ test('Sign-up: languages come from a fixed list with levels, label follows the r
   await picker.getByRole('button', { name: 'Remove English' }).click();
   for (const [id, v] of [['firstName', 'Sara'], ['lastName', 'Test'], ['country', 'Germany'], ['university', 'TU Berlin'], ['degree', 'CS']]) await page.fill('#' + id, v);
   await page.click('#nextBtn2');
-  await expect(page.getByText('Please add at least one language you speak.')).toBeVisible();
+  await expect(page.getByText('Please add at least one language you teach in.')).toBeVisible();
+  // The student button now opens the quick sign-up
+  await page.goto('/onboarding.html');
+  await page.locator('.role-card[data-role="student"]').first().click();
+  await expect(page).toHaveURL(/join\.html$/);
 });

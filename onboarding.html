@@ -842,8 +842,11 @@ document.addEventListener('DOMContentLoaded', function () {
   var mo = new MutationObserver(sync);
   [s1, s5].forEach(function (el) { mo.observe(el, { attributes: true, attributeFilter: ['class'] }); });
   sync();
+  // Students now sign up in two quick steps on join.html (16 Dec 2026); the tutor flow below is unchanged.
+  if (new URLSearchParams(location.search).get('role') === 'student') { location.replace('join.html'); return; }
   document.querySelectorAll('#landing .role-card').forEach(function (btn) {
     btn.addEventListener('click', function (e) {
+      if (btn.getAttribute('data-role') === 'student') { e.stopImmediatePropagation(); location.href = 'join.html'; return; }
       body.setAttribute('data-role', btn.getAttribute('data-role'));
       if (!e.isTrusted) return; // ?role= links only preselect, as before
       var next = document.getElementById('nextBtn1');
