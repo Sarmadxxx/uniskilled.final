@@ -26,7 +26,33 @@
   function safeUrl(u) { return /^https?:\/\//i.test(String(u || '')) ? String(u) : null; }
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-  function track(ev, props) { try { window.usTrack && window.usTrack(ev, props || {}); } catch (e) {} }
+  function track(ev, props) {
+    try { window.usTrack && window.usTrack(ev, props || {}); } catch (e) {}
+    if (DEMO) invite(ev);
+  }
+  // Sample preview: offer the free account at the moment of intent (adding your own course, task, file
+  // or question), or after a few real explorations. Once per visit; closing it keeps the preview going.
+  var INTENT = { studyhq_course_added: 1, studyhq_item_added: 1, studyhq_file_added: 1, studyhq_quick_add: 1, studyhq_ask: 1, studyhq_ical_import: 1 };
+  var EXPLORE = { studyhq_review_done: 1, studyhq_item_done: 1, studyhq_suggestion_ok: 1, studyhq_focus_start: 1, studyhq_search: 1, studyhq_review_start: 1 };
+  var explored = 0;
+  function invite(ev) {
+    var seen = false; try { seen = sessionStorage.getItem('shq_invited') === '1'; } catch (e) {}
+    if (seen || document.getElementById('shqInvite')) return;
+    if (!INTENT[ev] && !(EXPLORE[ev] && ++explored >= 3)) return;
+    try { sessionStorage.setItem('shq_invited', '1'); } catch (e) {}
+    setTimeout(showInvite, 450);
+  }
+  function showInvite() {
+    try { window.usTrack && window.usTrack('studyhq_invite_shown', {}); } catch (e) {}
+    var d = document.createElement('div'); d.id = 'shqInvite'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'false'); d.setAttribute('aria-labelledby', 'shqInviteH');
+    d.innerHTML = '<p class="shq-inv-k">' + esc(T('inv-k', 'Sample semester')) + '</p><h2 id="shqInviteH">' + esc(T('inv-h', 'Want this for your own courses?')) + '</h2>' +
+      '<p>' + esc(T('inv-p', 'In your own Study Campus this would be saved. Create a free account in two short steps and we take you straight there.')) + '</p>' +
+      '<div class="shq-inv-b"><a class="shq-inv-go" href="join.html?from=preview">' + esc(T('inv-go', 'Start yours free')) + '</a><button type="button" class="shq-inv-x">' + esc(T('inv-x', 'Keep exploring')) + '</button></div>';
+    document.body.appendChild(d);
+    d.querySelector('.shq-inv-x').addEventListener('click', function () { d.remove(); });
+    d.querySelector('.shq-inv-go').addEventListener('click', function () { try { window.usTrack && window.usTrack('studyhq_invite_accepted', {}, { now: true }); } catch (e) {} });
+    var go = d.querySelector('.shq-inv-go'); if (go) go.focus({ preventScroll: true });
+  }
   function toast(msg) {
     var t = document.createElement('div'); t.className = 'shq-toast'; t.setAttribute('role', 'status'); t.textContent = msg;
     document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2600);
@@ -1840,7 +1866,20 @@
     var bar = document.getElementById('demoBar');
     if (!bar) return;
     bar.hidden = false;
-    bar.innerHTML = '<span>' + esc(T('demo-bar', 'Preview with sample data. Nothing you change is saved.')) + '</span>';
+    bar.innerHTML = '<span>' + esc(T('demo-bar2', 'Sample semester. Explore freely, this is example data.')) + '</span><a href="join.html?from=preview">' + esc(T('demo-start', 'Start yours free')) + ' →</a>';
+  }
+
+  // The first course a new student typed on join.html waits on this device until their first visit.
+  // Added only to an empty course list and only within a week, so it can never duplicate or surprise.
+  async function firstCourse() {
+    var raw = null; try { raw = localStorage.getItem('usk_first_course'); } catch (e) { return; }
+    if (!raw) return;
+    try { localStorage.removeItem('usk_first_course'); } catch (e) {}
+    var f = null; try { f = JSON.parse(raw); } catch (e) { return; }
+    var label = f && String(f.label || '').trim().slice(0, 80);
+    if (!label || !H.courseKey(label) || Date.now() - (+f.at || 0) > 7 * 864e5 || (S.follows || []).length) return;
+    try { await store.follow(label); track('studyhq_course_added', { first: true }); if (S.items) S.courses = H.buildCourses({ follows: S.follows, exams: S.exams, items: S.items, sessions: S.sessions }); toast(T('first-course', '{{c}} is ready. Add its deadlines next.').replace('{{c}}', label)); }
+    catch (e) { /* the student can add it by hand */ }
   }
 
   /* ---------------------------------------------------------------- start */
@@ -1861,6 +1900,7 @@
       }
       await store.load();
       if (!DEMO) S.items = S.items.concat(outbox());
+      if (!DEMO) await firstCourse();
       render();
       flushOutbox();
       loadHelp().then(render, function () {});

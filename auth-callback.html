@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<script src="sentry.js"></script>
+<link rel="icon" href="favicon.ico?v=20261101" sizes="any">
+<title>Signing you in — UniSkilled</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<script src="vendor/supabase-js/2.39.3/supabase.js"></script>
+<script src="supabase-config.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;font-family:Manrope,system-ui,sans-serif;background:#0A1630;color:#EEF5FF;text-align:center}
+.box{max-width:380px}
+.spin{width:34px;height:34px;margin:0 auto 18px;border-radius:50%;border:3px solid rgba(155,227,255,.25);border-top-color:#9BE3FF;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+h1{font-size:20px;font-weight:800;margin-bottom:8px}
+p{font-size:14.5px;line-height:1.55;color:#B4C4DA}
+a{display:inline-block;margin-top:18px;padding:12px 20px;border-radius:12px;background:#1A6BFF;color:#fff;font-weight:800;text-decoration:none}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+</head>
+<body>
+<main class="box" id="box" aria-live="polite">
+  <div class="spin" aria-hidden="true"></div>
+  <h1>Signing you in…</h1>
+  <p>This takes a second.</p>
+</main>
+<script src="analytics.js" defer></script>
+<script>
+// Where Google sign-ins and email confirmation links come back to. The Supabase client reads the
+// login from the address, then this page sends the person on: tutors to their dashboard, everyone
+// else to Study Campus. Nothing is shown from the address itself.
+(function () {
+  'use strict';
+  var sb = window.supabase.createClient(USK_CONFIG.url, USK_CONFIG.anonKey);
+  function fail(msg) {
+    var b = document.getElementById('box');
+    b.innerHTML = '<h1>That link didn’t sign you in</h1><p></p><a href="signin.html">Go to sign in</a>';
+    b.querySelector('p').textContent = msg;
+  }
+  var params = new URLSearchParams(location.hash.replace(/^#/, '') + '&' + location.search.replace(/^\?/, ''));
+  var err = params.get('error_description');
+  if (err) { fail(err.length > 200 ? 'The sign-in was cancelled or the link has expired.' : err); return; }
+  function go(session) {
+    var meta = (session.user && session.user.user_metadata) || {};
+    var role = meta.role || 'student';
+    var isNew = session.user && session.user.created_at && Date.now() - Date.parse(session.user.created_at) < 10 * 60 * 1000;
+    try { window.usTrack && window.usTrack(isNew ? 'signup_completed' : 'signed_in', { role: role, via: (session.user.app_metadata || {}).provider || 'email', flow: 'callback' }, { now: true }); } catch (e) { /* analytics off */ }
+    location.replace(role === 'tutor' ? 'tutor-dashboard.html' : role === 'admin' ? 'admin.html' : 'studyhq.html');
+  }
+  var done = false;
+  sb.auth.onAuthStateChange(function (ev, session) { if (session && !done) { done = true; go(session); } });
+  sb.auth.getSession().then(function (r) {
+    var s = r.data && r.data.session;
+    if (s && !done) { done = true; go(s); return; }
+    setTimeout(function () { if (!done) fail('Please sign in with your email and password, or try Google again.'); }, 6000);
+  }, function () { fail('Please check your connection and try again.'); });
+})();
+</script>
+</body>
+</html>
