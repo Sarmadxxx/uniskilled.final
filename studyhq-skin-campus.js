@@ -308,7 +308,7 @@ html[data-theme="dark"] body[data-concept="campus"]{--d-ink:#EEF5FF;--d-ink2:#C9
       ext('messages.html', 'chat', a.T('nav.messages', 'Messages'), tc.unread) + ext('group-sessions.html', 'users', a.T('nav.groups', 'Group sessions'));
     var courses = nav.courses.map(function (c) { return '<a href="' + c.href + '" title="' + a.esc(c.label) + '"' + (c.current ? ' aria-current="page"' : '') + '><span class="cp-dot" style="background:' + c.color + '"></span><span class="cp-lbl">' + a.esc(c.label) + '</span></a>'; }).join('') +
       '<button type="button" data-act="add-course" title="' + a.esc(a.T('add-course', 'Add a course')) + '" style="color:var(--cp-act)">' + a.ic('plus', 18) + '<span class="cp-lbl">' + a.esc(a.T('add-course', 'Add a course')) + '</span></button>';
-    var foot = link(byId('refer')) + link(byId('settings'));
+    var foot = link(byId('settings'));   // Refer & earn left out of Study Campus (Sarmad, 4 Dec)
     var cur = nav.items.filter(function (n) { return n.current; })[0];
     var title = nav.route.name === 'overview' ? a.T('nav.home', 'Home') : nav.route.name === 'course' ? a.T('cp.courses', 'My courses') : cur ? ({ companion: a.T('cp.ai', 'Campus AI'), assignments: a.T('cp.deadlines', 'Deadlines & exams'), sessions: a.T('cp.lessons', 'My lessons'), courses: a.T('cp.courses', 'My courses') }[cur.id] || cur.label) : 'Study Campus';
     var name = String(u.full_name || p.full_name || '').trim();
