@@ -63,6 +63,7 @@
     moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+    books: '<path d="M4 4h4v16H4zM8 6h4v14H8zM13.2 6.6l3.8-1 3.8 13.6-3.9 1z"/>',
     book: '<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5"/>',
     cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     check: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/>',
@@ -116,7 +117,7 @@
     weekOffset: 0, noteFilter: 'all', asgFilter: 'all', noteSel: null, courseTab: 'overview',
     skipped: lsGet('shq_skip_' + H.iso(new Date()), []),
     dismissed: lsGet('shq_dismiss_' + H.iso(new Date()), []),
-    review: null, ask: null, focus: null, libQ: '',
+    review: null, ask: null, focus: null,
     dlType: 'all', hideHelp: lsGet('shq_hide_help', false), reviewCap: 15
   };
 
@@ -162,6 +163,19 @@
     function fail(r) { if (r.error) throw r.error; return r.data; }
     function courseRow(c) { return { id: c.id, course_code: c.name, course_key: c.course_key, exam_date: c.exam_date }; }
     function examsFromCourses() { mergeAllExams(); }
+    // Library details kept on this device while the database column is not there yet; moved to the account once it is.
+    function libBox() { return 'shq_library_' + S.uid; }
+    function keepLocal(kind, row, lib) { var m = lsGet(libBox(), {}); m[kind + ':' + row.id] = lib; lsSet(libBox(), m); row.library = lib; }
+    async function localLibrary() {
+      var m = lsGet(libBox(), null); if (!m) return;
+      var rows = S.files.map(function (f) { return ['file', f]; }).concat(S.items.map(function (i) { return ['item', i]; })).filter(function (x) { return m[x[0] + ':' + x[1].id]; });
+      rows.forEach(function (x) { if (!x[1].library) x[1].library = m[x[0] + ':' + x[1].id]; });
+      if (!S.libReady) return;
+      try {
+        for (var i = 0; i < rows.length; i++) fail(await sb.from(rows[i][0] === 'file' ? 'study_files' : 'study_items').update({ library: rows[i][1].library }).eq('id', rows[i][1].id).eq('user_id', S.uid));
+        localStorage.removeItem(libBox());
+      } catch (e) { /* tried again next time */ }
+    }
     function classRow(r) { return { id: r.id, course_label: r.course_label, kind: r.kind, room: r.room, weekday: r.weekday, start: r.start_hm, end: r.end_hm, source: r.source }; }
     var api2 = {
       load: async function () {
@@ -176,10 +190,12 @@
           sb.from('study_card_states').select('card_id,box,due,reviews,right_n,last').eq('user_id', uid),
           sb.from('study_activity').select('type,n,right_n,minutes,at').eq('user_id', uid).gte('at', new Date(Date.now() - 120 * 86400000).toISOString()).order('at'),
           sb.from('study_reflections').select('week,went,stuck,aim').eq('user_id', uid),
-          sb.from('study_files').select('id,name,path,mime,size_bytes,pages,course_label,course_key,created_at,text_content').eq('user_id', uid).order('created_at', { ascending: false }),
+          sb.from('study_files').select('*').eq('user_id', uid).order('created_at', { ascending: false }),
           // Read-only: exams and revision plans the student made in the Exam planner (Study Campus never changes them)
           sb.from('student_exams').select('id,title,course_code,course_key,exam_date,topics').eq('student_id', uid).order('exam_date'),
-          sb.from('exam_plan_tasks').select('id,exam_id,day,topic,kind,done_at,unsure,created_at').eq('student_id', uid).order('day')
+          sb.from('exam_plan_tasks').select('id,exam_id,day,topic,kind,done_at,unsure,created_at').eq('student_id', uid).order('day'),
+          // Library details (shelf, page, highlights): until the column exists they are kept on this device.
+          sb.from('study_files').select('library').limit(1)
         ]);
         S.user = fail(rs[0]) || {};
         S.profile = rs[1].data || {};
@@ -199,11 +215,31 @@
         S.log = (rs[7].data || []).map(function (e) { return { type: e.type, n: e.n, right: e.right_n, minutes: e.minutes, at: e.at }; });
         S.reflections = (rs[8].data || []).map(function (r) { return { week: r.week, went: r.went, stuck: r.stuck, aim: r.aim }; });
         S.files = rs[9].data || [];
+        S.libReady = !rs[12].error;
+        await localLibrary();
       },
-      addItem: async function (row) { var r = await sb.from('study_items').insert(Object.assign({ user_id: S.uid }, row)).select().single(); var x = fail(r); S.items.push(x); return x; },
+      addItem: async function (row) {
+        var lib = row.library; if (lib && !S.libReady) { row = Object.assign({}, row); delete row.library; }
+        var r = await sb.from('study_items').insert(Object.assign({ user_id: S.uid }, row)).select().single(); var x = fail(r); S.items.push(x);
+        if (lib && !S.libReady) keepLocal('item', x, lib);
+        return x;
+      },
+      // What the library adds to a file or an item: { shelf, page, opened, hl, cover, wide, file, from, quizFor }
+      setLibrary: async function (kind, row, lib) {
+        if (!S.libReady) { keepLocal(kind, row, lib); return; }
+        fail(await sb.from(kind === 'file' ? 'study_files' : 'study_items').update({ library: lib }).eq('id', row.id).eq('user_id', S.uid)); row.library = lib;
+      },
+      updateFile: async function (f, patch) {
+        var r = await sb.from('study_files').update(patch).eq('id', f.id).eq('user_id', S.uid).select('course_label,course_key,pages,name').single(); Object.assign(f, fail(r));
+      },
+      putCover: async function (f, blob) {
+        var path = S.uid + '/cover-' + f.id + '.jpg';
+        await sb.storage.from('study-files').remove([path]); fail(await sb.storage.from('study-files').upload(path, blob, { contentType: 'image/jpeg', upsert: false })); return path;
+      },
+      download: async function (path) { return fail(await sb.storage.from('study-files').download(path)); },
       updateItem: async function (id, patch) {
         var r = await sb.from('study_items').update(patch).eq('id', id).eq('user_id', S.uid).select().single();
-        var row = fail(r); S.items = S.items.map(function (x) { return x.id === id ? row : x; });
+        var row = fail(r); S.items = S.items.map(function (x) { if (x.id !== id) return x; if (!S.libReady) row.library = x.library; return row; });
       },
       deleteItem: async function (id) { fail(await sb.from('study_items').delete().eq('id', id).eq('user_id', S.uid)); S.items = S.items.filter(function (x) { return x.id !== id; }); },
       // Revision tasks belong to the separate Exam planner; Study Campus does not change them.
@@ -263,13 +299,13 @@
       addFile: async function (blob, meta) {
         var path = S.uid + '/' + (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2)) + meta.ext;
         fail(await sb.storage.from('study-files').upload(path, blob, { contentType: meta.mime, upsert: false }));
-        var r = await sb.from('study_files').insert({ user_id: S.uid, name: meta.name, path: path, mime: meta.mime, size_bytes: blob.size, pages: meta.pages == null ? null : meta.pages, text_content: meta.text || null, course_label: meta.course_label || null }).select('id,name,path,mime,size_bytes,pages,course_label,course_key,created_at,text_content').single();
+        var r = await sb.from('study_files').insert({ user_id: S.uid, name: meta.name, path: path, mime: meta.mime, size_bytes: blob.size, pages: meta.pages == null ? null : meta.pages, text_content: meta.text || null, course_label: meta.course_label || null }).select('*').single();
         if (r.error) { await sb.storage.from('study-files').remove([path]); throw r.error; }
         S.files.unshift(r.data); return r.data;
       },
       fileUrl: async function (f) { var r = await sb.storage.from('study-files').createSignedUrl(f.path, 300); return fail(r).signedUrl; },
       deleteFile: async function (f) {
-        fail(await sb.storage.from('study-files').remove([f.path]));
+        fail(await sb.storage.from('study-files').remove([f.path].concat((f.library || {}).cover ? [f.library.cover] : [])));
         fail(await sb.from('study_files').delete().eq('id', f.id).eq('user_id', S.uid));
         S.files = S.files.filter(function (x) { return x.id !== f.id; });
       },
@@ -286,7 +322,7 @@
         S.rem = fail(r);
       },
       deleteEverything: async function () {
-        var paths = S.files.map(function (f) { return f.path; });
+        var paths = S.files.map(function (f) { return f.path; }).concat(S.files.map(function (f) { return (f.library || {}).cover; }).filter(Boolean));
         for (var i = 0; i < paths.length; i += 100) fail(await sb.storage.from('study-files').remove(paths.slice(i, i + 100)));
         var tables = ['study_files', 'study_items', 'study_timetable', 'study_card_states', 'study_activity', 'study_reflections', 'study_courses'];
         for (var j = 0; j < tables.length; j++) fail(await sb.from(tables[j]).delete().eq('user_id', S.uid));
@@ -336,6 +372,14 @@
         blobs[f.id] = URL.createObjectURL(blob); S.files.unshift(f); return f;
       },
       fileUrl: async function (f) { return blobs[f.id] || null; },
+      setLibrary: async function (kind, row, lib) { row.library = lib; },
+      updateFile: async function (f, patch) { Object.assign(f, patch); if ('course_label' in patch) f.course_key = H.courseKey(patch.course_label); },
+      putCover: async function (f, blob) { blobs['cover-' + f.id] = URL.createObjectURL(blob); return 'cover-' + f.id; },
+      download: async function (path) {
+        var f = S.files.filter(function (x) { return x.path === path; })[0], u = f ? blobs[f.id] : blobs[path];
+        if (u) return (await fetch(u)).blob();
+        return f && f.mime === 'application/pdf' && window.StudyHQDemo.pdf ? new Blob([window.StudyHQDemo.pdf(f)], { type: 'application/pdf' }) : null;
+      },
       deleteFile: async function (f) { S.files = S.files.filter(function (x) { return x.id !== f.id; }); },
       deleteEverything: async function () { S.follows = []; S.exams = []; S.items = []; S.timetable = []; S.cardStates = {}; S.log = []; S.reflections = []; S.files = []; }
     };
@@ -990,41 +1034,6 @@
   function filesBlock(m) {
     return '<div class="shq-files">' + (m.files.length ? m.files.map(function (f) { return fileRow(f, { hideCourse: true }); }).join('') : '<p class="shq-d-muted">' + esc(T('no-files-c', 'Upload the lecture slides as a PDF, or take a photo of a slide. Only you can see them.')) + '</p>') + '</div>';
   }
-  function libraryModel() {
-    var q = ui.libQ || '', f = ui.noteFilter;
-    var notes = S.items.filter(function (i) { return i.kind === 'note' || i.kind === 'resource'; });
-    var files = S.files.slice();
-    function inCourse(x) { return f === 'all' || (x.course_key || H.courseKey(x.course_label)) === f; }
-    var hits = q ? H.searchNotes(searchable(), q, 30) : null;
-    return {
-      q: q, hits: hits && hits.filter(function (h) { return inCourse(h.item); }),
-      notes: notes.filter(inCourse).sort(function (a, b) { return (b.updated_at || b.created_at || '') < (a.updated_at || a.created_at || '') ? -1 : 1; }),
-      files: files.filter(inCourse), filters: filterList(notes.concat(files)), filter: f, used: usedBytes(), pending: outbox().length
-    };
-  }
-  function libraryView(m) {
-    var chips = '<div class="shq-chips" role="group" aria-label="' + esc(T('filter-course', 'Filter by course')) + '"><button type="button" data-act="note-filter" data-v="all" aria-pressed="' + (m.filter === 'all') + '">' + esc(T('all-courses', 'All courses')) + '</button>' +
-      m.filters.map(function (x) { return '<button type="button" data-act="note-filter" data-v="' + esc(x.key) + '" aria-pressed="' + (m.filter === x.key) + '"><i class="shq-dot" style="background:' + x.color + '"></i>' + esc(x.label) + '</button>'; }).join('') + '</div>';
-    var search = '<form class="shq-d-ask shq-lib-search" data-form="lib" role="search"><label for="libQ" class="sr">' + esc(T('lib-search', 'Search notes and PDFs')) + '</label>' + ic('search', 16) + '<input id="libQ" name="q" maxlength="200" autocomplete="off" placeholder="' + esc(T('lib-ph', 'Search all your notes and PDFs')) + '" value="' + esc(m.q) + '">' + (m.q ? '<button type="button" class="shq-btn ghost small" data-act="lib-clear">' + esc(T('clear', 'Clear')) + '</button>' : '') + '<button type="submit" class="shq-btn primary small">' + esc(T('search', 'Search')) + '</button></form>';
-    var body;
-    if (m.hits) {
-      body = '<section class="shq-sec"><h2>' + esc(T('results-n', '{{n}} results', { n: m.hits.length })) + '</h2>' + (m.hits.length ? '<ul class="shq-d-hits">' + m.hits.map(function (h) {
-        var it = h.item;
-        return '<li><b>' + (it.file ? ic('file', 14) + ' ' : '') + esc(it.title) + '</b>' + courseTag(it.course_label, keyOf(it)) + '<p>' + esc(h.snippet) + '</p>' + (it.file ? '<button type="button" class="shq-btn ghost small" data-act="file-open" data-id="' + esc(it.file.id) + '">' + esc(T('open', 'Open')) + '</button>' : '<button type="button" class="shq-btn ghost small" data-act="edit" data-id="' + esc(it.id) + '">' + esc(T('open', 'Open')) + '</button>') + '</li>';
-      }).join('') + '</ul>' : '<p class="shq-d-muted">' + esc(T('ask-none', 'Nothing in your notes matches that yet.')) + '</p>') + '</section>';
-    } else {
-      body = '<section class="shq-sec"><h2>' + esc(T('files', 'Files')) + ' <small>' + esc(T('used-of', '{{u}} of 1 GB used', { u: bytes(m.used) })) + '</small></h2>' +
-        (m.files.length ? '<div class="shq-files">' + m.files.map(function (f) { return fileRow(f); }).join('') + '</div>' : '<p class="shq-d-muted">' + esc(T('no-files', 'No files yet. Upload lecture slides as a PDF or photograph a slide in class.')) + '</p>') + '</section>' +
-        '<section class="shq-sec"><h2>' + esc(T('notes', 'Notes')) + (m.pending ? ' <small>' + esc(T('pending-n', '{{n}} waiting to sync', { n: m.pending })) + '</small>' : '') + '</h2>' +
-        (m.notes.length ? '<div class="shq-notes">' + m.notes.map(function (n) {
-          var u = noteUrl(n);
-          return '<article class="shq-note-c" style="--c:' + colorOf(keyOf(n)) + '"><h3>' + ic(n.kind === 'resource' ? 'link' : 'note', 15) + '<span>' + esc(n.title) + '</span></h3>' + (n.body ? '<p>' + esc(String(n.body).slice(0, 400)) + '</p>' : '') +
-            '<div class="foot">' + (u ? '<a href="' + esc(u.href) + '" target="_blank" rel="noopener noreferrer">' + esc(u.label) + ' ↗</a>' : courseTag(n.course_label, keyOf(n)) || '<span></span>') + (n.pending ? '<span class="shq-pill">' + esc(T('pending', 'Not synced yet')) + '</span>' : editBtn(n)) + '</div></article>';
-        }).join('') + '</div>' : '<p class="shq-d-muted">' + esc(T('no-notes', 'No notes yet. Capture three key points after your next class.')) + '</p>') + '</section>';
-    }
-    return '<div class="shq-page"><header class="shq-page-h"><div><h1>' + esc(T('lib-h', 'Notes & files')) + '</h1><p>' + esc(T('lib-sub', 'Everything you captured, searchable in one place. Private to you: tutors, other students and UniSkilled staff cannot see it.')) + '</p></div>' + captureButtons('') + '</header>' +
-      storageNotice() + search + chips + body + '</div>';
-  }
   /* ---------------------------------------------------------------- reminders (Settings) */
   function calUrl() { return S.rem && S.rem.cal_token ? String((window.USK_CONFIG || {}).url || 'https://orghkbbohnabcietidiv.supabase.co') + '/functions/v1/studyhq-calendar?t=' + S.rem.cal_token : ''; }
   function newToken() { var b = new Uint8Array(32); crypto.getRandomValues(b); return btoa(String.fromCharCode.apply(null, b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
@@ -1122,7 +1131,7 @@
     ['courses', 'book', function () { return T('nav.courses', 'Courses'); }, 'learn'],
     // AI companion (studyhq-companion.js): ask your notes, explain it back, mistake notebook.
     ['companion', 'spark', function () { return T('nav.companion', 'AI companion'); }, 'learn'],
-    ['library', 'note', function () { return T('nav.library', 'Notes & files'); }, 'learn'],
+    ['library', 'books', function () { return T('nav.mylibrary', 'Library'); }, 'learn'],
     // Find sources (studyhq-sources.js): scholarly search through the find-sources server function.
     ['sources', 'search', function () { return T('nav.sources', 'Find sources'); }, 'learn'],
     ['learn', 'brain', function () { return T('nav.quiz', 'Quiz me'); }, 'learn'],
@@ -1171,7 +1180,7 @@
     if (r.name === 'course') { var m = courseWorkspace(r.key); html = m ? v.course(api, m) : v.notFound(api); }
     else if (r.name === 'learn') html = (v.learn || learnView)(api, learnModel());
     else if (r.name === 'companion') html = window.StudyCompanion ? window.StudyCompanion.view(api, skin.id) : (v.notFound ? v.notFound(api) : '');
-    else if (r.name === 'library') html = libraryView(libraryModel());
+    else if (r.name === 'library') html = window.StudyLibrary ? window.StudyLibrary.view(api) : (v.notFound ? v.notFound(api) : '');
     else if (r.name === 'sources') html = window.StudySources ? window.StudySources.view(api) : (v.notFound ? v.notFound(api) : '');
     else if (r.name === 'settings') html = settingsView();
     else if (r.name === 'sessions' || r.name === 'requests' || r.name === 'refer' || r.name === 'teach') html = window.StudyTutoring ? window.StudyTutoring.view(r.name, api) : '';
@@ -1182,6 +1191,7 @@
     if (window.StudyBrain) { if (brainSlot) { try { window.StudyBrain.mount(brainSlot, skinBrain(brainModel())); } catch (e) { console.error(e); } } else window.StudyBrain.unmount(); }
     if (skin.after) { try { skin.after(api, r); } catch (e) { console.error(e); } }
     if (r.name === 'sources' && window.StudySources && window.StudySources.after) { try { window.StudySources.after(api); } catch (e) { console.error(e); } }
+    if (window.StudyLibrary) { try { if (r.name === 'library') window.StudyLibrary.after(api); else window.StudyLibrary.leave(); } catch (e) { console.error(e); } }
     var key = r.name + (r.key || '');
     if (key !== lastRoute) {
       if (lastRoute !== null) { window.scrollTo(0, 0); var mn = document.getElementById('main'); if (mn) mn.focus({ preventScroll: true }); }
@@ -1403,17 +1413,66 @@
       img.src = url;
     });
   }
-  // PDF text, read on this device. Uses pdf.js only if it has been added to the site (vendor/pdfjs);
-  // without it the PDF is still stored and opens normally, it just isn't searchable yet.
+  // PDF text, page count and a picture of the first page, read on this device (studyhq-reader.js, pdf.js).
+  // A locked or unusual PDF is still stored and opens normally; it just isn't searchable.
   async function pdfText(file) {
-    var lib = window.pdfjsLib; if (!lib) return { text: null, pages: null };
-    try {
-      var doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
-      var out = [], n = Math.min(doc.numPages, 400);
-      for (var i = 1; i <= n; i++) { var pg = await doc.getPage(i); var tc = await pg.getTextContent(); out.push(tc.items.map(function (x) { return x.str; }).join(' ')); if (out.join('\n').length > 480000) break; }
-      return { text: out.join('\n').replace(/\s+\n/g, '\n').slice(0, 480000) || null, pages: doc.numPages };
-    } catch (ex) { return { text: null, pages: null }; }
+    try { return await window.StudyPdf.read(file); } catch (ex) { return { text: null, pages: null, cover: null }; }
   }
+  async function keepCover(f, d) {
+    if (!d || !d.cover) { if (d && d.wide) await libraryApi.patch({ kind: 'file', row: f }, { wide: true }); return; }
+    try { await libraryApi.saveCover(f, d.cover, d.wide); } catch (ex) { /* the drawn cover is used */ }
+  }
+  /* What the library page (studyhq-library.js) needs: files, details, questions. Ownership and limits are checked by the database. */
+  function room(n) { if (usedBytes() + n > 1073741824) { var e = new Error(T('e.full', 'Your 1 GB of Study Campus storage is full. Delete some files first.')); e.said = true; throw e; } }
+  var coverUrls = {};
+  var libraryApi = {
+    patch: async function (it, p) {
+      var lib = Object.assign({}, it.row.library || {}, p);
+      if (JSON.stringify(lib).length > 240000) { var e = new Error('too big'); throw e; }
+      await store.setLibrary(it.kind === 'file' ? 'file' : 'item', it.row, lib);
+    },
+    setCourse: async function (it, label) {
+      if (it.kind === 'file') await store.updateFile(it.row, { course_label: label || null }); else await store.updateItem(it.row.id, DEMO ? { course_label: label || null, course_key: H.courseKey(label) } : { course_label: label || null });
+      if (it.kind !== 'file' && it.file) await store.updateFile(it.file, { course_label: label || null });
+      recompute();
+    },
+    setPages: async function (f, n) { await store.updateFile(f, { pages: Math.min(5000, n) }); },
+    bytes: async function (f) { var b = await store.download(f.path); return b ? b.arrayBuffer() : null; },
+    cover: async function (f, whole) {
+      var p = whole ? f.path : (f.library || {}).cover; if (!p) return null;
+      if (!coverUrls[p]) { var b = await store.download(p); if (!b) return null; coverUrls[p] = URL.createObjectURL(b); }
+      return coverUrls[p];
+    },
+    saveCover: async function (f, blob, wide) { var path = await store.putCover(f, blob); await this.patch({ kind: 'file', row: f }, { cover: path, wide: !!wide }); },
+    addPdf: async function (file, o) {
+      room(file.size); var d = o.data;
+      var f = await store.addFile(file, { name: o.name.slice(0, 190) + '.pdf', ext: '.pdf', mime: 'application/pdf', text: d.text, pages: Math.min(5000, d.pages), course_label: o.course || null });
+      try { if (o.shelf) await this.patch({ kind: 'file', row: f }, { shelf: o.shelf }); } catch (ex) { /* it stands on the shelf its size suggests */ }
+      await keepCover(f, d); await store.log({ type: 'file' }); track('studyhq_file_added', { kind: 'pdf', searchable: !!d.text }); return f;
+    },
+    addPhoto: async function (file, o) {
+      var blob = await compressImage(file); if (blob.size > 20 * 1048576) { var e = new Error(T('e.big', 'That file is over 20 MB. Please choose a smaller one.')); e.said = true; throw e; }
+      room(blob.size);
+      var f = await store.addFile(blob, { name: o.name, ext: '.jpg', mime: 'image/jpeg', course_label: o.course || null });
+      try { if (o.shelf && o.shelf !== 'slide') await this.patch({ kind: 'file', row: f }, { shelf: o.shelf }); } catch (ex) { /* stays with the photos */ }
+      await store.log({ type: 'file' }); track('studyhq_file_added', { kind: 'photo' }); return f;
+    },
+    addNote: async function (row, lib) { var x = await store.addItem(Object.assign({ kind: 'note', library: lib }, row)); await store.log({ type: 'note' }); track('studyhq_item_added', { kind: 'note' }); return x; },
+    // Questions made while reading go into one note per file, in the Q:/A: form that Quiz me already understands.
+    addQuestion: async function (it, q, a, title) {
+      var one = function (x) { return String(x).replace(/\s+/g, ' ').trim(); }, text = 'Q: ' + one(q) + '\nA: ' + one(a);
+      var n = S.items.filter(function (i) { return i.kind === 'note' && (i.library || {}).quizFor === it.key && String(i.body || '').length < 19000; })[0];
+      if (n) await store.updateItem(n.id, { body: String(n.body || '').replace(/\s+$/, '') + '\n' + text });
+      else await store.addItem({ kind: 'note', title: title, body: text, course_label: it.course || null, library: { quizFor: it.key } });
+      track('studyhq_item_added', { kind: 'question' });
+    },
+    grade: async function (id, knew) { await store.setCard(id, H.reviewNext(S.cardStates[id], knew, new Date())); await store.log({ type: 'review', n: 1, right: knew ? 1 : 0 }); },
+    remove: async function (it) { if (it.file) await store.deleteFile(it.file); if (it.kind !== 'file') await store.deleteItem(it.row.id); },
+    edit: function (id) { var x = findItem(id); if (x) openItem(x.kind, x); },
+    search: function (q) { return H.searchNotes(searchable(), q, 60).map(function (h) { return { key: h.item.file ? 'file:' + h.item.file.id : h.item.kind + ':' + h.item.id, snippet: h.snippet }; }); },
+    remember: function (k, v) { lsSet('shq_lib_' + k, v); }, recall: function (k) { return lsGet('shq_lib_' + k, null); }
+  };
+  api.lib = libraryApi;
   async function handleFile(kind, file) {
     if (!file) return;
     if (file.size > 20 * 1048576 && kind === 'pdf') { toast(T('e.big', 'That file is over 20 MB. Please choose a smaller one.')); return; }
@@ -1421,10 +1480,10 @@
     var course = pendingCourse || null, base = String(file.name || '').replace(/\.[a-z0-9]+$/i, '').slice(0, 180) || T('photo', 'Photo');
     toast(T('uploading', 'Saving…'));
     try {
-      var blob, meta;
+      var blob, meta, t = null;
       if (kind === 'pdf') {
         if (!isPdf(b)) { toast(T('e.notpdf', 'That file is not a PDF.')); return; }
-        var t = await pdfText(file);
+        t = await pdfText(file);
         blob = file; meta = { name: base + '.pdf', ext: '.pdf', mime: 'application/pdf', text: t.text, pages: t.pages, course_label: course };
       } else {
         if (!isImg(b) && !/^image\//.test(file.type)) { toast(T('e.notimg', 'That file is not a photo.')); return; }
@@ -1433,7 +1492,7 @@
         meta = { name: (course ? course + ' · ' : '') + T('slide-on', 'Slide, {{d}}', { d: fmt(new Date(), { day: 'numeric', month: 'short' }) }), ext: '.jpg', mime: 'image/jpeg', course_label: course };
       }
       if (usedBytes() + blob.size > 1073741824) { toast(T('e.full', 'Your 1 GB of Study Campus storage is full. Delete some files first.')); return; }
-      await store.addFile(blob, meta); await store.log({ type: 'file' });
+      var added = await store.addFile(blob, meta); if (t) await keepCover(added, t); await store.log({ type: 'file' });
       track('studyhq_file_added', { kind: kind, searchable: !!meta.text });
       if (pendingQuick) { pendingQuick = false; goLibrary(); } else render(); toast(kind === 'pdf' ? (meta.text ? T('pdf-ok', 'PDF saved and searchable.') : T('pdf-ok2', 'PDF saved.')) : T('photo-ok', 'Photo saved.'));
     } catch (ex) { toast(navigator.onLine === false ? T('e.offline-file', 'You are offline. Files upload once you are back online.') : T('e.save', 'That didn’t save. Please try again.')); }
@@ -1467,7 +1526,7 @@
   function exportData() {
     var data = { exported_at: new Date().toISOString(), note: 'Your UniSkilled Study Campus data. Files themselves can be opened from Study Campus; this lists them with their text.',
       courses: S.follows.map(function (f) { return { name: f.course_code, exam_date: f.exam_date || null }; }), timetable: S.timetable, items: S.items.filter(function (i) { return !i.pending; }),
-      files: S.files.map(function (f) { return { name: f.name, type: f.mime, size_bytes: f.size_bytes, course: f.course_label, added: f.created_at, text: f.text_content || null }; }),
+      files: S.files.map(function (f) { return { name: f.name, type: f.mime, size_bytes: f.size_bytes, course: f.course_label, added: f.created_at, text: f.text_content || null, library: f.library || null }; }),
       card_states: S.cardStates, activity: S.log, reflections: S.reflections };
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
     a.download = 'study-hq-data-' + H.iso(new Date()) + '.json'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
@@ -1734,7 +1793,6 @@
         if (!confirm(T('confirm-del', 'Delete “{{t}}”? This can’t be undone.', { t: fd.name }))) return;
         await store.deleteFile(fd); render(); toast(T('deleted', 'Deleted'));
       }
-      else if (act === 'lib-clear') { ui.libQ = ''; render(); }
       else if (act === 'ical') openIcal();
       else if (act === 'class-add') openClass();
       else if (act === 'class-del') { if (!confirm(T('confirm-class', 'Remove this class from your timetable?'))) return; await store.deleteClass(id); render(); }
@@ -1817,8 +1875,6 @@
     if (sf) { e.preventDefault(); if (window.StudySources) window.StudySources.submit(sf, api); return; }
     var qf = e.target.closest('[data-form="qa"]');
     if (qf) { e.preventDefault(); qaAdd(qf.querySelector('input').value); return; }
-    var lf = e.target.closest('[data-form="lib"]');
-    if (lf) { e.preventDefault(); ui.libQ = lf.querySelector('input').value.trim().slice(0, 200); render(); track('studyhq_search', {}); var li = document.getElementById('libQ'); if (li) li.focus(); return; }
     var f = e.target.closest('[data-form="ask"]'); if (!f) return;
     e.preventDefault(); ask(f.querySelector('input').value);
   });
@@ -1889,7 +1945,7 @@
     try {
       if (DEMO) {
         demoBar();
-        if (!window.StudyHQDemo) await loadScript('studyhq-demo.js?v=17');
+        if (!window.StudyHQDemo) await loadScript('studyhq-demo.js?v=18');
       } else {
         var r = await window._sb.auth.getSession();
         var session = r.data && r.data.session;

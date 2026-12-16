@@ -5,7 +5,7 @@
  *
  * Searches go to UniSkilled's server function "find-sources" (OpenAlex, with free copies confirmed by Unpaywall),
  * so the providers never see who is searching. Citations come only from the record's own details.
- * "Save to course" adds the source to Notes & files with its details (source_meta) and its APA citation.
+ * "Add to library" adds the source to the library (studyhq-library.js), with or without a course, with its details (source_meta) and its APA citation.
  * The preview (?demo=1) shows two real sample records, labelled as such; signed-in students never see samples.
  * Loaded by studyhq.html; studyhq.js calls StudySources.view / act / submit / after. */
 (function () {
@@ -161,7 +161,7 @@
 
   async function save(api) {
     var s = current(); if (!s || st.saving) return;
-    if (savedItem(api, s)) { api.toast(T(api, 'already', 'Already in Notes & files')); return; }
+    if (savedItem(api, s)) { api.toast(T(api, 'already-lib', 'Already in your library')); return; }
     var sel = document.getElementById('srcCourse'), course = sel ? sel.value : st.course;
     var link = (s.access && s.access.free === true && s.access.url) || s.url || (s.access && s.access.url);
     if (!/^https:\/\//i.test(link || '')) { api.toast(T(api, 'e-link', 'This source has no web link to save.')); return; }
@@ -178,10 +178,10 @@
           retracted: !!s.retracted, from: s.from || [], savedAt: new Date().toISOString(), via: 'find-sources'
         }
       });
-      api.toast(T(api, 'saved', 'Saved to {{c}} in Notes & files', { c: course || T(api, 'nocourse', 'your notes') }));
+      api.toast(course ? T(api, 'added-c', 'Added to your library, under {{c}}', { c: course }) : T(api, 'added', 'Added to your library, without a course'));
     } catch (e) {
       var dup = /duplicate|unique/i.test(String(e && (e.message || e.details || '')));
-      api.toast(dup ? T(api, 'already', 'Already in Notes & files') : api.T('e.save', 'That didn’t save. Please try again.'));
+      api.toast(dup ? T(api, 'already-lib', 'Already in your library') : api.T('e.save', 'That didn’t save. Please try again.'));
     }
     st.saving = false; api.render();
   }
@@ -364,10 +364,8 @@
   function view(api) {
     css();
     var esc = api.esc, courses = (api.S.courses && api.S.courses.list) || [];
-    if (!st.course && courses.length) st.course = courses[0].label;
     var y = new Date().getFullYear(), years = [['', T(api, 'any-year', 'Any year')], [String(y - 5), T(api, 'since', 'Since {{y}}', { y: y - 5 })], [String(y - 10), T(api, 'since', 'Since {{y}}', { y: y - 10 })], [String(y - 20), T(api, 'since', 'Since {{y}}', { y: y - 20 })]];
     var tps = topics(); core.tags = tps.map(function (t) { return t.label; });
-    var courseOpts = courses.map(function (c) { return '<option value="' + esc(c.label) + '"' + (c.label === st.course ? ' selected' : '') + '>' + esc(T(api, 'for', 'For {{c}}', { c: c.label })) + '</option>'; }).join('') + '<option value=""' + (st.course ? '' : ' selected') + '>' + esc(T(api, 'all-courses', 'All my courses')) + '</option>';
     var tagBtn = function (t, i, cls) {
       var pos = cls === 'srx-tag' ? ' style="left:' + (TAGPOS[i][0] * 100) + '%;top:' + (TAGPOS[i][1] * 100) + '%"' : '';
       return '<button type="button" class="' + cls + '" data-act="src-topic" data-v="' + esc(t.label) + '" aria-pressed="' + (st.topic === t.label) + '"' + pos + '>' + esc(t.label) + '<small>' + t.n + '</small></button>';
@@ -375,13 +373,12 @@
 
     var h = '<div class="srx"><section class="srx-hero" aria-label="' + esc(T(api, 'h', 'Find sources')) + '"><canvas id="srcCore" aria-hidden="true"></canvas>' +
       '<div class="srx-copy"><p class="srx-eye">' + esc(T(api, 'eyebrow', 'Academic discovery')) + '</p><h1>' + esc(T(api, 'h1', 'Discover knowledge beyond your classroom.')) + '</h1>' +
-      '<p class="srx-sub">' + esc(T(api, 'sub2', 'Scholarly papers, books and theses from around the world, saved straight into your courses.')) + '</p></div>' +
+      '<p class="srx-sub">' + esc(T(api, 'sub3', 'Scholarly papers, books and theses from around the world, ready to add to your library.')) + '</p></div>' +
       tps.map(function (t, i) { return tagBtn(t, i, 'srx-tag'); }).join('') +
       (st.results && !tps.length ? '' : (!st.results ? '<p class="srx-hint">' + esc(T(api, 'hint', 'Topics from your results appear here. Click one to narrow the list.')) + '</p>' : '')) +
       '<form class="srx-form" data-form="src-search" role="search">' + ICON_SEARCH +
       '<label class="sr" for="srcQ">' + esc(T(api, 'label', 'Topic, research question or lecture title')) + '</label>' +
       '<input id="srcQ" name="q" maxlength="300" autocomplete="off" enterkeyhint="search" placeholder="' + esc(T(api, 'ph2', 'A topic, a research question or a lecture title')) + '" value="' + esc(st.q) + '">' +
-      (courses.length ? '<label class="sr" for="srcFor">' + esc(T(api, 'for-l', 'Course')) + '</label><select id="srcFor" name="course">' + courseOpts + '</select>' : '') +
       '<button class="srx-go" type="submit"' + (st.busy ? ' disabled' : '') + '>' + esc(st.busy ? T(api, 'busy', 'Searching…') : api.T('search', 'Search')) + '</button></form></section>';
 
     h += '<div class="srx-bar"><div class="srx-seg" role="group" aria-label="' + esc(T(api, 'type', 'Resource type')) + '">' +
@@ -472,8 +469,8 @@
       else if (!rel) body = '<p class="srx-fine">' + esc(T(api, 'rel-busy', 'Loading related works…')) + '</p>';
       else body = '<div class="srx-rel">' + rel.map(function (r, i) { return '<button type="button" data-act="src-rel" data-i="' + i + '">' + esc(r.title) + '<small>' + esc([shortAuthors(r.authors), r.year, r.venue].filter(Boolean).join(' · ')) + '</small></button>'; }).join('') + '</div>';
     }
-    var courseSel = '<label class="sr" for="srcCourse">' + esc(T(api, 'save-to', 'Save to course')) + '</label><select id="srcCourse">' +
-      courses.map(function (c) { return '<option' + (c.label === st.course ? ' selected' : '') + '>' + esc(c.label) + '</option>'; }).join('') + '<option value=""' + (st.course ? '' : ' selected') + '>' + esc(api.T('no-course', 'No course')) + '</option></select>';
+    var courseSel = '<label class="sr" for="srcCourse">' + esc(T(api, 'add-to', 'Course for this source')) + '</label><select id="srcCourse">' +
+      '<option value=""' + (st.course ? '' : ' selected') + '>' + esc(api.T('no-course', 'No course')) + '</option>' + courses.map(function (c) { return '<option' + (c.label === st.course ? ' selected' : '') + '>' + esc(c.label) + '</option>'; }).join('') + '</select>';
     var read = a === 'free' && s.access.url ? s.access.url : s.url;
     return '<div class="srx-scrim' + (st.open ? ' open' : '') + '" data-act="src-close"></div>' +
       '<aside class="srx-side' + (st.open ? ' open' : '') + '" aria-label="' + esc(T(api, 'details', 'Publication details')) + '"><div class="srx-side-in">' +
@@ -483,8 +480,8 @@
       body +
       '<div class="srx-acts">' + (read ? '<a class="srx-btn pri" href="' + esc(read) + '" target="_blank" rel="noopener noreferrer">' + esc(a === 'free' ? T(api, 'read-free', 'Read free copy') : T(api, 'publisher', 'Publisher page')) + '</a>' : '') +
       (st.tab !== 'cite' ? '<button type="button" class="srx-btn" data-act="src-tab" data-v="cite">' + esc(T(api, 'cite', 'Cite')) + '</button>' : '') +
-      (saved ? '<span class="srx-ok">' + esc(T(api, 'saved-in', 'Saved in Notes & files{{c}}', { c: saved.course_label ? ' · ' + saved.course_label : '' })) + '</span>'
-        : '<div class="srx-save">' + courseSel + '<button type="button" class="srx-btn" data-act="src-save"' + (st.saving ? ' disabled' : '') + '>' + esc(st.saving ? T(api, 'saving', 'Saving…') : T(api, 'save', 'Save')) + '</button></div>') +
+      (saved ? '<span class="srx-ok">' + esc(saved.course_label ? T(api, 'in-lib-c', 'In your library, under {{c}}', { c: saved.course_label }) : T(api, 'in-lib', 'In your library, without a course')) + '</span><button type="button" class="srx-btn" data-act="src-show" data-id="' + esc(saved.id) + '">' + esc(T(api, 'show', 'Show on shelf')) + '</button>'
+        : '<div class="srx-save">' + courseSel + '<button type="button" class="srx-btn" data-act="src-save"' + (st.saving ? ' disabled' : '') + '>' + esc(st.saving ? T(api, 'saving', 'Saving…') : T(api, 'add-lib', 'Add to library')) + '</button></div>') +
       '</div><p class="srx-fine">' + esc(T(api, 'found-by', 'Found by {{s}}', { s: (s.from || []).join(', ') })) + '</p></div></aside>';
   }
 
@@ -500,6 +497,7 @@
     if (a === 'src-style') { st.style = v || 'apa'; api.render(); var p = document.querySelector('.srx-styles [data-v="' + st.style + '"]'); if (p) p.focus(); return; }
     if (a === 'src-copy') { var s = current(); if (s) copy(cite(s, st.style), api); return; }
     if (a === 'src-save') { save(api); return; }
+    if (a === 'src-show') { if (window.StudyLibrary) window.StudyLibrary.show('resource:' + b.getAttribute('data-id')); return; }
     if (a === 'src-close') { st.open = false; api.render(); return; }
     if (a === 'src-topic') { st.topic = st.topic === v ? '' : v; st.sel = 0; api.render(); return; }
     if (a === 'src-mode') { st.mode = v; if (st.results) search(api); else api.render(); return; }
