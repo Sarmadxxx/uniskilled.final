@@ -99,6 +99,7 @@
 
   // Which page we're on, mapped to the link that should show as current
   var here = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  if (!/\.[a-z0-9]+$/.test(here)) here += '.html';   // clean address (/about) = about.html
   var ALIAS = mode === 'public'
     ? { 'tutor-profile.html': 'find-tutors.html' }
     : { 'book-session.html': 'find-tutors.html', 'tutor-dashboard.html': 'DASH', 'student-dashboard.html': 'DASH' };
@@ -266,7 +267,7 @@
   // Referral codes ride along to sign-up
   try {
     var ref = sessionStorage.getItem('uniskilled_ref_code');
-    if (ref) root.querySelectorAll('a[href^="onboarding.html"]').forEach(function (a) { a.href = 'onboarding.html?ref=' + encodeURIComponent(ref); });
+    if (ref) root.querySelectorAll('a[href^="onboarding"]').forEach(function (a) { a.href = 'onboarding.html?ref=' + encodeURIComponent(ref); });
   } catch (e) {}
 
   // Shadow once scrolled

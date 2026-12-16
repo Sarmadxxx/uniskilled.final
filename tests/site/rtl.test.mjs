@@ -129,6 +129,6 @@ test('a language folder: shared files copied, untranslated pages send visitors t
   assert.equal(readFileSync(join(site, 'ar/site-nav.js'), 'utf8'), files['site-nav.js'], 'header script not mirrored');
   assert.match(readFileSync(join(site, 'ar/ui.js'), 'utf8'), /border-right/);
   assert.equal(readFileSync(join(site, 'ar/legal.html'), 'utf8'), redirectStub('legal.html'));
-  assert.match(redirectStub('legal.html'), /location\.replace\("\/legal\.html"\+location\.search\+location\.hash\)/);
+  assert.match(redirectStub('legal.html'), /location\.replace\("\/legal"\+location\.search\+location\.hash\)/);   // clean address
   assert.match(readFileSync(join(site, 'ar/index.html'), 'utf8'), /href="\/fonts\/arabic\.css"/);
 });

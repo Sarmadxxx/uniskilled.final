@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="clean-url.js"></script>
 <script src="sentry.js"></script>
 <script src="i18n.js"></script>
 <link rel="icon" href="favicon.ico?v=20261101" sizes="any">
@@ -266,11 +267,11 @@ body{background:#f6f6f3}
     <div class="profile-card">
       <div class="profile-cover"></div>
       <div class="profile-card-body">
-        <a data-i18n-attr="aria-label:tutor-dashboard.your-profile.arialabel" class="profile-av" id="sideAv" href="tutor-profile.html" aria-label="Your profile">?</a>
-        <a data-i18n="tutor-dashboard.loading" class="profile-name" id="sideName" href="tutor-profile.html">Loading...</a>
+        <a data-i18n-attr="aria-label:tutor-dashboard.your-profile.arialabel" class="profile-av" id="sideAv" href="tutor-profile" aria-label="Your profile">?</a>
+        <a data-i18n="tutor-dashboard.loading" class="profile-name" id="sideName" href="tutor-profile">Loading...</a>
         <div class="profile-sub" id="sideSub"></div>
         <a data-i18n="tutor-dashboard.not-verified-yet-get" href="#verify" id="sideVerifyLink" class="hit" style="display:none;font-size:0.75rem;font-weight:700;color:var(--blue);text-decoration:none;margin-bottom:0.6rem;">○ Not verified yet — get your badge</a>
-        <a data-i18n="tutor-dashboard.edit-profile" href="tutor-profile.html" class="profile-btn">✏️ Edit Profile</a>
+        <a data-i18n="tutor-dashboard.edit-profile" href="tutor-profile" class="profile-btn">✏️ Edit Profile</a>
         <button data-i18n="tutor-dashboard.switch-to-student-mode" class="switch-btn" id="switchModeBtn" onclick="switchToStudent()">🎓 Switch to Student mode</button>
         <button data-i18n="tutor-dashboard.browse-as-student" class="become-btn" id="becomeStudentBtn" onclick="openBecomeStudentModal()">+ Browse as Student</button>
         <button data-i18n="tutor-dashboard.set-up-payouts" class="payout-btn" id="payoutSetupBtn" onclick="setupPayouts()" style="display:none;">💳 Set up payouts</button>
@@ -293,60 +294,60 @@ body{background:#f6f6f3}
     </div>
     <div data-i18n-attr="aria-label:tutor-dashboard.dashboard-sections.arialabel" class="sidebar-nav" role="navigation" aria-label="Dashboard sections">
       <div class="td-grp">
-      <a class="nav-item active" href="tutor-dashboard.html?tab=overview">
+      <a class="nav-item active" href="tutor-dashboard?tab=overview">
         <div data-i18n="tutor-dashboard.overview" class="nav-item-left"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</div>
       </a>
-      <a class="nav-item" href="studyhq.html">
+      <a class="nav-item" href="studyhq">
         <div data-i18n="tutor-dashboard.study-campus" class="nav-item-left"><svg class="ico" viewBox="0 0 32 32" aria-hidden="true" style="stroke-width:2.4"><circle cx="16" cy="16" r="13.5"/><path d="M15.4 9.2c-1.9-1.4-5-.8-5.8 1.6-2 .3-3 2.6-1.8 4.3-1.2 1.6-.5 4 1.4 4.4.5 2.1 2.9 3.1 4.8 2.1.5.6 1 1 1.4 1"/><path d="M16.6 9.2c1.9-1.4 5-.8 5.8 1.6 2 .3 3 2.6 1.8 4.3 1.2 1.6.5 4-1.4 4.4-.5 2.1-2.9 3.1-4.8 2.1-.5.6-1 1-1.4 1"/><path d="M16 9v14"/></svg>Study Campus</div>
       </a>
       </div>
       <div class="td-grp">
       <div data-i18n="tutor-dashboard.inbox" class="nav-group">Inbox</div>
-      <a class="nav-item" href="messages.html">
+      <a class="nav-item" href="messages">
         <div data-i18n="tutor-dashboard.messages" class="nav-item-left"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Messages</div>
         <span class="nav-badge" id="badgeMessages" style="display:none">0</span>
       </a>
-      <a class="nav-item" href="tutor-dashboard.html?tab=notifications">
+      <a class="nav-item" href="tutor-dashboard?tab=notifications">
         <div data-i18n="tutor-dashboard.notifications" class="nav-item-left"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Notifications</div>
         <span class="nav-badge" id="badgeNotifs" style="display:none">0</span>
       </a>
       </div>
       <div class="td-grp">
       <div data-i18n="tutor-dashboard.teaching" class="nav-group">Teaching</div>
-      <a class="nav-item" href="tutor-dashboard.html?tab=requests">
+      <a class="nav-item" href="tutor-dashboard?tab=requests">
         <div data-i18n="tutor-dashboard.booking-requests" class="nav-item-left"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>Booking requests</div>
         <span class="nav-badge" id="badgeRequests" style="display:none">0</span>
       </a>
-      <a class="nav-item" href="tutor-dashboard.html?tab=sessions">
+      <a class="nav-item" href="tutor-dashboard?tab=sessions">
         <div data-i18n="tutor-dashboard.sessions" class="nav-item-left"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m22 8-6 4 6 4V8Z"/><path d="M2 6h14v12H2z"/></svg>Sessions</div>
         <span class="usk-sec-dot" data-sec="sessions" hidden></span>
       </a>
-      <a class="nav-item" href="calendar.html">
+      <a class="nav-item" href="calendar">
         <div data-i18n="tutor-dashboard.calendar" class="nav-item-left"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v16H3z"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Calendar</div>
       </a>
-      <a class="nav-item" href="manage-availability.html">
+      <a class="nav-item" href="manage-availability">
         <div data-i18n="tutor-dashboard.availability" class="nav-item-left"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/><path d="M12 7v5l3 2"/></svg>Availability</div>
       </a>
-      <a class="nav-item" href="tutor-dashboard.html?tab=groupSessions">
+      <a class="nav-item" href="tutor-dashboard?tab=groupSessions">
         <div data-i18n="tutor-dashboard.group-sessions" class="nav-item-left"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Group sessions</div>
         <span class="usk-sec-dot" data-sec="groupSessions" hidden></span>
       </a>
       </div>
       <div class="td-grp">
       <div data-i18n="tutor-dashboard.grow" class="nav-group">Grow</div>
-      <a class="nav-item" href="tutor-dashboard.html?tab=subjectRequests">
+      <a class="nav-item" href="tutor-dashboard?tab=subjectRequests">
         <div data-i18n="tutor-dashboard.open-subject-requests" class="nav-item-left"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v4H9z"/><path d="M16 5h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg>Open subject requests</div>
         <span class="nav-badge green" id="badgeSubjectRequests" style="display:none">0</span>
       </a>
-      <a class="nav-item" href="tutor-dashboard.html?tab=reviews">
+      <a class="nav-item" href="tutor-dashboard?tab=reviews">
         <div data-i18n="tutor-dashboard.reviews" class="nav-item-left"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>Reviews</div>
         <span class="usk-sec-dot" data-sec="reviews" hidden></span>
       </a>
-      <a class="nav-item" href="tutor-dashboard.html?tab=referrals">
+      <a class="nav-item" href="tutor-dashboard?tab=referrals">
         <div data-i18n="tutor-dashboard.refer-earn" class="nav-item-left"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v4H3z"/><path d="M12 8v13M19 12v9H5v-9"/><path d="M12 8S10.5 3 8 3a2.5 2.5 0 0 0 0 5M12 8s1.5-5 4-5a2.5 2.5 0 0 1 0 5"/></svg>Refer & earn</div>
         <span class="usk-sec-dot" data-sec="referrals" hidden></span>
       </a>
-      <a class="nav-item" href="feed.html">
+      <a class="nav-item" href="feed">
         <div data-i18n="tutor-dashboard.feeds" class="nav-item-left"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>Feeds</div>
       </a>
       </div>
@@ -387,7 +388,7 @@ body{background:#f6f6f3}
       <div class="card">
         <div class="card-head">
           <h2 data-i18n="tutor-dashboard.needs-your-reply" class="card-title">Needs your reply</h2>
-          <a data-i18n="tutor-dashboard.all-requests" href="tutor-dashboard.html?tab=requests" class="hit">All requests</a>
+          <a data-i18n="tutor-dashboard.all-requests" href="tutor-dashboard?tab=requests" class="hit">All requests</a>
         </div>
         <div class="card-body" id="overviewRequests">
           <div class="empty-state"><div class="empty-icon">📥</div><div data-i18n="tutor-dashboard.no-pending-requests" class="empty-text">No pending requests</div></div>
@@ -399,7 +400,7 @@ body{background:#f6f6f3}
         <div class="card">
           <div class="card-head">
             <h2 data-i18n="tutor-dashboard.upcoming-sessions" class="card-title">Upcoming sessions</h2>
-            <a data-i18n="tutor-dashboard.calendar-2" href="calendar.html" class="hit">Calendar</a>
+            <a data-i18n="tutor-dashboard.calendar-2" href="calendar" class="hit">Calendar</a>
           </div>
           <div class="card-body" id="overviewSessions">
             <div class="empty-state"><div class="empty-icon">📅</div><div data-i18n="tutor-dashboard.no-upcoming-sessions-yet" class="empty-text">No upcoming sessions yet</div></div>
@@ -409,7 +410,7 @@ body{background:#f6f6f3}
         <div class="card">
           <div class="card-head">
             <h2 data-i18n="tutor-dashboard.open-subject-requests-2" class="card-title">Open subject requests</h2>
-            <a data-i18n="tutor-dashboard.see-all" href="tutor-dashboard.html?tab=subjectRequests" class="hit">See all</a>
+            <a data-i18n="tutor-dashboard.see-all" href="tutor-dashboard?tab=subjectRequests" class="hit">See all</a>
           </div>
           <div class="card-body" id="overviewSubjectRequests">
             <div class="empty-state"><div class="empty-icon">📋</div><div data-i18n="tutor-dashboard.no-open-subject-requests" class="empty-text">No open subject requests right now</div></div>
@@ -588,7 +589,7 @@ function __ovLabels(html){return String(html).replace(__rx(L_ACCEPT),'>'+H('ov.a
 // ── NAVIGATION ──
 function showPage(id, el) {
   let target = document.getElementById('page-' + id);
-  if (!target) { id = 'overview'; target = document.getElementById('page-overview'); el = document.querySelector('.nav-item[href="tutor-dashboard.html?tab=overview"]'); }
+  if (!target) { id = 'overview'; target = document.getElementById('page-overview'); el = document.querySelector('.nav-item[href*="tutor-dashboard"][href$="?tab=overview"]'); }
   document.querySelectorAll('.main > div[id^="page-"]').forEach(p => p.style.display = 'none');
   target.style.display = 'block';
   target.classList.remove('page-transition');
@@ -688,7 +689,7 @@ async function init() {
   // now reloads the page with ?tab=X, so this runs fresh on every click —
   // giving the same "new page" feel as Calendar/Messages on mobile).
   const requestedTab = new URLSearchParams(window.location.search).get('tab') || 'overview';
-  const targetLink = document.querySelector(`.nav-item[href="tutor-dashboard.html?tab=${requestedTab}"]`);
+  const targetLink = document.querySelector(`.nav-item[href*="tutor-dashboard"][href$="?tab=${requestedTab}"]`);
   showPage(requestedTab, targetLink);
   startNotifications(requestedTab);
   _sb.channel('tutor-msgs-' + userId)
@@ -1516,8 +1517,8 @@ async function setupPayouts() {
       headers: await authedHeaders(),
       body: JSON.stringify({
         user_id: userId,
-        return_url: 'https://uniskilled.com/tutor-dashboard.html?payout=success',
-        refresh_url: 'https://uniskilled.com/tutor-dashboard.html'
+        return_url: 'https://uniskilled.com/tutor-dashboard?payout=success',
+        refresh_url: 'https://uniskilled.com/tutor-dashboard'
       })
     });
     const data = await res.json();

@@ -99,9 +99,9 @@ test('the student button on the old sign-up page now opens join.html; tutors kee
   await page.route(SUPA, (route) => route.abort());
   await page.goto('onboarding.html');
   await page.click('#landing .role-card[data-role="student"]');
-  await expect(page).toHaveURL(/join\.html$/);
+  await expect(page).toHaveURL(/\/join(\.html)?$/);
   await page.goto('onboarding.html?role=student');
-  await expect(page).toHaveURL(/join\.html$/);
+  await expect(page).toHaveURL(/\/join(\.html)?$/);
   await page.goto('onboarding.html');
   await page.click('#landing .role-card[data-role="tutor"]');
   await expect(page.locator('#screen2')).toHaveClass(/active/);

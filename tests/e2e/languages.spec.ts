@@ -65,5 +65,5 @@ test('Sign-up: languages come from a fixed list with levels (tutor sign-up; stud
   // The student button now opens the quick sign-up
   await page.goto('/onboarding.html');
   await page.locator('.role-card[data-role="student"]').first().click();
-  await expect(page).toHaveURL(/join\.html$/);
+  await expect(page).toHaveURL(/\/join(\.html)?$/);
 });

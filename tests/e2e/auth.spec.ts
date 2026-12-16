@@ -36,7 +36,7 @@ for (const keep of [false, true]) {
     await page.fill('#password', 'CorrectHorse-9!');
     if (keep) await page.check('#keepSignedIn'); else await page.uncheck('#keepSignedIn');
     await page.click('button[type="submit"]');
-    await page.waitForURL(/dashboard\.html/);
+    await page.waitForURL(/dashboard(\.html)?/);
     await page.waitForTimeout(500);
     expect(calls.filter((c) => c.includes('/auth/v1/logout')), 'sign-in must not call log-out').toEqual([]);
     expect(await page.evaluate((k) => localStorage.getItem(k), KEY), 'login stays stored').not.toBeNull();

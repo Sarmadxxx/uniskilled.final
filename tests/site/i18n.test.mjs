@@ -298,6 +298,13 @@ test('language folders load shared files from the site root and link to translat
   assert.equal(out, '<link href="/fonts/fonts.css"><a href="book-session.html"><a href="/legal.html#x"><img src="https://x.y/a.png"><a href="#top">');
 });
 
+test('language folders: short page addresses (about, ./) stay in the folder when translated, else go to English', () => {
+  const ready = new Set(['index.html', 'about.html']);
+  assert.equal(rootRelative('<a href="about"><a href="about?x=1#y"><a href="legal#t"><a href="./"><a href="./?ref=1">', ready),
+    '<a href="about"><a href="about?x=1#y"><a href="/legal#t"><a href="./"><a href="./?ref=1">');
+  assert.equal(rootRelative('<a href="./">', new Set(['about.html'])), '<a href="/">');
+});
+
 test('build: English files are untouched; languages not live yet are built hidden (noindex)', () => {
   const site = mkdtempSync(join(tmpdir(), 'usk-site-'));
   const files = { 'index.html': readFileSync(join(ROOT, 'index.html'), 'utf8'), 'site-nav.js': '/* nav */', 'sub/x.html': '<p>x</p>' };
