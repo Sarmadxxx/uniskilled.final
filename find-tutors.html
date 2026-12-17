@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261101">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261101">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#1a6bff">
+<meta name="theme-color" content="#0f2460">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="en_GB">
@@ -28,86 +28,96 @@
 <script src="vendor/supabase-js/2.39.3/supabase.js"></script>
 <script src="supabase-config.js"></script>
 <style>
-/* Find a Tutor — Concept C "Student-first discovery" (chosen 1 Nov 2026).
-   Search the way students think (what + where), academic background before price,
-   so a student can pick a tutor and book straight from the results. */
-:root{--bg:#f5f7fb;--card:#fff;--ink:#0b1530;--ink-2:#3d4659;--mute:#667085;--line:#e3e8f0;--line-2:#cfd7e3;--navy:#0f2460;--blue:#1a6bff;--blue-2:#1558e0;--wash:#eaf1ff;--hl:#ffe27a;--ok:#0b7a55;--ok-wash:#e8f6f0}
+/* Find a Tutor, "Campus film" (approved 17 Dec 2026): silent film hero, course search, tutors shown by
+   what they passed, and a shelf with a missing book for courses nobody covers yet. */
+:root{--bg:#fff;--card:#fff;--ink:#14294f;--ink-2:#22324f;--mute:#52617b;--line:#dde3ec;--line-2:#c9d2df;--navy:#0f2460;--blue:#0b6faf;--blue-2:#095d93;--sky:#28a9e0;--wash:#eaf5fc;--ok:#0a6b4a;--ok-wash:#e8f6f0}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Manrope',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
-a{color:inherit}button{font-family:inherit}
-.wrap{max-width:1200px;margin:0 auto;padding:0 max(20px,4vw)}
-.hero{padding:36px 0 18px;display:grid;gap:16px}
-.hero h1{font-size:clamp(1.8rem,3.4vw,2.6rem);letter-spacing:-.04em;line-height:1.06;font-weight:800;max-width:24ch;text-wrap:balance}
-.hero h1 em{font-family:'Fraunces',Georgia,serif;font-style:italic;font-weight:600;letter-spacing:-.02em;background:linear-gradient(transparent 62%,var(--hl) 62%,var(--hl) 92%,transparent 92%)}
-.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;background:#fff;border:1px solid var(--line-2);border-radius:18px;box-shadow:0 18px 40px -30px rgba(11,21,48,.5);max-width:880px;overflow:hidden}
-.two label{display:flex;flex-direction:column;gap:2px;padding:12px 18px;min-width:0;cursor:text}
-.two label + label{border-left:1px solid var(--line)}
-.two span{font-size:.75rem;font-weight:800;color:var(--ink-2)}
-.two input,.two select{border:0;outline:0;font:500 1rem 'Manrope',sans-serif;color:var(--ink);background:transparent;height:28px;min-width:0;width:100%}
-.two label:focus-within{background:var(--wash)}
-.two button{margin:8px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-weight:800;padding:0 24px;cursor:pointer;font-size:.9375rem;min-height:48px}
+body{font-family:'Manrope',system-ui,sans-serif;background:var(--bg);color:var(--ink-2);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}button,input,select,textarea{font-family:inherit}
+.wrap{max-width:1344px;margin:0 auto;padding:0 max(20px,min(4vw,24px))}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* hero */
+.fh{position:relative;display:flex;align-items:flex-end;min-height:min(720px,100svh);color:#fff;background:#101a2c;overflow:hidden}
+.fh video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.fh::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,14,28,.84) 0%,rgba(8,14,28,.5) 36%,rgba(8,14,28,0) 70%)}
+.fh .wrap{position:relative;z-index:1;width:100%;padding-top:120px;padding-bottom:98px;text-shadow:0 1px 14px rgba(0,0,0,.65)}
+.fh h1{font-size:clamp(2.4rem,4.7vw,4.125rem);line-height:1.02;font-weight:800;letter-spacing:-.045em;max-width:11.2em;text-wrap:balance}
+.fh h1 em{font-style:normal}
+.fh p{margin-top:14px;font-size:1.1875rem;font-weight:500;max-width:700px}
+.trust{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:20px;font-size:.9375rem;font-weight:700;list-style:none}
+.trust li{display:flex;align-items:center;gap:8px}
+.trust svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--sky);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* search */
+.two{position:relative;z-index:2;margin-top:-58px;display:flex;flex-wrap:wrap;align-items:center;background:#fff;border-radius:18px;padding:10px;box-shadow:0 24px 60px -16px rgba(15,36,96,.42)}
+.two label{flex:1 1 190px;min-width:0;display:grid;gap:1px;padding:10px 20px;border-inline-end:1px solid var(--line);border-radius:10px}
+.two label:first-child{flex-grow:1.7}.two label:last-of-type{border-inline-end:0}
+.two span{font-size:.875rem;font-weight:600;color:var(--mute)}
+.two input,.two select{width:100%;min-width:0;height:30px;border:0;outline:0;padding:0;background:transparent;font-size:1.0625rem;font-weight:700;color:var(--ink);text-overflow:ellipsis}
+.two input::placeholder{color:#5c6b85;font-weight:500}
+.two select{appearance:none;-webkit-appearance:none;cursor:pointer}
+.two label:focus-within{box-shadow:inset 0 0 0 2px var(--sky)}
+.two button{height:64px;padding:0 32px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-size:1.0625rem;font-weight:700;cursor:pointer}
 .two button:hover{background:var(--blue-2)}
-.quick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.8125rem}
-.quick:empty{display:none}
-.quick .ql{color:var(--mute);font-weight:700}
-.qs-chip{min-height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line-2);background:#fff;color:var(--ink-2);font:700 .8125rem 'Manrope',sans-serif;cursor:pointer}
-.qs-chip:hover{border-color:var(--ink-2)}
-.qs-chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
-.qs-link{font-weight:800;color:var(--blue-2);text-decoration:none;margin-left:4px}
-.qs-link:hover{text-decoration:underline}
-.mine{display:inline-flex;align-items:center;gap:8px;font-size:.875rem;font-weight:700;color:var(--ink-2);cursor:pointer}
-.mine input{width:18px;height:18px;accent-color:var(--blue)}
-.trust{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:.8125rem;font-weight:700;color:var(--ink-2);list-style:none}
-.trust li{display:flex;align-items:center;gap:6px}
-.trust svg{width:16px;height:16px;fill:none;stroke:var(--ok);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.quick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:20px;font-size:.9375rem}.quick:empty{display:none}
+.quick .ql{color:var(--mute);font-weight:600}
+.qs-chip{min-height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line-2);background:#fff;color:var(--ink);font-size:.875rem;font-weight:650;cursor:pointer}
+.qs-chip:hover{border-color:var(--blue)}.qs-chip[aria-pressed="true"]{background:var(--wash);border-color:var(--blue);color:#0a5688}
+.qs-link{font-weight:700;color:var(--blue);margin-inline-start:4px}
+/* results */
+.bar{display:flex;flex-wrap:wrap;gap:16px 20px;align-items:end;justify-content:space-between;padding:40px 0 24px;scroll-margin-top:84px}
+.bar h2{font-size:clamp(1.6rem,2.6vw,2.125rem);line-height:1.12;font-weight:600;letter-spacing:-.04em;color:var(--navy)}.bar h2 b{font-weight:800}
+.f{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.f select,.mine{height:44px;border:1px solid var(--line-2);border-radius:10px;background-color:#fff;color:var(--ink);font-size:.9375rem;font-weight:650;cursor:pointer}
+.f select{appearance:none;-webkit-appearance:none;padding:0 36px 0 14px;max-width:210px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314294f' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;background-size:17px}
+.f select:hover,.mine:hover{border-color:var(--blue)}.f select.is-set,.mine:has(:checked){border-color:var(--blue);background-color:var(--wash);color:#0a5688}
+.mine{display:inline-flex;align-items:center;gap:8px;padding:0 14px}.mine input{width:18px;height:18px;accent-color:var(--blue)}
+.clear{height:44px;border:0;background:none;color:var(--blue);font-weight:700;font-size:.9375rem;cursor:pointer;padding:0 8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 64px}
+/* one tutor */
+.card{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:30px;padding:34px 0;border-top:1px solid var(--line)}
+.ph{width:236px;min-height:320px;height:100%;max-height:420px;border-radius:18px;object-fit:cover;object-position:50% 12%}
+.in{width:104px;height:104px;border-radius:18px;display:grid;place-items:center;background:var(--navy);color:#fff;font-size:2rem;font-weight:800;letter-spacing:-.03em}
+.b{display:flex;flex-direction:column;gap:13px;min-width:0}
+.card h3{font-size:1.5625rem;line-height:1.15;font-weight:800;letter-spacing:-.03em;color:var(--ink)}.card h3 a{text-decoration:none}.card h3 a:hover{text-decoration:underline}
+.st{margin-top:4px;font-size:.9375rem;color:var(--mute)}
+.sig{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;font-size:.875rem;font-weight:700;color:var(--mute)}
+.sig span{display:inline-flex;align-items:center;gap:6px}.sig svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sig .vb{color:var(--ok)}.sig .su{color:#0a5688}.sig .rb svg{fill:#d29a12;stroke:#d29a12}.sig small{font-weight:600}
+.lbl{font-size:.875rem;font-weight:700;color:var(--mute)}
+.rec{list-style:none;display:grid}.rec li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line);font-size:.875rem;color:var(--mute)}
+.rec b{font-family:'Source Serif 4',Georgia,serif;font-size:1.1875rem;line-height:1.25;font-weight:600;color:var(--ink);overflow-wrap:anywhere}.rec .g{font-size:.9375rem;font-weight:700;color:var(--ink)}.rec a{font-weight:600}
+.rec li.hit{margin:4px 0;padding:10px 14px;border:0;border-radius:10px;background:var(--wash)}.rec li.hit a,.rec li.hit .c{color:#0a5688;font-weight:700}
+.teach{display:flex;flex-wrap:wrap;gap:6px}.teach span{padding:5px 11px;border-radius:8px;background:#eef2f7;color:var(--ink);font-size:.875rem;font-weight:650}.teach .more{background:none;color:var(--mute)}
+.why{font-size:.9375rem;font-weight:700;color:var(--ok)}
+.meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin-top:auto;font-size:.875rem;color:var(--mute)}.meta b{font-weight:600}
+.wk{display:flex;gap:4px}.wk i{width:27px;height:27px;display:grid;place-items:center;border-radius:7px;font-style:normal;font-size:.8125rem;font-weight:700;color:#6b7890}.wk i.on{background:#ddeffa;color:#0a5688}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.price{margin-inline-end:auto}.price b{font-size:1.625rem;font-weight:800;letter-spacing:-.03em;color:var(--ink)}.price small{font-size:.875rem;color:var(--mute);margin-inline-start:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 16px;border-radius:10px;border:1px solid transparent;font-size:.9375rem;font-weight:700;text-decoration:none;white-space:nowrap;cursor:pointer}
+.btn.p{background:var(--blue);color:#fff;padding:0 20px}.btn.p:hover{background:var(--blue-2)}.btn.s{background:#fff;border-color:var(--line-2);color:var(--ink)}.btn.s:hover{border-color:var(--blue)}
+.skel{height:300px;border-radius:18px;margin:34px 0;background:#eef2f7}
+.empty{grid-column:1/-1;border-top:1px solid var(--line);padding:44px 0;display:grid;gap:10px;justify-items:start}.empty h2{font-size:1.5rem;letter-spacing:-.03em;color:var(--ink)}.empty p{color:var(--mute);max-width:56ch}.empty-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+/* the missing book */
+.shelf{position:relative;margin:36px 0 70px;border-radius:22px;overflow:hidden;background:#16275f;color:#fff}
+/*rtl:begin:ignore*/
+.shot{position:relative;aspect-ratio:2160/800;container-type:inline-size;direction:ltr}
+.shot img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.shot .full,.spine{opacity:0;transition:opacity .7s ease}.has .full{opacity:1}.has .spine{opacity:1;transition-delay:.25s}
+.shot::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,28,78,.78) 0%,rgba(13,28,78,.5) 30%,rgba(13,28,78,0) 46%)}
+.spine{position:absolute;z-index:1;left:70.35%;top:13.57%;width:5.81%;height:74.1%;overflow:hidden;color:#e3ca97;font-family:'Source Serif 4',Georgia,serif;text-shadow:0 1px 1px rgba(0,20,50,.45)}
+.spine b{position:absolute;inset:11% 0 15%;display:flex;flex-direction:column;align-items:center;justify-content:center;writing-mode:vertical-rl;font-weight:600;font-size:2.75cqw;line-height:1;white-space:nowrap}
+.spine i{font-style:normal;flex:none}.spine small{position:absolute;left:0;right:0;bottom:4.2%;text-align:center;font:700 .86cqw/1 'Manrope',sans-serif}
+.shelf form{position:absolute;z-index:2;left:48px;top:0;bottom:0;width:min(432px,35%);display:flex;flex-direction:column;justify-content:center}
+/*rtl:end:ignore*/
+.shelf h2{font-size:clamp(1.5rem,2.4vw,2rem);line-height:1.1;font-weight:800;letter-spacing:-.035em;text-wrap:balance}
+.shelf p{margin:10px 0 18px;font-size:1.03rem;color:#dce5f8}
+.shelf label{font-size:.875rem;font-weight:700;margin-bottom:5px}
+.shelf input{width:100%;height:50px;border:1px solid var(--line-2);border-radius:10px;padding:0 14px;background:#fff;color:var(--ink);font-size:1rem;font-weight:650}.shelf input::placeholder{color:#5c6b85;font-weight:500}.shelf input:focus{outline:3px solid var(--sky);outline-offset:1px}
+.shelf button{align-self:flex-start;height:50px;margin-top:12px;padding:0 22px;border:0;border-radius:10px;background:var(--sky);color:#06182f;font-size:1rem;font-weight:800;cursor:pointer}.shelf button:hover{background:#5cc0ea}
+/* closing strip */
+.fend{background:var(--navy);color:#c9d5ee;font-size:.875rem;padding:30px 0}.fend .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px 40px}.fend nav{display:flex;flex-wrap:wrap;gap:8px 24px}.fend a{color:#fff;text-decoration:none;padding:4px 0}.fend a:hover{text-decoration:underline}.fend p{max-width:640px;font-size:.8125rem}
 
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:14px 0;border-top:1px solid var(--line)}
-.bar p{font-size:.9375rem;color:var(--mute)}.bar p b{color:var(--ink)}
-.bar .f{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.bar select{height:40px;border:1px solid var(--line-2);border-radius:10px;padding:0 10px;font:700 .8125rem 'Manrope',sans-serif;background:#fff;color:var(--ink)}
-.bar select.is-set{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
-.clear{border:0;background:none;color:var(--blue-2);font-weight:800;font-size:.8125rem;cursor:pointer;padding:8px}
-.reqline{font-size:.875rem;color:var(--ink-2);background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:14px}
-.reqline button{border:0;background:none;color:var(--blue-2);font-weight:800;cursor:pointer;font-size:.875rem;padding:0;text-decoration:underline;text-underline-offset:2px}
-
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-bottom:120px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px;position:relative;transition:box-shadow .18s,border-color .18s}
-.card:hover{box-shadow:0 18px 36px -26px rgba(11,21,48,.45)}
-.ct{display:flex;gap:12px;align-items:center}
-.av{width:58px;height:58px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:var(--wash);color:var(--navy);font-weight:800;flex:0 0 58px}
-.ct h2{font-size:1.0625rem;letter-spacing:-.015em;line-height:1.25}
-.ct h2 a{text-decoration:none}.ct h2 a:hover{text-decoration:underline}
-.bdg{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
-.vb{font-size:.6875rem;font-weight:800;color:var(--blue-2);background:var(--wash);padding:2px 7px;border-radius:999px}
-.nb{font-size:.6875rem;font-weight:800;color:var(--ink-2);background:#f0f2f6;padding:2px 7px;border-radius:999px}
-.rb{font-size:.6875rem;font-weight:800;color:#7a5200;background:#fff4d6;padding:2px 7px;border-radius:999px}
-.acad{background:#f7f9fc;border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:6px;font-size:.8125rem}
-.acad div{display:flex;gap:8px;align-items:flex-start}
-.acad svg{width:16px;height:16px;flex:0 0 16px;margin-top:2px;fill:none;stroke:var(--navy);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.acad b{font-weight:700}
-.acad a{font-weight:700;text-decoration:underline;text-underline-offset:2px}
-.match{font-size:.8125rem;font-weight:800;color:var(--ok);background:var(--ok-wash);padding:6px 10px;border-radius:10px}
-.teach{display:flex;gap:6px;flex-wrap:wrap}
-.teach span{font-size:.75rem;font-weight:700;padding:4px 9px;border-radius:999px;border:1px solid var(--line-2);color:var(--ink-2)}
-.avail{display:flex;justify-content:space-between;align-items:center;font-size:.8125rem;color:var(--ink-2);gap:8px;flex-wrap:wrap}
-.avail b{font-weight:800}
-.foot{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
-.price{margin-right:auto}
-.price b{font-size:1.375rem;letter-spacing:-.02em}
-.price small{font-size:.75rem;color:var(--mute)}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:11px;font-weight:800;font-size:.875rem;text-decoration:none;border:1px solid transparent;cursor:pointer;white-space:nowrap}
-.btn.p{background:var(--blue);color:#fff}.btn.p:hover{background:var(--blue-2)}
-.btn.s{background:#fff;border-color:var(--line-2)}.btn.s:hover{border-color:var(--ink-2)}
-.note{font-size:.75rem;color:var(--mute)}
-.skel{height:300px;border-radius:20px;background:linear-gradient(90deg,#e9eef5 25%,#f4f7fb 37%,#e9eef5 63%);background-size:400% 100%;animation:sh 1.3s ease infinite}
-@keyframes sh{0%{background-position:100% 50%}100%{background-position:0 50%}}
-.empty{grid-column:1/-1;background:#fff;border:1px dashed var(--line-2);border-radius:20px;padding:36px 20px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
-.empty h2{font-size:1.125rem}
-.empty p{color:var(--mute);max-width:46ch}
-.empty-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px}
-
-
-/* Post-a-request form (unchanged behaviour) */
+/* Post-a-request form  */
 .req-modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:1000;display:none;align-items:center;justify-content:center;padding:1rem}
 .req-modal-overlay.open{display:flex}
 .req-modal{background:#fff;border-radius:18px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;padding:24px;box-shadow:0 20px 50px -18px rgba(15,23,42,.35);position:relative}
@@ -126,143 +136,33 @@ select.req-form-input,input.req-form-input{height:44px;padding:0 12px}
 .req-alert{padding:.65rem .9rem;border-radius:8px;font-size:.82rem;font-weight:600;margin-bottom:.8rem;display:none}
 .req-alert.success{background:var(--ok-wash);color:var(--ok);display:block}
 .req-alert.error{background:#fef2f2;color:#b91c1c;display:block}
+.req-more{margin-bottom:.9rem}.req-more summary{cursor:pointer;font-size:.875rem;font-weight:700;color:var(--blue);padding:6px 0}.req-more[open] summary{margin-bottom:.5rem}
+.req-signin{font-size:.875rem;color:var(--mute);margin-top:10px;text-align:center}
 [hidden]{display:none!important}
-:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:8px}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px;border-radius:8px}
+.two :focus-visible{outline:0}
 
-@media (max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:680px){
-  .two{grid-template-columns:1fr}
-  .two label + label{border-left:0;border-top:1px solid var(--line)}
-  .two input,.two select{font-size:16px}
-  .grid{grid-template-columns:1fr}
-  .bar{flex-direction:column;align-items:stretch}
-  .bar .f{display:grid;grid-template-columns:1fr 1fr}
-  .bar select{font-size:16px;height:44px}
-  .req-modal-overlay{align-items:flex-end;padding:0}
-  .req-modal{border-radius:16px 16px 0 0;max-height:92vh}
-  .req-form-input{font-size:16px}
-  .req-form-row{grid-template-columns:1fr}
+@media (max-width:1180px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){
+  .two button{flex:1 0 100%;margin-top:8px;height:56px}
+  /*rtl:begin:ignore*/
+  .shot{width:190%;margin-left:-90%}.shot::after{display:none}
+  /*rtl:end:ignore*/
+  .shelf form{position:static;width:auto;padding:24px 20px 28px}.shelf button{align-self:stretch}
 }
-/* ===== "Modern Learning Network" redesign (3 Dec 2026) =====
-   Warm ivory page, a calm search hero, a filter column and portfolio-style tutor cards.
-   Navy ink; blue is for actions only. Every badge is backed by data (verification, course rows, reviews). */
-:root{--bg:#f7f6f2;--ink:#14243b;--ink-2:#34445e;--mute:#64748b;--line:#e2e7ee;--line-2:#d5dce6;--navy:#14243b;--blue:#2f7fd0;--blue-2:#2366ad;--wash:#eaf3ff;--ok:#287b60;--ok-wash:#eaf5f0}
-.hero{padding:48px 0 28px;gap:18px}
-.ft-eyebrow{font-size:.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--blue)}
-.hero h1{font-size:clamp(2rem,4.2vw,3.3rem);letter-spacing:-.04em;line-height:1.04;max-width:18ch}
-.hero h1 em{font-family:inherit;font-style:normal;font-weight:800;background:none;color:var(--blue)}
-.ft-sub{font-size:1.1rem;color:var(--ink-2);max-width:52ch;margin-top:-4px}
-.two{border:0;border-radius:20px;box-shadow:0 1px 2px rgba(20,36,59,.06),0 24px 48px -30px rgba(20,36,59,.45),0 0 0 1px #e7ebf1;max-width:880px}
-.two label{padding:14px 20px}
-.two span{font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
-.two label:focus-within{background:#f7f9fc}
-.two button{background:var(--navy);border-radius:14px;padding:0 28px}
-.two button:hover{background:var(--blue)}
-.qs-chip{border-color:var(--line);background:#fff;color:var(--ink)}
-.qs-chip:hover{border-color:var(--blue);color:var(--blue)}
-.qs-chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
-.qs-link{color:var(--blue)}
-.trust{color:var(--ink-2);font-weight:600}
-/* body: filters + results */
-.ft-body{display:grid;grid-template-columns:248px minmax(0,1fr);gap:28px;align-items:start;padding-bottom:120px}
-.ft-filters{position:sticky;top:84px;display:grid;gap:14px}
-.ft-fold{background:#fff;border-radius:18px;box-shadow:0 0 0 1px #e7ebf1}
-.ft-fold summary{list-style:none;display:flex;justify-content:space-between;align-items:center;padding:16px 18px 6px;font-size:.75rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);cursor:default}
-.ft-fold summary::-webkit-details-marker{display:none}
-.ft-fold summary svg{width:18px;height:18px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round}
-.ft-fbody{display:grid;gap:12px;padding:8px 18px 18px}
-.ft-f{display:grid;gap:6px;font-size:.8rem;font-weight:700;color:var(--ink-2)}
-.ft-f:has(select[hidden]){display:none}
-.ft-f select,.ft-sort select{height:42px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:600 .875rem 'Manrope',sans-serif;background:#fff;color:var(--ink);appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:16px;padding-right:34px;cursor:pointer;transition:border-color .15s ease}
-.ft-f select:hover,.ft-sort select:hover{border-color:var(--line-2)}
-.ft-f select.is-set{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
-.ft-filters .mine{font-size:.85rem;padding:2px 0 4px}
-.ft-filters .clear{justify-self:start;padding:4px 0;color:var(--blue)}
-.ft-help{background:#14243b;color:#dfe8f5;border-radius:18px;padding:18px;display:grid;gap:6px}
-.ft-help b{color:#fff;font-size:.95rem}
-.ft-help p{font-size:.82rem;line-height:1.5;color:#b9c6da}
-.ft-help button{justify-self:start;margin-top:6px;border:0;border-radius:999px;background:#7fddf7;color:#06101f;font-weight:800;font-size:.82rem;padding:8px 14px;cursor:pointer}
-.ft-help button:hover{background:#a6e9fa}
-.ft-results .bar{border-top:0;padding:0 0 14px}
-.ft-sort{display:flex;align-items:center;gap:10px;font-size:.8rem;font-weight:700;color:var(--mute)}
-.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding-bottom:0}
-/* the card */
-.ft-card{border:0;border-radius:22px;padding:22px;gap:14px;box-shadow:0 1px 2px rgba(20,36,59,.05),0 0 0 1px #e7ebf1;transition:box-shadow .25s ease,transform .25s ease}
-.ft-card:hover{box-shadow:0 2px 4px rgba(20,36,59,.05),0 22px 44px -26px rgba(20,36,59,.45),0 0 0 1px #dbe3ee;transform:translateY(-2px)}
-.ft-hit{position:absolute;inset:0;border-radius:22px;z-index:0}
-.ft-card > *:not(.ft-hit){position:relative;z-index:1}
-.ft-card .ct{align-items:flex-start;gap:14px}
-.ft-card .av{width:64px;height:64px;flex:0 0 64px;border-radius:20px;background:linear-gradient(150deg,#eaf3ff,#d7e6f8);color:#14243b;font-size:1.15rem}
-.ft-card img.av{object-fit:cover}
-.ft-card .who{min-width:0}
-.ft-card h2{font-size:1.15rem;font-weight:800;letter-spacing:-.02em}
-.ft-card h2 a{text-decoration:none}
-.ft-card .uni{display:flex;gap:6px;align-items:flex-start;font-size:.85rem;font-weight:700;color:var(--ink);margin-top:4px}
-.ft-card .uni svg{width:16px;height:16px;flex:0 0 16px;margin-top:2px;fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.ft-card .prog{font-size:.82rem;color:var(--mute);margin-top:2px}
-.sig{display:flex;gap:6px;flex-wrap:wrap}
-.sig span{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:800;border-radius:999px;padding:4px 10px}
-.sig svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.sig .vb{color:var(--ok);background:var(--ok-wash)}
-.sig .su{color:#14243b;background:var(--wash)}
-.sig .rb{color:#7a5200;background:#fdf3dc}
-.sig .rb svg{fill:#d29a12;stroke:#d29a12}
-.sig .rb small{font-weight:700;opacity:.75}
-.sig .nb{color:var(--ink-2);background:#f1f3f6}
-.match{display:flex;gap:8px;align-items:flex-start;font-size:.82rem;font-weight:800;color:var(--ok);background:var(--ok-wash);padding:9px 12px;border-radius:12px}
-.match svg{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
-.crs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.crs .lbl{font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-right:2px}
-.cc{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.74rem;font-weight:700;color:#14243b;background:var(--wash);border-radius:8px;padding:4px 8px;text-decoration:none}
-a.cc:hover{background:#d7e8fb}
-.cc.more{font-family:inherit;background:#f1f3f6;color:var(--ink-2)}
-.ft-card .teach span{border:0;background:#f4f5f7;color:var(--ink);font-size:.76rem;padding:5px 10px}
-.ft-card .teach .more{color:var(--mute)}
-.ft-card .meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.8rem;color:var(--ink-2)}
-.ft-card .meta > span{display:inline-flex;align-items:center;gap:6px}
-.ft-card .meta b{font-weight:700;color:var(--ink)}
-.ft-card .meta svg{width:15px;height:15px;fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.wk{gap:3px!important}
-.wk i{font-style:normal;font-size:.62rem;font-weight:800;width:22px;height:22px;display:grid;place-items:center;border-radius:7px;color:#b3bcc8;background:#f6f7f9}
-.wk i.on{color:#14243b;background:var(--wash)}
-.ft-card .tm{color:var(--mute)}
-.ft-card .foot{border-top:1px solid #eef1f5;padding-top:14px}
-.ft-card .price b{font-size:1.5rem;letter-spacing:-.03em;color:#14243b}
-.ft-card .price small{margin-left:4px}
-.ft-card .acts{display:flex;gap:8px}
-.ft-card .btn{border-radius:12px;min-height:42px}
-.ft-card .btn.p{background:var(--navy);color:#fff;padding:0 20px}
-.ft-card .btn.p:hover{background:var(--blue)}
-.ft-card .btn.s{border:1px solid var(--line);background:#fff}
-.ft-card .btn.s:hover{border-color:var(--ink)}
-.skel{border-radius:22px;height:320px}
-@media (min-width:1340px){.wrap{max-width:1360px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:1000px){.ft-body{grid-template-columns:1fr}.ft-filters{position:static;grid-template-columns:1fr}.ft-help{display:none}.ft-fold summary{cursor:pointer;padding-bottom:16px}.ft-fold[open] summary{padding-bottom:6px}.ft-fbody{grid-template-columns:repeat(2,minmax(0,1fr))}.ft-fbody .mine,.ft-fbody .clear{grid-column:1/-1}}
-@media (max-width:680px){
-  .hero{padding:28px 0 18px}
-  .ft-sub{font-size:1rem}
-  .grid{grid-template-columns:1fr}
-  .ft-results .bar{flex-direction:row;align-items:center}
-  .ft-sort span{display:none}
-  .ft-f select,.ft-sort select{font-size:16px}
-  .ft-card{padding:18px}
+@media (max-width:760px){
+  .fh{min-height:470px}.fh .wrap{padding-bottom:64px}.fh p{margin-top:8px;font-size:1rem}
+  .trust{display:none}
+  .two{margin-top:-40px;display:grid;padding:8px}.two label{padding:10px 14px;border-inline-end:0;border-bottom:1px solid var(--line);border-radius:0}.two button{height:54px;margin-top:8px}
+  .two input,.two select,.f select,.req-form-input{font-size:16px}
+  .bar{padding:30px 0 20px}.f{width:100%}.f select{flex:1 1 140px;max-width:none}
+  .card{gap:16px;padding:24px 0}.ph{width:112px;min-height:0;height:146px;border-radius:14px}.in{width:72px;height:72px;font-size:1.4rem;border-radius:14px}
+  .card h3{font-size:1.375rem}.b{display:contents}.b>*{grid-column:1/-1}.b>.who{grid-column:2}
+  .foot .btn{flex:1}.price{flex:1 0 100%}
+  .shelf{margin-inline:-20px;border-radius:0;margin-bottom:0}
+  .req-modal-overlay{align-items:flex-end;padding:0}.req-modal{border-radius:16px 16px 0 0;max-height:92vh}
 }
-@media (prefers-reduced-motion:reduce){.ft-card:hover{transform:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-
-/* Hero artwork "Aurora" (4 Dec 2026): midnight band (option A) carrying the UniSkilled default cover art. Art only, layout unchanged. */
-.hero{position:relative;isolation:isolate;padding-top:56px;padding-bottom:44px}
-.hero::before{content:"";position:absolute;inset:0 calc(50% - 50vw);z-index:-1;background:linear-gradient(180deg,transparent 52%,rgba(11,26,47,.72)),url(cover-aurora.webp) 74% 30%/cover no-repeat,#0b1a2f}
-.hero::after{content:"";position:absolute;inset:0 calc(50% - 50vw);z-index:-1;background:radial-gradient(circle at 1px 1px,rgba(127,221,247,.13) 1px,transparent 0) 0 0/22px 22px;-webkit-mask:linear-gradient(90deg,#000 0,transparent 55%);mask:linear-gradient(90deg,#000 0,transparent 55%)}
-.hero h1{color:#fff}.hero h1 em{color:#7fddf7}
-.ft-eyebrow{color:#7fddf7}.ft-sub,.hero .trust{color:#c6d3e6}.hero .trust svg{stroke:#7fddf7}
-.quick .ql{color:#9fb0c9}.hero .qs-chip{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18);color:#e6ecf6}
-.hero .qs-chip:hover{border-color:#7fddf7;color:#fff}.hero .qs-chip[aria-pressed="true"]{background:#fff;border-color:#fff;color:#14243b}
-.hero .qs-link{color:#7fddf7}.ft-body{padding-top:28px}
-@media (max-width:680px){
-  .hero{padding-top:32px;padding-bottom:30px}
-  .hero::before{background:linear-gradient(180deg,rgba(11,26,47,.35),rgba(11,26,47,.78) 70%),url(cover-aurora-sm.webp) 86% 0/auto 340px no-repeat,#0b1a2f}
-}
 </style>
 <link rel="stylesheet" href="site.css">
 <script src="analytics.js" defer></script>
@@ -270,67 +170,82 @@ a.cc:hover{background:#d7e8fb}
 </head>
 <body>
 <a data-i18n="find-tutors.skip-to-results" class="skip-link" href="#main">Skip to results</a>
-<header id="site-nav"></header>
+<header id="site-nav" data-overlay></header>
 <script src="site-nav.js"></script>
 
-<main id="main" class="wrap">
-  <section class="hero" aria-labelledby="t">
-    <p data-i18n="find-tutors.hero-eyebrow" class="ft-eyebrow">Peer tutoring · online</p>
+<main id="main">
+<section class="fh" aria-labelledby="t">
+  <video id="findVideo" muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback poster="media/find/hero-poster.jpg" aria-hidden="true" tabindex="-1">
+    <source src="media/find/hero-phone.mp4" type="video/mp4" media="(max-width:760px)">
+    <source src="media/find/hero.mp4" type="video/mp4">
+  </video>
+  <div class="wrap">
     <h1 data-i18n="find-tutors.hero-title" id="t">Find the person who <em>knows your course.</em></h1>
-    <p data-i18n="find-tutors.hero-sub" class="ft-sub">Learn from students who have already passed your exact university course.</p>
-    <form class="two" id="sf" role="search">
-      <label><span data-i18n="find-tutors.what-do-you-need">What do you need help with?</span><input data-i18n-attr="placeholder:find-tutors.subject-course-code-professor.placeholder" id="searchInput" type="search" placeholder="Subject, course code, professor or name" enterkeyhint="search" autocomplete="off"></label>
-      <label><span data-i18n="find-tutors.which-university">Which university?</span><select id="filterUniversity"><option data-i18n="find-tutors.any-university" value="">Any university</option></select></label>
-      <button data-i18n="find-tutors.find-tutors" type="submit">Find tutors</button>
-    </form>
-    <div data-i18n-attr="aria-label:find-tutors.popular-subjects.arialabel" class="quick" id="quickSubjects" aria-label="Popular subjects"></div>
+    <p data-i18n="find-tutors.hero-sub">Learn from students who have already passed your exact university course.</p>
     <ul class="trust">
       <li data-i18n="find-tutors.pay-only-after-your"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Pay only after your tutor accepts</li>
       <li data-i18n="find-tutors.payment-held-until-48"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Payment held until 48 hours after the lesson</li>
-      <li data-i18n="find-tutors.tutor-cancels-automatic-full"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Tutor cancels? Automatic full refund</li>
+      <li data-i18n="find-tutors.all-online"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>All lessons online</li>
     </ul>
-  </section>
-  <div class="ft-body">
-    <aside class="ft-filters" aria-labelledby="ftFiltersH">
-      <details class="ft-fold" id="ftFold" open>
-        <summary><span data-i18n="find-tutors.filters" id="ftFiltersH">Filters</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M7 12h10M10 18h4"/></svg></summary>
-        <div class="ft-fbody">
-          <label data-i18n="find-tutors.only-tutors-from-my" class="mine" id="mineWrap" hidden><input type="checkbox" id="mine">Only tutors from my university</label>
-          <label class="ft-f"><span data-i18n="find-tutors.f-day">Available on</span><select data-i18n-attr="aria-label:find-tutors.available-on.arialabel" id="filterDay" aria-label="Available on"><option data-i18n="find-tutors.any-day" value="">Any day</option><option data-i18n="find-tutors.available-mon" value="mon">Available Mon</option><option data-i18n="find-tutors.available-tue" value="tue">Available Tue</option><option data-i18n="find-tutors.available-wed" value="wed">Available Wed</option><option data-i18n="find-tutors.available-thu" value="thu">Available Thu</option><option data-i18n="find-tutors.available-fri" value="fri">Available Fri</option><option data-i18n="find-tutors.available-sat" value="sat">Available Sat</option><option data-i18n="find-tutors.available-sun" value="sun">Available Sun</option></select></label>
-          <label class="ft-f"><span data-i18n="find-tutors.f-price">Price per hour</span><select data-i18n-attr="aria-label:find-tutors.maximum-price.arialabel" id="filterPrice" aria-label="Maximum price"><option data-i18n="find-tutors.any-price" value="">Any price</option></select></label>
-          <label class="ft-f"><span data-i18n="find-tutors.f-lang">Teaching language</span><select data-i18n-attr="aria-label:find-tutors.teaches-in.arialabel" id="filterLang" aria-label="Teaches in" hidden><option data-i18n="find-tutors.any-language" value="">Any language</option></select></label>
-          <label class="ft-f"><span data-i18n="find-tutors.f-country">Country</span><select data-i18n-attr="aria-label:find-tutors.country.arialabel" id="filterCountry" aria-label="Country" hidden><option data-i18n="find-tutors.any-country" value="">Any country</option></select></label>
-          <button data-i18n="find-tutors.clear-filters" type="button" class="clear" id="clearFilters" hidden>Clear filters</button>
-        </div>
-      </details>
-      <div class="ft-help"><b data-i18n="find-tutors.help-title">Can’t find your course?</b><p data-i18n="find-tutors.help-text">Post a request. Tutors who passed it get notified.</p><button data-i18n="find-tutors.help-btn" type="button" onclick="openRequestModal()">Request a course</button></div>
-    </aside>
-    <div class="ft-results">
-      <div class="bar"><p data-i18n="find-tutors.loading-tutors" id="resultsCount" role="status" aria-live="polite">Loading tutors…</p>
-        <label class="ft-sort"><span data-i18n="find-tutors.f-sort">Sort by</span><select data-i18n-attr="aria-label:find-tutors.sort.arialabel" id="sortBy" aria-label="Sort"><option data-i18n="find-tutors.recommended" value="best">Recommended</option><option data-i18n="find-tutors.lowest-price" value="price-asc">Lowest price</option><option data-i18n="find-tutors.highest-price" value="price-desc">Highest price</option><option data-i18n="find-tutors.most-available" value="days">Most available</option></select></label>
-      </div>
-  <div data-i18n="find-tutors.cant-find-your-subject" id="postRequestBanner" class="reqline" style="display:none">Can't find your subject? <button type="button" onclick="openRequestModal()">Post a request</button> and tutors who can help will reach out.</div>
-  <section data-i18n-attr="aria-label:find-tutors.tutors.arialabel" class="grid" id="tutorGrid" aria-label="Tutors"><div class="skel" aria-hidden="true"></div><div class="skel" aria-hidden="true"></div><div class="skel" aria-hidden="true"></div></section>
+  </div>
+</section>
+<div class="wrap">
+  <form class="two" id="sf" role="search">
+    <label><span data-i18n="find-tutors.what-do-you-need">What do you need help with?</span><input data-i18n-attr="placeholder:find-tutors.subject-course-code-professor.placeholder" id="searchInput" type="search" placeholder="Subject, course code, professor or name" enterkeyhint="search" autocomplete="off"></label>
+    <label><span data-i18n="find-tutors.which-university">Which university?</span><select id="filterUniversity"><option data-i18n="find-tutors.any-university" value="">Any university</option></select></label>
+    <label><span data-i18n="find-tutors.f-day">Available on</span><select data-i18n-attr="aria-label:find-tutors.available-on.arialabel" id="filterDay" aria-label="Available on"><option data-i18n="find-tutors.any-day" value="">Any day</option><option data-i18n="find-tutors.available-mon" value="mon">Available Mon</option><option data-i18n="find-tutors.available-tue" value="tue">Available Tue</option><option data-i18n="find-tutors.available-wed" value="wed">Available Wed</option><option data-i18n="find-tutors.available-thu" value="thu">Available Thu</option><option data-i18n="find-tutors.available-fri" value="fri">Available Fri</option><option data-i18n="find-tutors.available-sat" value="sat">Available Sat</option><option data-i18n="find-tutors.available-sun" value="sun">Available Sun</option></select></label>
+    <button data-i18n="find-tutors.find-tutors" type="submit">Find tutors</button>
+  </form>
+  <div data-i18n-attr="aria-label:find-tutors.popular-subjects.arialabel" class="quick" id="quickSubjects" aria-label="Popular subjects"></div>
+  <div class="bar" id="results"><h2 data-i18n="find-tutors.loading-tutors" id="resultsCount" role="status" aria-live="polite">Loading tutors…</h2>
+    <div class="f">
+      <label data-i18n="find-tutors.only-tutors-from-my" class="mine" id="mineWrap" hidden><input type="checkbox" id="mine">Only tutors from my university</label>
+      <select data-i18n-attr="aria-label:find-tutors.maximum-price.arialabel" id="filterPrice" aria-label="Maximum price"><option data-i18n="find-tutors.any-price" value="">Any price</option></select>
+      <select data-i18n-attr="aria-label:find-tutors.teaches-in.arialabel" id="filterLang" aria-label="Teaches in" hidden><option data-i18n="find-tutors.any-language" value="">Any language</option></select>
+      <select data-i18n-attr="aria-label:find-tutors.country.arialabel" id="filterCountry" aria-label="Country" hidden><option data-i18n="find-tutors.any-country" value="">Any country</option></select>
+      <select data-i18n-attr="aria-label:find-tutors.sort.arialabel" id="sortBy" aria-label="Sort"><option data-i18n="find-tutors.recommended" value="best">Recommended</option><option data-i18n="find-tutors.lowest-price" value="price-asc">Lowest price</option><option data-i18n="find-tutors.highest-price" value="price-desc">Highest price</option><option data-i18n="find-tutors.most-available" value="days">Most available</option></select>
+      <button data-i18n="find-tutors.clear-filters" type="button" class="clear" id="clearFilters" hidden>Clear filters</button>
     </div>
   </div>
+  <section data-i18n-attr="aria-label:find-tutors.tutors.arialabel" class="grid" id="tutorGrid" aria-label="Tutors"><div class="skel" aria-hidden="true"></div><div class="skel" aria-hidden="true"></div></section>
+  <section class="shelf" id="courseShelf" aria-labelledby="shelfH">
+    <div class="shot"><img data-i18n-attr="alt:find-tutors.shelf-alt" src="media/find/shelf-gap.webp" alt="A shelf of course books with one book missing" width="2160" height="800" loading="lazy"><img class="full" src="media/find/shelf-full.webp" alt="" width="2160" height="800" loading="lazy"><span class="spine" aria-hidden="true"><b></b><small></small></span></div>
+    <form id="shelfForm" novalidate>
+      <h2 data-i18n="find-tutors.shelf-title" id="shelfH">Nobody for your exact course yet?</h2>
+      <p data-i18n="find-tutors.shelf-text">Tell us the course. Students who passed it get your request and can answer you.</p>
+      <label data-i18n="find-tutors.course" for="shelfCourse">Course</label>
+      <input data-i18n-attr="placeholder:find-tutors.course-placeholder" id="shelfCourse" type="text" maxlength="80" autocomplete="off" placeholder="For example BIO 340 Immunology">
+      <button data-i18n="find-tutors.request-this-course" type="submit">Request this course</button>
+    </form>
+  </section>
+</div>
 </main>
+<footer class="fend"><div class="wrap">
+  <p data-i18n="find-tutors.company-details">UniSkilled is operated by UNISKILLED LTD, registered in England and Wales, company number 17574736. Registered office: <span dir="ltr">65 London Wall, London EC2M 5TU, United Kingdom</span>.</p>
+  <nav data-i18n-attr="aria-label:find-tutors.more-links" aria-label="More links"><a data-i18n="find-tutors.ft-campus" href="study-campus">Study Campus</a><a data-i18n="find-tutors.ft-become" href="onboarding?role=tutor">Become a tutor</a><a data-i18n="find-tutors.ft-terms" href="legal">Terms of Service</a><a data-i18n="find-tutors.ft-privacy" href="legal#privacy">Privacy Policy</a><a data-i18n="find-tutors.ft-contact" href="mailto:info@uniskilled.com">Contact</a></nav>
+</div></footer>
 
 
 <!-- POST SUBJECT REQUEST MODAL -->
 <div class="req-modal-overlay" id="requestModal" onclick="if(event.target===this)closeRequestModal()">
   <div class="req-modal" role="dialog" aria-modal="true" aria-labelledby="reqModalTitle">
     <button data-i18n-attr="aria-label:find-tutors.close.arialabel" type="button" class="req-close" aria-label="Close" onclick="closeRequestModal()">✕</button>
-    <h2 data-i18n="find-tutors.request-a-subject" class="req-modal-title" id="reqModalTitle">Request a subject</h2>
-    <div data-i18n="find-tutors.cant-find-a-tutor" class="req-modal-sub">Can't find a tutor for what you need? Post a request and any tutor who can help will see it and reach out.</div>
+    <h2 data-i18n="find-tutors.request-this-course" class="req-modal-title" id="reqModalTitle">Request this course</h2>
+    <div data-i18n="find-tutors.rq-sub" class="req-modal-sub">Students who passed it get your request and can answer you.</div>
     <div class="req-alert" id="reqAlert" role="alert"></div>
     <div class="req-form-group">
-      <label data-i18n="find-tutors.subject-you-need-help" for="reqSubject" class="req-form-label">Subject you need help with *</label>
-      <input data-i18n-attr="placeholder:find-tutors.eg-organic-chemistry-arabic.placeholder" type="text" class="req-form-input" id="reqSubject" placeholder="e.g. Organic Chemistry, Arabic, Linear Algebra...">
+      <label data-i18n="find-tutors.course" for="reqSubject" class="req-form-label">Course</label>
+      <input data-i18n-attr="placeholder:find-tutors.course-placeholder" type="text" class="req-form-input" id="reqSubject" maxlength="80" placeholder="For example BIO 340 Immunology">
+    </div>
+    <div class="req-form-row">
+      <div class="req-form-group"><label data-i18n="find-tutors.exam-date" for="reqExam" class="req-form-label">Exam date (optional)</label><input type="date" class="req-form-input" id="reqExam"></div>
+      <div class="req-form-group"><label data-i18n="find-tutors.university-optional" for="reqUniversity" class="req-form-label">University (optional)</label><input data-i18n-attr="placeholder:find-tutors.eg-freie-universitat-berlin.placeholder" type="text" class="req-form-input" id="reqUniversity" maxlength="120" placeholder="e.g. Freie Universität Berlin"></div>
     </div>
     <div class="req-form-group">
       <label data-i18n="find-tutors.what-specifically-do-you" for="reqNotes" class="req-form-label">What specifically do you need help with?</label>
       <textarea data-i18n-attr="placeholder:find-tutors.the-more-detail-you.placeholder" class="req-form-input" id="reqNotes" placeholder="The more detail you give, the better tutors can judge if they can help." style="min-height:80px;resize:vertical;"></textarea>
     </div>
+    <details class="req-more"><summary data-i18n="find-tutors.more-details">More details (optional)</summary>
     <div class="req-form-row">
       <div class="req-form-group"><label data-i18n="find-tutors.level" for="reqLevel" class="req-form-label">Level</label>
         <select class="req-form-input" id="reqLevel">
@@ -345,9 +260,10 @@ a.cc:hover{background:#d7e8fb}
         </select>
       </div>
     </div>
-    <div class="req-form-group"><label data-i18n="find-tutors.university-optional" for="reqUniversity" class="req-form-label">University (optional)</label><input data-i18n-attr="placeholder:find-tutors.eg-freie-universitat-berlin.placeholder" type="text" class="req-form-input" id="reqUniversity" maxlength="120" placeholder="e.g. Freie Universität Berlin"></div>
     <div class="req-form-group"><label data-i18n="find-tutors.preferred-language" for="reqLanguage" class="req-form-label">Preferred language</label><input data-i18n-attr="placeholder:find-tutors.eg-english-german.placeholder" type="text" class="req-form-input" id="reqLanguage" placeholder="e.g. English, German"></div>
+    </details>
     <button data-i18n="find-tutors.post-request" type="button" class="req-submit-btn" id="reqSubmitBtn" onclick="submitRequest()">Post request →</button>
+    <p data-i18n="find-tutors.rq-signin" class="req-signin" id="reqSignin" hidden>You sign in on the next step. Your details are kept.</p>
   </div>
 </div>
 
@@ -384,13 +300,8 @@ const DAYS = [['mon',T('day.mon','Mon')],['tue',T('day.tue','Tue')],['wed',T('da
 const TIME_LABELS = { morning: T('time.morning', 'Mornings'), afternoon: T('time.afternoon', 'Afternoons'), evening: T('time.evening', 'Evenings'), flexible: T('time.flexible', 'Flexible hours') };
 const LEVELS = { bachelor: T('level.bachelor', "Bachelor's"), master: T('level.master', "Master's"), masters: T('level.master', "Master's"), phd: T('level.phd', 'PhD'), doctorate: T('level.phd', 'PhD') };
 const ICO = {
-  uni: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5-10-5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg>',
-  book: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>',
   star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>',
-  // Lucide-style (ISC licence), inline: no icon package is loaded
-  shield: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
-  check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
-  lang: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg>'
+  shield: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>'
 };
 
 async function loadTutors() {
@@ -544,7 +455,6 @@ function clearFilters() {
 const daysLabel = t => t.availability.length === 7 ? T('everyDay', 'Every day') : J(DAYS.filter(d => t.availability.includes(d[0])).map(d => d[1]));
 const timesLabel = t => J(t.times.map(x => TIME_LABELS[x] || x));
 const priceLabel = t => t.hourly_rate ? currSymbol(t.currency) + Number(t.hourly_rate).toString() : '';
-const avatarHtml = (t, cls) => { const u = t.avatarUrl ? __safeUrl(t.avatarUrl) : ''; const ini = (t.fullName || 'T').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase(); return u && u !== '#' ? `<img class="${cls}" src="${u}" alt="" loading="lazy">` : `<span class="${cls}" aria-hidden="true">${__esc(ini)}</span>`; };
 const canBook = t => t.user_id !== currentUserId && currentUserRole !== 'tutor';
 const bookUrl = t => `book-session.html?tutor=${encodeURIComponent(t.user_id)}&name=${encodeURIComponent(t.fullName)}`;
 const profileUrl = t => `tutor-profile.html?id=${encodeURIComponent(t.user_id)}`;
@@ -563,55 +473,55 @@ function renderTutors(tutors, q) {
   document.getElementById('resultsCount').innerHTML = H('count', { one: '<b>{{count}}</b> tutor', other: '<b>{{count}}</b> tutors' }, { count: tutors.length }) + (q ? H('count.for', ' for “{{q}}”', { q }) : '') + (uniF ? ' · ' + __esc(uniF === 'same' ? T('yourUni', 'your university') : uniF) : '');
   const grid = document.getElementById('tutorGrid');
   if (!tutors.length) {
-    const canRequest = currentUserId && currentUserRole !== 'tutor';
+    const canRequest = currentUserRole !== 'tutor';
     grid.innerHTML = '<div class="empty"><h2>' + T('nomatch.title', 'No tutors match yet') + '</h2><p>' + (canRequest ? T('nomatch.textRequest', 'Try another subject or fewer filters, or post a request and tutors who can help will reach out.') : T('nomatch.text', 'Try another subject or fewer filters.')) + '</p><div class="empty-actions"><button type="button" class="btn s" onclick="clearFilters()">' + T('clear', 'Clear filters') + '</button>' + (canRequest ? '<button type="button" class="btn p" onclick="openRequestModal()">' + T('postRequest', 'Post a request') + '</button>' : '') + '</div></div>';
     return;
   }
   grid.innerHTML = tutors.map(t => {
     const why = whyMatch(t, q), p = priceLabel(t), own = t.user_id === currentUserId;
     const sameUni = currentStudentUni && __sameUni(t.location || '', currentStudentUni);
-    const courseChips = t.courses.slice(0, 3).map(c => {
-      const label = __esc(c.course_code || c.course_name);
-      return c.course_key ? `<a class="cc" href="course.html?c=${encodeURIComponent(c.course_key)}">${label}</a>` : `<span class="cc">${label}</span>`;
-    }).join('') + (t.courses.length > 3 ? `<span class="cc more">${H('more', '+{{n}} more', { n: t.courses.length - 3 })}</span>` : '');
-    const week = DAYS.map(d => `<i class="${t.availability.includes(d[0]) ? 'on' : ''}" title="${__esc(d[1])}">${__esc(d[1].slice(0, 2))}</i>`).join('');
-    return `<article class="card ft-card">
-      <a class="ft-hit" href="${profileUrl(t)}" aria-label="${H('openProfile', 'Open {{name}}’s profile', { name: t.fullName })}" tabindex="-1"></a>
-      <header class="ct">${avatarHtml(t, 'av')}<div class="who">
-        <h2><a href="${profileUrl(t)}">${__esc(t.fullName)}</a></h2>
-        ${t.location ? `<p class="uni">${ICO.uni}<span>${__esc(t.location)}</span></p>` : ''}
-        ${t.study ? `<p class="prog">${__esc(t.study)}</p>` : ''}
-      </div></header>
-      <div class="sig">
-        ${t.university_verified_at ? `<span class="vb" title="${t.verified_university ? H('verifiedAt', 'University email verified — {{university}}', { university: t.verified_university }) : T('verified.title', 'University email verified')}">${ICO.shield}${T('verified', 'Verified student')}</span>` : ''}
-        ${sameUni ? `<span class="su">${T('sameUni', 'Your university')}</span>` : ''}
-        ${t.avgRating ? `<span class="rb" aria-label="${H('rated', 'Rated {{rating}} out of 5 from {{count}} reviews', { rating: t.avgRating, count: t.reviewCount })}">${ICO.star}${__esc(t.avgRating)} <small>(${t.reviewCount})</small></span>` : `<span class="nb">${T('newTutor', 'New tutor')}</span>`}
+    // the searched course first, highlighted
+    const hit = c => !!q && __courseMatches(c, q);
+    const courses = [...t.courses].sort((a, b) => hit(b) - hit(a));
+    const rows = courses.slice(0, 3).map(c => {
+      const code = __esc(c.course_code || ''), name = __esc(c.course_name || c.course_code);
+      return `<li class="${hit(c) ? 'hit' : ''}"><b>${name}</b><span class="g">${c.grade ? H('grade', 'Grade {{grade}}', { grade: c.grade }) : ''}</span><span class="c">${c.course_key ? `<a href="course.html?c=${encodeURIComponent(c.course_key)}">${code || name}</a>` : code}</span><span>${__esc(c.semester || '')}</span></li>`;
+    }).join('');
+    const week = DAYS.map(d => `<i class="${t.availability.includes(d[0]) ? 'on' : ''}" title="${__esc(d[1])}">${__esc(window.I18N && I18N.lang === 'ar' ? d[1].replace(/^ال/, '').slice(0, 2) : d[1][0])}</i>`).join('');
+    const photo = t.avatarUrl ? __safeUrl(t.avatarUrl) : '';
+    const initials = (t.fullName || 'T').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+    return `<article class="card">
+      ${photo && photo !== '#' ? `<img class="ph" src="${photo}" alt="" loading="lazy">` : `<span class="in" aria-hidden="true">${__esc(initials)}</span>`}
+      <div class="b">
+        <header class="who"><h3><a href="${profileUrl(t)}">${__esc(t.fullName)}</a></h3>
+          ${t.study || t.location ? `<p class="st">${[t.study, t.location].filter(Boolean).map(__esc).join('<br>')}</p>` : ''}
+          <div class="sig">
+            ${t.university_verified_at ? `<span class="vb" title="${t.verified_university ? H('verifiedAt', 'University email verified — {{university}}', { university: t.verified_university }) : T('verified.title', 'University email verified')}">${ICO.shield}${T('verified', 'Verified student')}</span>` : ''}
+            ${sameUni ? `<span class="su">${T('sameUni', 'Your university')}</span>` : ''}
+            ${t.avgRating ? `<span class="rb" aria-label="${H('rated', 'Rated {{rating}} out of 5 from {{count}} reviews', { rating: t.avgRating, count: t.reviewCount })}">${ICO.star}${__esc(t.avgRating)} <small>(${t.reviewCount})</small></span>` : `<span>${T('newTutor', 'New tutor')}</span>`}
+          </div></header>
+        ${why && !courses.some(hit) ? `<p class="why">${__esc(why)}</p>` : ''}
+        ${rows ? `<div><span class="lbl">${T('passedCourses', 'Passed courses')}</span><ul class="rec">${rows}</ul>${t.courses.length > 3 ? `<span class="lbl">${H('more', '+{{n}} more', { n: t.courses.length - 3 })}</span>` : ''}</div>` : ''}
+        ${t.subjects.length ? `<div class="teach">${t.subjects.slice(0, 4).map(s => `<span>${__esc(s)}</span>`).join('')}${t.subjects.length > 4 ? `<span class="more">${H('more', '+{{n}} more', { n: t.subjects.length - 4 })}</span>` : ''}</div>` : ''}
+        <div class="meta"><span class="wk" role="img" aria-label="${H('available', 'Available: <b>{{days}}</b>', { days: daysLabel(t) || T('notSet', 'not set yet') }).replace(/<[^>]+>/g, '')}">${week}</span>
+          ${t.langs.length && window.USKLangs ? `<span>${H('teachesInList', 'Teaches in: <b>{{languages}}</b>', { languages: USKLangs.list(t.langs) })}</span>` : t.times.length ? `<span>${__esc(timesLabel(t))}</span>` : ''}</div>
+        <footer class="foot"><span class="price">${p ? `<b>${__esc(p)}</b><small>${T('perHour', '/ hour')}</small>` : '<small>' + T('rateOnRequest', 'Rate on request') + '</small>'}</span>
+          <a class="btn s" href="${profileUrl(t)}">${own ? T('yourProfile', 'Your profile') : T('profile', 'Profile')}</a>
+          ${canBook(t) ? `<a class="btn p" href="${bookUrl(t)}" aria-label="${H('bookWith', 'Book a session with {{name}}', { name: t.fullName })}">${T('book', 'Book')}</a>` : ''}</footer>
       </div>
-      ${why ? `<div class="match">${ICO.check}<span>${__esc(why)}</span></div>` : ''}
-      ${t.courses.length ? `<div class="crs"><span class="lbl">${T('passed', 'Passed')}</span>${courseChips}</div>` : ''}
-      ${t.subjects.length ? `<div class="teach">${t.subjects.slice(0, 4).map(s => `<span>${__esc(s)}</span>`).join('')}${t.subjects.length > 4 ? `<span class="more">${H('more', '+{{n}} more', { n: t.subjects.length - 4 })}</span>` : ''}</div>` : ''}
-      <div class="meta">
-        ${t.langs.length && window.USKLangs ? `<span>${ICO.lang}<span>${H('teachesInList', 'Teaches in: <b>{{languages}}</b>', { languages: USKLangs.list(t.langs) })}</span></span>` : ''}
-        <span class="wk" aria-label="${H('available', 'Available: <b>{{days}}</b>', { days: daysLabel(t) || T('notSet', 'not set yet') }).replace(/<[^>]+>/g, '')}">${week}</span>
-        ${t.times.length ? `<span class="tm">${__esc(timesLabel(t))}</span>` : ''}
-      </div>
-      <footer class="foot"><span class="price">${p ? `<b>${__esc(p)}</b><small>${T('perHour', '/ hour')}</small>` : '<small>' + T('rateOnRequest', 'Rate on request') + '</small>'}</span>
-        <span class="acts"><a class="btn s" href="${profileUrl(t)}">${own ? T('yourProfile', 'Your profile') : T('profile', 'Profile')}</a>
-        ${canBook(t) ? `<a class="btn p" href="${bookUrl(t)}" aria-label="${H('bookWith', 'Book a session with {{name}}', { name: t.fullName })}">${T('book', 'Book')}</a>` : ''}</span></footer>
     </article>`;
   }).join('');
 }
 
 
 // ── Events ──
-document.getElementById('sf').addEventListener('submit', e => { e.preventDefault(); filterTutors(); });
+document.getElementById('sf').addEventListener('submit', e => { e.preventDefault(); filterTutors(); showResults(); });
+function showResults() { document.getElementById('results').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
 document.getElementById('searchInput').addEventListener('input', function () { if (!this.value) filterTutors(); });
 ['filterPrice', 'filterDay', 'filterCountry', 'filterLang', 'sortBy'].forEach(id => document.getElementById(id).addEventListener('change', filterTutors));
 document.getElementById('filterUniversity').addEventListener('change', () => { document.getElementById('mine').checked = false; filterTutors(); });
 document.getElementById('mine').addEventListener('change', filterTutors);
 document.getElementById('clearFilters').addEventListener('click', clearFilters);
-// Phones and tablets: filters start folded so results come first.
-if (window.matchMedia && matchMedia('(max-width:1000px)').matches) document.getElementById('ftFold').removeAttribute('open');
 document.getElementById('quickSubjects').addEventListener('click', e => {
   const b = e.target.closest('.qs-chip'); if (!b) return;
   const input = document.getElementById('searchInput');
@@ -636,23 +546,29 @@ async function setNav(){
       currentUserName = meta.full_name || 'Student';
       document.body.classList.add('signed-in');
       if(role!=='tutor'){
-        // Only students can post subject requests
-        document.getElementById('postRequestBanner').style.display = 'block';
         // Load student's university for "Same as mine" filter
         const {data:sp} = await _sb.from('student_profiles').select('university').eq('user_id', currentUserId).maybeSingle();
         if(sp?.university) currentStudentUni = sp.university;
-      }
+      } else document.getElementById('courseShelf').hidden = true;   // tutors teach, they don't request
     }
   } catch(e){}
 }
 
-function openRequestModal(){
-  if (!currentUserId) { window.location.href = 'signin.html'; return; }
+// The pop-up opens for everyone. A visitor who is not signed in signs in when sending;
+// what they typed is kept in this tab and the pop-up comes back filled in.
+const REQ_DRAFT = 'usk_course_request', REQ_FIELDS = ['reqSubject', 'reqExam', 'reqUniversity', 'reqNotes', 'reqLevel', 'reqFrequency', 'reqLanguage'];
+function openRequestModal(course){
   if (currentUserRole === 'tutor') return; // safety guard, button is hidden anyway
-  document.getElementById('reqAlert').style.display = 'none';
+  const el = id => document.getElementById(id), d = new Date();
+  try { const saved = JSON.parse(sessionStorage.getItem(REQ_DRAFT) || 'null'); if (saved) { sessionStorage.removeItem(REQ_DRAFT); REQ_FIELDS.forEach(id => { if (saved[id]) el(id).value = saved[id]; }); } } catch (e) {}
+  if (typeof course === 'string' && course) el('reqSubject').value = course;
+  if (!el('reqUniversity').value && currentStudentUni) el('reqUniversity').value = currentStudentUni;
+  el('reqExam').min = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  el('reqSignin').hidden = !!currentUserId;
+  el('reqAlert').style.display = 'none';
   __reqLastFocus = document.activeElement;
-  document.getElementById('requestModal').classList.add('open');
-  setTimeout(() => { const f = document.getElementById('reqSubject'); if (f) f.focus(); }, 0);
+  el('requestModal').classList.add('open');
+  setTimeout(() => el(el('reqSubject').value ? 'reqExam' : 'reqSubject').focus(), 0);
 }
 let __reqLastFocus = null;
 function closeRequestModal(){
@@ -665,7 +581,7 @@ document.addEventListener('keydown', e => {
   if (!ov || !ov.classList.contains('open')) return;
   if (e.key === 'Escape') { e.preventDefault(); closeRequestModal(); return; }
   if (e.key === 'Tab') {
-    const f = [...ov.querySelectorAll('button,input,select,textarea')].filter(x => !x.disabled && x.offsetParent !== null);
+    const f = [...ov.querySelectorAll('button,input,select,textarea,summary')].filter(x => !x.disabled && x.offsetParent !== null);
     if (!f.length) return;
     if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
     else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
@@ -675,16 +591,25 @@ window.submitRequest = async function(){
   const subject = document.getElementById('reqSubject').value.trim();
   if (!subject) {
     const a = document.getElementById('reqAlert');
-    a.textContent = T('req.needSubject', 'Please enter a subject.'); a.className = 'req-alert error';
+    a.textContent = T('req.needSubject', 'Please enter a subject.'); a.className = 'req-alert error'; a.style.display = '';
     return;
   }
+  if (!currentUserId) {
+    const draft = {}; REQ_FIELDS.forEach(id => { draft[id] = document.getElementById(id).value; });
+    try { sessionStorage.setItem(REQ_DRAFT, JSON.stringify(draft)); } catch (e) {}
+    window.location.href = 'signin.html?redirect=' + encodeURIComponent('find-tutors.html#request');
+    return;
+  }
+  // Tutors read the exam date as the first line of the note
+  const exam = document.getElementById('reqExam').value, [ey, em, ed] = exam.split('-').map(Number);
+  const note = [exam ? 'Exam date: ' + new Date(ey, em - 1, ed).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : '', document.getElementById('reqNotes').value.trim()].filter(Boolean).join(' ');
   const btn = document.getElementById('reqSubmitBtn');
   btn.disabled = true; btn.textContent = T('req.posting', 'Posting...');
   const { error } = await _sb.from('subject_requests').insert({
     student_id: currentUserId,
     student_name: currentUserName,
     subject,
-    notes: document.getElementById('reqNotes').value.trim() || null,
+    notes: note || null,
     level: document.getElementById('reqLevel').value || null,
     frequency: document.getElementById('reqFrequency').value || null,
     language: document.getElementById('reqLanguage').value.trim() || null,
@@ -692,20 +617,50 @@ window.submitRequest = async function(){
     status: 'open'
   });
   btn.disabled = false; btn.textContent = T('req.post', 'Post request →');
-  const a = document.getElementById('reqAlert');
+  const a = document.getElementById('reqAlert'); a.style.display = '';
   if (error) {
     a.textContent = T('req.error', 'Error: {{message}}', { message: error.message }); a.className = 'req-alert error';
     return;
   }
   a.textContent = T('req.posted', 'Request posted! Tutors who can help will reach out.'); a.className = 'req-alert success';
-  document.getElementById('reqSubject').value = '';
-  document.getElementById('reqNotes').value = '';
-  document.getElementById('reqLevel').value = '';
-  document.getElementById('reqFrequency').value = '';
-  document.getElementById('reqLanguage').value = '';
-  document.getElementById('reqUniversity').value = '';
+  REQ_FIELDS.forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('shelfCourse').value = ''; drawSpine();
   setTimeout(closeRequestModal, 1400);
 };
+
+// ── The missing book takes the name that is typed ──
+const shelf = document.getElementById('courseShelf'), shelfInput = document.getElementById('shelfCourse');
+function drawSpine(){
+  const text = shelfInput.value.trim().replace(/\s+/g, ' '), b = shelf.querySelector('.spine b');
+  shelf.classList.toggle('has', !!text); if (!text) return;
+  const m = text.match(/^([A-Za-zÄÖÜäöü]{2,5}[ -]?\d{2,4}[A-Za-z]?)(?: (.*))?$/), title = m ? m[2] || '' : text;
+  shelf.querySelector('.spine small').textContent = m ? m[1].toUpperCase() : '';
+  b.style.fontSize = '';
+  // long names go on two lines, then shrink until they fit the spine
+  const put = (...l) => b.replaceChildren(...l.map(t => { const i = document.createElement('i'); i.textContent = t; return i; }));
+  const ratio = () => b.clientHeight / Math.max(...[...b.children].map(i => i.offsetHeight), 1);
+  put(title); let k = ratio();
+  if (k < .72 && title.includes(' ')) {
+    const w = title.split(' '); let best = 1, gap = Infinity;
+    for (let i = 1; i < w.length; i++) { const x = Math.abs(w.slice(0, i).join(' ').length - w.slice(i).join(' ').length); if (x < gap) { gap = x; best = i; } }
+    put(w.slice(0, best).join(' '), w.slice(best).join(' ')); k = Math.min(ratio(), .74);
+  }
+  if (k < 1) b.style.fontSize = parseFloat(getComputedStyle(b).fontSize) * k * .97 + 'px';
+}
+shelfInput.addEventListener('input', drawSpine); window.addEventListener('resize', drawSpine);
+document.getElementById('shelfForm').addEventListener('submit', e => { e.preventDefault(); openRequestModal(shelfInput.value.trim()); });
+
+// ── Hero film: silent, loops by itself, rests while it is off screen ──
+(function () {
+  const v = document.getElementById('findVideo'); v.muted = true; v.defaultMuted = true;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // the still picture stays
+  let seen = true;
+  const play = () => { if (seen && v.paused && !document.hidden) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } };
+  new IntersectionObserver(x => { seen = x[0].isIntersecting; seen ? play() : v.pause(); }).observe(v);
+  // a phone that blocks autoplay (Low Power Mode) starts it on the first touch
+  ['pointerdown', 'touchstart', 'keydown', 'scroll'].forEach(n => window.addEventListener(n, play, { passive: true }));
+  document.addEventListener('visibilitychange', play); play();
+})();
 
 document.addEventListener('DOMContentLoaded', async () => {
   const q0 = new URLSearchParams(location.search).get('q');
@@ -714,7 +669,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   try { await Promise.all([loadTutors(), navReady]); } catch (e) { return; }
   if (currentStudentUni) document.getElementById('mineWrap').hidden = false;
   // so a tutor's own card shows "Your profile", not "Book"
-  if (q0) filterTutors(); else renderTutors(allTutors, '');
+  if (q0) { filterTutors(); if (!location.hash) showResults(); } else renderTutors(allTutors, '');
   if (window.location.hash === '#request') {
     setTimeout(openRequestModal, 300); // small delay so currentUserId/role are set after setNav resolves
   }
