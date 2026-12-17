@@ -420,9 +420,10 @@ html[data-theme="dark"] body[data-concept="campus"]{--d-ink:#EEF5FF;--d-ink2:#C9
       return '<a class="cp-card" style="--c:' + c.color + '" href="' + c.href + '"><span class="cp-pl"></span><b>' + a.esc(c.label) + '</b><small>' + a.esc(p.total ? a.T('done-of', '{{d}} of {{t}} done', { d: p.done, t: p.total }) : a.T('nothing-yet', 'Nothing added yet')) + '</small>' +
         '<span class="cp-bar"><i style="width:' + (p.pct || 0) + '%"></i></span><small>' + a.esc(nextText(a, p)) + '</small></a>';
     }).join('');
-    return '<div class="cp-sec" style="margin-top:4px"><span class="m">' + a.esc(a.T('cp.courses-intro', 'Every course has its own space for assignments, exams, notes and tutoring.')) + '</span><span style="flex:1"></span>' +
+    return '<div class="cp-sec" style="margin-top:4px"><span class="m">' + a.esc(a.T('cp.courses-intro', 'Every course has its own space for assignments, exams, notes, its library and tutoring.')) + '</span><span style="flex:1"></span>' +
       '<button type="button" class="cp-btn" data-act="ical"' + a.storageOff() + '>' + a.ic('cal', 16) + a.esc(a.T('import-tt', 'Import timetable')) + '</button><button type="button" class="cp-btn pri" data-act="add-course">' + a.ic('plus', 16) + a.esc(a.T('add-course', 'Add a course')) + '</button></div>' +
       stage + sugg + '<div class="cp-sec"><h2>' + a.esc(a.T('all-courses', 'All courses')) + '</h2></div><div class="cp-cards">' + cards + '<button type="button" class="cp-card add" data-act="add-course">' + a.ic('plus', 22) + a.esc(a.T('add-course', 'Add a course')) + '</button></div>' +
+      (window.StudyLibrary ? window.StudyLibrary.coursesShelf(a) : '') +
       (list.length ? '' : '<p class="cp-muted" style="margin-top:12px">' + a.esc(a.T('cp.uni-empty', 'Import your timetable and each course appears as a planet here.')) + '</p>');
   }
   var uniData = [], uni = null, threeP = null;
