@@ -128,3 +128,19 @@ test('On a computer the details panel stays in view while the results scroll, an
   await expect(page.locator('.srx-side [data-act="src-add"]')).toBeInViewport({ ratio: 1 });
   expect(await moves).toBeLessThan(2);
 });
+
+test('In a narrow window the Add button never covers the title', async ({ page }) => {
+  await page.goto('studyhq.html?demo=1#/sources');
+  for (const width of [920, 1024, 1180, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.fill('#srcQ', 'confidence intervals');
+    await page.click('.srx-go');
+    await expect(page.locator('.srx-item')).toHaveCount(2);
+    const bad = await page.locator('.srx-item').evaluateAll((items) => items.filter((i) => {
+      const t = document.createRange(); t.selectNodeContents(i.querySelector('.srx-pick')!); const b = i.querySelector('.srx-add')!.getBoundingClientRect();
+      const title = i.querySelector('b')!.getBoundingClientRect();
+      return title.width < 190 || [...t.getClientRects()].some((r) => r.right > b.left + 1 && r.left < b.right && r.bottom > b.top + 1 && r.top < b.bottom);
+    }).length);
+    expect(bad, 'window ' + width).toBe(0);
+  }
+});

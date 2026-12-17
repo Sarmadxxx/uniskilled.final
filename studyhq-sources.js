@@ -248,7 +248,7 @@
       ctx.save(); ctx.translate(cx, cy); ctx.rotate(-.25);
       ctx.strokeStyle = 'rgba(183,156,255,.45)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(0, 0, R * 1.75, R * .5, 0, 0, 7); ctx.stroke();
       ctx.strokeStyle = 'rgba(155,227,255,.22)'; ctx.beginPath(); ctx.ellipse(0, 0, R * 2.4, R * .78, 0, 0, 7); ctx.stroke(); ctx.restore();
-      if (!narrow) {
+      if (window.innerWidth > 1240) {   // the topic tags sit in the hero only when there is room
         var tp = core.tags || [];
         for (var m = 0; m < tp.length; m++) {
           var tx = TAGPOS[m][0] * W, ty = TAGPOS[m][1] * H, act = on === tp[m];
@@ -296,7 +296,7 @@
       '.srx-seg button[aria-pressed="true"]{background:var(--cp-card,#fff);color:var(--cp-ink,#1A3763);box-shadow:0 1px 3px rgba(15,30,60,.12)}',
       '.srx-chip{height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--cp-ln,#E3E8F0);background:var(--cp-card,#fff);color:var(--cp-tx,#22324F);font:700 13px Manrope,system-ui,sans-serif;cursor:pointer}',
       '.srx-chip[aria-pressed="true"]{border-color:#0F9A6C;background:#E7F8F0;color:#05603F}',
-      'select.srx-chip{padding:0 8px}',
+      'select.srx-chip{padding:0 8px}.srx-chip small{margin-left:5px;font-size:12px;opacity:.75}',
       '.srx-count{margin-left:auto;font-size:12.5px;color:var(--cp-mu,#5B6B85)}',
       '.srx-tagrow{display:none;gap:6px;flex-wrap:wrap;padding:10px 16px 0}',
       '.srx-work{display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:420px}',
@@ -386,6 +386,9 @@
       '.srx-tag,.srx-hint{display:none}.srx-tagrow{display:flex}.srx-form{margin:16px 14px 16px;flex-wrap:wrap;padding:7px}.srx-form input{flex:1 0 100%;padding:0 8px}.srx-form select{flex:1;max-width:none}',
       '.srx-bar{padding:10px 14px;gap:8px}.srx-seg{overflow-x:auto;max-width:100%}.srx-count{margin-left:0;width:100%}.srx-list{padding:12px 14px}',
       '.srx-list .srx-item{flex-direction:column;align-items:stretch;gap:12px}.srx-list .srx-lib{width:100%}.srx-add,.srx-course{min-height:44px}.srx-undo{min-height:44px;padding:0 8px}.srx-in{min-height:44px}}',
+      // Narrow windows with the side menu open: go by the room the list really has, not by the screen.
+      '.srx-list{container-type:inline-size}@container (max-width:560px){.srx-item{flex-direction:column;align-items:stretch;gap:12px}.srx-item .srx-lib{width:100%}}',
+      '@media (max-width:1240px){.srx-hint,.srx-tag{display:none}.srx-tagrow{display:flex}}',
       '@media (prefers-reduced-motion:reduce){.srx-list.in .srx-item{animation:none}.srx-skel{animation:none}}'
     ].join('\n');
     document.head.appendChild(s);
