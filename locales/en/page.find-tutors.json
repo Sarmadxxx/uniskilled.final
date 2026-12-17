@@ -141,5 +141,6 @@
   "find.js.grade": "Grade {{grade}}",
   "find.js.passedCourses": "Passed courses",
   "find.js.newTutor": "New tutor",
-  "find.js.sameUni": "Your university"
+  "find.js.sameUni": "Your university",
+  "find.js.req.tutor": "You are signed in as a tutor. Only student accounts can post a request."
 }

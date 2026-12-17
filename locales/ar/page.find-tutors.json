@@ -145,5 +145,6 @@
   "find.js.grade": "الدرجة {{grade}}",
   "find.js.passedCourses": "المقررات التي اجتازها",
   "find.js.newTutor": "مدرّس جديد",
-  "find.js.sameUni": "جامعتك"
+  "find.js.sameUni": "جامعتك",
+  "find.js.req.tutor": "سجّلت الدخول بصفتك مدرّسًا. يمكن لحسابات الطلاب فقط نشر طلب."
 }
