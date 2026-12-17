@@ -1192,6 +1192,7 @@
     if (skin.after) { try { skin.after(api, r); } catch (e) { console.error(e); } }
     if (r.name === 'sources' && window.StudySources && window.StudySources.after) { try { window.StudySources.after(api); } catch (e) { console.error(e); } }
     if (window.StudyLibrary) { try { if (r.name === 'library') window.StudyLibrary.after(api); else window.StudyLibrary.leave(); } catch (e) { console.error(e); } }
+    if ((r.name === 'course' || r.name === 'courses') && window.StudyLibrary) { try { window.StudyLibrary.fill(api); } catch (e) { console.error(e); } }
     var key = r.name + (r.key || '');
     if (key !== lastRoute) {
       if (lastRoute !== null) { window.scrollTo(0, 0); var mn = document.getElementById('main'); if (mn) mn.focus({ preventScroll: true }); }
@@ -1730,6 +1731,7 @@
     var act = b.getAttribute('data-act'), id = b.getAttribute('data-id');
     if (/^tut-/.test(act)) { if (window.StudyTutoring) window.StudyTutoring.act(b, api); return; }
     if (/^cmp-/.test(act)) { if (window.StudyCompanion) window.StudyCompanion.act(b, api); return; }
+    if (/^lib-/.test(act)) { if (window.StudyLibrary) window.StudyLibrary.act(b); return; }
     if (/^src-/.test(act)) { if (window.StudySources) window.StudySources.act(b, api); return; }
     try {
       if (act === 'add') openItem(b.getAttribute('data-kind'), null, { course_label: b.getAttribute('data-course') || '', planned_for: b.getAttribute('data-date') || '' });

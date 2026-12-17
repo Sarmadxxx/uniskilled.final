@@ -285,7 +285,7 @@ dialog.sl form{display:grid;gap:14px}dialog.sl label{display:grid;gap:5px;font-w
     if (covers[it.key] || asking[it.key] || !it.file) return;
     if (!isImg(it) && !((it.file.library || {}).cover)) return;
     asking[it.key] = 1;
-    api.lib.cover(it.file, isImg(it)).then(async function (u) { if (!u || (['book', 'article', 'thesis'].indexOf(it.type) >= 0 && !isImg(it) && await plain(u))) return; covers[it.key] = u; drop(it.key); later(); }, function () { /* the drawn cover stays */ });
+    api.lib.cover(it.file, isImg(it)).then(async function (u) { if (!u || (['book', 'article', 'thesis'].indexOf(it.type) >= 0 && !isImg(it) && await plain(u))) return; covers[it.key] = u; drop(it.key); later(); document.querySelectorAll('[data-slc]').forEach(function (e) { if (e.dataset.slc === it.key) e.innerHTML = mini(it); }); }, function () { /* the drawn cover stays */ });
   }
   // A first page that is mostly white paper makes a dull cover: those books get a drawn one. Real, coloured covers are kept.
   function plain(u) {
@@ -309,7 +309,7 @@ dialog.sl form{display:grid;gap:14px}dialog.sl label{display:grid;gap:5px;font-w
       await Promise.all(['600 20px "' + SF + '"', '500 20px "' + SF + '"', '600 20px "' + UF + '"', '800 20px "' + UF + '"'].map(function (f) { return document.fonts.load(f); })).catch(function () { /* system fonts are used */ });
       init3d(); glState = 'on';
     } catch (e) { glState = 'off'; gl = null; }
-    if (page && page.isConnected) { controls(); refresh(false); }
+    if (page && page.isConnected) { controls(); refresh(false); if (front) { var f = front; front = null; showItem(f.key, f.ck); } }
   }
   function init3d() {
     var probe = document.createElement('canvas'); if (!probe.getContext('webgl2')) throw new Error('no webgl');
@@ -488,8 +488,8 @@ dialog.sl form{display:grid;gap:14px}dialog.sl label{display:grid;gap:5px;font-w
     });
   }
   function go(d) { t_ = cl(Math.round(t_) + d, 0, Math.max(0, els.length - 1)); wake(); }
-  function showItem(key) { // put this item in front on its shelf
-    var it = byKey(key); if (!it) return; q = ''; if ($('q')) $('q').value = ''; course = ''; tab = it.type; if (gl) view = 'shelf'; refresh(false);
+  function showItem(key, ck) { // put this item in front on its shelf (only this course's items, when ck is given)
+    var it = byKey(key); if (!it) return; q = ''; if ($('q')) $('q').value = ''; course = ck || ''; tab = it.type; if (gl && !ck) view = 'shelf'; refresh(false);
     var i = cur.findIndex(function (x) { return x.key === key; }); if (i >= 0) { s = t_ = i; act = -2; els.forEach(function (b, n) { if (gl && Math.abs(n - s) < 10 && !b.g) mesh(b); }); wake(); }
   }
 
@@ -736,6 +736,68 @@ dialog.sl form{display:grid;gap:14px}dialog.sl label{display:grid;gap:5px;font-w
     } catch (x) { $('ok').disabled = false; $('dn').textContent = x && x.said ? x.message : navigator.onLine === false ? api.T('e.offline-file', 'You are offline. Files upload once you are back online.') : api.T('e.save', 'That didn’t save. Please try again.'); }
   }
 
+  /* ---------------------------------------------------------------- the library inside My courses
+   * A course page shows that course's shelf; the My courses page shows what each course has. Both lead here, filtered to the course. */
+  var SHELF_CSS = `
+.slc{display:flex;gap:18px;overflow-x:auto;align-items:flex-end;padding:8px 4px 0;margin:0 -4px;scrollbar-width:thin;border-bottom:8px solid #28A9E0;scroll-padding:4px}
+.slc-b{all:unset;box-sizing:border-box;flex:none;cursor:pointer;border-radius:4px 4px 0 0;transition:transform .25s}
+.slc-b:hover{transform:translateY(-6px)}.slc-b:focus-visible{outline:3px solid var(--cp-act,#0B6FAF);outline-offset:3px}
+.slc-c{display:block;overflow:hidden;border-radius:3px 4px 0 0;box-shadow:0 6px 16px rgba(10,24,56,.22)}.slc-c svg,.slc-c img{display:block;width:100%;height:100%;object-fit:cover}
+.slc-n{display:flex;gap:18px;padding:0}.slc-t{display:block;width:112px;padding:0 0 10px;font:700 13px/1.35 Manrope,system-ui,sans-serif;color:var(--cp-ink,#1A3763)}
+.slc-t span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.slc-t small{display:block;margin-top:2px;font-weight:600;font-size:12px;color:var(--cp-mu,#5B6B85)}
+.slc-more{align-self:stretch;display:grid;place-content:center;width:96px;text-align:center;font:700 13px/1.4 Manrope,system-ui,sans-serif;color:var(--cp-act,#0B6FAF)}
+.slc-bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.slc-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.slc-k{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:18px;background:var(--cp-card,#fff);border:1px solid var(--cp-ln,#E3E8F0);transition:transform .2s,border-color .2s}
+.slc-k:hover{transform:translateY(-2px);border-color:var(--cp-act,#0B6FAF)}.slc-k:focus-visible{outline:3px solid var(--cp-act,#0B6FAF);outline-offset:2px}
+.slc-k b{display:flex;align-items:center;gap:8px;font:800 15px Manrope,system-ui,sans-serif;color:var(--cp-ink,#1A3763)}.slc-k b i{width:10px;height:10px;border-radius:50%}
+.slc-k small{font:600 13px/1.45 Manrope,system-ui,sans-serif;color:var(--cp-mu,#5B6B85)}
+.slc-f{display:flex;align-items:flex-end;height:104px;gap:8px;border-bottom:5px solid #28A9E0;padding:0 4px}.slc-f .slc-c{flex:none}
+.slc-f em{align-self:center;margin:auto;font:600 13px Manrope,system-ui,sans-serif;color:var(--cp-mu,#5B6B85)}
+html[data-theme="dark"] .slc-k{border-color:rgba(155,227,255,.12)}html[data-theme="dark"] .slc-more{color:#9BE3FF}
+@media(prefers-reduced-motion:reduce){.slc-b,.slc-k{transition:none}.slc-b:hover,.slc-k:hover{transform:none}}`;
+  function mini(it) { return covers[it.key] ? '<img alt="" src="' + E(covers[it.key]) + '">' : svg(it); }
+  function small(it, h) { var w = Math.round(h * vw(it) / 450); return '<span class="slc-c" data-slc="' + E(it.key) + '" style="width:' + w + 'px;height:' + h + 'px">' + mini(it) + '</span>'; }
+  function ready(a) { api = a; S = a.S; H = a.H; if (!document.getElementById('slc-css')) { var s = document.createElement('style'); s.id = 'slc-css'; s.textContent = SHELF_CSS; document.head.appendChild(s); } return gather(); }
+  function newest(x, y) { var a = String((x.row.library || {}).opened || x.created), b = String((y.row.library || {}).opened || y.created); return a < b ? 1 : a > b ? -1 : 0; }
+  function countOf(list) {
+    var one = { book: T('n1-book', '1 book'), article: T('n1-article', '1 article'), thesis: T('n1-thesis', '1 thesis'), note: T('n1-note', '1 note'), slide: T('n1-slide', '1 slide or photo') },
+      many = { book: '{{n}} books', article: '{{n}} articles', thesis: '{{n}} theses', note: '{{n}} notes', slide: '{{n}} slides and photos' };
+    return SHELVES.map(function (k) { var n = list.filter(function (i) { return i.type === k; }).length; return !n ? '' : n === 1 ? one[k] : T('nn-' + k, many[k], { n: n }); }).filter(Boolean).join(', ');
+  }
+  // On a course page: everything of this course except its notes, which have their own section there.
+  function courseShelf(a, m) {
+    var list = ready(a).filter(function (i) { return i.ck === m.key; }), things = list.filter(function (i) { return i.type !== 'note'; }).sort(newest), dc = ' data-course="' + E(m.label) + '"', off = a.storageOff();
+    return '<section class="gd-card" id="courseLibrary"><h2>' + E(T('title', 'Library')) + (list.length ? '<button type="button" class="shq-btn ghost small" data-act="lib-course" data-id="' + E(m.key) + '">' + a.ic('books', 14) + E(T('open-course', 'Open in library')) + '</button>' : '') + '</h2>' +
+      '<div class="slc-bar"><button type="button" class="shq-btn primary small" data-act="upload" data-kind="pdf"' + dc + off + '>' + a.ic('upload', 14) + E(T('add-pdf', 'Add a PDF')) + '</button><button type="button" class="shq-btn ghost small" data-act="upload" data-kind="photo"' + dc + off + '>' + a.ic('camera', 14) + E(a.T('cap-photo', 'Slide photo')) + '</button>' +
+      '<button type="button" class="shq-btn ghost small" data-act="add" data-kind="resource"' + dc + off + '>' + a.ic('link', 14) + E(a.T('link-s', 'Link')) + '</button><a class="shq-btn ghost small" href="#/sources">' + a.ic('search', 14) + E(T('find', 'Find sources')) + '</a></div>' +
+      (things.length ? '<div class="slc ph-no-capture" role="group" aria-label="' + E(T('course-shelf', 'Library of {{c}}', { c: m.label })) + '">' + things.slice(0, 12).map(function (it) {
+        return '<button type="button" class="slc-b" data-act="lib-open" data-id="' + E(it.key) + '" aria-label="' + E(T('open-x', 'Open {{t}}', { t: it.title })) + '"><span class="slc-t"><span>' + E(it.title) + '</span><small>' + E(oneName(it) + (it.pages ? ', ' + (it.at ? T('page-of', 'page {{p}} of {{n}}', { p: it.at, n: it.pages }) : T('pages', '{{n}} pages', { n: it.pages })) : '')) + '</small></span>' + small(it, 158) + '</button>';
+      }).join('') + (things.length > 12 ? '<button type="button" class="slc-b slc-more" data-act="lib-course" data-id="' + E(m.key) + '">' + E(T('more-n', '{{n}} more', { n: things.length - 12 })) + '</button>' : '') + '</div>'
+        : '<p class="gd-muted">' + E(T('course-empty', 'Nothing here yet. Add a PDF, a slide photo or a link, or find sources for this course.')) + '</p>') + '</section>';
+  }
+  // On the My courses page: one tile per course with its newest covers.
+  function coursesShelf(a) {
+    var all = ready(a), tiles = S.courses.list.map(function (c) { return { key: c.key, label: c.label, color: a.colorOf(c.key), list: all.filter(function (i) { return i.ck === c.key; }) }; }), none = all.filter(function (i) { return !i.ck; });
+    if (none.length) tiles.push({ key: '-', label: T('nocourse', 'No course'), color: '#8A99B5', list: none });
+    if (!tiles.length) return '';
+    return '<div class="cp-sec" id="coursesLibrary"><h2>' + E(T('title', 'Library')) + '</h2><span class="m">' + E(T('courses-sub', 'What you have for each course. Open one to see only its books, articles and notes.')) + '</span><a class="cp-btn" href="#/library">' + a.ic('books', 16) + E(T('whole', 'Whole library')) + '</a></div>' +
+      '<div class="slc-g ph-no-capture">' + tiles.map(function (t) {
+        var pics = t.list.filter(function (i) { return i.type !== 'note'; }).sort(newest), room = 222, row = '';
+        pics.every(function (it) { var w = Math.round(92 * vw(it) / 450) + 8; if (w > room) return false; room -= w; row += small(it, 92); return true; });
+        return '<button type="button" class="slc-k" data-act="lib-course" data-id="' + E(t.key) + '" aria-label="' + E(T('open-lib-x', 'Library of {{c}}: {{n}}', { c: t.label, n: countOf(t.list) || T('nothing', 'nothing yet') })) + '"><b><i style="background:' + E(t.color) + '"></i>' + E(t.label) + '</b><span class="slc-f">' + (row || '<em>' + E(t.list.length ? T('only-notes', 'Only notes so far') : T('nothing-c', 'Nothing yet')) + '</em>') + '</span><small>' + E(countOf(t.list) || T('add-some', 'Add files or sources to fill this shelf')) + '</small></button>';
+      }).join('') + '</div>';
+  }
+  function fill(a) { if (document.querySelector('[data-slc]')) ready(a).forEach(function (it) { if (document.querySelector('[data-slc="' + CSS.escape(it.key) + '"]')) wantCover(it); }); }   // real covers, once their pictures arrive
+  function actOutside(b) {
+    var id = b.getAttribute('data-id'), act = b.getAttribute('data-act');
+    if (act === 'lib-course') pendingCourse = id;
+    else if (act === 'lib-open') { var r = (b.querySelector('.slc-c') || b).getBoundingClientRect(), it = gather().filter(function (i) { return i.key === id; })[0]; pendingOpen = { key: id, ck: it ? it.ck : '', rect: r }; }
+    else return;
+    location.hash = '#/library';
+  }
+  var pendingCourse = null, pendingOpen = null, front = null;
+
   /* ---------------------------------------------------------------- what studyhq.js calls */
   root.StudyLibrary = Object.assign({}, PURE, {
     view: function () { return '<div id="slibRoot" class="ph-no-capture"></div>'; },
@@ -748,8 +810,17 @@ dialog.sl form{display:grid;gap:14px}dialog.sl label{display:grid;gap:5px;font-w
       if (f && page.contains(f) && (document.activeElement === document.body || !document.activeElement)) f.focus({ preventScroll: true });
     },
     leave: function () { if (depth || open) { if (root.StudyReader.isOpen()) root.StudyReader.close(); if (sheet) { sheet.remove(); sheet = null; } open = opening = null; depth = 0; document.documentElement.style.overflow = ''; } if (raf) { cancelAnimationFrame(raf); raf = 0; } focusKept = null; },
+    courseShelf: courseShelf, coursesShelf: coursesShelf, fill: fill, act: actOutside,
     show: function (key) { pendingShow = key; if (location.hash === '#/library') { load(); showItem(key); pendingShow = null; } else location.hash = '#/library'; }
   });
   var pendingShow = null;
-  var base = root.StudyLibrary.after; root.StudyLibrary.after = function (a) { base(a); if (pendingShow && glState !== 'loading' && glState !== 'new') { var k = pendingShow; pendingShow = null; showItem(k); } else if (pendingShow) { var it = byKey(pendingShow); if (it) tab = it.type; } };
+  var base = root.StudyLibrary.after; root.StudyLibrary.after = function (a) {
+    var c = pendingCourse, o = pendingOpen; pendingCourse = pendingOpen = null;
+    if (c !== null) { var mine = ready(a).filter(function (i) { return c === '-' ? !i.ck : i.ck === c; }); course = c; q = ''; if ($('q')) $('q').value = ''; tab = SHELVES.filter(function (k) { return mine.some(function (i) { return i.type === k; }); })[0] || 'book'; }
+    base(a);
+    if (o && byKey(o.key)) {
+      if (glState === 'loading') { front = o; tab = byKey(o.key).type; course = o.ck; } else showItem(o.key, o.ck);
+      openItem(byKey(o.key), function () { return o.rect; });
+    }
+    if (pendingShow && glState !== 'loading' && glState !== 'new') { var k = pendingShow; pendingShow = null; showItem(k); } else if (pendingShow) { var it = byKey(pendingShow); if (it) tab = it.type; } };
 })(typeof window !== 'undefined' ? window : globalThis);

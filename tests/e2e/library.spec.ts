@@ -153,3 +153,29 @@ test('Books do not look alike: every new one gets the next cover, and keeps it',
   await expect(page.locator('.sl-row').first()).toBeVisible();
   expect(await cloth()).toEqual(first);
 });
+
+test('My courses and the library are linked: a course shelf, a book opened from it, and the library filtered to one course', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => { if (!/ResizeObserver loop/.test(e.message)) errors.push(e.message); });
+  await page.addInitScript(() => { try { localStorage.setItem('shq_lib_view', '"list"'); } catch (e) { /* storage off */ } });
+  await page.goto('studyhq.html?demo=1#/courses');
+  await expect(page.locator('.slc-k')).toHaveCount(4);
+  await page.locator('.slc-k', { hasText: 'ECON 110' }).click();
+  await expect(page).toHaveURL(/#\/library$/);
+  await expect(page.locator('#sl-course')).toHaveValue('econ110');
+  await expect(page.locator('.sl-row b')).toHaveText(['Markets and Choice', 'Games and Strategy']);
+
+  await page.goto('studyhq.html?demo=1#/course/stat201');
+  const shelf = page.locator('#courseLibrary');
+  await expect(shelf.locator('.slc-b')).toHaveCount(7);
+  await shelf.locator('.slc-b', { hasText: 'Regression, Step by Step' }).click();
+  await expect(page.locator('.sl-dt h2')).toHaveText('Regression, Step by Step');
+  await page.waitForTimeout(1300);
+  await page.goBack();
+  await expect(page.locator('.sl-dt')).toHaveCount(0);
+  await expect(page).toHaveURL(/#\/library$/);
+  await page.goBack();
+  await expect(shelf).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+  expect(errors).toEqual([]);
+});
