@@ -232,6 +232,17 @@ def is_excluded(path):
 hidden_refs = sorted(r for r in refs if is_excluded(r))
 check(f'Website: no page loads an excluded file ({len(refs)} references)', not hidden_refs, ', '.join(hidden_refs[:8]))
 
+# Films: H.264 in 8-bit 4:2:0 only. The 4:4:4 profile (244) lags or stays black in Safari, on iPhones and on most graphics chips
+bad_films = []
+for film in sorted((ROOT / 'media').rglob('*.mp4')):
+    data = film.read_bytes()
+    i = data.find(b'avcC')
+    if i < 0 or data[i + 5] not in (66, 77, 100):
+        bad_films.append(str(film.relative_to(ROOT)))
+    elif data.find(b'moov') > data.find(b'mdat'):
+        bad_films.append(str(film.relative_to(ROOT)) + ' (cannot start before it is fully downloaded)')
+check('Films play on every browser (H.264 4:2:0, ready to stream)', not bad_films, ', '.join(bad_films))
+
 # Report -----------------------------------------------------------------------------------------
 for p in passes:
     print(f'PASS  {p}')
