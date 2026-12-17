@@ -96,7 +96,18 @@
       }
       finish(it);
     });
-    return out;
+    return dress(out);
+  }
+  // Each new book, article or thesis gets the next cover in a row of colours and layouts, so neighbours in time never look alike.
+  // The number is remembered on this device, so a cover keeps its colours when something else is deleted.
+  function dress(list) {
+    var old = api.lib.recall('looks'), map = {}, top = {}; if (!old || typeof old !== 'object') old = {};
+    list.forEach(function (it) { var n = old[it.key]; if (n >= 0 && n === Math.floor(n)) { map[it.key] = n; top[it.type] = Math.max(top[it.type] === undefined ? -1 : top[it.type], n); } });
+    list.filter(function (it) { return map[it.key] === undefined; }).sort(function (a, b) { return a.created < b.created ? -1 : a.created > b.created ? 1 : a.key < b.key ? -1 : 1; })
+      .forEach(function (it) { map[it.key] = top[it.type] = (top[it.type] === undefined ? -1 : top[it.type]) + 1; });
+    list.forEach(function (it) { it.n = map[it.key]; });
+    if (JSON.stringify(map) !== JSON.stringify(old)) api.lib.remember('looks', map);
+    return list;
   }
   function byKey(k) { return all.filter(function (i) { return i.key === k; })[0] || null; }
   function progress(it) {
@@ -207,7 +218,14 @@ dialog.sl form{display:grid;gap:14px}dialog.sl label{display:grid;gap:5px;font-w
   function mix(a, b, k) { function h(x) { return [1, 3, 5].map(function (i) { return parseInt(x.substr(i, 2), 16); }); } var A = h(a), B = h(b); return '#' + A.map(function (v, i) { return Math.round(v + (B[i] - v) * k).toString(16).padStart(2, '0'); }).join(''); }
   function tone(it) { var c = it.ck ? api.colorOf(it.ck) : '#0F2460'; if (!/^#[0-9a-f]{6}$/i.test(c)) c = '#0F2460'; return c; }
   function hash(s) { var n = 0; for (var i = 0; i < s.length; i++) n = (n * 31 + s.charCodeAt(i)) >>> 0; return n; }
-  function pal(it) { var c = mix(tone(it), '#081430', it.ck ? .3 : 0), t = it.key === '@b' ? 0 : hash(it.title) % 3, cr = '#F6F1E4'; return t === 0 ? [c, cr, mix(c, '#ffffff', .42), mix(c, '#ffffff', .74)] : t === 1 ? [mix(c, '#000000', .32), cr, mix(c, '#ffffff', .3), '#D9B65C'] : [mix(c, cr, .84), mix(c, '#000000', .25), c, mix(c, cr, .42)]; }
+  // Covers: [cloth, lettering, second colour, accent]. Lettering on cloth is at least 4.5 to 1.
+  var CLOTH = [['#0B5C8E', '#F9F4E6', '#62B6DD', '#F4C552'], ['#B2382A', '#FBF3E4', '#EE8A6C', '#FFD79A'], ['#1B6548', '#F7F3E3', '#79C39A', '#F5CC6A'], ['#F0B42B', '#2A1D05', '#CB7A12', '#8C2F1B'],
+    ['#6A2C6C', '#FBF1EC', '#C28BC6', '#F5B79C'], ['#93CDEB', '#0A2946', '#2C7DB4', '#FFF4CC'], ['#A84509', '#FFF4E2', '#F29A54', '#FFE08F'], ['#0E6F69', '#F4F7EA', '#69CBBF', '#FFDF88'],
+    ['#F39382', '#3B0E0A', '#C7483F', '#FFE6CC'], ['#3A399C', '#F6F3FF', '#908FE8', '#FF9F7C'], ['#9BD9BF', '#0B3A2D', '#2B9A75', '#FFF1C8'], ['#9A1D49', '#FFF2EC', '#E77C9C', '#F8CA76'],
+    ['#566319', '#FAF6E0', '#B2C158', '#F7E5A6'], ['#15245E', '#F6F1E4', '#5F7CDA', '#F6BB4C']];
+  var DEEP = ['#101F52', '#4A1220', '#0F3B2E', '#3A1747', '#0B3A4A', '#43260F', '#33401A', '#232A3A'];
+  function pal(it) { return CLOTH[(it.n || 0) % CLOTH.length]; }
+  function motif(it) { return ART[((it.n || 0) * 3 + 5) % ART.length]; }
   function wrap(t, m) { var o = ['']; String(t).split(/\s+/).forEach(function (w) { while (w.length > m + 4) { if (o[o.length - 1]) o.push(''); o[o.length - 1] = w.slice(0, m); w = w.slice(m); o.push(''); } var l = o.length - 1; if ((o[l] + ' ' + w).trim().length > m && o[l]) o.push(w); else o[l] = (o[l] + ' ' + w).trim(); }); return o.filter(Boolean); }
   function cut(lines, n) { if (lines.length > n) { lines = lines.slice(0, n); lines[n - 1] = lines[n - 1].replace(/[\s.,;:]+$/, '') + '…'; } return lines; }
   function line(t, x, y, s, f, fam, wt, mid) { return '<text x="' + x + '" y="' + y + '"' + (mid ? ' text-anchor="middle"' : '') + ' font-family="\'' + fam + '\'" font-weight="' + wt + '" font-size="' + s + '" fill="' + f + '" letter-spacing="' + (mid ? 0 : -s * .012) + '">' + E(t) + '</text>'; }
@@ -233,19 +251,24 @@ dialog.sl form{display:grid;gap:14px}dialog.sl label{display:grid;gap:5px;font-w
     var w = vw(it), c = tone(it), s = '', src = pic === false ? '' : covers[it.key] || '';
     if (src) return R(0, 0, w, 450, '#fff') + '<image href="' + E(src) + '" x="' + (isImg(it) ? 14 : 0) + '" y="' + (isImg(it) ? 14 : 0) + '" width="' + (isImg(it) ? w - 28 : w) + '" height="' + (isImg(it) ? 422 : 450) + '" preserveAspectRatio="xMidYMid slice"/>';
     if (it.type === 'book') {
-      var p = pal(it), big = it.title.length <= 24, fs = big ? 35 : 29, m = big ? 13 : 16, n = cut(wrap(it.title, m), 4).length, win = mix(p[0], p[2], .13);
-      return R(0, 0, 306, 450, p[0]) + txt(it.title, 26, 56, fs, m, p[1], SF, 600, 1.1, 4) + (it.by ? txt(it.by + (it.year ? ', ' + it.year : ''), 26, 81 + (n - 1) * fs * 1.1, 13.5, 32, p[1], UF, 600, 1.2, 1) : '') +
-        '<svg x="26" y="188" width="254" height="206" viewBox="0 162 306 248" preserveAspectRatio="xMidYMid slice">' + R(0, 0, 306, 460, win) + ART[hash(it.title + it.ck) % ART.length](win, p[1], p[2], p[3]) + '</svg>' +
-        R(26, 410, 254, 1.2, p[2]) + txt(it.course, 26, 432, 13.5, 30, p[1], UF, 700, 1, 1) + R(0, 0, 8, 450, 'rgba(0,0,0,.14)');
+      var p = pal(it), big = it.title.length <= 24, fs = big ? 35 : 29, m = big ? 13 : 16, n = cut(wrap(it.title, m), 4).length, win = mix(p[0], p[2], .16), by = it.by ? it.by + (it.year ? ', ' + it.year : '') : '', lay = (it.n || 0) % 3;
+      var draw = function (x, y, w, h, box, bg) { return '<svg x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" viewBox="' + box + '" preserveAspectRatio="xMidYMid slice">' + R(0, 0, 306, 460, bg) + motif(it)(bg, p[1], p[2], p[3]) + '</svg>'; }, hinge = R(0, 0, 8, 450, 'rgba(0,0,0,.14)');
+      var name = function (y) { return txt(it.title, 26, y, fs, m, p[1], SF, 600, 1.1, 4) + (by ? txt(by, 26, y + 25 + (n - 1) * fs * 1.1, 13.5, 32, p[1], UF, 600, 1.2, 1) : ''); };
+      // 1: the drawing runs off the cover. 2: the drawing on top, the title below. 0: the drawing in a frame.
+      if (lay === 1) return R(0, 0, 306, 450, p[0]) + draw(0, 196, 306, 216, '0 186 306 216', p[0]) + R(0, 410, 306, 40, p[0]) + name(56) + txt(it.course, 26, 435, 13.5, 30, p[1], UF, 700, 1, 1) + hinge;
+      if (lay === 2) return R(0, 0, 306, 450, p[0]) + draw(0, 0, 306, 222, '0 170 306 222', win) + R(0, 222, 306, 7, p[3]) + name(272 - (n > 3 ? 8 : 0)) + txt(it.course, 26, 434, 13.5, 30, p[1], UF, 700, 1, 1) + hinge;
+      return R(0, 0, 306, 450, p[0]) + name(56) + draw(26, 188, 254, 206, '0 162 306 248', win) + R(26, 410, 254, 1.2, p[2]) + txt(it.course, 26, 432, 13.5, 30, p[1], UF, 700, 1, 1) + hinge;
     }
     if (it.type === 'thesis') {
       var g = '#E6C36A', l = cut(wrap(it.title, 16), 6), y = 150 - l.length * 6;
-      return R(0, 0, w, 450, mix(tone(it), '#060B1C', .58)) + '<rect x="18" y="18" width="' + (w - 36) + '" height="414" fill="none" stroke="' + g + '" stroke-width="2"/><rect x="24" y="24" width="' + (w - 48) + '" height="402" fill="none" stroke="' + g + '" stroke-width=".8"/>' +
+      return R(0, 0, w, 450, DEEP[(it.n || 0) % DEEP.length]) + '<rect x="18" y="18" width="' + (w - 36) + '" height="414" fill="none" stroke="' + g + '" stroke-width="2"/><rect x="24" y="24" width="' + (w - 48) + '" height="402" fill="none" stroke="' + g + '" stroke-width=".8"/>' +
         line(it.course.slice(0, 30), w / 2, 70, 14, g, UF, 700, true) + l.map(function (t, i) { return line(t, w / 2, y + i * 33, 28, g, SF, 600, true); }).join('') + R(w / 2 - 30, 336, 60, 1.5, g) + line(T('thesis', 'Thesis'), w / 2, 362, 17, g, SF, 500, true) + (it.by ? line(it.by.slice(0, 34), w / 2, 388, 14, g, UF, 600, true) : '') + (it.year ? line(it.year, w / 2, 408, 14, g, UF, 600, true) : '');
     }
     if (it.type === 'article') {
-      var an = cut(wrap(it.title, 21), 4).length;
-      return R(0, 0, w, 450, '#FDFDFB') + R(0, 0, w, 12, c) + txt(it.title, 26, 60, 25, 21, '#14243B', SF, 600, 1.15, 4) + (it.by ? txt(it.by + (it.year ? ', ' + it.year : ''), 26, 64 + an * 29, 13, 40, '#5B6B85', UF, 700, 1.2, 1) : '') + rep(2, function (k) { return rep(19, function (j) { return R(26 + k * 138, 200 + j * 12, j === 18 ? 70 : (j * 7) % 4 ? 126 : 112, 4.5, j === 0 && !k ? c : '#BCC5D2'); }); });
+      var q = pal(it), an = cut(wrap(it.title, 21), 4).length, qb = mix(q[0], q[2], .3);   // a journal issue: colour and a drawing above, the paper below
+      return R(0, 0, w, 450, '#FDFDFB') + R(0, 0, w, 200, q[0]) + txt(it.title, 26, 56, 25, 21, q[1], SF, 600, 1.15, 4) + (it.by ? txt(it.by + (it.year ? ', ' + it.year : ''), 26, 60 + an * 29, 13, 40, q[1], UF, 700, 1.2, 1) : '') +
+        '<svg x="0" y="200" width="' + w + '" height="104" viewBox="0 262 306 100" preserveAspectRatio="xMidYMid slice">' + R(0, 0, 306, 460, qb) + motif(it)(qb, q[1], q[2], q[3]) + '</svg>' +
+        rep(2, function (k) { return rep(9, function (j) { return R(26 + k * 138, 326 + j * 12, j === 8 ? 70 : (j * 7) % 4 ? 126 : 112, 4.5, j === 0 && !k ? q[2] : '#BCC5D2'); }); });
     }
     if (it.type === 'note') {
       s = R(0, 0, w, 450, '#FFFDF2') + rep(14, function (k) { return R(0, 92 + k * 25.6, w, 1.2, '#BFD6EA'); }) + R(0, 0, w, 40, c) + rep(11, function (k) { return C(20 + k * 28, 40, 5, '#0A1630'); }) + txt(it.title, 24, 84, 23, 25, '#14243B', SF, 600, 1, 1);
@@ -262,7 +285,15 @@ dialog.sl form{display:grid;gap:14px}dialog.sl label{display:grid;gap:5px;font-w
     if (covers[it.key] || asking[it.key] || !it.file) return;
     if (!isImg(it) && !((it.file.library || {}).cover)) return;
     asking[it.key] = 1;
-    api.lib.cover(it.file, isImg(it)).then(function (u) { if (!u) return; covers[it.key] = u; drop(it.key); later(); }, function () { /* the drawn cover stays */ });
+    api.lib.cover(it.file, isImg(it)).then(async function (u) { if (!u || (['book', 'article', 'thesis'].indexOf(it.type) >= 0 && !isImg(it) && await plain(u))) return; covers[it.key] = u; drop(it.key); later(); }, function () { /* the drawn cover stays */ });
+  }
+  // A first page that is mostly white paper makes a dull cover: those books get a drawn one. Real, coloured covers are kept.
+  function plain(u) {
+    return new Promise(function (ok) {
+      var im = new Image(); im.onerror = function () { ok(false); };
+      im.onload = function () { try { var c = document.createElement('canvas'), g = c.getContext('2d'), n = 0; c.width = 36; c.height = 50; g.drawImage(im, 0, 0, 36, 50); var d = g.getImageData(0, 0, 36, 50).data; for (var i = 0; i < d.length; i += 4) if (Math.min(d[i], d[i + 1], d[i + 2]) > 222) n++; ok(n / 1800 > .6); } catch (e) { ok(false); } };
+      im.src = u;
+    });
   }
   var lt; function later() { clearTimeout(lt); lt = setTimeout(function () { if (!page || !page.isConnected) return; if (view === 'list' || q) list(); else { build(true); wake(); } }, 120); }
 
@@ -326,7 +357,7 @@ dialog.sl form{display:grid;gap:14px}dialog.sl label{display:grid;gap:5px;font-w
     im.src = pic || 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + w * k + '" height="' + 450 * k + '" viewBox="0 0 ' + w + ' 450">' + rest + '</svg>');
     return t;
   }
-  function look(it) { var c = tone(it), p; if (it.type === 'book') { p = pal(it); return [p[0], p[1], p[2]]; } return it.type === 'thesis' ? [mix(c, '#060B1C', .58), '#E6C36A', '#E6C36A'] : it.type === 'note' ? [c, '#fff', '#fff'] : it.type === 'article' ? ['#FBFAF5', '#14243B', c] : ['#E6EDF4', '#14243B', c]; }
+  function look(it) { var c = tone(it), p; if (it.type === 'book') { p = pal(it); return [p[0], p[1], p[2]]; } return it.type === 'thesis' ? [DEEP[(it.n || 0) % DEEP.length], '#E6C36A', '#E6C36A'] : it.type === 'note' ? [c, '#fff', '#fff'] : it.type === 'article' ? [pal(it)[0], pal(it)[1], pal(it)[3]] : ['#E6EDF4', '#14243B', c]; }
   function spineTex(it, d) {
     var L = look(it), h = 820, bk = it.type === 'book', th = it.type === 'thesis', w = Math.max(64, Math.round(h * d.t / d.h * (bk ? 1.22 : 1)));
     return ctex(w, h, function (g) {
@@ -368,7 +399,7 @@ dialog.sl form{display:grid;gap:14px}dialog.sl label{display:grid;gap:5px;font-w
     if (it.pages && it.at && it.at < it.pages) add(g, box(.004, .07, .045), std({ color: '#E23D3D', roughness: .6 }), t * .5 - t * (it.at / it.pages), h / 2 + .005, -cw * .22);
     g.rotation.order = 'ZXY'; g.traverse(function (m) { m.userData.g = g; }); return g;
   }
-  function keyFor(it) { return [it.type, it.course, it.ck && tone(it), it.pages, it.at >= it.pages ? 'x' : it.at, it.title, it.body && it.body.slice(0, 300), covers[it.key] ? 1 : 0].join('|'); }
+  function keyFor(it) { return [it.type, it.n, it.course, it.ck && tone(it), it.pages, it.at >= it.pages ? 'x' : it.at, it.title, it.body && it.body.slice(0, 300), covers[it.key] ? 1 : 0].join('|'); }
   function drop(id) { var c = cache.get(id); if (!c) return; if (books) books.remove(c.g); c.g.traverse(function (m) { if (!m.isMesh) return; m.geometry.dispose(); [].concat(m.material).forEach(function (x) { if (x.map && x.map !== pageTex) x.map.dispose(); x.dispose(); }); }); cache.delete(id); els.forEach(function (b) { if (b.it.key === id) b.g = null; }); }
   function mesh(b) { var c = cache.get(b.it.key); if (c && c.key !== b.key) { drop(b.it.key); c = null; } if (!c) { c = { g: make(b.it, b.d), key: b.key }; cache.set(b.it.key, c); } b.g = c.g; books.add(b.g); wantCover(b.it); }
 

@@ -114,12 +114,17 @@ test('On a computer the details panel stays in view while the results scroll, an
   await page.fill('#srcQ', 'confidence intervals');
   await page.click('.srx-go');
   await expect(page.locator('.srx-item')).toHaveCount(16);
-  await page.locator('.srx-pick').nth(11).scrollIntoViewIfNeeded();
-  const before = await page.evaluate(() => window.scrollY);
+  await page.locator('.srx-pick').nth(11).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const before = await page.evaluate(() => new Promise<number>((done) => {   // wait until the page has come to rest
+    let last = -1, still = 0; const look = () => { still = window.scrollY === last ? still + 1 : 0; last = window.scrollY; if (still > 10) done(last); else requestAnimationFrame(look); }; look();
+  }));
   expect(before).toBeGreaterThan(400);
-  await page.locator('.srx-pick').nth(11).click();
+  const moves = page.evaluate(() => new Promise<number>((done) => { const y = window.scrollY; let far = 0; addEventListener('scroll', () => { far = Math.max(far, Math.abs(window.scrollY - y)); }); setTimeout(() => done(far), 1200); }));
+  // A plain mouse click: locator.click() may scroll the page itself before it clicks.
+  const box = (await page.locator('.srx-pick').nth(11).boundingBox())!;
+  await page.mouse.click(box.x + 40, box.y + 20);
   await expect(page.locator('.srx-side h2')).toHaveText('Result 11');
   await expect(page.locator('.srx-side h2')).toBeInViewport();
   await expect(page.locator('.srx-side [data-act="src-add"]')).toBeInViewport({ ratio: 1 });
-  expect(Math.abs((await page.evaluate(() => window.scrollY)) - before)).toBeLessThan(2);
+  expect(await moves).toBeLessThan(2);
 });

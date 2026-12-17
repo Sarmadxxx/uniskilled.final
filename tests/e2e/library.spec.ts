@@ -101,10 +101,10 @@ test('Find sources: added without a course by default, or under one; then shown 
   await page.addInitScript(() => { try { localStorage.setItem('shq_lib_view', '"list"'); } catch (e) { /* storage off */ } });
   await page.goto('studyhq.html?demo=1#/sources');
   await page.fill('#srcQ', 'confidence intervals'); await page.click('.srx-go');
-  await page.locator('.srx-item').first().click();
-  await expect(page.locator('#srcCourse')).toHaveValue('');
-  await page.click('[data-act="src-save"]');
-  await expect(page.locator('.srx-ok')).toContainText('without a course');
+  await page.locator('.srx-pick').first().click();
+  await page.click('.srx-side [data-act="src-add"]');
+  await expect(page.locator('.srx-side .srx-ok')).toContainText('In your library');
+  await expect(page.locator('.srx-side .srx-course')).toHaveValue('');
   await page.click('[data-act="src-show"]');
   await expect(page).toHaveURL(/#\/library$/);
   await expect(page.locator('#sl-tabs [data-tab="article"]')).toHaveAttribute('aria-pressed', 'true');
@@ -139,4 +139,17 @@ test('A double click on Close closes once', async ({ page }) => {
   await page.dblclick('.sl-dt [data-a="close"]');
   await expect(page.locator('.sl-dt')).toHaveCount(0);
   await expect(page).toHaveURL(/#\/library$/);
+});
+
+test('Books do not look alike: every new one gets the next cover, and keeps it', async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('shq_lib_view', '"list"'); } catch (e) { /* storage off */ } });
+  await page.goto('studyhq.html?demo=1#/library');
+  const cloth = () => page.locator('.sl-row').evaluateAll((rows) => rows.map((r) => [r.querySelector('b')!.textContent, r.querySelector('.th svg rect')?.getAttribute('fill')].join('|')));
+  await expect(page.locator('.sl-row').first()).toBeVisible();
+  const first = await cloth();
+  expect(first.length).toBeGreaterThan(5);
+  expect(new Set(first.map((x) => x.split('|')[1])).size).toBe(first.length);
+  await page.reload();
+  await expect(page.locator('.sl-row').first()).toBeVisible();
+  expect(await cloth()).toEqual(first);
 });
