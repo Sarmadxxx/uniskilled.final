@@ -5,16 +5,17 @@
  *
  * Searches go to UniSkilled's server function "find-sources" (OpenAlex, with free copies confirmed by Unpaywall),
  * so the providers never see who is searching. Citations come only from the record's own details.
- * "Add to library" adds the source to the library (studyhq-library.js), with or without a course, with its details (source_meta) and its APA citation.
+ * "Add to library" sits on every result and in the detail panel: one click adds the source (studyhq-library.js) without a course, with its
+ * details (source_meta) and its APA citation; the same spot then offers the course and Undo. The detail panel stays in view while the list scrolls.
  * The preview (?demo=1) shows two real sample records, labelled as such; signed-in students never see samples.
  * Loaded by studyhq.html; studyhq.js calls StudySources.view / act / submit / after. */
 (function () {
   'use strict';
 
   var st = {
-    q: '', mode: 'all', openOnly: false, fromYear: '', lang: '', course: '',
+    q: '', mode: 'all', openOnly: false, fromYear: '', lang: '',
     busy: false, more: false, page: 1, total: 0, results: null, err: '', note: '', sample: false,
-    sel: 0, open: false, tab: 'overview', style: 'apa', topic: '', related: {}, relBusy: false, saving: false
+    sel: 0, open: false, tab: 'overview', style: 'apa', topic: '', related: {}, relBusy: false, saving: {}, fresh: {}, anim: false
   };
 
   /* ---------------------------------------------------------------- citations */
@@ -108,9 +109,11 @@
     return (api.S.items || []).filter(function (x) {
       if (x.kind !== 'resource') return false;
       var m = x.source_meta || {};
-      return (doi && String(m.doi || '').toLowerCase() === doi) || (!doi && s.url && x.url === s.url);
+      return doi ? String(m.doi || '').toLowerCase() === doi : (!!s.id && m.openalex === s.id) || (!!s.url && (x.url === s.url || m.url === s.url));
     })[0] || null;
   }
+  function keyFor(s) { return s.doi ? 'd' + String(s.doi).toLowerCase() : s.id ? 'i' + s.id : 't' + s.title; }
+  function byKey(k) { return (st.results || []).filter(function (s) { return keyFor(s) === k; })[0] || null; }
 
   /* ---------------------------------------------------------------- search */
   async function call(body) {
@@ -128,7 +131,7 @@
     var q = st.q.trim();
     if (q.length < 2) { st.err = T(api, 'e-short', 'Type at least two letters.'); api.render(); return; }
     st.busy = true; st.err = ''; st.note = '';
-    if (!more) { st.results = null; st.page = 1; st.sel = 0; st.open = false; st.topic = ''; st.related = {}; st.tab = 'overview'; }
+    if (!more) { st.results = null; st.page = 1; st.sel = 0; st.open = false; st.topic = ''; st.related = {}; st.tab = 'overview'; st.anim = true; }
     api.render();
     try {
       if (api.demo) {
@@ -139,7 +142,7 @@
         var d = await call({ q: q, mode: st.mode, openOnly: st.openOnly, fromYear: st.fromYear ? +st.fromYear : null, lang: st.lang, page: page });
         if (!d || !Array.isArray(d.results)) throw new Error('bad answer');
         var seen = {}, list = (more && st.results ? st.results : []).concat(d.results).filter(function (s) {
-          var k = s.doi ? 'd' + String(s.doi).toLowerCase() : s.id ? 'i' + s.id : 't' + s.title; if (seen[k]) return false; seen[k] = 1; return true;
+          var k = keyFor(s); if (seen[k]) return false; seen[k] = 1; return true;
         });
         st.results = list; st.page = page; st.more = !!d.more; st.total = d.total || list.length; st.sample = false;
         if (d.semantic) st.note = T(api, 'semantic', 'Long question: matched by meaning, not only by words.');
@@ -153,22 +156,21 @@
 
   async function loadRelated(api, s) {
     var key = s.id || s.doi; if (!key || st.related[key] || !s.related || !s.related.length || api.demo) return;
-    st.relBusy = true; api.render();
+    st.relBusy = true; paint(api);
     try { var d = await call({ action: 'related', ids: s.related }); st.related[key] = (d && d.results) || []; }
     catch (e) { st.related[key] = 'error'; }
-    st.relBusy = false; api.render();
+    st.relBusy = false; paint(api);
   }
 
-  async function save(api) {
-    var s = current(); if (!s || st.saving) return;
+  async function add(api, s) {
+    var key = s && keyFor(s); if (!s || st.saving[key]) return;
     if (savedItem(api, s)) { api.toast(T(api, 'already-lib', 'Already in your library')); return; }
-    var sel = document.getElementById('srcCourse'), course = sel ? sel.value : st.course;
     var link = (s.access && s.access.free === true && s.access.url) || s.url || (s.access && s.access.url);
     if (!/^https:\/\//i.test(link || '')) { api.toast(T(api, 'e-link', 'This source has no web link to save.')); return; }
-    st.saving = true; st.course = course; api.render();
+    st.saving[key] = true; paint(api);
     try {
-      await api.addItem({
-        kind: 'resource', title: String(s.title).slice(0, 200), url: link.slice(0, 1000), course_label: course || null,
+      var row = await api.addItem({
+        kind: 'resource', title: String(s.title).slice(0, 200), url: link.slice(0, 1000), course_label: null,
         body: cite(s, 'apa') + (s.access && s.access.pdf && s.access.pdf !== link ? '\n\nFree PDF: ' + s.access.pdf : ''),
         source_meta: {
           doi: s.doi || '', openalex: s.id || '', title: String(s.title).slice(0, 300), year: s.year || null, type: s.type || '', venue: s.venue || '',
@@ -178,12 +180,30 @@
           retracted: !!s.retracted, from: s.from || [], savedAt: new Date().toISOString(), via: 'find-sources'
         }
       });
-      api.toast(course ? T(api, 'added-c', 'Added to your library, under {{c}}', { c: course }) : T(api, 'added', 'Added to your library, without a course'));
+      if (row && row.id) st.fresh[row.id] = true;
+      api.toast(T(api, 'added2', 'Added to your library'));
     } catch (e) {
       var dup = /duplicate|unique/i.test(String(e && (e.message || e.details || '')));
       api.toast(dup ? T(api, 'already-lib', 'Already in your library') : api.T('e.save', 'That didn’t save. Please try again.'));
     }
-    st.saving = false; api.render();
+    delete st.saving[key]; paint(api);
+  }
+
+  async function setCourse(api, s, label) {
+    var x = s && savedItem(api, s); if (!x) return;
+    try {
+      await api.lib.setCourse({ kind: 'resource', row: x }, label);
+      api.toast(label ? T(api, 'moved-c', 'Now under {{c}}', { c: label }) : T(api, 'moved-none', 'Now without a course'));
+    } catch (e) { api.toast(api.T('e.save', 'That didn’t save. Please try again.')); }
+    paint(api);
+  }
+
+  async function undo(api, s) {
+    var x = s && savedItem(api, s), key = s && keyFor(s); if (!x || !st.fresh[x.id] || st.saving[key]) return;
+    st.saving[key] = true;
+    try { await api.lib.remove({ kind: 'resource', row: x }); delete st.fresh[x.id]; api.toast(T(api, 'undone', 'Removed from your library')); }
+    catch (e) { api.toast(api.T('e.save', 'That didn’t save. Please try again.')); }
+    delete st.saving[key]; paint(api);
   }
 
   function copy(text, api) {
@@ -251,7 +271,7 @@
     if (document.getElementById('src-css')) return;
     var s = document.createElement('style'); s.id = 'src-css';
     s.textContent = [
-      '.srx{display:flex;flex-direction:column;gap:0;margin:-4px 0 0;border-radius:22px;overflow:hidden;border:1px solid var(--cp-ln,#E3E8F0);background:var(--cp-card,#fff)}',
+      '.srx{display:flex;flex-direction:column;gap:0;margin:-4px 0 0;border-radius:22px;overflow:hidden;overflow:clip;border:1px solid var(--cp-ln,#E3E8F0);background:var(--cp-card,#fff)}',   // clip, not hidden: hidden would stop the detail panel from staying in view
       '.srx-hero{position:relative;min-height:320px;color:#EEF5FF;background:#0A1838;isolation:isolate}',
       '.srx-hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:-1}',
       '.srx-copy{padding:30px 32px 0;max-width:600px}',
@@ -281,7 +301,16 @@
       '.srx-tagrow{display:none;gap:6px;flex-wrap:wrap;padding:10px 16px 0}',
       '.srx-work{display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:420px}',
       '.srx-list{padding:16px 20px;display:flex;flex-direction:column;gap:10px;min-width:0}',
-      '.srx-item{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:16px;border:1px solid var(--cp-ln,#E3E8F0);background:var(--cp-card,#fff);cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%;transition:border-color .2s,background .2s,transform .2s;animation:srxIn .35s ease both}',
+      '.srx-item{position:relative;display:flex;gap:16px;align-items:center;padding:14px 16px;border-radius:16px;border:1px solid var(--cp-ln,#E3E8F0);background:var(--cp-card,#fff);transition:border-color .2s,background .2s}',
+      '.srx-list.in .srx-item{animation:srxIn .35s ease both}',
+      '.srx-pick{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;padding:0;border:0;background:none;cursor:pointer;text-align:left;font:inherit;color:inherit}',
+      '.srx-pick::after{content:"";position:absolute;inset:0;border-radius:16px}.srx-pick:focus-visible{outline:0}.srx-pick:focus-visible::after{outline:3px solid var(--cp-act,#0B6FAF);outline-offset:2px}',
+      '.srx-lib{position:relative;z-index:1;flex:none;width:176px;display:flex;flex-direction:column;gap:6px;align-items:stretch}',
+      '.srx-btn.srx-add{width:100%;white-space:nowrap;border-color:#B9D6EA;color:var(--cp-act,#0B6FAF)}.srx-btn.srx-add:hover{background:var(--cp-act,#0B6FAF);border-color:var(--cp-act,#0B6FAF);color:#fff}.srx-add[disabled]{opacity:.65;cursor:default}',
+      '.srx-in{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:28px}',
+      '.srx-ok{display:inline-flex;align-items:center;gap:5px}',
+      '.srx-undo{min-height:28px;padding:0 4px;border:0;background:none;cursor:pointer;color:var(--cp-act,#0B6FAF);font:700 13px Manrope,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}',
+      '.srx-course{width:100%;min-width:0;height:40px;border-radius:12px;border:1px solid var(--cp-ln,#E3E8F0);background:var(--cp-card,#fff);color:var(--cp-tx,#22324F);font:600 13.5px Manrope,system-ui,sans-serif;padding:0 10px}',
       '.srx-item:hover{border-color:#9CC9E8}.srx-item[aria-current="true"]{border-color:var(--cp-act,#0B6FAF);box-shadow:0 0 0 1px var(--cp-act,#0B6FAF) inset;background:#F3F9FD}',
       '@keyframes srxIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}',
       '.srx-item b{font-size:15.5px;line-height:1.35;color:var(--cp-ink,#1A3763)}',
@@ -300,14 +329,15 @@
       '.srx-note{font-size:12.5px;color:var(--cp-mu,#5B6B85)}',
       '.srx-sample{padding:10px 14px;border-radius:12px;background:#EEF5FB;color:#0B4F7C;font-size:13px}',
       '.srx-side{border-left:1px solid var(--cp-ln,#E3E8F0);background:var(--cp-soft,#F7F9FC);padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}',
-      '.srx-side-in{position:sticky;top:calc(var(--cp-navh,64px) + 12px);display:flex;flex-direction:column;gap:12px}',
+      '.srx-side-in{position:sticky;top:calc(var(--cp-navh,64px) + 12px);max-height:calc(100vh - var(--cp-navh,64px) - 24px);display:flex;flex-direction:column;gap:12px}',
+      '.srx-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:auto;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin;margin:0 -8px;padding:2px 8px}.srx-body>*{flex:none}',
       '.srx-close{display:none}',
       '.srx-tabs{display:flex;gap:2px;border-bottom:1px solid var(--cp-ln,#E3E8F0)}',
       '.srx-tabs button{height:40px;padding:0 12px;border:0;background:none;cursor:pointer;color:var(--cp-mu,#5B6B85);font:700 13px Manrope,system-ui,sans-serif}',
       '.srx-tabs button[aria-selected="true"]{color:var(--cp-ink,#1A3763);box-shadow:inset 0 -2px 0 var(--cp-act,#0B6FAF)}',
       '.srx-side h2{margin:0;font-size:18px;line-height:1.35;font-weight:800;color:var(--cp-ink,#1A3763)}',
       '.srx-auth{margin:0;font-size:13px;line-height:1.5;color:var(--cp-mu,#5B6B85)}',
-      '.srx-abs{margin:0;font-size:13.5px;line-height:1.6;color:var(--cp-tx,#22324F);max-height:260px;overflow:auto}',
+      '.srx-abs{margin:0;font-size:13.5px;line-height:1.6;color:var(--cp-tx,#22324F)}',
       '.srx-lbl{font-size:11.5px;font-weight:800;color:var(--cp-mu,#5B6B85)}',
       '.srx-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}',
       '.srx-facts div{padding:10px;border-radius:12px;background:var(--cp-card,#fff);border:1px solid var(--cp-ln,#E3E8F0);font-size:12.5px;color:var(--cp-tx,#22324F);overflow-wrap:anywhere}',
@@ -321,7 +351,7 @@
       '.srx-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 15px;border-radius:12px;border:1px solid var(--cp-ln,#E3E8F0);background:var(--cp-card,#fff);color:var(--cp-ink,#1A3763);font:700 14px Manrope,system-ui,sans-serif;cursor:pointer;text-decoration:none}',
       '.srx-btn:hover{border-color:var(--cp-act,#0B6FAF);color:var(--cp-act,#0B6FAF)}',
       '.srx-btn.pri{background:var(--cp-act,#0B6FAF);border-color:var(--cp-act,#0B6FAF);color:#fff}.srx-btn.pri:hover{background:#0A5F96;color:#fff}',
-      '.srx-save{display:flex;gap:8px;width:100%}.srx-save select{flex:1;min-width:0;height:42px;border-radius:12px;border:1px solid var(--cp-ln,#E3E8F0);background:var(--cp-card,#fff);color:var(--cp-tx,#22324F);font:600 13.5px Manrope,system-ui,sans-serif;padding:0 10px}',
+      '.srx-acts .srx-lib{width:100%}.srx-acts .srx-btn{flex:1}',
       '.srx-ok{font-size:13px;font-weight:700;color:#05603F}',
       '.srx-fine{margin:0;font-size:12px;line-height:1.5;color:var(--cp-mu,#5B6B85)}',
       '.srx-rel{display:flex;flex-direction:column;gap:8px}',
@@ -331,10 +361,11 @@
       '.srx-scrim{display:none}',
       'html[data-theme="dark"] .srx{border-color:rgba(155,227,255,.1);background:#0D1D44}',
       'html[data-theme="dark"] .srx-seg{background:#0A1838}html[data-theme="dark"] .srx-seg button[aria-pressed="true"]{background:#EEF5FF;color:#071430;box-shadow:none}',
-      'html[data-theme="dark"] .srx-chip,html[data-theme="dark"] .srx-btn,html[data-theme="dark"] .srx-styles button,html[data-theme="dark"] .srx-save select{background:transparent;border-color:rgba(155,227,255,.18);color:#DCE8F8}',
+      'html[data-theme="dark"] .srx-chip,html[data-theme="dark"] .srx-btn,html[data-theme="dark"] .srx-styles button,html[data-theme="dark"] .srx-course{background:transparent;border-color:rgba(155,227,255,.18);color:#DCE8F8}',
       'html[data-theme="dark"] .srx-chip[aria-pressed="true"]{border-color:#7EF0C2;background:rgba(126,240,194,.12);color:#CFFBEA}',
       'html[data-theme="dark"] .srx-item{background:#0E1F47;border-color:rgba(155,227,255,.08)}html[data-theme="dark"] .srx-item:hover{border-color:rgba(155,227,255,.3)}',
       'html[data-theme="dark"] .srx-item[aria-current="true"]{background:#13295B;border-color:rgba(155,227,255,.45);box-shadow:none}',
+      'html[data-theme="dark"] .srx-btn.srx-add{border-color:rgba(155,227,255,.35);color:#9BE3FF}html[data-theme="dark"] .srx-btn.srx-add:hover{background:#28A9E0;border-color:#28A9E0;color:#04121F}html[data-theme="dark"] .srx-undo{color:#9BE3FF}html[data-theme="dark"] .srx-course option{background:#0E1F47}',
       'html[data-theme="dark"] .srx-pill{background:rgba(155,227,255,.08);color:#C9D6EA}html[data-theme="dark"] .srx-pill.free{background:rgba(126,240,194,.12);color:#7EF0C2}',
       'html[data-theme="dark"] .srx-pill.none{background:rgba(155,227,255,.06);color:#A9BBD3}html[data-theme="dark"] .srx-pill.pre{background:rgba(183,156,255,.14);color:#E2D8FF}html[data-theme="dark"] .srx-pill.ret{background:rgba(255,120,120,.14);color:#FFB4B4}',
       'html[data-theme="dark"] .srx-side{background:#0B1A3E;border-color:rgba(155,227,255,.1)}',
@@ -347,14 +378,15 @@
       '@media (max-width:1100px){.srx-work{grid-template-columns:minmax(0,1fr) 340px}}',
       '@media (max-width:900px){.srx-work{grid-template-columns:minmax(0,1fr)}.srx-side{display:none}',
       '.srx-side.open{display:flex;position:fixed;z-index:1200;left:0;right:0;bottom:0;max-height:86vh;overflow:auto;border-radius:22px 22px 0 0;border:0;box-shadow:0 -20px 50px rgba(0,0,0,.35);padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}',
-      '.srx-side-in{position:static}.srx-close{display:flex;align-self:flex-end;width:44px;height:44px;margin:-8px -8px 0 0;align-items:center;justify-content:center;border:0;background:none;color:var(--cp-mu,#5B6B85);cursor:pointer;font-size:22px}',
+      '.srx-side-in{position:static;max-height:none}.srx-body{overflow:visible;flex:none}.srx-close{display:flex;align-self:flex-end;width:44px;height:44px;margin:-8px -8px 0 0;align-items:center;justify-content:center;border:0;background:none;color:var(--cp-mu,#5B6B85);cursor:pointer;font-size:22px}',
       '.srx-scrim.open{display:block;position:fixed;inset:0;z-index:1150;background:rgba(4,10,24,.5)}}',
       // The cookie banner sits at the bottom of the screen until answered: leave room so Save can scroll above it.
       '@media (max-width:900px){body:has(#us-consent) .srx-side.open{padding-bottom:calc(320px + env(safe-area-inset-bottom,0px))}}',
       '@media (max-width:760px){.srx{border-radius:18px}.srx-hero{min-height:0}.srx-copy{padding:20px 18px 0;max-width:70%}.srx-hero h1{font-size:24px}.srx-sub{display:none}',
       '.srx-tag,.srx-hint{display:none}.srx-tagrow{display:flex}.srx-form{margin:16px 14px 16px;flex-wrap:wrap;padding:7px}.srx-form input{flex:1 0 100%;padding:0 8px}.srx-form select{flex:1;max-width:none}',
-      '.srx-bar{padding:10px 14px;gap:8px}.srx-seg{overflow-x:auto;max-width:100%}.srx-count{margin-left:0;width:100%}.srx-list{padding:12px 14px}}',
-      '@media (prefers-reduced-motion:reduce){.srx-item{animation:none}.srx-skel{animation:none}}'
+      '.srx-bar{padding:10px 14px;gap:8px}.srx-seg{overflow-x:auto;max-width:100%}.srx-count{margin-left:0;width:100%}.srx-list{padding:12px 14px}',
+      '.srx-list .srx-item{flex-direction:column;align-items:stretch;gap:12px}.srx-list .srx-lib{width:100%}.srx-add,.srx-course{min-height:44px}.srx-undo{min-height:44px;padding:0 8px}.srx-in{min-height:44px}}',
+      '@media (prefers-reduced-motion:reduce){.srx-list.in .srx-item{animation:none}.srx-skel{animation:none}}'
     ].join('\n');
     document.head.appendChild(s);
   }
@@ -363,7 +395,7 @@
 
   function view(api) {
     css();
-    var esc = api.esc, courses = (api.S.courses && api.S.courses.list) || [];
+    var esc = api.esc;
     var y = new Date().getFullYear(), years = [['', T(api, 'any-year', 'Any year')], [String(y - 5), T(api, 'since', 'Since {{y}}', { y: y - 5 })], [String(y - 10), T(api, 'since', 'Since {{y}}', { y: y - 10 })], [String(y - 20), T(api, 'since', 'Since {{y}}', { y: y - 20 })]];
     var tps = topics(); core.tags = tps.map(function (t) { return t.label; });
     var tagBtn = function (t, i, cls) {
@@ -389,7 +421,8 @@
       '<span class="srx-count" aria-live="polite">' + esc(countText(api)) + '</span></div>';
     if (tps.length) h += '<div class="srx-tagrow" role="group" aria-label="' + esc(T(api, 'topics', 'Topics')) + '">' + tps.map(function (t, i) { return tagBtn(t, i, 'srx-chip'); }).join('') + '</div>';
 
-    h += '<div class="srx-work"><div class="srx-list">' + listHtml(api) + '</div>' + sideHtml(api) + '</div></div>';
+    h += '<div class="srx-work"><div class="srx-list' + (st.anim ? ' in' : '') + '">' + listHtml(api) + '</div><div id="srcSide" style="display:contents">' + sideHtml(api) + '</div></div></div>';
+    if (st.results) st.anim = false;   // the list slides in once per search, not on every click
     return h;
   }
 
@@ -419,21 +452,57 @@
     h += v.map(function (s, i) {
       var a = accessOf(s);
       var meta = [shortAuthors(s.authors), s.year, s.venue].filter(Boolean).join(' · ');
-      return '<button type="button" class="srx-item" data-act="src-pick" data-i="' + i + '" aria-current="' + (s === cur) + '" style="animation-delay:' + Math.min(i, 8) * 30 + 'ms">' +
+      return '<div class="srx-item" data-k="' + esc(keyFor(s)) + '" aria-current="' + (s === cur) + '" style="animation-delay:' + Math.min(i, 8) * 30 + 'ms"><button type="button" class="srx-pick" data-act="src-pick" data-i="' + i + '">' +
         '<b>' + esc(s.title) + '</b>' + (meta ? '<span class="srx-meta">' + esc(meta) + '</span>' : '') +
         '<span class="srx-tags">' + (s.retracted ? '<span class="srx-pill ret">' + esc(T(api, 'retracted', 'Retracted')) + '</span>' : '') +
         '<span class="srx-pill ' + a + '">' + esc(a === 'free' ? T(api, 'free', 'Free full text') : a === 'none' ? T(api, 'no-free', 'No free copy found') : T(api, 'unknown', 'Access unknown')) + '</span>' +
         '<span class="srx-pill' + (s.type === 'preprint' ? ' pre' : '') + '">' + esc(T(api, 't-' + s.type, TYPE[s.type] || TYPE.other)) + '</span>' +
-        '<span class="srx-via">' + esc(T(api, 'via', 'via {{s}}', { s: (s.from || []).join(', ') })) + '</span></span></button>';
+        '<span class="srx-via">' + esc(T(api, 'via', 'via {{s}}', { s: (s.from || []).join(', ') })) + '</span></span></button><div class="srx-lib">' + libHtml(api, s, false) + '</div></div>';
     }).join('');
     if (st.more && !st.topic) h += '<button type="button" class="srx-btn srx-more" data-act="src-more"' + (st.busy ? ' disabled' : '') + '>' + esc(st.busy ? T(api, 'busy', 'Searching…') : T(api, 'more', 'Show more results')) + '</button>';
     return h;
   }
 
+  var ICON_PLUS = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  var ICON_CHECK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  // The same control on a result and in the panel: add with one click, then choose a course or undo in the same place.
+  function libHtml(api, s, side) {
+    var esc = api.esc, k = esc(keyFor(s)), x = savedItem(api, s), busy = !!st.saving[keyFor(s)];
+    if (!x) return '<button type="button" class="srx-btn srx-add" data-act="src-add" data-k="' + k + '" aria-label="' + esc(T(api, 'add-lib-t', 'Add to library: {{t}}', { t: s.title })) + '"' + (busy ? ' disabled' : '') + '>' + ICON_PLUS + esc(busy ? T(api, 'saving', 'Saving…') : T(api, 'add-lib', 'Add to library')) + '</button>';
+    var labels = ((api.S.courses && api.S.courses.list) || []).map(function (c) { return c.label; }), now = x.course_label || '';
+    if (now && labels.indexOf(now) < 0) labels.push(now);
+    return '<div class="srx-in"><span class="srx-ok">' + ICON_CHECK + esc(T(api, 'in-lib2', 'In your library')) + '</span>' +
+      (st.fresh[x.id] && !(x.library && Object.keys(x.library).length) ? '<button type="button" class="srx-undo" data-act="src-undo" data-k="' + k + '" aria-label="' + esc(T(api, 'undo-t', 'Undo: remove {{t}} from your library', { t: s.title })) + '">' + esc(T(api, 'undo', 'Undo')) + '</button>' : '') + '</div>' +
+      '<select class="srx-course" data-src-course data-k="' + k + '" aria-label="' + esc(T(api, 'course-t', 'Course for {{t}}', { t: s.title })) + '"><option value="">' + esc(api.T('no-course', 'No course')) + '</option>' +
+      labels.map(function (l) { return '<option value="' + esc(l) + '"' + (l === now ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join('') + '</select>' +
+      (side ? '<button type="button" class="srx-btn" data-act="src-show" data-id="' + esc(x.id) + '">' + esc(T(api, 'show', 'Show on shelf')) + '</button>' : '');
+  }
+
+  // Redraws only what a click changed (the panel, the marked result, the library buttons), so the list never jumps or flickers.
+  function paint(api) {
+    var box = document.getElementById('srcSide'); if (!box) return;
+    var f = document.activeElement, inSide = box.contains(f), v = visible(), cur = current();
+    var mark = f && f.getAttribute && (f.getAttribute('data-k') || f.getAttribute('data-act')) ? { k: f.getAttribute('data-k'), a: f.getAttribute('data-act'), v: f.getAttribute('data-v') } : null;
+    var old = box.querySelector('.srx-body'), top = old ? old.scrollTop : 0, sheet = box.querySelector('.srx-side'), stop = sheet ? sheet.scrollTop : 0, same = box._k === (cur ? keyFor(cur) + st.tab : '');
+    box.innerHTML = sideHtml(api); box._k = cur ? keyFor(cur) + st.tab : '';
+    if (same) { var nb = box.querySelector('.srx-body'); if (nb) nb.scrollTop = top; box.querySelector('.srx-side').scrollTop = stop; }
+    var items = document.querySelectorAll('.srx-list .srx-item');
+    for (var i = 0; i < items.length; i++) {
+      var s = v[i]; if (!s || items[i].getAttribute('data-k') !== keyFor(s)) continue;
+      items[i].setAttribute('aria-current', String(s === cur));
+      var lib = items[i].querySelector('.srx-lib'), h = libHtml(api, s, false); if (lib._h !== h) { lib.innerHTML = h; lib._h = h; }
+    }
+    if (mark && !document.body.contains(f)) {   // keep the keyboard where it was
+      var root = inSide ? box : document.querySelector('.srx-list'), all = root ? root.querySelectorAll('button,select') : [], hit = null;
+      for (var j = 0; j < all.length && !hit; j++) if (mark.k ? all[j].getAttribute('data-k') === mark.k && (mark.a !== null || all[j].tagName === 'SELECT') : all[j].getAttribute('data-act') === mark.a && all[j].getAttribute('data-v') === mark.v) hit = all[j];
+      if (hit) hit.focus({ preventScroll: true });
+    }
+  }
+
   function sideHtml(api) {
     var esc = api.esc, s = st.results ? current() : null;
     if (!s) return '<aside class="srx-side" aria-label="' + esc(T(api, 'details', 'Publication details')) + '"><div class="srx-side-in"><p class="srx-fine">' + esc(T(api, 'side-empty', 'Pick a result to see its abstract, free copies, citations and related work.')) + '</p></div></aside>';
-    var a = accessOf(s), saved = savedItem(api, s), courses = (api.S.courses && api.S.courses.list) || [];
+    var a = accessOf(s);
     var tabs = [['overview', 'Overview'], ['access', 'Access'], ['cite', 'Cite'], ['related', 'Related']];
     var body = '';
     if (st.tab === 'overview') {
@@ -469,36 +538,33 @@
       else if (!rel) body = '<p class="srx-fine">' + esc(T(api, 'rel-busy', 'Loading related works…')) + '</p>';
       else body = '<div class="srx-rel">' + rel.map(function (r, i) { return '<button type="button" data-act="src-rel" data-i="' + i + '">' + esc(r.title) + '<small>' + esc([shortAuthors(r.authors), r.year, r.venue].filter(Boolean).join(' · ')) + '</small></button>'; }).join('') + '</div>';
     }
-    var courseSel = '<label class="sr" for="srcCourse">' + esc(T(api, 'add-to', 'Course for this source')) + '</label><select id="srcCourse">' +
-      '<option value=""' + (st.course ? '' : ' selected') + '>' + esc(api.T('no-course', 'No course')) + '</option>' + courses.map(function (c) { return '<option' + (c.label === st.course ? ' selected' : '') + '>' + esc(c.label) + '</option>'; }).join('') + '</select>';
     var read = a === 'free' && s.access.url ? s.access.url : s.url;
     return '<div class="srx-scrim' + (st.open ? ' open' : '') + '" data-act="src-close"></div>' +
       '<aside class="srx-side' + (st.open ? ' open' : '') + '" aria-label="' + esc(T(api, 'details', 'Publication details')) + '"><div class="srx-side-in">' +
       '<button type="button" class="srx-close" data-act="src-close" aria-label="' + esc(api.T('close', 'Close')) + '">×</button>' +
       '<div class="srx-tabs" role="tablist">' + tabs.map(function (t) { return '<button type="button" role="tab" data-act="src-tab" data-v="' + t[0] + '" aria-selected="' + (st.tab === t[0]) + '">' + esc(T(api, 'tab-' + t[0], t[1])) + '</button>'; }).join('') + '</div>' +
-      '<h2 id="srcDetH" tabindex="-1">' + esc(s.title) + '</h2>' + (s.authors && s.authors.length ? '<p class="srx-auth">' + esc(longAuthors(s.authors)) + '</p>' : '') +
-      body +
+      '<div class="srx-body"><h2 id="srcDetH" tabindex="-1">' + esc(s.title) + '</h2>' + (s.authors && s.authors.length ? '<p class="srx-auth">' + esc(longAuthors(s.authors)) + '</p>' : '') +
+      body + '<p class="srx-fine">' + esc(T(api, 'found-by', 'Found by {{s}}', { s: (s.from || []).join(', ') })) + '</p></div>' +
       '<div class="srx-acts">' + (read ? '<a class="srx-btn pri" href="' + esc(read) + '" target="_blank" rel="noopener noreferrer">' + esc(a === 'free' ? T(api, 'read-free', 'Read free copy') : T(api, 'publisher', 'Publisher page')) + '</a>' : '') +
       (st.tab !== 'cite' ? '<button type="button" class="srx-btn" data-act="src-tab" data-v="cite">' + esc(T(api, 'cite', 'Cite')) + '</button>' : '') +
-      (saved ? '<span class="srx-ok">' + esc(saved.course_label ? T(api, 'in-lib-c', 'In your library, under {{c}}', { c: saved.course_label }) : T(api, 'in-lib', 'In your library, without a course')) + '</span><button type="button" class="srx-btn" data-act="src-show" data-id="' + esc(saved.id) + '">' + esc(T(api, 'show', 'Show on shelf')) + '</button>'
-        : '<div class="srx-save">' + courseSel + '<button type="button" class="srx-btn" data-act="src-save"' + (st.saving ? ' disabled' : '') + '>' + esc(st.saving ? T(api, 'saving', 'Saving…') : T(api, 'add-lib', 'Add to library')) + '</button></div>') +
-      '</div><p class="srx-fine">' + esc(T(api, 'found-by', 'Found by {{s}}', { s: (s.from || []).join(', ') })) + '</p></div></aside>';
+      '<div class="srx-lib">' + libHtml(api, s, true) + '</div></div></div></aside>';
   }
 
   /* ---------------------------------------------------------------- events */
   function act(b, api) {
     var a = b.getAttribute('data-act'), v = b.getAttribute('data-v'), i = +b.getAttribute('data-i');
     if (a === 'src-pick') {
-      st.sel = i; st.open = true; if (st.tab === 'related') st.tab = 'overview'; api.render();
-      if (window.innerWidth > 900) { var h = document.getElementById('srcDetH'); if (h) h.focus({ preventScroll: true }); } else { var c = document.querySelector('.srx-side.open .srx-close'); if (c) c.focus(); }
+      st.sel = i; st.open = true; if (st.tab === 'related') st.tab = 'overview'; paint(api);
+      if (window.innerWidth <= 900) { var c = document.querySelector('.srx-side.open .srx-close'); if (c) c.focus(); }
       return;
     }
-    if (a === 'src-tab') { st.tab = v; api.render(); if (v === 'related') loadRelated(api, current()); var tb = document.querySelector('.srx-tabs [data-v="' + v + '"]'); if (tb) tb.focus(); return; }
-    if (a === 'src-style') { st.style = v || 'apa'; api.render(); var p = document.querySelector('.srx-styles [data-v="' + st.style + '"]'); if (p) p.focus(); return; }
+    if (a === 'src-tab') { st.tab = v; paint(api); if (v === 'related') loadRelated(api, current()); var tb = document.querySelector('.srx-tabs [data-v="' + v + '"]'); if (tb) tb.focus({ preventScroll: true }); return; }
+    if (a === 'src-style') { st.style = v || 'apa'; paint(api); var p = document.querySelector('.srx-styles [data-v="' + st.style + '"]'); if (p) p.focus({ preventScroll: true }); return; }
     if (a === 'src-copy') { var s = current(); if (s) copy(cite(s, st.style), api); return; }
-    if (a === 'src-save') { save(api); return; }
+    if (a === 'src-add') { add(api, byKey(b.getAttribute('data-k'))); return; }
+    if (a === 'src-undo') { undo(api, byKey(b.getAttribute('data-k'))); return; }
     if (a === 'src-show') { if (window.StudyLibrary) window.StudyLibrary.show('resource:' + b.getAttribute('data-id')); return; }
-    if (a === 'src-close') { st.open = false; api.render(); return; }
+    if (a === 'src-close') { close(api); return; }
     if (a === 'src-topic') { st.topic = st.topic === v ? '' : v; st.sel = 0; api.render(); return; }
     if (a === 'src-mode') { st.mode = v; if (st.results) search(api); else api.render(); return; }
     if (a === 'src-free') { st.openOnly = !st.openOnly; if (st.results) search(api); else api.render(); return; }
@@ -507,26 +573,35 @@
     if (a === 'src-try') { st.q = v; search(api); return; }
     if (a === 'src-rel') {
       var cur = current(), list = cur && st.related[cur.id || cur.doi];
-      if (Array.isArray(list) && list[i]) { st.results.splice(st.results.indexOf(cur) + 1, 0, list[i]); st.topic = ''; st.sel = visible().indexOf(list[i]); st.tab = 'overview'; api.render(); }
+      if (Array.isArray(list) && list[i]) { st.results.splice(st.results.indexOf(cur) + 1, 0, list[i]); st.topic = ''; st.sel = visible().indexOf(list[i]); st.tab = 'overview'; api.render(); var n = document.querySelector('.srx-item[aria-current="true"]'); if (n) n.scrollIntoView({ block: 'nearest' }); }
       return;
     }
   }
 
   function submit(form, api) {
     st.q = String(form.querySelector('[name=q]').value || '').trim().slice(0, 300);
-    var c = form.querySelector('[name=course]'); if (c) st.course = c.value;
     search(api);
+  }
+
+  function close(api) {
+    st.open = false; paint(api);
+    var p = document.querySelector('.srx-item[aria-current="true"] .srx-pick'); if (p) p.focus({ preventScroll: true });
   }
 
   // Filter selects change without a click: listen once, by delegation.
   document.addEventListener('change', function (e) {
+    var cs = e.target && e.target.closest && e.target.closest('[data-src-course]');
+    if (cs && window.__srcApi) { setCourse(window.__srcApi, byKey(cs.getAttribute('data-k')), cs.value); return; }
     var el = e.target && e.target.closest && e.target.closest('[data-src-filter]'); if (!el || !window.__srcApi) return;
     if (el.getAttribute('data-src-filter') === 'year') st.fromYear = el.value; else st.lang = el.value;
     if (st.results) search(window.__srcApi); else window.__srcApi.render();
   });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st.open && window.__srcApi) { st.open = false; window.__srcApi.render(); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st.open && window.innerWidth <= 900 && window.__srcApi) close(window.__srcApi); });
 
-  function after(api) { window.__srcApi = api; startCore(); }
+  function after(api) {
+    window.__srcApi = api; startCore();
+    var box = document.getElementById('srcSide'), cur = st.results ? current() : null; if (box) box._k = cur ? keyFor(cur) + st.tab : '';
+  }
 
   window.StudySources = { view: view, act: act, submit: submit, after: after, cite: cite };
 })();
