@@ -80,6 +80,10 @@ button,input,select,textarea{font-family:inherit}[hidden]{display:none!important
 .pf svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .wrap{max-width:1344px;margin:0 auto;padding:0 24px}
 
+/* while the tutor's data loads: no zeros, no "nothing added yet" */
+.pf-stats,.pf-cols{transition:opacity .25s}.loading .pf-stats,.loading .pf-cols{opacity:0;visibility:hidden}
+.missing .pf-stats,.missing .pf-cols{display:none}
+
 /* cover */
 .pf-hero{position:relative;background:#050a18;color:#fff;overflow:hidden}
 .pf-cover{position:absolute;inset-block:0;inset-inline-end:0;width:min(82%,1560px)}
@@ -210,7 +214,7 @@ a.pf-day.on:hover{background:var(--blue)}.pf-day.now{box-shadow:inset 0 0 0 2px 
 <script src="site-nav.js"></script>
 
 <!-- PROFILE ("Library hall", 18 Dec 2026). Every id the page script uses is kept. -->
-<main class="pf">
+<main class="pf loading" id="pf">
 <header class="pf-hero profile-header">
   <div class="pf-cover" aria-hidden="true"><picture><source media="(max-width:760px)" srcset="media/profile/hall-1100.webp"><img src="media/profile/hall-2304.webp" width="2304" height="990" alt=""></picture></div>
   <div class="wrap pf-id">
@@ -599,6 +603,10 @@ const _supabase = window.supabase.createClient(
   USK_CONFIG.anonKey
 );
 
+// The page shows numbers and sections once everything is loaded; after 8 seconds it shows what it has.
+function showProfile() { document.getElementById('pf').classList.remove('loading'); }
+setTimeout(showProfile, 8000);
+
 let isOwner = false;
 let tutorId = null;
 let currentUserId = null;
@@ -663,6 +671,7 @@ async function init() {
   await loadReviews();
   if (!isOwner) hideEmptySectionsForVisitors();
   startTabs();
+  showProfile();
 
   // Review form only for students who actually finished a session with this tutor
   // (the database already enforces this; this just avoids showing a form that can't be sent).
@@ -699,6 +708,7 @@ async function init() {
 }
 
 function showTutorNotFound() {
+  document.getElementById('pf').classList.add('missing');
   document.title = T('not-found-title', 'Tutor not found — UniSkilled');
   const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex'; document.head.appendChild(m);
   document.getElementById('profileName').textContent = T('not-found', 'Tutor not found');
