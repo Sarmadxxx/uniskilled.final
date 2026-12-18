@@ -314,5 +314,7 @@
   "tutor-profile.js.time.afternoon": "بعد الظهر",
   "tutor-profile.js.time.evening": "المساء",
   "tutor-profile.js.time.flexible": "مرن",
-  "tutor-profile.tell-students-about-yourself.placeholder": "عرّف الطلاب بنفسك..."
+  "tutor-profile.tell-students-about-yourself.placeholder": "عرّف الطلاب بنفسك...",
+  "tutor-profile.edit-availability.arialabel": "تعديل الأوقات المتاحة",
+  "tutor-profile.edit-teaching.arialabel": "تعديل بيانات التدريس"
 }

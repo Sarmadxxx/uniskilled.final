@@ -306,5 +306,7 @@
   "tutor-profile.js.time.afternoon": "afternoon",
   "tutor-profile.js.time.evening": "evening",
   "tutor-profile.js.time.flexible": "flexible",
-  "tutor-profile.tell-students-about-yourself.placeholder": "Tell students about yourself..."
+  "tutor-profile.tell-students-about-yourself.placeholder": "Tell students about yourself...",
+  "tutor-profile.edit-availability.arialabel": "Edit availability",
+  "tutor-profile.edit-teaching.arialabel": "Edit teaching"
 }

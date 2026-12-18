@@ -3,5 +3,6 @@
   "studyhq.skip-to-content": "Skip to content",
   "studyhq.delete": "Delete",
   "studyhq.cancel": "Cancel",
-  "studyhq.save": "Save"
+  "studyhq.save": "Save",
+  "studyhq.loading.arialabel": "Loading"
 }
