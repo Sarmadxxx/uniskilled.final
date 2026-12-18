@@ -433,6 +433,42 @@ footer.desk{position:relative;isolation:isolate;overflow:hidden;background:#0f24
 [dir=rtl] .desk .fcol a[dir=ltr]{text-align:end}
 [dir=rtl] .desk .fb p a{color:#c5d1ec!important}
 @media (max-width:380px){.dk-btn{font-size:.9375rem;padding:0 4px}}
+/* ── Study Campus as an open course book (Dec 2026) ── */
+.bk-fig{max-width:1240px}
+.bk{--sw:clamp(1080px,min(100vw,190svh),1480px);position:relative;overflow:hidden;border-radius:22px;background:#0f2460;color:#fff;box-shadow:0 40px 90px -36px rgba(15,36,96,.55)}
+.bk-stage{position:relative;width:var(--sw);aspect-ratio:1440/1000;left:50%;transform:translateX(-50%);margin-top:calc(var(--sw)*-.088);container-type:inline-size}
+.bk-stage::before{content:"";position:absolute;inset:0 -21.5%;background:url(media/book/desk.webp?v=1) center/100% 100%}
+.bk-turn{position:absolute;left:9%;top:6%;width:82%;height:92%;display:none}.bk.turning .bk-turn{display:block}
+.bk-tabs{position:absolute;z-index:1;right:12.6%;top:17.1%;height:3.35%;display:flex;gap:6px;align-items:flex-end}
+.bk-tabs button{height:100%;padding:0 1.25cqw;border:0;border-radius:7px 7px 0 0;background:#7fa6ee;color:#0a1a48;font:700 max(13.5px,1.05cqw)/1 Manrope,sans-serif;white-space:nowrap;cursor:pointer;transition:background .2s,height .2s}
+.bk-tabs button:hover{background:#b3ccfb}.bk-tabs button[aria-selected=true]{background:#f7f6f2;height:122%}
+.bk-book{position:absolute;left:11.84%;top:20.4%;width:76.32%;height:70.8%}
+.bk-sp{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;color:#14203f;visibility:hidden;opacity:0}
+.bk-sp.on{visibility:visible;opacity:1}
+.bk-pg{position:relative;padding:11.4cqw 3cqw 0 3.6cqw}
+.bk-pg+.bk-pg{padding:0 1.1cqw 2.5cqw 2cqw;display:flex;align-items:center}
+.bk-pg img,.bk-brain{display:block;width:100%;height:auto;border-radius:6px}.bk-brain{border-radius:2.6%/3.1%;background:#081224;box-shadow:0 6px 26px -8px rgba(10,40,90,.55)}
+.bk-run{position:absolute;top:2.6cqw;left:3.6cqw;right:3cqw;font:400 max(14px,1.05cqw)/1 'Source Serif 4',Georgia,serif;color:#4c566e;display:flex;justify-content:space-between}
+.bk-no{position:absolute;bottom:2.4cqw;left:3.6cqw;font:400 max(14px,1.05cqw)/1 'Source Serif 4',Georgia,serif;color:#4c566e}
+.bk-pg h3{font:600 3.7cqw/1.07 'Source Serif 4',Georgia,serif;letter-spacing:-.018em;color:#0f2460;text-wrap:balance}
+.bk-pg p{font-size:max(16.5px,1.36cqw);line-height:1.55;margin-top:1.5cqw;color:#1c2847}
+.bk-btn{display:inline-flex;align-items:center;min-height:48px;margin-top:2cqw;padding:0 22px;border-radius:10px;background:#0f2460;color:#fff;font-weight:700;font-size:1rem;text-decoration:none}.bk-btn:hover{background:#1a6bff}
+.bk-next{position:absolute;z-index:1;right:13.2%;bottom:9.2%;min-height:44px;padding:0 6px;border:0;background:none;font:700 max(14.5px,1.1cqw)/1 Manrope,sans-serif;color:#0b4fd0;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.bk :focus-visible{outline:3px solid #1a6bff;outline-offset:2px}
+[dir=rtl] .bk-stage::before,[dir=rtl] .bk-turn{transform:scaleX(-1)}
+[dir=rtl] .bk-pg h3,[dir=rtl] .bk-run{font-family:inherit;letter-spacing:0;line-height:1.25}
+@media (max-width:1239px){
+ .bk{padding:26px 14px 22px}
+ .bk-stage{width:auto;aspect-ratio:auto;left:auto;transform:none;margin:0 auto;max-width:640px;display:flex;flex-direction:column}
+ .bk-turn,.bk-stage::before{display:none!important}
+ .bk-tabs{position:static;height:46px;margin:0 10px;gap:5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}.bk-tabs button{flex:1 0 auto;height:42px;padding:0 13px;font-size:.94rem}.bk-tabs button[aria-selected=true]{height:46px}
+ .bk-book{position:relative;left:auto;top:auto;width:auto;height:auto;display:grid;background:url(media/book/page.webp?v=1) center/100% 100%;border-radius:3px;box-shadow:0 0 0 4px #2f5fc0,0 22px 40px -14px rgba(0,0,0,.6)}
+ .bk-sp{position:relative;inset:auto;grid-area:1/1;display:flex;flex-direction:column;transition:opacity .3s}
+ .bk-pg{padding:56px 22px 0}.bk-pg+.bk-pg{padding:24px 10px 64px;margin:auto 0}
+ .bk-run{top:22px;left:22px;right:22px}.bk-no{display:none}
+ .bk-pg h3{font-size:clamp(1.8rem,5.4vw,2.4rem)}.bk-pg p{font-size:1.04rem;margin-top:12px}.bk-btn{margin-top:18px}
+ .bk-next{right:auto;left:16px;bottom:12px;font-size:1rem}
+}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
@@ -521,23 +557,58 @@ footer.desk{position:relative;isolation:isolate;overflow:hidden;background:#0f24
       </div>
       <p data-i18n="index.ws.note" class="ws-note">Free for university students and tutors. Your study data stays private to you.</p>
     </div>
-    <figure class="ws-stage">
-      <div class="ws-frame ws-frame-dark">
-        <picture>
-          <source srcset="media/workspace/study-campus-dark.webp?v=1" type="image/webp">
-          <img data-i18n-attr="alt:index.ws.img-dark-alt" src="media/workspace/study-campus-dark.jpg?v=1" width="1440" height="800" loading="lazy" decoding="async" alt="Study Campus in dark mode with sample data: the living brain with six destinations, the side menu and today's first step">
-        </picture>
-      </div>
-      <div class="ws-phone ws-phone-dark">
-        <picture>
-          <source srcset="media/workspace/study-campus-dark-phone.webp?v=1" type="image/webp">
-          <img data-i18n-attr="alt:index.ws.img-dark-alt" src="media/workspace/study-campus-dark-phone.jpg?v=1" width="390" height="748" loading="lazy" decoding="async" alt="Study Campus in dark mode with sample data: the living brain with six destinations, the side menu and today's first step">
-        </picture>
-      </div>
+    <figure class="ws-stage bk-fig">
+      <div class="bk"><div class="bk-stage">
+        <canvas class="bk-turn" width="1181" height="920" aria-hidden="true"></canvas>
+        <div data-i18n-attr="aria-label:index.book.tabs" class="bk-tabs" role="tablist" aria-label="Parts of UniSkilled"><button data-i18n="index.book.home" type="button" role="tab" id="bkt-0" aria-controls="bk-0" aria-selected="true" tabindex="0">Home</button><button data-i18n="index.book.library" type="button" role="tab" id="bkt-1" aria-controls="bk-1" aria-selected="false" tabindex="-1">Library</button><button data-i18n="index.book.courses" type="button" role="tab" id="bkt-2" aria-controls="bk-2" aria-selected="false" tabindex="-1">My courses</button><button data-i18n="index.book.sources" type="button" role="tab" id="bkt-3" aria-controls="bk-3" aria-selected="false" tabindex="-1">Find sources</button><button data-i18n="index.book.tutoring" type="button" role="tab" id="bkt-4" aria-controls="bk-4" aria-selected="false" tabindex="-1">Tutoring</button></div>
+        <div class="bk-book">
+          <div class="bk-sp on" id="bk-0" role="tabpanel" aria-labelledby="bkt-0">
+            <div class="bk-pg"><div class="bk-run"><span data-i18n="index.book.course">Statistics II</span><span data-i18n="index.book.home">Home</span></div><h3 data-i18n="index.book.home-h">See your whole semester at once</h3><p data-i18n="index.book.home-p">Campus AI, questions, deadlines, courses and tutors sit around one picture of your studying. It starts with what to do today.</p><a data-i18n="index.book.demo" class="bk-btn" href="studyhq?demo=1">See it with sample data</a><span class="bk-no" aria-hidden="true">12</span></div>
+            <div class="bk-pg"><video data-i18n-attr="aria-label:index.book.home-alt" class="bk-brain" src="media/book/brain.mp4?v=1" poster="media/book/home.webp?v=1" width="1126" height="944" muted loop playsinline preload="none" role="img" aria-label="Study Campus home: a glowing brain with six destinations around it and a box to ask about your courses"></video></div>
+          </div>
+          <div class="bk-sp" id="bk-1" role="tabpanel" aria-labelledby="bkt-1">
+            <div class="bk-pg"><div class="bk-run"><span data-i18n="index.book.course">Statistics II</span><span data-i18n="index.book.library">Library</span></div><h3 data-i18n="index.book.library-h">Keep every book and note on one shelf</h3><p data-i18n="index.book.library-p">Add your slides, readings and notes. Each book opens at the page where you stopped.</p><a data-i18n="index.book.demo" class="bk-btn" href="studyhq?demo=1#/library">See it with sample data</a><span class="bk-no" aria-hidden="true">86</span></div>
+            <div class="bk-pg"><img data-i18n-attr="alt:index.book.library-alt" src="media/book/library.webp?v=2" width="1200" height="1332" alt="The Study Campus library: course books on a shelf, one of them open at page 186" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="bk-sp" id="bk-2" role="tabpanel" aria-labelledby="bkt-2">
+            <div class="bk-pg"><div class="bk-run"><span data-i18n="index.book.course">Statistics II</span><span data-i18n="index.book.courses">My courses</span></div><h3 data-i18n="index.book.courses-h">Watch each course move towards its exam</h3><p data-i18n="index.book.courses-p">Every course is a planet. Its ring shows how much is done, and its moons come closer as a deadline does.</p><a data-i18n="index.book.demo" class="bk-btn" href="studyhq?demo=1#/courses">See it with sample data</a><span class="bk-no" aria-hidden="true">142</span></div>
+            <div class="bk-pg"><img data-i18n-attr="alt:index.book.courses-alt" src="media/book/courses.webp?v=2" width="1200" height="1264" alt="My courses: four courses drawn as planets, with rings for progress and moons for deadlines" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="bk-sp" id="bk-3" role="tabpanel" aria-labelledby="bkt-3">
+            <div class="bk-pg"><div class="bk-run"><span data-i18n="index.book.course">Statistics II</span><span data-i18n="index.book.sources">Find sources</span></div><h3 data-i18n="index.book.sources-h">Find papers beyond the reading list</h3><p data-i18n="index.book.sources-p">Search papers, books and theses by topic or by question, then add the good ones to your library.</p><a data-i18n="index.book.demo" class="bk-btn" href="studyhq?demo=1#/sources">See it with sample data</a><span class="bk-no" aria-hidden="true">230</span></div>
+            <div class="bk-pg"><img data-i18n-attr="alt:index.book.sources-alt" src="media/book/sources.webp?v=2" width="1200" height="1175" alt="Find sources: a search box for papers, books, preprints and theses" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="bk-sp" id="bk-4" role="tabpanel" aria-labelledby="bkt-4">
+            <div class="bk-pg"><div class="bk-run"><span data-i18n="index.book.course">Statistics II</span><span data-i18n="index.book.tutoring">Tutoring</span></div><h3 data-i18n="index.book.tutoring-h">Ask a student who passed it</h3><p data-i18n="index.book.tutoring-p">Some topics need a person. Find your exact course, suggest a time and a price, and meet online. You pay only after the tutor accepts.</p><a data-i18n="index.find-a-tutor" class="bk-btn" href="find-tutors">Find a tutor</a><span class="bk-no" aria-hidden="true">402</span></div>
+            <div class="bk-pg"><img data-i18n-attr="alt:index.book.tutoring-alt" src="media/book/lesson.webp?v=2" width="1060" height="1178" alt="An online lesson: the tutor smiles at the camera, the student works in a small window" loading="lazy" decoding="async"></div>
+          </div>
+        </div>
+        <button data-i18n="index.book.next" type="button" class="bk-next">Turn the page</button><span data-i18n="index.book.first" class="bk-first" hidden>Back to the first page</span>
+      </div></div>
       <figcaption data-i18n="index.ws.caption">Product preview with sample data. The student, courses and tutors shown are examples.</figcaption>
     </figure>
   </div>
 </section>
+<script>
+// Study Campus book: five spreads, and a page that turns between them
+{const s=document.querySelector('.bk'),tabs=[...s.querySelectorAll('[role=tab]')],sp=[...s.querySelectorAll('.bk-sp')],next=s.querySelector('.bk-next'),cv=s.querySelector('canvas'),cx=cv.getContext('2d');
+const EDGE=[0.8803, 0.8818, 0.8726, 0.8295, 0.7249, 0.6117, 0.4145, 0.2456, 0.1511, 0.1192, 0.1166, 0.1201],N=EDGE.length,still=matchMedia('(prefers-reduced-motion: reduce)'),wide=matchMedia('(min-width:1240px)');const rtl=document.documentElement.dir==='rtl',turn=next.textContent,last=s.querySelector('.bk-first').textContent;let cur=0,busy=false,want=null,frames=null,ready=false;
+const load=()=>{if(frames||!wide.matches||still.matches)return;frames=EDGE.map((_,i)=>{const m=new Image();m.src='media/book/turn-'+String(i).padStart(2,'0')+'.webp?v=1';return m});Promise.all(frames.map(m=>m.decode())).then(()=>ready=true,()=>{})};
+const mark=i=>{tabs.forEach((t,k)=>{t.setAttribute('aria-selected',k===i);t.tabIndex=k===i?0:-1});next.textContent=i===4?last:turn};
+const done=i=>{sp.forEach((x,k)=>{x.classList.toggle('on',k===i);x.style.cssText='';[...x.children].forEach(c=>c.style.cssText='')});s.classList.remove('turning');cur=i;busy=false;s.dispatchEvent(new Event('bk:page'));if(want!==null&&want!==cur){const w=want;want=null;go(w)}want=null};
+// the page is a rendered 3D sequence; the words of both spreads are cut along the edge of the moving page
+const go=i=>{if(busy){want=i;return}if(i===cur)return;mark(i);if(!ready||!wide.matches||still.matches)return done(i);busy=true;const fwd=i>cur,a=sp[cur],b=sp[i],D=860;let t0;
+ b.classList.add('on');a.style.cssText=b.style.cssText='visibility:visible;opacity:1';const L=.1184,W=.7632;
+ const paint=t=>{const q=Math.min(1,Math.max(0,t)),e=q<.5?2*q*q:1-2*(1-q)*(1-q),f=Math.min(N-1,Math.floor((fwd?e:1-e)*N));cx.clearRect(0,0,cv.width,cv.height);cx.drawImage(frames[f],0,0,cv.width,cv.height);s.classList.add('turning');
+  const x=Math.max(0,Math.min(1,(EDGE[f]-L)/W)),lo=Math.min(x,.5),hi=Math.max(x,.5),l=fwd?a:b,r=fwd?b:a;
+  const A=(1-lo)*100+'%',Z=hi*100+'%';l.style.clipPath=rtl?`inset(0 0 0 ${A})`:`inset(0 ${A} 0 0)`;r.style.clipPath=rtl?`inset(0 ${Z} 0 0)`:`inset(0 0 0 ${Z})`};
+ const step=n=>{t0??=n;const t=(n-t0)/D;paint(t);t<1?requestAnimationFrame(step):done(i)};requestAnimationFrame(step)};
+tabs.forEach((t,i)=>{t.addEventListener('click',()=>go(i));t.addEventListener('keydown',e=>{const d={ArrowRight:rtl?-1:1,ArrowLeft:rtl?1:-1}[e.key];if(d){e.preventDefault();const k=(i+d+5)%5;tabs[k].focus();go(k)}})});
+next.addEventListener('click',()=>go((cur+1)%5));
+const io=new IntersectionObserver(e=>{if(e[0].isIntersecting){io.disconnect();load()}},{rootMargin:'900px'});io.observe(s);wide.addEventListener('change',load);
+// the living brain: plays only while its page is open and on screen
+const brain=s.querySelector('.bk-brain');let seen=false;const live=()=>{if(still.matches)return;seen&&cur===0?brain.play().catch(()=>{}):brain.pause()};new IntersectionObserver(e=>{seen=e[0].isIntersecting;live()},{threshold:.15}).observe(brain);s.addEventListener('bk:page',live)}
+</script>
 
 <section class="peer" aria-labelledby="peer-title">
   <div class="wrap">
