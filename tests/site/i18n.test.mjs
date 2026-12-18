@@ -351,7 +351,7 @@ test('translated pages: every visible text, label and placeholder is marked for 
   const { parse } = await import('parse5');
   const SKIP = new Set(['script', 'style', 'noscript', 'template', 'svg']);
   const ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
-  const words = s => (/\p{L}{2,}/u.test(s) || /\be\.g\./i.test(s)) && !/^\s*(UniSkilled|[€$£]?\d.*|https?:\S+|you@example\.com|Python)\s*$/u.test(s);
+  const words = s => (/\p{L}{2,}/u.test(s) || /\be\.g\./i.test(s)) && !/^\s*(UniSkilled|Instagram|LinkedIn|[€$£]?\d.*|https?:\S+|you@example\.com|Python)\s*$/u.test(s);
   const pages = readdirSync(join(ROOT, 'locales', 'en')).filter(f => /^page\..+\.json$/.test(f)).map(f => f.slice(5, -5) + '.html');
   for (const p of pages) {
     const missed = [];
