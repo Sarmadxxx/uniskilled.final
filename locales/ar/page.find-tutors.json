@@ -157,5 +157,6 @@
   "find.js.d.times": "الوقت",
   "find.js.d.langs": "لغة التدريس",
   "find.js.payAfter": "لا تدفع إلا بعد قبول {{name}}.",
-  "find.js.perHourLong": "للساعة"
+  "find.js.perHourLong": "للساعة",
+  "find-tutors.your-course": "مقررك"
 }

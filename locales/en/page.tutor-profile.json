@@ -307,6 +307,30 @@
   "tutor-profile.js.time.evening": "evening",
   "tutor-profile.js.time.flexible": "flexible",
   "tutor-profile.tell-students-about-yourself.placeholder": "Tell students about yourself...",
-  "tutor-profile.edit-availability.arialabel": "Edit availability",
-  "tutor-profile.edit-teaching.arialabel": "Edit teaching"
+  "tutor-profile.sections.arialabel": "Sections of this profile",
+  "tutor-profile.tab-courses": "Courses",
+  "tutor-profile.teaching-style": "Teaching style",
+  "tutor-profile.education": "Education",
+  "tutor-profile.languages": "Languages",
+  "tutor-profile.next-days": "Next teaching days",
+  "tutor-profile.how-you-teach": "How you teach (optional)",
+  "tutor-profile.how-you-teach.placeholder": "For example: how you start a first lesson, what students should bring, how you prepare them for the exam.",
+  "tutor-profile.js.book-x": "Book a session: {{name}}",
+  "tutor-profile.js.style-empty": "Describe how you teach. Students read this before they book.",
+  "tutor-profile.js.label.levels": "Levels",
+  "tutor-profile.js.next.today": "Teaches today",
+  "tutor-profile.js.next.tomorrow": "Teaches tomorrow",
+  "tutor-profile.js.next.day": "Teaches {{day}}",
+  "tutor-profile.company-details": "UniSkilled is operated by UNISKILLED LTD, registered in England and Wales, company number 17574736. Registered office: <span dir=\"ltr\">65 London Wall, London EC2M 5TU, United Kingdom</span>.",
+  "tutor-profile.more-links": "More links",
+  "tutor-profile.ft-campus": "Study Campus",
+  "tutor-profile.ft-become": "Become a tutor",
+  "tutor-profile.ft-terms": "Terms of Service",
+  "tutor-profile.ft-privacy": "Privacy Policy",
+  "tutor-profile.ft-contact": "Contact",
+  "tutor-profile.js.eyebrow": "Peer tutor",
+  "tutor-profile.js.eyebrow-courses": {
+    "one": "Peer tutor · passed {{count}} course you can book",
+    "other": "Peer tutor · passed {{count}} courses you can book"
+  }
 }
