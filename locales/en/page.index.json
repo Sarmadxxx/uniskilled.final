@@ -148,5 +148,11 @@
   "index.ft.quiz": "Quiz me and review",
   "index.ft.exams": "Exams and deadlines",
   "index.ft.tutoring": "Peer tutoring",
-  "index.ft.become": "Become a tutor"
+  "index.ft.become": "Become a tutor",
+  "index.desk.title": "Your desk is ready.",
+  "index.desk.text": "Plan your week in Study Campus, or sit down online with a student who passed your exact course.",
+  "index.desk.note": "Study Campus is free for university students. You pay for a lesson only after your tutor accepts.",
+  "index.desk.lesson": "Online lesson",
+  "index.desk.switch": "Choose what the laptop shows (example screens)",
+  "index.desk.alt": "A library desk at night. A laptop shows Study Campus, next to a lamp, course books and a notebook, all mirrored in the polished table."
 }
