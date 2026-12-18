@@ -39,3 +39,28 @@ test('the page never gets wider than the screen', async ({ page }) => {
   await open(page, { subjects: ['Donaudampfschifffahrtsgesellschaftsrecht und Verwaltung'], availability: ['sun'], teaching_style: 'x'.repeat(200) });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
+
+test('no zeros or "nothing added yet" flash while the data loads', async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((ok) => { release = ok; });
+  await page.route(/supabase\.co\//, async (r) => {
+    const table = new URL(r.request().url()).pathname.split('/').pop() || '';
+    if (table === 'reviews') await held;
+    const one = (r.request().headers()['accept'] || '').includes('vnd.pgrst.object');
+    const row = ({ public_tutors: { id: ID, full_name: 'Test Tutor' }, tutor_profiles: { user_id: ID, hourly_rate: 20, subjects: ['Statistics'] } } as Record<string, unknown>)[table] ?? null;
+    return r.fulfill({ json: one ? row : row ? [row] : [] });
+  });
+  await page.goto(`tutor-profile.html?id=${ID}`);
+  await expect(page.locator('#profileName')).toHaveText('Test Tutor');
+  for (const id of ['statReviews', 'coursesBody', 'rateDisplay']) await expect(page.locator('#' + id)).toBeHidden();
+  release();
+  await expect(page.locator('#rateDisplay')).toBeVisible();
+  await expect(page.locator('#coursesBody')).toBeHidden();
+});
+
+test('an unknown tutor gets a clear message and no empty profile', async ({ page }) => {
+  await page.route(/supabase\.co\//, (r) => r.fulfill({ json: (r.request().headers()['accept'] || '').includes('vnd.pgrst.object') ? null : [] }));
+  await page.goto(`tutor-profile.html?id=${ID}`);
+  await expect(page.locator('#profileName')).toHaveText('Tutor not found');
+  await expect(page.locator('.pf-cols')).toBeHidden();
+});
