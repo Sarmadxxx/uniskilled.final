@@ -25,23 +25,48 @@ async function fakeDatabase(page: Page) {
   });
 }
 
-test('Find a Tutor: "Teaches in" filter and card line', async ({ page }) => {
+test('Find a Tutor: "Teaches in" filter and the chosen tutor\'s details', async ({ page, isMobile }) => {
   await fakeDatabase(page);
   await page.goto('/find-tutors.html');
-  // On phones and tablets the filters start folded; open them first.
-  if (await page.locator('#ftFold:not([open])').count()) await page.locator('#ftFold summary').click();
+  const rows = page.locator('#tutorGrid .row'), details = page.locator('#tutorDetail');
+  await expect(rows).toHaveCount(3);
+  // On phones the filters start folded; open them first.
+  if (isMobile) await page.locator('#filterToggle').click();
   const filter = page.locator('#filterLang');
   await expect(filter).toBeVisible();
   await expect(filter.locator('option')).toHaveText(['Any language', 'Teaches in Arabic', 'Teaches in English', 'Teaches in German', 'Teaches in Turkish']);
-  await expect(page.locator('article.card')).toHaveCount(3);
-  await expect(page.locator('article.card', { hasText: 'Omar H' })).toContainText('Teaches in: Arabic, English');
+  await rows.filter({ hasText: 'Omar H' }).click();
+  await expect(details.locator('h3')).toHaveText('Omar H');
+  await expect(details.locator('.li', { hasText: 'Teaches in' })).toContainText('Arabic, English');
   await filter.selectOption('ar');
-  await expect(page.locator('article.card')).toHaveCount(1);
-  await expect(page.locator('article.card')).toContainText('Omar H');
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText('Omar H');
   await filter.selectOption('en');
-  await expect(page.locator('article.card')).toHaveCount(2);
+  await expect(rows).toHaveCount(2);
   await filter.selectOption('');
-  await expect(page.locator('article.card')).toHaveCount(3);
+  await expect(rows).toHaveCount(3);
+});
+
+test('Find a Tutor: days, price and search change the list, and Book leads to the right tutor', async ({ page, isMobile }) => {
+  await fakeDatabase(page);
+  await page.goto('/find-tutors.html');
+  const rows = page.locator('#tutorGrid .row'), details = page.locator('#tutorDetail');
+  await expect(rows).toHaveCount(3);
+  if (isMobile) await page.locator('#filterToggle').click();
+  await page.locator('#dayPicks [data-day="mon"]').click();
+  await expect(rows).toHaveCount(1);
+  await expect(page.locator('#filterDay')).toHaveValue('mon');
+  await page.locator('#dayPicks [data-day="tue"]').click();
+  await expect(rows).toHaveCount(2);
+  await page.locator('#clearFilters').click();
+  await expect(rows).toHaveCount(3);
+  await page.locator('#filterPrice').fill('20');
+  await expect(rows).toHaveCount(1);
+  await page.locator('#clearFilters').click();
+  await page.locator('#searchInput').fill('microeco');
+  await expect(rows).toHaveCount(1);
+  await expect(details.locator('h3')).toHaveText('Elif Y');
+  await expect(details.locator('a.btn.p')).toHaveAttribute('href', /book-session(\.html)?\?tutor=u3/);
 });
 
 test('Sign-up: languages come from a fixed list with levels (tutor sign-up; students now use join.html)', async ({ page }) => {
