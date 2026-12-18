@@ -134,5 +134,7 @@
   "student-dashboard.js.st.cancelled": "cancelled",
   "student-dashboard.js.st.declined": "declined",
   "student-dashboard.js.st.refunded": "refunded",
-  "student-dashboard.loading-your-link.value": "Loading your link..."
+  "student-dashboard.loading-your-link.value": "Loading your link...",
+  "student-dashboard.moved-title": "Study Campus — UniSkilled",
+  "student-dashboard.moved": "Your bookings are in Study Campus →"
 }
