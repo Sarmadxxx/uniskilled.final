@@ -153,5 +153,6 @@
   "find.js.d.times": "Time of day",
   "find.js.d.langs": "Teaches in",
   "find.js.payAfter": "You pay only after {{name}} accepts.",
-  "find.js.perHourLong": "per hour"
+  "find.js.perHourLong": "per hour",
+  "find-tutors.your-course": "Your course"
 }

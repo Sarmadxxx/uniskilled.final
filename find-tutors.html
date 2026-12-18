@@ -115,22 +115,23 @@ a{color:inherit}button,input,select,textarea{font-family:inherit}
 .skel{height:116px;border-radius:18px;background:#eef2f7}.skel+.skel{grid-column:1}
 .empty{grid-column:1/-1;padding:26px 0 44px;display:grid;gap:10px;justify-items:start}.empty h2{font-size:1.5rem;letter-spacing:-.03em;color:var(--ink)}.empty p{color:var(--mute);max-width:56ch}.empty-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 /* the missing book */
-.shelf{position:relative;margin:28px 0 56px;border-radius:22px;overflow:hidden;background:#16275f;color:#fff}
+.shelf{position:relative;height:304px;margin:28px 0 48px;border-radius:20px;overflow:hidden;background:linear-gradient(90deg,#0f1c50,#17296a 60%);color:#fff}
 /*rtl:begin:ignore*/
-.shot{position:relative;aspect-ratio:2160/800;container-type:inline-size;direction:ltr}
+.shot{position:absolute;right:0;top:0;height:100%;aspect-ratio:2160/800;container-type:inline-size;direction:ltr;-webkit-mask:linear-gradient(90deg,transparent 4%,#000 40%);mask:linear-gradient(90deg,transparent 4%,#000 40%)}
 .shot img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .shot .full,.spine{opacity:0;transition:opacity .7s ease}.has .full{opacity:1}.has .spine{opacity:1;transition-delay:.25s}
-.shot::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,28,78,.78) 0%,rgba(13,28,78,.5) 30%,rgba(13,28,78,0) 46%)}
+/* the empty place: an outline where the visitor's own book will stand */
+.slot{position:absolute;z-index:1;left:70.35%;top:13.57%;width:5.81%;height:74.1%;border:1.5px dashed rgba(255,255,255,.6);border-radius:3px;display:grid;place-items:center;color:#fff;font:600 2cqw/1 'Source Serif 4',Georgia,serif;transition:opacity .3s}.slot span{writing-mode:vertical-rl;white-space:nowrap}.has .slot{opacity:0}
 .spine{position:absolute;z-index:1;left:70.35%;top:13.57%;width:5.81%;height:74.1%;overflow:hidden;color:#e3ca97;font-family:'Source Serif 4',Georgia,serif;text-shadow:0 1px 1px rgba(0,20,50,.45)}
 .spine b{position:absolute;inset:11% 0 15%;display:flex;flex-direction:column;align-items:center;justify-content:center;writing-mode:vertical-rl;font-weight:600;font-size:2.75cqw;line-height:1;white-space:nowrap}
 .spine i{font-style:normal;flex:none}.spine small{position:absolute;left:0;right:0;bottom:4.2%;text-align:center;font:700 .86cqw/1 'Manrope',sans-serif}
-.shelf form{position:absolute;z-index:2;left:48px;top:0;bottom:0;width:min(432px,35%);display:flex;flex-direction:column;justify-content:center}
+.shelf form{position:absolute;z-index:2;left:44px;top:0;bottom:0;width:min(590px,52%);display:flex;flex-direction:column;justify-content:center}
 /*rtl:end:ignore*/
 .shelf h2{font-size:clamp(1.4rem,2.1vw,1.75rem);line-height:1.1;font-weight:800;letter-spacing:-.035em;text-wrap:balance}
-.shelf p{margin:8px 0 16px;font-size:.9375rem;color:#dce5f8}
-.shelf label{font-size:.875rem;font-weight:700;margin-bottom:5px}
+.shelf p{margin:6px 0 16px;font-size:.9375rem;color:#dce5f8}
+.ask{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px}.shelf label{grid-column:1/-1;font-size:.875rem;font-weight:700}
 .shelf input{width:100%;height:50px;border:1px solid var(--line-2);border-radius:10px;padding:0 14px;background:#fff;color:var(--ink);font-size:1rem;font-weight:650}.shelf input::placeholder{color:#5c6b85;font-weight:500}.shelf input:focus{outline:3px solid var(--sky);outline-offset:1px}
-.shelf button{align-self:flex-start;height:50px;margin-top:12px;padding:0 22px;border:0;border-radius:10px;background:var(--sky);color:#06182f;font-size:1rem;font-weight:800;cursor:pointer}.shelf button:hover{background:#5cc0ea}
+.shelf button{height:50px;padding:0 22px;border:0;border-radius:10px;background:var(--sky);color:#06182f;font-size:1rem;font-weight:800;cursor:pointer}.shelf button:hover{background:#5cc0ea}
 /* closing strip */
 .fend{background:var(--navy);color:#c9d5ee;font-size:.875rem;padding:30px 0}.fend .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px 40px}.fend nav{display:flex;flex-wrap:wrap;gap:8px 24px}.fend a{color:#fff;text-decoration:none;padding:4px 0}.fend a:hover{text-decoration:underline}.fend p{max-width:640px;font-size:.8125rem}
 
@@ -160,6 +161,7 @@ select.req-form-input,input.req-form-input{height:44px;padding:0 12px}
 .two :focus-visible{outline:0}
 
 @media (max-width:1160px){.grid{grid-template-columns:minmax(0,1fr) 360px;gap:20px}.row{grid-template-columns:88px minmax(0,1fr) auto;gap:10px 16px;padding-inline-end:16px}.row .who{grid-column:2/-1}.row .av{grid-column:1/3;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.row .nx{margin:0}.row .price{align-self:end}.sp:nth-child(3){display:none}}
+@media (min-width:901px) and (max-width:1160px){.shelf form{width:41%}.ask{grid-template-columns:minmax(0,1fr);gap:8px}.ask button{justify-self:start}}
 @media (max-width:820px){
   .grid,.skel+.skel{display:block}.skel{margin-bottom:10px}
   .row{grid-template-columns:72px minmax(0,1fr) auto;gap:10px 12px;padding:12px}.row .ph,.row .in{width:72px;height:72px;font-size:1.375rem}.nm{font-size:1.1875rem}.row .price b{font-size:1.5rem}
@@ -171,9 +173,9 @@ select.req-form-input,input.req-form-input{height:44px;padding:0 12px}
 @media (max-width:900px){
   .two button{flex:1 0 100%;margin-top:8px;height:56px}
   /*rtl:begin:ignore*/
-  .shot{width:190%;margin-left:-90%}.shot::after{display:none}
+  .shelf{height:auto}.shot{position:relative;height:auto;width:152%;margin-left:-52%;-webkit-mask:none;mask:none}
   /*rtl:end:ignore*/
-  .shelf form{position:static;width:auto;padding:24px 20px 28px}.shelf button{align-self:stretch}
+  .shelf form{position:static;width:auto;padding:24px 20px 28px}.ask{grid-template-columns:minmax(0,1fr);gap:8px}
 }
 @media (max-width:760px){
   .fh{min-height:470px}.fh .wrap{padding-bottom:64px}.fh p{margin-top:8px;font-size:1rem}
@@ -233,13 +235,13 @@ select.req-form-input,input.req-form-input{height:44px;padding:0 12px}
   </div>
   <section data-i18n-attr="aria-label:find-tutors.tutors.arialabel" class="grid" id="tutorGrid" aria-label="Tutors"><div class="skel" aria-hidden="true"></div><div class="skel" aria-hidden="true"></div></section>
   <section class="shelf" id="courseShelf" aria-labelledby="shelfH">
-    <div class="shot"><img data-i18n-attr="alt:find-tutors.shelf-alt" src="media/find/shelf-gap.webp" alt="A shelf of course books with one book missing" width="2160" height="800" loading="lazy"><img class="full" src="media/find/shelf-full.webp" alt="" width="2160" height="800" loading="lazy"><span class="spine" aria-hidden="true"><b></b><small></small></span></div>
+    <div class="shot"><img data-i18n-attr="alt:find-tutors.shelf-alt" src="media/find/shelf-gap.webp" alt="A shelf of course books with one book missing" width="2160" height="800" loading="lazy"><img class="full" src="media/find/shelf-full.webp" alt="" width="2160" height="800" loading="lazy"><span class="slot" aria-hidden="true"><span data-i18n="find-tutors.your-course">Your course</span></span><span class="spine" aria-hidden="true"><b></b><small></small></span></div>
     <form id="shelfForm" novalidate>
       <h2 data-i18n="find-tutors.shelf-title" id="shelfH">Nobody for your exact course yet?</h2>
       <p data-i18n="find-tutors.shelf-text">Tell us the course. Students who passed it get your request and can answer you.</p>
-      <label data-i18n="find-tutors.course" for="shelfCourse">Course</label>
+      <div class="ask"><label data-i18n="find-tutors.course" for="shelfCourse">Course</label>
       <input data-i18n-attr="placeholder:find-tutors.course-placeholder" id="shelfCourse" type="text" maxlength="80" autocomplete="off" placeholder="For example BIO 340 Immunology">
-      <button data-i18n="find-tutors.request-this-course" type="submit">Request this course</button>
+      <button data-i18n="find-tutors.request-this-course" type="submit">Request this course</button></div>
     </form>
   </section>
 </div>
