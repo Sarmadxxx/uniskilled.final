@@ -119,3 +119,45 @@ test('old student dashboard links open My sessions in Study Campus, with the not
   await expect(page.locator('#uskBell')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'My sessions & bookings' })).toBeVisible();
 });
+
+// The Overlook (19 Dec 2026): today's lessons are lit windows, and the classroom is only offered close to
+// the start, because opening it tells the student that the lesson has begun.
+async function withLessons(page: Page, minutesAhead: number[]) {
+  await signIn(page, 'tutor');
+  await page.clock.setFixedTime(new Date('2026-12-19T12:00:00Z'));
+  const now = Date.parse('2026-12-19T12:00:00Z');
+  const rows = minutesAhead.map((m, i) => ({
+    id: `s${i}`, tutor_id: UID, student_id: `u${i}`, student_name: `Student${i} Test`, subject: 'Statistics II', status: m < -60 ? 'completed' : 'confirmed',
+    price: 20, currency: 'EUR', duration_minutes: 60, starts_at: new Date(now + m * 60_000).toISOString(), ends_at: new Date(now + (m + 60) * 60_000).toISOString(),
+    completed_at: m < -60 ? new Date(now + (m + 60) * 60_000).toISOString() : null, scheduled_date: '2026-12-19', scheduled_time: '12:00:00', timezone: 'UTC',
+  }));
+  await page.route(/rest\/v1\/sessions/, (r) => r.fulfill({ json: r.request().url().includes('eq.pending') ? [] : rows }));
+}
+
+test('tutor overview: next lesson and lesson windows', async ({ page }) => {
+  await withLessons(page, [-120, 180, 300]);
+  await page.goto('tutor-dashboard.html');
+  await expect(page.locator('#ovWho')).toContainText('with Student1');
+  await expect(page.locator('#ovLine')).toHaveText('Next lesson, in 3 hours');
+  await expect(page.locator('#ovGo')).toHaveText('See lesson');
+  await expect(page.locator('.ovk-win')).toHaveCount(3);
+  await expect(page.locator('.ovk-win.next b')).toContainText('Student1');
+  await expect(page.locator('#statSessions')).toHaveText('1');
+  await expect(page.locator('#statEarnings')).toHaveText('€16');
+});
+
+test('tutor overview: the lesson can be opened from 15 minutes before', async ({ page }) => {
+  await withLessons(page, [10]);
+  await page.goto('tutor-dashboard.html');
+  await expect(page.locator('#ovGo')).toHaveText('Open lesson');
+});
+
+test('tutor overview: nothing booked, and the hero stays out of the other tabs', async ({ page }) => {
+  await withLessons(page, []);
+  await page.goto('tutor-dashboard.html');
+  await expect(page.locator('#ovWho')).toHaveText('No lessons booked yet');
+  await expect(page.locator('#ovGo')).toHaveAttribute('href', 'manage-availability');
+  await page.goto('tutor-dashboard.html?tab=sessions');
+  await expect(page.locator('#page-sessions')).toBeVisible();
+  await expect(page.locator('#ovHero')).toBeHidden();
+});

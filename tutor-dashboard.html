@@ -246,6 +246,102 @@ body{background:#f6f6f3}
 #page-overview .card-head a{color:#1d4f91!important}
 #page-overview .btn-accept,#page-overview .btn-join:not([style]),.uv-btn{background:#0f2240!important;border-color:#0f2240!important;color:#fff!important}
 #page-overview .btn-accept:hover,#page-overview .btn-join:not([style]):hover,.uv-btn:hover{background:#1b3560!important;border-color:#1b3560!important}
+/* ===== The Overlook (19 Dec 2026): living campus hero, full-width layout, open overview sections ===== */
+.layout{grid-template-columns:232px minmax(0,1fr);grid-template-rows:auto 1fr;max-width:2000px;padding:0;gap:0;align-items:stretch}
+.sidebar{grid-row:1/3;top:64px;align-self:start;max-height:calc(100vh - 64px);overflow-y:auto;overscroll-behavior:contain;padding:14px 10px 24px;gap:14px;scrollbar-width:thin}
+.layout{background:linear-gradient(#fff,#fff) left top/232px 100% no-repeat}
+.sidebar .profile-card,.sidebar .sidebar-nav{border:0!important;border-radius:0!important;background:none}
+.sidebar .sidebar-nav{padding:0;overflow:visible}
+.sidebar .td-grp{background:none;padding:0;margin-bottom:2px}
+.sidebar-nav .td-grp .nav-group{font-size:.75rem;font-weight:600;letter-spacing:0;text-transform:none;color:#52617b;padding:12px 12px 4px}
+.sidebar-nav .nav-item{border-radius:6px;min-height:38px;font-size:.875rem}
+.sidebar-nav .nav-item:hover{background:#f3f6fa}
+.sidebar-nav .nav-item.active{background:#eaf1f8;color:#0f2460;box-shadow:none}
+.main{border-left:1px solid #dde3ec;padding:28px 4% 56px;display:block}
+.main>div{max-width:1500px}
+body[data-tab=overview],body[data-tab=overview] .main{background:#fff}
+body:not([data-tab=overview]) .ovk{display:none}
+@media(min-width:901px){.profile-card{order:2;border-top:1px solid #e8eaee!important}.profile-cover{display:none}.profile-card-body{margin-top:14px;padding:0 8px}}
+
+.ovk{position:relative;overflow:hidden;isolation:isolate;border-left:1px solid #dde3ec;aspect-ratio:2016/907;min-height:500px;max-height:max(500px,min(800px,calc(100vh - 110px)));width:100%;background:linear-gradient(#5b86b8,#e9d9c3 75%);color:#fff}
+.ovk-view{position:absolute;inset:0}
+.ovk-sky{position:absolute;inset:0 0 18%;background:var(--sky,transparent)}
+.ovk-sc{position:absolute;left:50%;bottom:0;width:max(100%,1112px);aspect-ratio:2016/907;transform:translateX(-50%)}
+.ovk-lay,.ovk-wins{position:absolute;inset:0}.ovk-lay{z-index:0;isolation:isolate}
+.ovk-lay img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s}
+.ovk-clk{position:absolute;left:46.48%;top:23.92%;width:2.9%;aspect-ratio:1;transform:translate(-50%,-50%)}
+.ovk-win{--x:calc(21.18% + (var(--w) - 1)*2.694%)}
+.ovk-win i{position:absolute;left:var(--x);top:43.55%;width:2.694%;height:32.52%;transform:translateX(-50%);mix-blend-mode:screen;opacity:0;transition:opacity 1.4s;background-size:800% 100%;background-position:calc(var(--w)*100%/7) 0;pointer-events:none}
+.ovk-win.next i{filter:brightness(1.25) saturate(1.1)}
+.ovk-win u{position:absolute;left:var(--x);top:48.9%;width:9%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(rgba(255,178,84,.5),rgba(255,160,60,.14) 42%,transparent 68%);mix-blend-mode:screen;opacity:0;transition:opacity 1.4s;pointer-events:none}
+.ovk-win.next u{opacity:.95}
+.ovk-win button{position:absolute;left:var(--x);top:47%;width:2.694%;height:7%;transform:translateX(-50%);z-index:4;padding:0;border:0;background:none;cursor:default;color:inherit;font:inherit}
+.ovk-win b{position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%);font-size:13px;line-height:1.1;font-weight:700;white-space:nowrap;background:#2b1d13;color:#ffeeda;padding:6px 9px;border-radius:4px;opacity:0;transition:opacity .25s;pointer-events:none}
+.ovk-win b::after{content:'';position:absolute;left:50%;top:100%;width:1.5px;height:9px;background:#2b1d13}
+.ovk-win.next b,.ovk-win button:hover b,.ovk-win button:focus-visible b{opacity:1}
+.ovk-wins:hover .next button:not(:hover) b{opacity:0}
+.ovk-hi{position:absolute;left:4%;top:6.5%;z-index:2;max-width:42%;opacity:0;transition:opacity .5s,color 1s}
+.ovk.ink .ovk-hi{color:#14294f}
+.ovk-hi.ready{opacity:1}
+.ovk-hi p{font-weight:650;font-size:15px;line-height:1.5}
+.ovk-hi .hero-title{font:600 clamp(38px,4.2vw,62px)/1.04 'Source Serif 4',Georgia,'IBM Plex Sans Arabic',serif;letter-spacing:-.022em;margin:6px 0 0;overflow-wrap:anywhere}
+.ovk-hi .hero-title span{display:block}
+.ovk-hi .hero-title.long{font-size:clamp(30px,3.1vw,46px)}
+.ovk-hi #ovDate,.ovk-hi .hero-sub{display:inline;margin:0}.ovk-hi .hero-sub[hidden]{display:none}.ovk-hi .hero-sub::before{content:'· '}.ovk-hi .hero-title{margin-top:6px}
+.ovk-wall{position:absolute;left:4%;right:4%;bottom:0;height:15.4%;z-index:3;display:flex;align-items:center;gap:clamp(18px,2.6vw,44px);color:#38261a;text-shadow:0 1px 0 rgba(255,240,220,.5);line-height:1.2}
+.ovk-nx,.ovk-st{opacity:0;transition:opacity .5s}.ovk-nx.ready,.ovk-st.ready{opacity:1}
+.ovk-nx{display:flex;align-items:center;gap:22px;min-width:0}.ovk-nx>div{min-width:0}
+.ovk-wall small{display:block;font-size:13.5px;font-weight:650}
+.ovk-wall strong{display:block;font:600 25px/1.12 'Source Serif 4',Georgia,'IBM Plex Sans Arabic',serif;letter-spacing:-.01em}
+.ovk-nx small,.ovk-nx strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ovk-st{display:flex;gap:clamp(16px,2.4vw,40px);margin-inline-start:auto;flex:none}
+.ovk-go{flex:none;display:inline-flex;align-items:center;font:700 15px 'Manrope','IBM Plex Sans Arabic',sans-serif;padding:0 20px;min-height:44px;border:0;border-radius:5px;white-space:nowrap;background:#2b1d13;color:#ffeeda;text-shadow:none;text-decoration:none;cursor:pointer}
+.ovk-go:hover{background:#432e1f}
+.ovk-go[hidden]{display:none}
+@media(min-width:901px) and (max-width:1240px){.layout{grid-template-columns:208px minmax(0,1fr);background-size:208px 100%}.ovk-wall strong{font-size:22px}.ovk-st .x{display:none}}
+
+#page-overview .ov-2{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:36px 52px;align-items:start}
+#page-overview>*+*{margin-top:36px}
+#page-overview .card:not(#coursesNudge){background:none;border:0!important;border-radius:0!important}
+#page-overview .card:not(#coursesNudge)>.card-head{padding:0 0 12px;border-bottom:1px solid #dde3ec}
+#page-overview .card:not(#coursesNudge)>.card-body{padding:0}
+#page-overview .card-title{font:600 1.5rem/1.2 'Source Serif 4',Georgia,'IBM Plex Sans Arabic',serif;letter-spacing:-.01em;color:#14294f}
+#page-overview .card-head span{font-size:.875rem;color:#52617b;font-weight:500}
+#page-overview .empty-state{text-align:start;padding:16px 0}
+#page-overview .ov-wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid #dde3ec;border-radius:8px;overflow:hidden;margin-top:14px;min-height:150px}
+#page-overview .wk-card>.card-head{border:0!important;padding-bottom:0!important}
+.ov-wk>div{padding:10px 8px;border-inline-start:1px solid #dde3ec;font-size:13px}.ov-wk>div:first-child{border-inline-start:0}
+.ov-wk .t{background:#f5f7fa}.ov-wk em{font-style:normal;font-weight:700;display:block;margin-bottom:8px}
+.ov-wk span{display:block;border-inline-start:3px solid #0b6faf;padding:2px 0 2px;padding-inline-start:7px;margin-bottom:8px;line-height:1.3;font-weight:600;overflow-wrap:anywhere}
+.ov-wk .d{border-color:#c9d2df;color:#52617b}.ov-wk .n{border-color:#c58a3e}.ov-wk .w{border-inline-start-style:dashed;border-color:#8a96a8;color:#52617b}
+.ov-earn strong{display:block;font:600 2.375rem/1 'Source Serif 4',Georgia,serif;color:#14294f;margin-top:14px}
+.ov-earn p{font-size:.875rem;color:#52617b;line-height:1.5;margin-top:10px}
+.ov-bars{display:flex;align-items:flex-end;gap:8px;height:108px;margin-top:16px}.ov-bars div{flex:1;min-width:0;text-align:center;font-size:12px;color:#52617b}.ov-bars div::before{content:'';display:block;background:#c3cfdf;height:var(--v);border-radius:3px 3px 0 0;margin-bottom:5px}.ov-bars .c::before{background:#0f2460}
+.ov-cr{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #eef1f5;font-weight:600;font-size:.9375rem}.ov-cr:last-child{border:0}.ov-cr span{color:#52617b;font-weight:500;font-size:.875rem;white-space:nowrap}
+#page-overview .ov-2>.card:only-child,#page-overview .ov-2>.solo{grid-column:1/-1}
+@media(max-width:1100px){#page-overview .ov-2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr);grid-template-rows:none;background:none}
+  .sidebar{grid-row:auto;position:static;max-height:none;overflow:visible;padding:20px 5% 0}
+  .sidebar .profile-card{border:1px solid #e8eaee!important;border-radius:16px!important;background:#fff}
+  .sidebar .sidebar-nav{border:1px solid #e8eaee!important;border-radius:16px!important;background:#fff;padding:10px}
+  .sidebar-nav .nav-item{min-height:44px}
+  .main,.ovk{border-left:0}.main{padding:28px 5% 40px}.ovk-st .x{display:none}
+}
+@media(max-width:699px){
+  .ovk{aspect-ratio:auto;max-height:none;min-height:0;background:var(--stone,#c9a684)}
+  .ovk-view{position:relative;inset:auto;height:540px;overflow:hidden}.ovk-sky{inset:0 0 auto;height:520px}
+  .ovk-sc{width:932px;left:calc(50% + 46px)}
+  .ovk-hi{left:20px;right:20px;top:24px;max-width:none}.ovk-hi .hero-title{font-size:43px}.ovk-hi .hero-title.long{font-size:32px}
+  .ovk-wall{position:relative;left:0;right:0;height:auto;padding:0 20px 26px;margin-top:-58px;display:block}
+  .ovk-nx{justify-content:space-between;gap:14px}.ovk-go{padding:0 16px}
+  .ovk-st{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px}.ovk-st .x{display:block}
+  #page-overview .ov-wk{grid-template-columns:1fr;border:0;border-radius:0;min-height:0}
+  .ov-wk>div,.ov-wk>div:first-child{border:0;border-top:1px solid #dde3ec;display:grid;grid-template-columns:74px 1fr;padding:12px 0}.ov-wk .t{background:none}.ov-wk span{grid-column:2}.ov-wk em{grid-row:1/30;margin:0}
+}
+/* the campus is mirrored for right-to-left readers, so the greeting keeps the open sky; clock and labels stay readable */
+[dir=rtl] .ovk-lay{transform:scaleX(-1)}
+[dir=rtl] .ovk-win i{scale:-1 1}
 </style>
 <link rel="stylesheet" href="site.css">
 <script src="ui.js"></script>
@@ -255,13 +351,41 @@ body{background:#f6f6f3}
 <script src="reviews-ui.js?v=1"></script>
 <script src="university-verify.js"></script>
 <script src="analytics.js" defer></script>
+<script src="living-sky.js"></script>
+<script src="overlook.js"></script>
 </head>
 <body>
+<script>document.body.dataset.tab=new URLSearchParams(location.search).get('tab')||'overview'</script>
 
 <header id="site-nav" data-nav="app"></header>
 <script src="site-nav.js"></script>
 
 <div class="layout">
+  <!-- HERO: The Overlook (overlook.js) -->
+  <section class="ovk" id="ovHero" aria-labelledby="heroTitle">
+    <div class="ovk-view">
+      <div class="ovk-sky"></div>
+      <div class="ovk-hi" id="ovHi">
+        <p id="ovDate"></p>
+        <p data-i18n="tutor-dashboard.complete-your-profile-to" class="hero-sub" id="heroSub" hidden>Complete your profile to attract students.</p>
+        <h1 data-i18n="tutor-dashboard.welcome" class="hero-title" id="heroTitle">Welcome</h1>
+      </div>
+      <div class="ovk-sc">
+        <div class="ovk-lay"></div>
+        <svg class="ovk-clk" viewBox="-50 -50 100 100" aria-hidden="true"><g stroke="#2a2018" stroke-linecap="round"><g class="ovk-tk" stroke-width="4"></g><path class="ovk-hh" d="M0 6V-24" stroke-width="8"/><path class="ovk-mh" d="M0 8V-37" stroke-width="5"/></g></svg>
+        <div class="ovk-wins"></div>
+      </div>
+    </div>
+    <div class="ovk-wall">
+      <div class="ovk-nx" id="ovNext"><div><small id="ovLine"></small><strong id="ovWho"></strong><small id="ovWhat"></small></div><a class="ovk-go" id="ovGo" href="tutor-dashboard?tab=sessions" hidden></a></div>
+      <div class="ovk-st" id="ovStats">
+        <div class="x"><strong id="statSessions">0</strong><small data-i18n="tutor-dashboard.lessons-taught">lessons taught</small></div>
+        <div><strong id="statEarnings">€0</strong><small data-i18n="tutor-dashboard.ov-earned">earned</small></div>
+        <div class="x"><strong id="statRating" data-i18n="tutor-dashboard.new">New</strong><small id="statReviews"></small></div>
+        <div><strong id="statWaiting">0</strong><small data-i18n="tutor-dashboard.waiting-for-you">waiting for you</small></div>
+      </div>
+    </div>
+  </section>
   <!-- SIDEBAR -->
   <div class="sidebar">
     <div class="profile-card">
@@ -359,17 +483,6 @@ body{background:#f6f6f3}
 
     <!-- OVERVIEW -->
     <div id="page-overview">
-      <div class="ov-head">
-        <h1 data-i18n="tutor-dashboard.welcome" class="hero-title" id="heroTitle">Welcome</h1>
-        <p data-i18n="tutor-dashboard.complete-your-profile-to" class="hero-sub" id="heroSub">Complete your profile to attract students.</p>
-      </div>
-      <div class="ov-stats">
-        <div class="ov-stat"><div data-i18n="tutor-dashboard.sessions-2" class="ov-stat-l">Sessions</div><div class="ov-stat-n" id="statSessions">0</div></div>
-        <div class="ov-stat"><div data-i18n="tutor-dashboard.earned" class="ov-stat-l">Earned</div><div class="ov-stat-n" id="statEarnings">€0</div></div>
-        <div class="ov-stat"><div data-i18n="tutor-dashboard.rating" class="ov-stat-l">Rating</div><div data-i18n="tutor-dashboard.new" class="ov-stat-n" id="statRating">New</div></div>
-        <div class="ov-stat"><div data-i18n="tutor-dashboard.reviews-2" class="ov-stat-l">Reviews</div><div class="ov-stat-n" id="statReviews">0</div></div>
-      </div>
-
       <!-- University verification (shows until verified; reminder on every visit) -->
       <div id="uniVerifyMount"></div>
 
@@ -384,8 +497,20 @@ body{background:#f6f6f3}
         </div>
       </div>
 
+      <div class="ov-2">
+        <div class="card wk-card">
+          <div class="card-head"><h2 data-i18n="tutor-dashboard.this-week" class="card-title">This week</h2><span id="ovRange"></span></div>
+          <div class="ov-wk" id="ovWeek"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2 data-i18n="tutor-dashboard.earnings" class="card-title">Earnings</h2></div>
+          <div class="card-body ov-earn" id="ovEarn"></div>
+        </div>
+      </div>
+
+      <div class="ov-2">
       <!-- Booking requests preview -->
-      <div class="card">
+      <div class="card" id="ovReqCard">
         <div class="card-head">
           <h2 data-i18n="tutor-dashboard.needs-your-reply" class="card-title">Needs your reply</h2>
           <a data-i18n="tutor-dashboard.all-requests" href="tutor-dashboard?tab=requests" class="hit">All requests</a>
@@ -395,7 +520,14 @@ body{background:#f6f6f3}
         </div>
       </div>
 
-      <div class="ov-grid">
+        <!-- Courses on the tutor's profile -->
+        <div class="card" id="ovCoursesCard" style="display:none">
+          <div class="card-head"><h2 data-i18n="tutor-dashboard.your-courses" class="card-title">Your courses</h2><a data-i18n="tutor-dashboard.edit-courses" id="ovCoursesEdit" href="#" class="hit">Edit</a></div>
+          <div class="card-body" id="ovCourses"></div>
+        </div>
+      </div>
+
+      <div class="ov-2">
         <!-- Upcoming sessions preview -->
         <div class="card">
           <div class="card-head">
@@ -574,6 +706,9 @@ async function authedHeaders() {
 }
 
 
+// The campus needs no login, so it can appear while the tutor's data loads.
+if (document.body.dataset.tab === 'overview' && window.Overlook) Overlook.mount(document.getElementById('ovHero'));
+
 let userId = null;
 let tutorName = 'Tutor';
 let tutorSubjects = [];
@@ -590,6 +725,8 @@ function __ovLabels(html){return String(html).replace(__rx(L_ACCEPT),'>'+H('ov.a
 function showPage(id, el) {
   let target = document.getElementById('page-' + id);
   if (!target) { id = 'overview'; target = document.getElementById('page-overview'); el = document.querySelector('.nav-item[href*="tutor-dashboard"][href$="?tab=overview"]'); }
+  document.body.dataset.tab = id;
+  if (id === 'overview' && window.Overlook) Overlook.mount(document.getElementById('ovHero'));
   document.querySelectorAll('.main > div[id^="page-"]').forEach(p => p.style.display = 'none');
   target.style.display = 'block';
   target.classList.remove('page-transition');
@@ -665,17 +802,32 @@ async function init() {
   // Hero
   const hour = new Date().getHours();
   const greeting = hour < 12 ? T('morning', 'Good morning') : hour < 17 ? T('afternoon', 'Good afternoon') : T('evening', 'Good evening');
-  document.getElementById('heroTitle').textContent = T('greeting', '{{greeting}}, {{name}}', { greeting, name: firstName });
-  document.getElementById('heroSub').textContent = subjects.length > 0 ? T('teaching', 'Teaching: {{subjects}}', { subjects: window.I18N ? I18N.join(subjects) : subjects.join(', ') }) + (rate ? ' · ' + rate : '') : T('complete', 'Complete your profile to attract students.');
+  // Two lines: the greeting, then the name
+  const heroTitle = document.getElementById('heroTitle');
+  const [beforeName, afterName] = T('greeting', '{{greeting}}, {{name}}', { greeting, name: '\u0001' }).split('\u0001');
+  heroTitle.textContent = '';
+  [beforeName.trim(), firstName + (afterName || '') + '.'].forEach(s => { const x = document.createElement('span'); x.textContent = s; heroTitle.append(x, ' '); });
+  heroTitle.classList.toggle('long', firstName.length > 12);
+  document.getElementById('ovDate').textContent = __D(new Date(), { weekday: 'long', day: 'numeric', month: 'long' });
+  const heroSub = document.getElementById('heroSub');
+  heroSub.textContent = T('complete', 'Complete your profile to attract students.');
+  heroSub.hidden = subjects.length > 0;
+  document.getElementById('ovHi').classList.add('ready');
   document.title = T('doc-title', "{{name}}'s Dashboard — UniSkilled", { name: firstName });
 
   // Nudge tutors without any courses to add them (that is how students find them in course search)
   try {
-    const { count: courseCount } = await _sb.from('tutor_courses').select('id', { count: 'exact', head: true }).eq('tutor_id', userId);
-    if (courseCount === 0) {
-      document.getElementById('coursesNudgeLink').href = 'tutor-profile.html?id=' + encodeURIComponent(userId) + '&edit=courses';
+    const { data: courses } = await _sb.from('tutor_courses').select('course_name,course_code').eq('tutor_id', userId).order('created_at', { ascending: false });
+    const editCourses = 'tutor-profile.html?id=' + encodeURIComponent(userId) + '&edit=courses';
+    if (courses && courses.length === 0) {
+      document.getElementById('coursesNudgeLink').href = editCourses;
       document.getElementById('coursesNudge').style.display = 'block';
+    } else if (courses) {
+      document.getElementById('ovCoursesEdit').href = editCourses;
+      document.getElementById('ovCourses').innerHTML = courses.slice(0, 5).map(c => `<div class="ov-cr">${__esc(c.course_name || c.course_code || '')}<span>${__esc(c.course_name ? c.course_code || '' : '')}</span></div>`).join('');
+      document.getElementById('ovCoursesCard').style.display = '';
     }
+    document.getElementById('ovReqCard').classList.toggle('solo', !(courses && courses.length));
   } catch (e) { /* the prompt is optional */ }
 
   // Load the lists and the referral card side by side. A failure in one of them must not
@@ -719,6 +871,71 @@ async function loadAll() {
   const results = await Promise.allSettled([loadRequests(), loadSubjectRequests(), loadSessions(), loadReviews(), loadGroupSessions(), loadMessageBadge()]);
   results.forEach(r => { if (r.status === 'rejected') console.error('dashboard load', r.reason); });
 }
+
+// ── OVERVIEW: hero wall, lesson windows, week and earnings ──
+const OV = { sessions: null, groups: [], waiting: 0, earned: [] };
+function __start(s) { return s.starts_at ? new Date(s.starts_at) : new Date(s.scheduled_date + 'T' + (s.scheduled_time || '00:00')); }
+function __hm(d) { return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+function __sameDay(a, b) { return a.toDateString() === b.toDateString(); }
+function renderOverview() {
+  if (!OV.sessions) return;
+  const now = new Date(), $ = id => document.getElementById(id);
+  const one = (s, group) => {
+    const start = __start(s), end = s.ends_at ? new Date(s.ends_at) : new Date(start.getTime() + (s.duration_minutes || 60) * 60000);
+    return { id: s.id, group, start, end, waiting: s.status === 'awaiting_payment', who: group ? T('ov.group', 'Group') : String(s.student_name || T('student', 'Student')).split(' ')[0], what: s.subject || '' };
+  };
+  const all = OV.sessions.filter(s => ['confirmed', 'completed', 'awaiting_payment'].includes(s.status)).map(s => one(s, false))
+    .concat(OV.groups.map(g => one(g, true))).filter(l => !isNaN(l.start)).sort((a, b) => a.start - b.start);
+  const booked = all.filter(l => !l.waiting), next = booked.find(l => l.end > now);
+
+  // Next lesson, on the wall
+  const go = $('ovGo'); go.hidden = false; go.onclick = null;
+  if (next) {
+    const mins = Math.max(1, Math.round((next.start - now) / 60000)), tomorrow = new Date(now); tomorrow.setDate(now.getDate() + 1);
+    $('ovLine').textContent = next.start <= now ? T('ov.now', 'Happening now')
+      : mins < 60 ? T('ov.in-min', { one: 'Next lesson, in {{count}} minute', other: 'Next lesson, in {{count}} minutes' }, { count: mins })
+      : __sameDay(next.start, now) ? T('ov.in-h', { one: 'Next lesson, in {{count}} hour', other: 'Next lesson, in {{count}} hours' }, { count: Math.round(mins / 60) })
+      : __sameDay(next.start, tomorrow) ? T('ov.tomorrow', 'Next lesson, tomorrow')
+      : T('ov.on', 'Next lesson, {{date}}', { date: __D(next.start, { weekday: 'long', day: 'numeric', month: 'long' }) });
+    $('ovWho').textContent = next.group ? T('ov.with-group', '{{time}} with a group', { time: __hm(next.start) }) : T('ov.with', '{{time}} with {{name}}', { time: __hm(next.start), name: next.who });
+    $('ovWhat').textContent = next.what;
+    // Opening the classroom tells the student the lesson has started, so it is only offered from 15 minutes before.
+    const open = !next.group && next.start - now <= 15 * 60000;
+    go.textContent = open ? T('ov.open', 'Open lesson') : T('ov.see', 'See lesson');
+    go.href = 'tutor-dashboard?tab=' + (next.group ? 'groupSessions' : 'sessions');
+    if (open) go.onclick = e => { e.preventDefault(); joinSession(next.id, next.what || 'Session', next.who); };
+  } else {
+    $('ovLine').textContent = T('ov.next', 'Next lesson');
+    $('ovWho').textContent = T('ov.none', 'No lessons booked yet');
+    $('ovWhat').textContent = T('ov.none-sub', 'Students can book the hours you open.');
+    go.textContent = T('ov.hours', 'Set your hours'); go.href = 'manage-availability';
+  }
+  $('ovNext').classList.add('ready');
+
+  // Windows: today's lessons
+  if (window.Overlook) Overlook.lessons(booked.filter(l => __sameDay(l.start, now)).map(l => {
+    const tag = __hm(l.start) + ' ' + l.who, done = l.end <= now;
+    return { start: +l.start, end: +l.end, next: l === next, tag: done ? T('ov.taught', '{{lesson}}, taught', { lesson: tag }) : tag, label: [tag, l.what, done ? T('ov.taught-short', 'taught') : l === next ? T('ov.next-short', 'next lesson') : ''].filter(Boolean).join(', ') };
+  }));
+
+  // This week, Monday to Sunday
+  const mon = new Date(now); mon.setHours(12, 0, 0, 0); mon.setDate(now.getDate() - (now.getDay() + 6) % 7);
+  const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); return d; });
+  $('ovRange').textContent = T('ov.range', '{{from}} to {{to}}', { from: __D(days[0], { day: 'numeric', month: 'long' }), to: __D(days[6], { day: 'numeric', month: 'long' }) });
+  $('ovWeek').innerHTML = days.map(d => `<div${__sameDay(d, now) ? ' class="t"' : ''}><em>${__esc(__D(d, { weekday: 'short' }))} ${d.getDate()}</em>${all.filter(l => __sameDay(l.start, d)).map(l => `<span class="${l.waiting ? 'w' : l.end <= now ? 'd' : l === next ? 'n' : ''}"${l.waiting ? ` title="${H('waiting-payment', 'Waiting on payment')}"` : ''}>${__hm(l.start)} ${__esc(l.who)}</span>`).join('')}</div>`).join('');
+
+  // Earnings: the tutor's share, last six months
+  const sym = tutorCurrency === 'USD' ? '$' : '€', sum = OV.earned.reduce((a, e) => a + e.amount, 0);
+  const months = Array.from({ length: 6 }, (_, i) => new Date(now.getFullYear(), now.getMonth() - 5 + i, 1));
+  const per = months.map(m => OV.earned.filter(e => e.at.getFullYear() === m.getFullYear() && e.at.getMonth() === m.getMonth()).reduce((a, e) => a + e.amount, 0)), top = Math.max(...per);
+  $('ovEarn').innerHTML = `<strong>${sym}${sum.toFixed(2).replace(/\.00$/, '')}</strong>` + (top > 0
+    ? `<div class="ov-bars">${months.map((m, i) => `<div${i === 5 ? ' class="c"' : ''} style="--v:${Math.max(2, Math.round(per[i] / top * 80))}px" title="${sym}${per[i].toFixed(2)}">${__esc(__D(m, { month: 'short' }))}</div>`).join('')}</div>`
+    : `<p>${H('ov.earn-empty', 'Your share of every finished lesson adds up here.')}</p>`);
+
+  $('statWaiting').textContent = OV.waiting;
+  $('ovStats').classList.add('ready');
+}
+setInterval(renderOverview, 60000);
 
 // ── GROUP SESSIONS ──
 let pendingGroupNotifyIds = [];
@@ -836,6 +1053,10 @@ async function loadGroupSessions() {
   const { data: allParticipants } = await _sb.from('group_session_participants')
     .select('*').in('group_session_id', groupSessions.map(g => g.id));
 
+  // Group lessons with at least one paid student count as booked
+  OV.groups = groupSessions.filter(g => g.status !== 'cancelled' && (allParticipants || []).some(p => p.group_session_id === g.id && p.status === 'confirmed'));
+  renderOverview();
+
   list.innerHTML = groupSessions.map(gs => {
     const participants = (allParticipants || []).filter(p => p.group_session_id === gs.id);
     const confirmed = participants.filter(p => p.status === 'confirmed');
@@ -868,6 +1089,7 @@ function __isReleased(s) { return s.status === 'declined' && /^No answer from th
 async function loadRequests() {
   const { data } = await _sb.from('sessions').select('*').eq('tutor_id', userId).eq('status', 'pending').order('created_at', { ascending: false });
   const requests = data || [];
+  OV.waiting = requests.length; renderOverview();
 
   // Badge
   const badge = document.getElementById('badgeRequests');
@@ -1163,7 +1385,7 @@ async function loadSessions() {
   const upcoming = sessions.filter(s => s.status === 'confirmed');
   const awaitingPayment = sessions.filter(s => s.status === 'awaiting_payment');
 
-  document.getElementById('statSessions').textContent = sessions.length;
+  document.getElementById('statSessions').textContent = sessions.filter(s => s.status === 'completed').length;
   // Tutor's own share of completed sessions (price minus the platform fee, read from platform settings)
   // Late student cancellations are paid to the tutor too (no refund under the policy).
   const isEarning = s => s.status === 'completed'
@@ -1176,8 +1398,11 @@ async function loadSessions() {
     const r = (raw === null || raw === undefined || raw === '') ? NaN : Number(raw);
     if (isFinite(r) && r >= 0 && r < 1) feeRate = r;
   } catch (e) { /* keep the default 20% */ }
+  OV.earned = sessions.filter(isEarning).map(s => ({ amount: (Number(s.price) || 0) * (1 - feeRate), at: s.status === 'completed' ? new Date(s.completed_at || s.ends_at || s.scheduled_date) : __start(s) }));
+  OV.sessions = sessions;
   const earnings = Math.round(gross * (1 - feeRate) * 100) / 100;
   document.getElementById('statEarnings').textContent = (tutorCurrency === 'USD' ? '$' : '€') + (Number.isInteger(earnings) ? earnings : earnings.toFixed(2));
+  renderOverview();
 
   // Open reschedule requests for upcoming and awaiting-payment sessions (accept / decline / withdraw).
   const __rr = await UsResched.loadPending(upcoming.concat(awaitingPayment).map(s => s.id));
@@ -1258,7 +1483,7 @@ async function loadReviews() {
   const { data } = await _sb.from('reviews').select('*').eq('tutor_id', userId).order('created_at', { ascending: false });
   const reviews = data || [];
   const sum = UsReviews.summary(reviews);
-  document.getElementById('statReviews').textContent = reviews.length;
+  document.getElementById('statReviews').textContent = reviews.length ? T('ov.from-reviews', { one: 'from {{count}} review', other: 'from {{count}} reviews' }, { count: reviews.length }) : T('ov.no-reviews', 'no reviews yet');
   if (reviews.length > 0) {
     document.getElementById('statRating').textContent = sum.rating;
     document.getElementById('avgRatingDisplay').textContent = sum.label;
