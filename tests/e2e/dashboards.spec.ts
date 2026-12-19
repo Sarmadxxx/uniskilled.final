@@ -161,3 +161,27 @@ test('tutor overview: nothing booked, and the hero stays out of the other tabs',
   await expect(page.locator('#page-sessions')).toBeVisible();
   await expect(page.locator('#ovHero')).toBeHidden();
 });
+
+// 19 Dec 2026: Messages and the dashboard's own sections had no way back.
+test('tutor: every page opened from the dashboard menu has a way back to it', async ({ page }) => {
+  await signIn(page, 'tutor');
+  await page.goto('tutor-dashboard.html');
+  await expect(page.locator('#ovHi')).toHaveClass(/ready/);
+  for (const path of ['messages.html', 'calendar.html', 'manage-availability.html', 'feed.html', 'tutor-dashboard.html?tab=notifications', 'tutor-dashboard.html?tab=sessions', 'tutor-dashboard.html?tab=referrals']) {
+    await page.goto(path);
+    const back = page.locator('a[data-back]:visible');
+    await expect(back, path).toHaveText('← Back to Dashboard');
+    await expect(back, path).toBeInViewport();
+    await back.click();
+    await expect(page, path).toHaveURL(/\/tutor-dashboard$/);
+  }
+  await page.goto('studyhq.html');
+  await page.locator('.cp-back').click();
+  await expect(page).toHaveURL(/\/tutor-dashboard(\?mode=tutor)?$/);
+});
+
+test('student: Back on Messages leads to Study Campus', async ({ page }) => {
+  await signIn(page, 'student');
+  await page.goto('messages.html');
+  await expect(page.locator('a[data-back]')).toHaveAttribute('href', 'studyhq.html');
+});

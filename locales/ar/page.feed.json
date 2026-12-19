@@ -1,7 +1,5 @@
 {
   "feed.title": "المنشورات — UniSkilled",
-  "feed.feeds": "✨ المنشورات",
-  "feed.dashboard": "<a href=\"student-dashboard.html\">→ لوحة التحكم</a>",
   "feed.feeds-2": "المنشورات",
   "feed.ask-what-youre-stuck": "اسأل عمّا يصعب عليك، واحصل على إجابات حقيقية من مدرّسين موثَّقين، وشارك أنت أيضاً بتعليقاتك.",
   "feed.post": "<button class=\"post-btn\" id=\"postBtn\" onclick=\"submitPost()\">نشر</button>",
@@ -42,7 +40,6 @@
     "many": "منذ {{n}} يوم",
     "other": "منذ {{n}} يوم"
   },
-  "feed.js.dashboard": "→ لوحة التحكم",
   "feed.js.follow-hint": "اضغط على وسم أي مقرر في منشور لمتابعته، وسيظهر هنا.",
   "feed.js.n-posts": {
     "zero": "{{count}} منشور",

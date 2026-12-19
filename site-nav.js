@@ -3,6 +3,8 @@
    then  <script src="site-nav.js"></script>  right after it.
      data-nav="public" (default): About · Find Tutors · Courses · Study Campus · How it Works
      data-nav="app": the signed-in member's own links (student or tutor)
+   <a class="us-back" data-back href="tutor-dashboard"></a> anywhere on a page becomes "← Back to Dashboard"
+   and leads to the dashboard this person uses (tutor dashboard, or Study Campus for students).
    Signed-in state is read straight from Supabase's stored session, so it works
    whatever each page names its own Supabase client (_sb, _supabase, ...).
    Hiding a link is never a security measure: every page keeps its own sign-in checks. */
@@ -79,6 +81,9 @@
       '.snav-m .snav-out{color:rgba(255,255,255,.65);border-bottom:0}' +
       '.snav-m .snav-cta{justify-content:center;margin-top:14px;border:0;min-height:48px;background:#fff;color:' + NAVY + ';font-weight:800}' +
     '}' +
+    '.us-back{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1px solid #c9d2df;border-radius:8px;background:#fff;color:' + NAVY + ';font:700 .875rem/1.2 "Manrope",system-ui,sans-serif;text-decoration:none;white-space:nowrap;transition:background .15s,border-color .15s}' +
+    '.us-back:hover{background:#eef3f9;border-color:#9fb0c7}' +
+    '@media(max-width:700px){.us-back{min-height:44px}}' +
     '@media(prefers-reduced-motion:reduce){.snav,.snav *{transition:none!important}}';
   var style = document.createElement('style');
   style.textContent = css;
@@ -107,6 +112,9 @@
 
   var meta = (user && user.user_metadata) || {};
   var role = meta.role || 'student';
+  // Students who became tutors keep the role 'student'; the tutor dashboard notes that they came from there.
+  var fromTutor = false; try { fromTutor = sessionStorage.getItem('usk_home') === 'tutor'; } catch (e) {}
+  if (mode === 'app' && fromTutor && role === 'student') role = 'tutor';
   var isTutor = role === 'tutor';
   // Students' bookings live in Study Campus (My sessions); the old student dashboard only redirects there.
   var dash = isTutor ? 'tutor-dashboard.html' : 'studyhq.html#/sessions';
@@ -269,6 +277,12 @@
     var ref = sessionStorage.getItem('uniskilled_ref_code');
     if (ref) root.querySelectorAll('a[href^="onboarding"]').forEach(function (a) { a.href = 'onboarding.html?ref=' + encodeURIComponent(ref); });
   } catch (e) {}
+
+  // Back buttons (see the note at the top)
+  function fillBack() {
+    document.querySelectorAll('a[data-back]').forEach(function (a) { a.href = isTutor ? 'tutor-dashboard.html' : home; a.textContent = L('nav.backToDashboard', '← Back to Dashboard'); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fillBack); else fillBack();
 
   // Shadow once scrolled
   function onScroll() { root.classList.toggle('scrolled', window.scrollY > 8); }
