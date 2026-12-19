@@ -1105,6 +1105,8 @@
     reviewSession: reviewSession, askBlock: askBlock, conceptsBlock: conceptsBlock, decksBlock: decksBlock, ideasBlock: ideasBlock, formatHelp: formatHelp, learnView: learnView, capWord: capWord,
     filesBlock: filesBlock, fileRow: fileRow, captureButtons: captureButtons, bytes: bytes,
     deadlines: deadlinesModel, qaPreview: qaPreview, brainOn: brainOn, tutoring: tutoringCounts, toast: toast,
+    // for Quiz me (studyhq-quiz.js)
+    upload: function (kind, course) { pickFile(kind, course); },
     // for the AI companion page (studyhq-companion.js)
     allCards: allCards, render: function () { render(); }, addItem: function (row) { return store.addItem(row); }, newNote: function (d) { openItem('note', null, d); },
     reviewCards: function (ids) { ui.review = ids.length ? { ids: ids.slice(), i: 0, shown: false, n: 0, right: 0, graded: {}, again: {} } : null; if (location.hash !== '#/learn') location.hash = '#/learn'; else render(); track('studyhq_review_start', { cards: ids.length, from: 'mistakes' }); }
@@ -1170,15 +1172,17 @@
   }
   function soonCount() { try { return deadlines().counts.soon; } catch (e) { return 0; } }
   var lastRoute = null;
+  // The open book (studyhq-quiz.js) is the top of Quiz me. A running review of note questions keeps the page to itself.
+  function quizPage() { return skin.id === 'campus' && S.dailyReady && window.StudyQuiz && window.StudyQuiz.ok() && !(ui.review && !ui.review.finished); }
   function focusSig(el) { return el && el.getAttribute && el.getAttribute('data-act') ? el.getAttribute('data-act') + '|' + (el.getAttribute('data-id') || el.getAttribute('data-v') || el.getAttribute('data-kind') || '') : null; }
   function render() {
     var sig = focusSig(document.activeElement);
     recompute();
     var r = route();
     var v = skin.views;
-    var html;
+    var html, key0 = lastRoute;
     if (r.name === 'course') { var m = courseWorkspace(r.key); html = m ? v.course(api, m) : v.notFound(api); }
-    else if (r.name === 'learn') html = (v.learn || learnView)(api, learnModel());
+    else if (r.name === 'learn') { html = (v.learn || learnView)(api, learnModel()); if (quizPage()) html = window.StudyQuiz.view(api, html); }
     else if (r.name === 'companion') html = window.StudyCompanion ? window.StudyCompanion.view(api, skin.id) : (v.notFound ? v.notFound(api) : '');
     else if (r.name === 'library') html = window.StudyLibrary ? window.StudyLibrary.view(api) : (v.notFound ? v.notFound(api) : '');
     else if (r.name === 'sources') html = window.StudySources ? window.StudySources.view(api) : (v.notFound ? v.notFound(api) : '');
@@ -1191,7 +1195,8 @@
     if (window.StudyBrain) { if (brainSlot) { try { window.StudyBrain.mount(brainSlot, skinBrain(brainModel())); } catch (e) { console.error(e); } } else window.StudyBrain.unmount(); }
     if (skin.after) { try { skin.after(api, r); } catch (e) { console.error(e); } }
     if (r.name === 'sources' && window.StudySources && window.StudySources.after) { try { window.StudySources.after(api); } catch (e) { console.error(e); } }
-    if (window.StudyLibrary) { try { if (r.name === 'library') window.StudyLibrary.after(api); else window.StudyLibrary.leave(); } catch (e) { console.error(e); } }
+    if (window.StudyLibrary) { try { if (r.name === 'library') window.StudyLibrary.after(api); else if (r.name !== 'learn' || key0 !== 'learn') window.StudyLibrary.leave(); } catch (e) { console.error(e); } }
+    if (r.name === 'learn' && quizPage()) { try { window.StudyQuiz.after(api); } catch (e) { console.error(e); } }
     if ((r.name === 'course' || r.name === 'courses') && window.StudyLibrary) { try { window.StudyLibrary.fill(api); } catch (e) { console.error(e); } }
     var key = r.name + (r.key || '');
     if (key !== lastRoute) {
@@ -1570,7 +1575,7 @@
     }
     if (editing.kind === 'deleteall') {
       if (val('fConfirm') !== 'DELETE') { err.textContent = T('e.confirm', 'Type DELETE in capital letters to confirm.'); return; }
-      try { await store.deleteEverything(); lsSet(obKey(), []); dlg.close(); track('studyhq_delete_all', {}); go('#/overview'); toast(T('deleted-all', 'All Study Campus data deleted.')); }
+      try { await store.deleteEverything(); lsSet(obKey(), []); if (window.StudyQuiz) window.StudyQuiz.forget(); dlg.close(); track('studyhq_delete_all', {}); go('#/overview'); toast(T('deleted-all', 'All Study Campus data deleted.')); }
       catch (ex) { err.textContent = T('e.del', 'That didn’t delete. Please try again.'); }
       return;
     }
@@ -1947,7 +1952,7 @@
     try {
       if (DEMO) {
         demoBar();
-        if (!window.StudyHQDemo) await loadScript('studyhq-demo.js?v=18');
+        if (!window.StudyHQDemo) await loadScript('studyhq-demo.js?v=19');
       } else {
         var r = await window._sb.auth.getSession();
         var session = r.data && r.data.session;

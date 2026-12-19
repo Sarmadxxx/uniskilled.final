@@ -803,13 +803,19 @@ html[data-theme="dark"] .slc-k{border-color:rgba(155,227,255,.12)}html[data-them
     view: function () { return '<div id="slibRoot" class="ph-no-capture"></div>'; },
     after: function (a) {
       api = a; S = a.S; H = a.H; root.StudyReader.leave = leaveReader;
-      if (!page) { create(); view = api.lib.recall('view') === 'list' ? 'list' : 'shelf'; grp = api.lib.recall('grp') || 'course'; if (['course', 'term', 'state', 'az'].indexOf(grp) === -1) grp = 'course'; }
+      if (!page) create();
+      if (!page.slInit) { page.slInit = 1; view = api.lib.recall('view') === 'list' ? 'list' : 'shelf'; grp = api.lib.recall('grp') || 'course'; if (['course', 'term', 'state', 'az'].indexOf(grp) === -1) grp = 'course'; }
       var f = focusKept, fresh = !page.slSeen; document.getElementById('slibRoot').replaceWith(page); page.slSeen = 1;
       var keep = load() && !fresh; if (glState === 'new') start3d();
       if (glState === 'loading') { page.classList.toggle('first', !all.length); $('op').hidden = true; tabsUI(); $('course').innerHTML = courseOpts(course, true); controls(); if (view === 'list') refresh(keep); } else if (!open) refresh(keep); else if (sheet && !root.StudyReader.isOpen()) redraw();
       if (f && page.contains(f) && (document.activeElement === document.body || !document.activeElement)) f.focus({ preventScroll: true });
     },
     leave: function () { if (depth || open) { if (root.StudyReader.isOpen()) root.StudyReader.close(); if (sheet) { sheet.remove(); sheet = null; } open = opening = null; depth = 0; document.documentElement.style.overflow = ''; } if (raf) { cancelAnimationFrame(raf); raf = 0; } focusKept = null; },
+    // For Quiz me (studyhq-quiz.js): the same items, the same covers and the same reader.
+    items: function (a) { return ready(a).slice().sort(newest); },
+    draw: function (it) { var p = it.type === 'book' ? pal(it) : it.type === 'thesis' ? [DEEP[(it.n || 0) % DEEP.length], '#E6C36A', '#E6C36A', '#E6C36A'] : it.type === 'article' ? ['#F4F6FA', '#14243B', pal(it)[0], pal(it)[0]] : ['#F4F6FA', '#14243B', tone(it), tone(it)]; return { w: vw(it), svg: svg(it), c: p[0], ink: p[1], ac: p[3] }; },
+    picture: function (it, then) { if (covers[it.key]) return; wantCover(it); var n = 0, t = setInterval(function () { if (covers[it.key]) { clearInterval(t); then(); } else if (++n > 40) clearInterval(t); }, 250); },
+    openAt: function (a, key, at) { ready(a); all = gather(); if (!page) create(); root.StudyReader.leave = leaveReader; var it = byKey(key); if (it && it.file) readIt(it, at); return !!(it && it.file); },
     courseShelf: courseShelf, coursesShelf: coursesShelf, fill: fill, act: actOutside,
     show: function (key) { pendingShow = key; if (location.hash === '#/library') { load(); showItem(key); pendingShow = null; } else location.hash = '#/library'; }
   });
