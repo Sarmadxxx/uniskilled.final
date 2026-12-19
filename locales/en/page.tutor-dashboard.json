@@ -26,11 +26,7 @@
   "tutor-dashboard.feeds": "<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z\"/></svg>Feeds",
   "tutor-dashboard.welcome": "Welcome",
   "tutor-dashboard.complete-your-profile-to": "Complete your profile to attract students.",
-  "tutor-dashboard.sessions-2": "Sessions",
-  "tutor-dashboard.earned": "Earned",
-  "tutor-dashboard.rating": "Rating",
   "tutor-dashboard.new": "New",
-  "tutor-dashboard.reviews-2": "Reviews",
   "tutor-dashboard.add-the-courses-you": "Add the courses you passed",
   "tutor-dashboard.students-search-for-their": "Students search for their own course, like \"Statistics I at HU Berlin\". Tutors with courses on their profile appear first in those searches.",
   "tutor-dashboard.add-courses": "Add courses",
@@ -130,7 +126,6 @@
   "tutor-dashboard.js.afternoon": "Good afternoon",
   "tutor-dashboard.js.evening": "Good evening",
   "tutor-dashboard.js.greeting": "{{greeting}}, {{name}}",
-  "tutor-dashboard.js.teaching": "Teaching: {{subjects}}",
   "tutor-dashboard.js.complete": "Complete your profile to attract students.",
   "tutor-dashboard.js.doc-title": "{{name}}'s Dashboard — UniSkilled",
   "tutor-dashboard.js.gs.no-subject": "Add a subject to your profile first",
@@ -237,5 +232,42 @@
   "tutor-dashboard.loading-your-link.value": "Loading your link...",
   "tutor-dashboard.js.awaiting-note": "you accepted this, now waiting on the student to pay",
   "tutor-dashboard.eg-12.placeholder": "e.g. 12",
-  "tutor-dashboard.study-campus": "<svg class=\"ico\" viewBox=\"0 0 32 32\" aria-hidden=\"true\" style=\"stroke-width:2.4\"><circle cx=\"16\" cy=\"16\" r=\"13.5\"/><path d=\"M15.4 9.2c-1.9-1.4-5-.8-5.8 1.6-2 .3-3 2.6-1.8 4.3-1.2 1.6-.5 4 1.4 4.4.5 2.1 2.9 3.1 4.8 2.1.5.6 1 1 1.4 1\"/><path d=\"M16.6 9.2c1.9-1.4 5-.8 5.8 1.6 2 .3 3 2.6 1.8 4.3 1.2 1.6.5 4-1.4 4.4-.5 2.1-2.9 3.1-4.8 2.1-.5.6-1 1-1.4 1\"/><path d=\"M16 9v14\"/></svg>Study Campus"
+  "tutor-dashboard.study-campus": "<svg class=\"ico\" viewBox=\"0 0 32 32\" aria-hidden=\"true\" style=\"stroke-width:2.4\"><circle cx=\"16\" cy=\"16\" r=\"13.5\"/><path d=\"M15.4 9.2c-1.9-1.4-5-.8-5.8 1.6-2 .3-3 2.6-1.8 4.3-1.2 1.6-.5 4 1.4 4.4.5 2.1 2.9 3.1 4.8 2.1.5.6 1 1 1.4 1\"/><path d=\"M16.6 9.2c1.9-1.4 5-.8 5.8 1.6 2 .3 3 2.6 1.8 4.3 1.2 1.6.5 4-1.4 4.4-.5 2.1-2.9 3.1-4.8 2.1-.5.6-1 1-1.4 1\"/><path d=\"M16 9v14\"/></svg>Study Campus",
+  "tutor-dashboard.lessons-taught": "lessons taught",
+  "tutor-dashboard.ov-earned": "earned",
+  "tutor-dashboard.waiting-for-you": "waiting for you",
+  "tutor-dashboard.this-week": "This week",
+  "tutor-dashboard.earnings": "Earnings",
+  "tutor-dashboard.your-courses": "Your courses",
+  "tutor-dashboard.edit-courses": "Edit",
+  "tutor-dashboard.js.ov.group": "Group",
+  "tutor-dashboard.js.ov.now": "Happening now",
+  "tutor-dashboard.js.ov.in-min": {
+    "one": "Next lesson, in {{count}} minute",
+    "other": "Next lesson, in {{count}} minutes"
+  },
+  "tutor-dashboard.js.ov.in-h": {
+    "one": "Next lesson, in {{count}} hour",
+    "other": "Next lesson, in {{count}} hours"
+  },
+  "tutor-dashboard.js.ov.tomorrow": "Next lesson, tomorrow",
+  "tutor-dashboard.js.ov.on": "Next lesson, {{date}}",
+  "tutor-dashboard.js.ov.next": "Next lesson",
+  "tutor-dashboard.js.ov.with": "{{time}} with {{name}}",
+  "tutor-dashboard.js.ov.with-group": "{{time}} with a group",
+  "tutor-dashboard.js.ov.none": "No lessons booked yet",
+  "tutor-dashboard.js.ov.none-sub": "Students can book the hours you open.",
+  "tutor-dashboard.js.ov.open": "Open lesson",
+  "tutor-dashboard.js.ov.see": "See lesson",
+  "tutor-dashboard.js.ov.hours": "Set your hours",
+  "tutor-dashboard.js.ov.taught": "{{lesson}}, taught",
+  "tutor-dashboard.js.ov.taught-short": "taught",
+  "tutor-dashboard.js.ov.next-short": "next lesson",
+  "tutor-dashboard.js.ov.range": "{{from}} to {{to}}",
+  "tutor-dashboard.js.ov.earn-empty": "Your share of every finished lesson adds up here.",
+  "tutor-dashboard.js.ov.from-reviews": {
+    "one": "from {{count}} review",
+    "other": "from {{count}} reviews"
+  },
+  "tutor-dashboard.js.ov.no-reviews": "no reviews yet"
 }
