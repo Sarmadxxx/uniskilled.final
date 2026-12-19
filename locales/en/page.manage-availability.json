@@ -1,6 +1,5 @@
 {
   "manage-availability.title": "Manage Availability — UniSkilled",
-  "manage-availability.back-to-dashboard": "← Back to Dashboard",
   "manage-availability.manage-availability": "🗓️ Manage Availability",
   "manage-availability.block-off-days-or": "Block off days or specific hours you're not available. Students won't be able to book you during blocked times — everything else stays open.",
   "manage-availability.fully-blocked": "<span class=\"legend-dot\" style=\"background:#fee2e2;\"></span>Fully blocked",

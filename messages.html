@@ -29,6 +29,7 @@ body{font-family:'Manrope',system-ui,sans-serif;background:var(--canvas);color:v
 /* conversation list */
 .conv-list{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--white)}
 .conv-top{padding:18px 16px 12px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid var(--line2)}
+.conv-top .us-back{align-self:flex-start}
 .conv-top h2{font-size:1.5rem;line-height:2rem;font-weight:800;letter-spacing:-.02em}
 .conv-search{position:relative}
 .conv-search .ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--mid);pointer-events:none}
@@ -246,6 +247,7 @@ body{font-family:'Manrope',system-ui,sans-serif;background:var(--canvas);color:v
   <!-- Conversations list -->
   <section class="conv-list" id="convList" aria-labelledby="convHeading">
     <div class="conv-top">
+      <a class="us-back" data-back href="tutor-dashboard"></a>
       <h2 data-i18n="messages.messages-2" id="convHeading">Messages</h2>
       <div class="conv-search">
         <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>

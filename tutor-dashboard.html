@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="clean-url.js"></script>
+<script src="living-sky.js"></script>
+<script src="overlook.js"></script>
+<script>
+if ((new URLSearchParams(location.search).get('tab') || 'overview') === 'overview' && window.Overlook) Overlook.preload();
+</script>
 <script src="sentry.js"></script>
 <script src="i18n.js"></script>
 <link rel="icon" href="favicon.ico?v=20261101" sizes="any">
@@ -261,13 +266,14 @@ body{background:#f6f6f3}
 .main>div{max-width:1500px}
 body[data-tab=overview],body[data-tab=overview] .main{background:#fff}
 body:not([data-tab=overview]) .ovk{display:none}
+.td-back{margin-bottom:18px}body[data-tab=overview] .td-back{display:none}
 @media(min-width:901px){.profile-card{order:2;border-top:1px solid #e8eaee!important}.profile-cover{display:none}.profile-card-body{margin-top:14px;padding:0 8px}}
 
 .ovk{position:relative;overflow:hidden;isolation:isolate;border-left:1px solid #dde3ec;aspect-ratio:2016/907;min-height:500px;max-height:max(500px,min(800px,calc(100vh - 110px)));width:100%;background:linear-gradient(#5b86b8,#e9d9c3 75%);color:#fff}
 .ovk-view{position:absolute;inset:0}
 .ovk-sky{position:absolute;inset:0 0 18%;background:var(--sky,transparent)}
 .ovk-sc{position:absolute;left:50%;bottom:0;width:max(100%,1112px);aspect-ratio:2016/907;transform:translateX(-50%)}
-.ovk-lay,.ovk-wins{position:absolute;inset:0}.ovk-lay{z-index:0;isolation:isolate}
+.ovk-lay,.ovk-wins{position:absolute;inset:0}.ovk-lay{z-index:0;isolation:isolate;background-size:100% 100%}
 .ovk-lay img{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s}
 .ovk-clk{position:absolute;left:46.48%;top:23.92%;width:2.9%;aspect-ratio:1;transform:translate(-50%,-50%)}
 .ovk-win{--x:calc(21.18% + (var(--w) - 1)*2.694%)}
@@ -326,6 +332,7 @@ body:not([data-tab=overview]) .ovk{display:none}
   .sidebar .profile-card{border:1px solid #e8eaee!important;border-radius:16px!important;background:#fff}
   .sidebar .sidebar-nav{border:1px solid #e8eaee!important;border-radius:16px!important;background:#fff;padding:10px}
   .sidebar-nav .nav-item{min-height:44px}
+  body:not([data-tab=overview]) .main{min-height:calc(100vh - 58px)}   /* a short section can still open at the top */
   .main,.ovk{border-left:0}.main{padding:28px 5% 40px}.ovk-st .x{display:none}
 }
 @media(max-width:699px){
@@ -351,8 +358,6 @@ body:not([data-tab=overview]) .ovk{display:none}
 <script src="reviews-ui.js?v=1"></script>
 <script src="university-verify.js"></script>
 <script src="analytics.js" defer></script>
-<script src="living-sky.js"></script>
-<script src="overlook.js"></script>
 </head>
 <body>
 <script>document.body.dataset.tab=new URLSearchParams(location.search).get('tab')||'overview'</script>
@@ -480,6 +485,7 @@ body:not([data-tab=overview]) .ovk{display:none}
 
   <!-- MAIN PAGES -->
   <main class="main">
+    <a class="us-back td-back" data-back href="tutor-dashboard"></a>
 
     <!-- OVERVIEW -->
     <div id="page-overview">
@@ -740,10 +746,24 @@ function showPage(id, el) {
   if (id !== 'overview' && window.matchMedia('(max-width: 900px)').matches) {
     const header = document.getElementById('site-nav');
     const offset = (header ? header.getBoundingClientRect().height : 0) + 12;
-    window.scrollTo(0, Math.max(0, target.getBoundingClientRect().top + window.scrollY - offset));
+    window.scrollTo(0, Math.max(0, document.querySelector('.td-back').getBoundingClientRect().top + window.scrollY - offset));
   } else {
     window.scrollTo(0, 0);
   }
+}
+
+// The greeting appears at once from the saved login; the database corrects the name if it changed.
+function showGreeting(firstName) {
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? T('morning', 'Good morning') : hour < 17 ? T('afternoon', 'Good afternoon') : T('evening', 'Good evening');
+  // Two lines: the greeting, then the name
+  const heroTitle = document.getElementById('heroTitle');
+  const [beforeName, afterName] = T('greeting', '{{greeting}}, {{name}}', { greeting, name: '\u0001' }).split('\u0001');
+  heroTitle.textContent = '';
+  [beforeName.trim(), firstName + (afterName || '') + '.'].forEach(s => { const x = document.createElement('span'); x.textContent = s; heroTitle.append(x, ' '); });
+  heroTitle.classList.toggle('long', firstName.length > 12);
+  document.getElementById('ovDate').textContent = __D(new Date(), { weekday: 'long', day: 'numeric', month: 'long' });
+  document.getElementById('ovHi').classList.add('ready');
 }
 
 // ── INIT ──
@@ -753,6 +773,7 @@ async function init() {
   _accessToken = session.access_token;
   userId = session.user.id;
   const meta = session.user.user_metadata || {};
+  if (meta.full_name) showGreeting(String(meta.full_name).trim().split(' ')[0]);
   // Allow students to view tutor dashboard when switching modes
   // Who may use this dashboard is decided by having a tutor profile (the same thing the database
   // checks), not by the sign-up role: students who later became tutors keep role 'student'.
@@ -761,6 +782,8 @@ async function init() {
     if (!tp) { window.location.href = 'studyhq.html#/teach'; return; }
   }
 
+  try { sessionStorage.setItem('usk_home', 'tutor'); } catch (e) { /* private mode */ }   // "Back" on other pages leads here
+
   // Check payout setup status after profile loads
   setTimeout(checkPayoutStatus, 800);
 
@@ -768,7 +791,14 @@ async function init() {
   if (window.initUniVerify) initUniVerify(_sb, document.getElementById('uniVerifyMount'));
 
   // Check if this tutor also has a student profile → show switch; otherwise show "Browse as Student"
-  const { data: existingSp } = await _sb.from('student_profiles').select('user_id').eq('user_id', userId).maybeSingle();
+  // Payout details and the meeting link aren't in this list — they're private and come from get_my_tutor_private()
+  const TP_COLS = 'id,user_id,bio,subjects,teaching_levels,hourly_rate,currency,languages,format,location,teaching_style,materials_url,video_link,rating_avg,review_count,sessions_count,response_rate,completion_rate,no_show_count,university_verified_at,grade_verified_at,certified_at,top_rated_at,next_available,is_active,created_at,updated_at,session_length,availability,preferred_time,teaching_format,country,language,gender,certificates,degree_level,major,overall_grade,max_students,avatar_url,study_year,cover_url,preferred_times,verified_university';
+  const profileRows = [
+    _sb.from('student_profiles').select('user_id').eq('user_id', userId).maybeSingle(),
+    _sb.from('users').select('id,full_name,avatar_url,cover_url,bio,country,city,language,timezone,website_url,linkedin_url,github_url,roles,role,gender,created_at').eq('id', userId).maybeSingle(),
+    _sb.from('tutor_profiles').select(TP_COLS).eq('user_id', userId).maybeSingle(),
+  ].map(q => q.then(r => r));   // start all three now
+  const { data: existingSp } = await profileRows[0];
   if (existingSp) {
     const sb = document.getElementById('switchModeBtn');
     if (sb) sb.style.display = 'block';
@@ -777,10 +807,8 @@ async function init() {
     if (bb) bb.style.display = 'block';
   }
 
-  const { data: p } = await _sb.from('users').select('id,full_name,avatar_url,cover_url,bio,country,city,language,timezone,website_url,linkedin_url,github_url,roles,role,gender,created_at').eq('id', userId).maybeSingle();
-  // Payout details and the meeting link aren't in this list — they're private and come from get_my_tutor_private()
-  const TP_COLS = 'id,user_id,bio,subjects,teaching_levels,hourly_rate,currency,languages,format,location,teaching_style,materials_url,video_link,rating_avg,review_count,sessions_count,response_rate,completion_rate,no_show_count,university_verified_at,grade_verified_at,certified_at,top_rated_at,next_available,is_active,created_at,updated_at,session_length,availability,preferred_time,teaching_format,country,language,gender,certificates,degree_level,major,overall_grade,max_students,avatar_url,study_year,cover_url,preferred_times,verified_university';
-  const { data: tp } = await _sb.from('tutor_profiles').select(TP_COLS).eq('user_id', userId).maybeSingle();
+  const { data: p } = await profileRows[1];
+  const { data: tp } = await profileRows[2];
 
   const fullName = (p && p.full_name) || (meta.full_name) || T('tutor', 'Tutor');
   const firstName = fullName.split(' ')[0];
@@ -799,23 +827,14 @@ async function init() {
   const rate = tp?.hourly_rate ? T('per-hour', '{{price}}/hr', { price: (tutorCurrency === 'USD' ? '$' : '€') + tp.hourly_rate }) : '';
   document.getElementById('sideSub').textContent = [window.I18N ? I18N.join(subjects.slice(0, 2)) : subjects.slice(0, 2).join(', '), rate].filter(Boolean).join(' · ') || T('complete-short', 'Complete your profile');
 
-  // Hero
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? T('morning', 'Good morning') : hour < 17 ? T('afternoon', 'Good afternoon') : T('evening', 'Good evening');
-  // Two lines: the greeting, then the name
-  const heroTitle = document.getElementById('heroTitle');
-  const [beforeName, afterName] = T('greeting', '{{greeting}}, {{name}}', { greeting, name: '\u0001' }).split('\u0001');
-  heroTitle.textContent = '';
-  [beforeName.trim(), firstName + (afterName || '') + '.'].forEach(s => { const x = document.createElement('span'); x.textContent = s; heroTitle.append(x, ' '); });
-  heroTitle.classList.toggle('long', firstName.length > 12);
-  document.getElementById('ovDate').textContent = __D(new Date(), { weekday: 'long', day: 'numeric', month: 'long' });
+  showGreeting(firstName);
   const heroSub = document.getElementById('heroSub');
   heroSub.textContent = T('complete', 'Complete your profile to attract students.');
   heroSub.hidden = subjects.length > 0;
-  document.getElementById('ovHi').classList.add('ready');
   document.title = T('doc-title', "{{name}}'s Dashboard — UniSkilled", { name: firstName });
 
   // Nudge tutors without any courses to add them (that is how students find them in course search)
+  (async () => {   // runs beside the lists below
   try {
     const { data: courses } = await _sb.from('tutor_courses').select('course_name,course_code').eq('tutor_id', userId).order('created_at', { ascending: false });
     const editCourses = 'tutor-profile.html?id=' + encodeURIComponent(userId) + '&edit=courses';
@@ -829,6 +848,7 @@ async function init() {
     }
     document.getElementById('ovReqCard').classList.toggle('solo', !(courses && courses.length));
   } catch (e) { /* the prompt is optional */ }
+  })();
 
   // Load the lists and the referral card side by side. A failure in one of them must not
   // stop the requested tab from opening (it used to leave the tutor stuck on Overview).
@@ -1380,6 +1400,7 @@ window.acceptSubjectRequest = async function(requestId, studentId, studentName, 
 
 // ── SESSIONS ──
 async function loadSessions() {
+  const feeRowQuery = _sb.from('platform_settings').select('value').eq('key', 'platform_fee_rate').maybeSingle().then(r => r, () => ({}));
   const { data } = await _sb.from('sessions').select('*').eq('tutor_id', userId).order('created_at', { ascending: false });
   const sessions = (data || []).filter(s => s.status !== 'pending');
   const upcoming = sessions.filter(s => s.status === 'confirmed');
@@ -1393,7 +1414,7 @@ async function loadSessions() {
   const gross = sessions.filter(isEarning).reduce((a, s) => a + (Number(s.price) || 0), 0);
   let feeRate = 0.20;
   try {
-    const { data: feeRow } = await _sb.from('platform_settings').select('value').eq('key', 'platform_fee_rate').maybeSingle();
+    const { data: feeRow } = await feeRowQuery;
     const raw = feeRow ? feeRow.value : null;
     const r = (raw === null || raw === undefined || raw === '') ? NaN : Number(raw);
     if (isFinite(r) && r >= 0 && r < 1) feeRate = r;
@@ -1544,6 +1565,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleNav(nu
 function switchToStudent() {
   // Student mode is Study Campus (the old student dashboard was folded into it on 3 Dec 2026).
   window.location.href = 'studyhq.html';
+  try { sessionStorage.removeItem('usk_home'); } catch (e) { /* private mode */ }
 }
 
 function openBecomeStudentModal() {

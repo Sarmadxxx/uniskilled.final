@@ -19,12 +19,9 @@
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--blue:#1a6bff;--ink:#0f172a;--ink2:#334155;--mid:#64748b;--light:#94a3b8;--border:#e2e8f0;--white:#fff;--off:#f8fafc;--green:#059669;--green-bg:#ecfdf5;--red:#dc2626;--red-bg:#fef2f2;}
 body{font-family:'Manrope',sans-serif;background:#f1f5f9;color:var(--ink);min-height:100vh;display:flex;flex-direction:column;}
-nav{height:62px;background:rgba(255,255,255,0.97);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;z-index:100;flex-shrink:0;}
-.nav-logo{display:flex;align-items:center;gap:8px;text-decoration:none;font-weight:800;font-size:1.1rem;color:var(--ink);}
 .logo-icon{width:32px;height:32px;background:var(--blue);border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;}
-.nav-link{font-size:0.83rem;font-weight:600;color:var(--mid);text-decoration:none;padding:0.45rem 0.8rem;border-radius:8px;}
-.nav-link:hover{background:var(--off);color:var(--ink);}
 
+.pg-back{margin-bottom:1.1rem}
 .page{max-width:1000px;margin:0 auto;width:100%;padding:1.8rem 5% 3rem;}
 .page-head{margin-bottom:0.4rem;}
 .page-title{font-size:1.5rem;font-weight:800;}
@@ -96,14 +93,11 @@ nav{height:62px;background:rgba(255,255,255,0.97);border-bottom:1px solid var(--
 <script src="analytics.js" defer></script>
 </head>
 <body>
-<nav>
-  <a href="./" class="nav-logo">
-    <img src="uniskilled-logo-sm.png?v=20261101" alt="UniSkilled" width="139" height="34" style="height:34px;width:auto;display:block;">
-  </a>
-  <a data-i18n="manage-availability.back-to-dashboard" href="tutor-dashboard" class="nav-link">← Back to Dashboard</a>
-</nav>
+<header id="site-nav" data-nav="app"></header>
+<script src="site-nav.js"></script>
 
 <div class="page">
+  <a class="us-back pg-back" data-back href="tutor-dashboard"></a>
   <div class="page-head">
     <div data-i18n="manage-availability.manage-availability" class="page-title">🗓️ Manage Availability</div>
     <div data-i18n="manage-availability.block-off-days-or" class="page-sub">Block off days or specific hours you're not available. Students won't be able to book you during blocked times — everything else stays open.</div>

@@ -20,18 +20,12 @@
 :root{--blue:#1a6bff;--ink:#0f172a;--ink2:#334155;--mid:#64748b;--light:#94a3b8;--border:#e2e8f0;--white:#fff;--off:#f8fafc;--green:#059669;--green-bg:#ecfdf5;--red:#dc2626;--yellow:#f59e0b;--yellow-bg:#fffbeb;}
 body{background:var(--off);color:var(--ink);min-height:100vh;}
 
-/* NAV */
-nav{height:60px;background:rgba(255,255,255,0.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;z-index:200;}
-.nav-logo{display:flex;align-items:center;gap:8px;}
-.nav-logo img{height:32px;}
-.nav-title{font-size:0.9rem;font-weight:700;color:var(--mid);display:flex;align-items:center;gap:6px;}
-.nav-right a{font-size:0.83rem;font-weight:600;color:var(--mid);text-decoration:none;padding:0.5rem 0.9rem;border-radius:8px;}
-.nav-right a:hover{background:var(--off);color:var(--ink);}
 
 /* LAYOUT */
 .page-wrap{max-width:960px;margin:0 auto;padding:1.5rem 5% 4rem;display:grid;grid-template-columns:1fr 280px;gap:2rem;align-items:start;}
+.pg-back{margin-bottom:1.1rem}
 .page{max-width:640px;}
-.sidebar{position:sticky;top:1.5rem;display:flex;flex-direction:column;gap:1rem;}
+.sidebar{position:sticky;top:calc(64px + 1.5rem);display:flex;flex-direction:column;gap:1rem;}
 .side-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:1.1rem 1.2rem;}
 .side-card-title{font-size:0.82rem;font-weight:800;color:var(--ink);margin-bottom:0.8rem;}
 .side-empty{font-size:0.78rem;color:var(--mid);line-height:1.5;}
@@ -119,14 +113,12 @@ nav{height:60px;background:rgba(255,255,255,0.97);backdrop-filter:blur(16px);bor
 </head>
 <body>
 
-<nav>
-  <a href="./" class="nav-logo"><img src="uniskilled-logo.png?v=20261101" alt="UniSkilled"></a>
-  <span data-i18n="feed.feeds" class="nav-title">✨ Feeds</span>
-  <div data-i18n="feed.dashboard" class="nav-right" id="navRight"><a href="student-dashboard">← Dashboard</a></div>
-</nav>
+<header id="site-nav" data-nav="app"></header>
+<script src="site-nav.js"></script>
 
 <div class="page-wrap">
 <div class="page">
+  <a class="us-back pg-back" data-back href="tutor-dashboard"></a>
   <div data-i18n="feed.feeds-2" class="hero-title">Feeds</div>
   <div data-i18n="feed.ask-what-youre-stuck" class="hero-sub">Ask what you're stuck on. Get real answers from verified tutors — join in with your own comments too.</div>
 
@@ -240,7 +232,6 @@ async function init() {
   const { data: u } = await _sb.from('users').select('full_name, roles').eq('id', currentUser.id).single();
   currentUserName = u?.full_name || 'You';
   isTutor = Array.isArray(u?.roles) && u.roles.includes('tutor');
-  document.getElementById('navRight').innerHTML = `<a href="${__safeUrl(isTutor ? 'tutor-dashboard.html' : 'studyhq.html')}">${H('dashboard', '← Dashboard')}</a>`;
 
   // Students ask questions; tutors share resources/tips with an optional
   // attachment — two genuinely different actions, not one generic box.

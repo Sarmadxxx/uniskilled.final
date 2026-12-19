@@ -1,6 +1,5 @@
 {
   "manage-availability.title": "إدارة مواعيد التوفر — UniSkilled",
-  "manage-availability.back-to-dashboard": "→ العودة إلى لوحة التحكم",
   "manage-availability.manage-availability": "🗓️ إدارة مواعيد التوفر",
   "manage-availability.block-off-days-or": "احجب الأيام أو الساعات التي لا تكون متاحاً فيها. لن يتمكن الطلاب من حجز جلسات معك في الأوقات المحجوبة، وتبقى بقية الأوقات متاحة.",
   "manage-availability.fully-blocked": "<span class=\"legend-dot\" style=\"background:#fee2e2;\"></span>محجوب بالكامل",

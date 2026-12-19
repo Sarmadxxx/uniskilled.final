@@ -26,6 +26,12 @@
     return { a: 'day', b: 'day', k: 0 };
   }
 
+  // Files can be fetched early (from the page's <head>) and are then handed over to the sky, never loaded twice.
+  var early = {};
+  function get(url) { return fetch(url).then(function (r) { if (!r.ok) throw r.status; return r.blob(); }); }
+  function warm(files) { files.forEach(function (f) { var u = BASE + f; if (!early[u]) { early[u] = get(u); early[u].catch(function () { delete early[u]; }); } }); }
+  function take(url) { var p = early[url]; delete early[url]; return p ? p.catch(function () { return get(url); }) : get(url); }
+
   var VS = '#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
   var FS = `#version 300 es
 precision highp float;
@@ -77,7 +83,7 @@ void main(){vec2 px=vec2(gl_FragCoord.x,uRes.y*uDpr-gl_FragCoord.y)/uDpr;vec3 c;
   function mount(host, opt) {
     opt = opt || {};
     var base = opt.base || BASE, still = host.querySelector('img'), cv = document.createElement('canvas');
-    cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.2s';
+    cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s';
     var mq = matchMedia('(prefers-reduced-motion: reduce)'), wet = opt.rain ? 1 : 0, wetTo = wet, st = null, gl = null, dead = false;
     var api = { setRain: function (v) { wetTo = v ? 1 : 0; kick(); }, setClock: function (f) { opt.clock = f; kick(); }, refresh: function () { kick(); }, state: function () { return st; }, gl: function () { return !!gl; } };
     var clock = function () { return opt.clock ? opt.clock() : new Date(); };
@@ -102,7 +108,7 @@ void main(){vec2 px=vec2(gl_FragCoord.x,uRes.y*uDpr-gl_FragCoord.y)/uDpr;vec3 c;
     function load(name, ext, mono) {
       if (tex[name]) return tex[name];
       var e = tex[name] = { ok: false, at: 0, t: null };
-      fetch(base + name + '.' + ext).then(function (r) { if (!r.ok) throw r.status; return r.blob(); }).then(function (b) { return createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); }).then(function (im) {
+      take(base + name + '.' + ext).then(function (b) { return createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); }).then(function (im) {
         if (!gl || tex[name] !== e) return; e.t = gl.createTexture(); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, e.t);
         var mip = ext === 'webp', f = mono ? gl.RED : ext === 'webp' || name === 'skies' ? gl.RGB : gl.RGBA;
         gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
@@ -145,5 +151,5 @@ void main(){vec2 px=vec2(gl_FragCoord.x,uRes.y*uDpr-gl_FragCoord.y)/uDpr;vec3 c;
     }
     requestAnimationFrame(frame); return api;
   }
-  window.LivingSky = { mount: mount, stateAt: stateAt, sunHeight: sunHeight };
+  window.LivingSky = { mount: mount, warm: warm, stateAt: stateAt, sunHeight: sunHeight };
 })();

@@ -1,7 +1,5 @@
 {
   "feed.title": "Feeds — UniSkilled",
-  "feed.feeds": "✨ Feeds",
-  "feed.dashboard": "<a href=\"student-dashboard.html\">← Dashboard</a>",
   "feed.feeds-2": "Feeds",
   "feed.ask-what-youre-stuck": "Ask what you're stuck on. Get real answers from verified tutors — join in with your own comments too.",
   "feed.post": "<button class=\"post-btn\" id=\"postBtn\" onclick=\"submitPost()\">Post</button>",
@@ -21,7 +19,6 @@
   "feed.js.m-ago": "{{n}}m ago",
   "feed.js.h-ago": "{{n}}h ago",
   "feed.js.d-ago": "{{n}}d ago",
-  "feed.js.dashboard": "← Dashboard",
   "feed.js.follow-hint": "Click any course tag on a post to follow it — it'll show up here.",
   "feed.js.n-posts": {
     "one": "{{count}} post",
