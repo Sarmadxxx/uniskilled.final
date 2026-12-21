@@ -36,44 +36,34 @@ Deno.serve(withSentry('mark-sessions-completed', async (req: Request) => {
     const nowIso = new Date().toISOString();
     const results: any[] = [];
 
-    const { data: sessions, error } = await supabase
-      .from('sessions')
-      .select('id')
-      .eq('status', 'confirmed')
-      .not('ends_at', 'is', null)
-      .lte('ends_at', nowIso);
-    if (error) {
-      return new Response(JSON.stringify({ error: error.message }), { status: 500, headers: { ...cors, 'Content-Type': 'application/json' } });
-    }
-    for (const s of sessions || []) {
-      const { error: updErr } = await supabase.from('sessions').update({
-        status: 'completed',
-        completed_at: new Date().toISOString(),
-      }).eq('id', s.id).eq('status', 'confirmed');
-      results.push({ session_id: s.id, success: !updErr, error: updErr?.message });
-    }
-
-    // Group sessions: only ones that passed the 2-student minimum check.
-    const { data: groups, error: gErr } = await supabase
-      .from('group_sessions')
-      .select('id')
-      .eq('status', 'open')
-      .eq('min_check_done', true)
-      .not('ends_at', 'is', null)
-      .lte('ends_at', nowIso);
-    if (gErr) console.error('group_sessions query failed:', gErr.message);
-    for (const g of groups || []) {
-      const { error: updErr } = await supabase.from('group_sessions').update({
-        status: 'completed',
-        completed_at: new Date().toISOString(),
-      }).eq('id', g.id).eq('status', 'open');
-      results.push({ group_session_id: g.id, success: !updErr, error: updErr?.message });
+    const failed: string[] = [];
+    // Recheck the deadline and status on the write. A reschedule or cancellation
+    // between discovery and update must not start a payout clock.
+    async function complete(table: 'sessions' | 'group_sessions', key: string) {
+      function eligible(query: any) {
+        const ended = query.lte('ends_at', nowIso);
+        return table === 'sessions' ? ended.eq('status', 'confirmed')
+          : ended.eq('status', 'open').eq('min_check_done', true);
+      }
+      const { data, error } = await eligible(supabase.from(table).select('id')).order('ends_at').limit(1000);
+      if (error || !data) { failed.push(table); return; }
+      for (let i = 0; i < data.length; i += 100) {
+        const ids = data.slice(i, i + 100).map((row: { id: string }) => row.id);
+        const updated = await eligible(supabase.from(table).update({
+          status: 'completed', completed_at: new Date().toISOString(),
+        }).in('id', ids)).select('id');
+        if (updated.error || !updated.data) { failed.push(table); continue; }
+        for (const row of updated.data) results.push({ [key]: row.id, success: true });
+      }
     }
 
-    return new Response(JSON.stringify({ processed: results.length, results }), { headers: { ...cors, 'Content-Type': 'application/json' } });
-
+    await complete('sessions', 'session_id');
+    await complete('group_sessions', 'group_session_id');
+    return Response.json({ processed: results.length, results, failed }, {
+      status: failed.length ? 500 : 200, headers: cors,
+    });
   } catch (err) {
     console.error('mark-sessions-completed error:', err);
-    return new Response(JSON.stringify({ error: String(err) }), { status: 500, headers: cors });
+    return new Response(JSON.stringify({ error: 'Completion job failed' }), { status: 500, headers: cors });
   }
 }));
