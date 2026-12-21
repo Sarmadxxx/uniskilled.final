@@ -13,6 +13,17 @@ async function cancel(fault: string) {
   const writes = [];
   const db = {
     auth: { getUser: () => ({ data: { user: { id: 'student' } } }) },
+    rpc(name, args) {
+      assert.equal(name, 'reconcile_cancellation');
+      assert.equal(args.p_payment, 'payment');
+      assert.equal(args.p_amount, 900);
+      if (['session', 'missing', 'save'].includes(fault)) return { error: {} };
+      const status = args.p_status === 'succeeded' ? 'refunded' :
+        args.p_status === 'pending' ? 'refund_processing' : 'refund_failed';
+      writes.push({ status, stripe_refund_id: args.p_refund });
+      if (status === 'refunded') { notices++; writes.push({ status: 'cancelled' }); }
+      return { data: status };
+    },
     from(table) {
       let update;
       return {
@@ -40,10 +51,11 @@ async function cancel(fault: string) {
   runInNewContext(code, {
     Response, URLSearchParams, createClient: () => db,
     withSentry: (_, fn) => fn, Deno: { env: { get() {} }, serve(fn) { handler = fn; } },
-    fetch(url) {
+    fetch(url, options) {
       if (url.endsWith('/refunds')) {
+        assert.equal(new URLSearchParams(options.body).get('metadata[cancel_payment]'), 'payment');
         refunds++;
-        return Response.json({ id: 're_test', status: ['pending', 'failed', 'canceled'].includes(fault) ? fault : 'succeeded' });
+        return Response.json({ id: 're_test', amount: 900, currency: 'eur', payment_intent: 'pi_test', status: ['pending', 'failed', 'canceled'].includes(fault) ? fault : 'succeeded' });
       }
       return Response.json({});
     },
@@ -75,3 +87,33 @@ test('confirmed Stripe refund completes cancellation once', async () => {
   assert.equal(result.refunds, 1);
   assert.deepEqual(result.writes.slice(0, 3).map(row => row.status), ['refund_processing', 'refunded', 'cancelled']);
 });
+
+import { createHmac, webcrypto } from 'node:crypto';
+const webhook = stripTypeScriptTypes(readFileSync('supabase/functions/stripe-webhook/index.ts', 'utf8')
+  .replace(/^import .*$/gm, ''));
+
+for (const mode of ['refund.created', 'refund.updated', 'refund.failed', 'retry', 'unrelated', 'invalid']) {
+  test('signed refund routing ' + mode, async () => {
+    let handler, calls = 0;
+    runInNewContext(webhook, {
+      Response, TextEncoder, crypto: webcrypto,
+      withSentry: (_, fn) => fn, Deno: { env: { get: () => 'fixture' }, serve(fn) { handler = fn; } },
+      createClient: () => ({ rpc(name, args) {
+        assert.equal(name, 'reconcile_cancellation');
+        assert.equal(args.p_payment, 'payment');
+        assert.equal(args.p_refund, 're');
+        calls++;
+        return { error: mode === 'retry' };
+      } }),
+    });
+    const body = JSON.stringify({ type: mode.startsWith('refund.') ? mode : 'refund.updated',
+      data: { object: { id: 're', metadata: mode === 'unrelated' ? {} : { cancel_payment: 'payment' } } } });
+    const t = Math.floor(Date.now() / 1000);
+    const sig = createHmac('sha256', mode === 'invalid' ? 'wrong' : 'fixture').update(t + '.' + body).digest('hex');
+    const res = await handler(new Request('https://example.test', {
+      method: 'POST', body, headers: { 'stripe-signature': 't=' + t + ',v1=' + sig },
+    }));
+    assert.equal(res.status, mode === 'invalid' ? 400 : mode === 'retry' ? 500 : 200);
+    assert.equal(calls, ['invalid', 'unrelated'].includes(mode) ? 0 : 1);
+  });
+}
