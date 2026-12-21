@@ -7,3 +7,11 @@
 5. Verify the same event coverage separately before live rollout. To roll back, revert cancel-session first and retain the webhook and function until outstanding claims settle.
 
 For a local transaction test, replace the marker line in tests/db/cancellation-local.sql with the migration contents and run against a disposable empty PostgreSQL database only.
+
+## Tutor payout rollout
+
+Apply 20261221230000_claim_tutor_payout.sql in staging before deploying release-tutor-payout. Deploy the updated stripe-webhook and create-stripe-checkout as well. Verify the platform key can read GET /v1/balance_settings with Stripe-Account for each active connected account. Confirm manual scheduling in Stripe before enabling checkout. A failed lookup blocks card checkout and automated release. Audit existing balances separately, since these checks cannot prevent automatic Stripe payouts if settings change between checks.
+
+The first hourly run strictly after 48 hours may claim a payment. The clock starts at completion or the eligible late cancellation. Flagged payments, including won chargebacks, require review and flag clearance. Check provider and dispute records before clearing flags. An ambiguous Stripe or PayPal response leaves the claim in releasing. Reconcile against the provider reference and payment ID before considering any retry. A released record means the payout was submitted. Bank settlement and later payout failures require separate monitoring.
+
+Test tests/db/payout-local.sql only on an empty disposable database with the claim migration inserted at its marker. Verify the staging job skips open disputes and refund claims. Exercise a provider timeout and confirm no second submission.

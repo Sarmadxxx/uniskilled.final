@@ -149,12 +149,13 @@ async function handleChargeEvent(event: any, cors: Record<string, string>): Prom
   if (action.kind === 'update' && payment) {
     // Only move the payment if it is still in the state we decided on (a payout or our own refund
     // may have started in the meantime); a repeat delivery then simply changes nothing.
-    const { data: moved } = await supabase.from('payments')
+    const { data: moved, error: moveError } = await supabase.from('payments')
       .update({ status: action.status, flagged: true, flag_reason: action.flagReason })
       .eq('id', payment.id).eq('status', payment.status).select('id');
-    if (!moved || moved.length === 0) return ok({ received: true, ignored: 'payment changed meanwhile' });
+    if (moveError || !moved?.length) return new Response('Retry payment change', { status: 500, headers: cors });
   } else if (action.kind === 'alert_only' && payment && action.flagReason) {
-    await supabase.from('payments').update({ flagged: true, flag_reason: action.flagReason }).eq('id', payment.id);
+    const { error } = await supabase.from('payments').update({ flagged: true, flag_reason: action.flagReason }).eq('id', payment.id);
+    if (error) return new Response('Retry payment flag', { status: 500, headers: cors });
   }
 
   if (action.alert) await alertAdminsForReview(supabase, '⚠️ Card payment needs attention', `${action.alert} Stripe payment ${paymentIntentId || 'unknown'}.`);

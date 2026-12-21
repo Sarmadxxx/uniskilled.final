@@ -68,7 +68,7 @@ export function disputeClosedAction(payment: PaymentRow | null | undefined, disp
     return { kind: 'alert_only', flagReason: `Chargeback ${disputeId} closed: ${outcome}`.slice(0, 250), alert: `Card chargeback ${disputeId} was closed (${outcome}). The payment was not paused here, so check it by hand.` };
   }
   if (outcome === 'won') {
-    return { kind: 'update', status: 'paid', flagReason: `Chargeback ${disputeId} won — payout resumed`.slice(0, 250), alert: `Card chargeback ${disputeId} was won. The tutor's payout will go out with the next hourly run.` };
+    return { kind: 'update', status: 'paid', flagReason: `Chargeback ${disputeId} won — review payout`.slice(0, 250), alert: `Card chargeback ${disputeId} was won. Review the payment and clear the flag before payout.` };
   }
   return {
     kind: 'update',

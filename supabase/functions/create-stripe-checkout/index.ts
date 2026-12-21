@@ -1,3 +1,4 @@
+import { hasManualPayouts } from './schedule.ts';
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { withSentry } from './sentry.ts';
@@ -100,6 +101,10 @@ Deno.serve(withSentry('create-stripe-checkout', async (req: Request) => {
     const { data: tp } = await supabase.from('tutor_profiles').select('stripe_account_id, stripe_account_status').eq('user_id', tutorId).single();
     if (!tp?.stripe_account_id || tp.stripe_account_status !== 'active') {
       return json({ error: "This tutor hasn't finished setting up payouts yet, so payment can't be taken. Please message them — your booking is kept until the payment window ends." }, 400);
+    }
+
+    if (!await hasManualPayouts(tp.stripe_account_id, STRIPE_SECRET)) {
+      return json({ error: 'Could not verify the tutor payout schedule. Please try again later.' }, 503);
     }
 
     // ── Discount (one-to-one bookings only): unused referral welcome credit first, then account credit.

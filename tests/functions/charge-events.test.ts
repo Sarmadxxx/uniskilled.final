@@ -40,7 +40,7 @@ test('repeat chargeback delivery changes nothing', () => {
   assert.equal(disputeCreatedAction({ status: 'disputed' }, 'dp_1', '15.00 EUR').kind, 'ignore');
 });
 
-test('won chargeback resumes the payout', () => {
+test('won chargeback returns to paid pending flag review', () => {
   const a = disputeClosedAction({ status: 'disputed' }, 'dp_1', 'won');
   assert.ok(a.kind === 'update' && a.status === 'paid');
 });
