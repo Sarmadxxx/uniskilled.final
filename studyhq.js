@@ -156,7 +156,7 @@
   (function () { var log = store.log, follow = store.follow;
     store.log = async function (e) { await log(e); brainNote(e && e.type); };
     store.follow = async function (label) { var r = await follow(label); brainNote('course'); return r; }; })();
-  function brainOn() { return !!(window.StudyBrain && window.StudyBrain.enabled()); }
+  function brainOn() { return skin.id !== 'campus' && !!(window.StudyBrain && window.StudyBrain.enabled()); }
 
   function liveStore() {
     var sb = window._sb;
@@ -1144,13 +1144,13 @@
     // Tutoring (studyhq-tutoring.js): the student's lessons and requests; payments and the classroom stay server-checked.
     ['sessions', 'user', function () { return T('nav.sessions', 'My sessions'); }, 'tutoring'],
     ['requests', 'flag', function () { return T('nav.requests', 'My requests'); }, 'tutoring'],
-    ['refer', 'gift', function () { return T('nav.refer', 'Refer & earn'); }, 'account'],
     ['teach', 'cap', function () { return T('nav.teach', 'Teach on UniSkilled'); }, 'account']
   ];
   function tutoringCounts() { return window.StudyTutoring ? window.StudyTutoring.counts() : { pay: 0, unread: 0, isTutor: false, ready: false }; }
   function route() {
     var h = location.hash.replace(/^#\/?/, '');
     var parts = h.split('/');
+    if (h === 'today') return {name:'overview', today:true};
     var name = parts[0] || 'overview';
     if (name === 'course') return { name: 'course', key: decodeURIComponent(parts.slice(1).join('/')) };
     if (name === 'notes') name = 'library';
@@ -1175,12 +1175,73 @@
   // The open book (studyhq-quiz.js) is the top of Quiz me. A running review of note questions keeps the page to itself.
   function quizPage() { return skin.id === 'campus' && S.dailyReady && window.StudyQuiz && window.StudyQuiz.ok() && !(ui.review && !ui.review.finished); }
   function focusSig(el) { return el && el.getAttribute && el.getAttribute('data-act') ? el.getAttribute('data-act') + '|' + (el.getAttribute('data-id') || el.getAttribute('data-v') || el.getAttribute('data-kind') || '') : null; }
+  function courtyard() {
+    const courses = S.courses.list, suggested = !courses.length && S.courses.suggestions.length > 0;
+    const rows = suggested ? S.courses.suggestions : courses;
+    const first = String(S.user.full_name || '').trim().split(/\s+/)[0];
+    const hour = new Date().getHours(), night = lsGet('quad-night', hour < 6 || hour >= 19);
+    const dest = brainModel().dests, tutor = tutoringCounts();
+    const next = S.dailyReady && dailyModel().suggestions[0];
+    const files = S.files.length + S.items.filter(i => ['note','resource'].includes(i.kind)).length;
+    const line = (title, sub) => '<b>'+esc(title)+'</b>'+(sub ? '<small>'+esc(sub)+'</small>' : '');
+    const link = (url,title,sub) => '<a href="'+esc(url)+'">'+line(title,sub)+'</a>';
+    const group = (title,sub,links) => '<details><summary>'+line(title,sub)+'</summary>'+links+'</details>';
+    const tab = (id,title) => link('tutor-dashboard.html?tab='+id,title);
+    let fromTutor = false;
+    try { fromTutor = sessionStorage.getItem('usk_home') === 'tutor'; } catch (e) {}
+    const teaching = tutor.isTutor ? group('Teaching','Tutor tools',
+      tab('overview','Overview & earnings')+tab('requests','Booking requests')+tab('sessions','Sessions')+
+      tab('groupSessions','Group sessions')+link('calendar.html','Calendar')+link('manage-availability.html','Availability')+
+      tab('subjectRequests','Open subject requests')+tab('reviews','Reviews')+tab('notifications','Notifications')+
+      link('tutor-profile.html','Tutor profile')) : '';
+    const cards = rows.map(c => {
+      const match = /^([a-z]{2,8}[ -]?\d{2,5}[a-z]?)\s*[-:–—]?\s+(.+)/i.exec(c.label);
+      const label = match ? '<small>'+esc(match[1])+'</small>'+esc(match[2]) : esc(c.label);
+      return suggested ? '<button data-act="follow" data-label="'+esc(c.label)+'">+ '+label+'</button>' :
+        '<a href="'+esc(courseHref(c.key))+'" title="'+esc(c.label)+'">'+label+'</a>';
+    }).join('');
+    return `<main id="main" tabindex="-1" class="quad${night?' night':''}">
+      <nav aria-label="Study Campus">
+        <img alt="UniSkilled" src="uniskilled-logo${night?'-white':''}-sm.png">
+        ${link('#/today','Study Campus','Home and priorities')}
+        ${link('#/courses',T('cp.courses','My courses'),courses.length ? courses.length+(courses.length===1?' course':' courses') : 'Add a course')}
+        ${link('#/library',T('nav.mylibrary','Library'),files+' notes and files')}
+        ${link('#/learn','QuizMe',dest.practice.meta===T('br.quiz','Quiz me')?'Practice questions':dest.practice.meta)}
+        ${group(T('nav.planner','Planner'),dest.exams.meta,link('#/planner','Weekly planner')+link('#/assignments','Exams & deadlines'))}
+        ${group('Tutoring','Find a tutor',link('find-tutors.html','Find a tutor')+link('#/sessions','My sessions')+
+          link('#/requests','My requests')+link('group-sessions.html','Group sessions') +
+          (tutor.ready&&!tutor.isTutor?link('#/teach','Become a tutor'):''))}
+        ${teaching}
+        ${fromTutor ? '<a class="cp-back" href="tutor-dashboard.html">← Tutor dashboard</a>' : ''}
+        ${link('messages.html','Messages',tutor.unread?tutor.unread+' unread':'')}
+        ${group('More','Sources, AI and settings',link('#/sources','Find sources')+link('#/companion','Campus AI')+
+          link('#/progress','My progress')+link('#/settings','Settings'))}
+        <footer><small>Next up</small>${link('#/today',next?next.title:rows.length?'Review your week':'Set up your courses')}</footer>
+      </nav>
+      <button class="quad-light" aria-label="Night mode" aria-pressed="${night}"><span>☀</span><span>☾</span></button>
+      <section><header><h1>Welcome${first?', '+esc(first):''}</h1>
+        <span>${suggested?'Suggested from your lessons':courses.length?courses.length+(courses.length===1?' course':' courses')+' ready for review':'Add your courses to get started'}</span>
+        ${link('#/courses','Review courses →')}</header>
+        <div>${cards || '<button data-act="ical">Import timetable</button><button data-act="add-course">+ Add a course</button>'}</div>
+      </section></main>`;
+  }
+  hq.addEventListener('click', function(e) {
+    const toggle = e.target.closest('.quad-light');
+    if (!toggle) return;
+    const root = toggle.closest('.quad'), night = root.classList.toggle('night');
+    lsSet('quad-night',night);
+    toggle.setAttribute('aria-pressed',String(night));
+    root.querySelector('nav img').src = 'uniskilled-logo'+(night?'-white':'')+'-sm.png';
+  });
   function render() {
     var sig = focusSig(document.activeElement);
     recompute();
     var r = route();
     var v = skin.views;
     var html, key0 = lastRoute;
+    var quad = skin.id === 'campus' && r.name === 'overview' && !r.today;
+    if (quad) html = courtyard();
+    else
     if (r.name === 'course') { var m = courseWorkspace(r.key); html = m ? v.course(api, m) : v.notFound(api); }
     else if (r.name === 'learn') { html = (v.learn || learnView)(api, learnModel()); if (quizPage()) html = window.StudyQuiz.view(api, html); }
     else if (r.name === 'companion') html = window.StudyCompanion ? window.StudyCompanion.view(api, skin.id) : (v.notFound ? v.notFound(api) : '');
@@ -1190,7 +1251,7 @@
     else if (r.name === 'sessions' || r.name === 'requests' || r.name === 'refer' || r.name === 'teach') html = window.StudyTutoring ? window.StudyTutoring.view(r.name, api) : '';
     else if (r.name === 'overview' && needsOnboarding()) html = onboardingView();
     else html = (v[r.name] || v.overview)(api, ({ overview: overviewModel, courses: function () { return { courses: S.courses.list.map(courseModel), suggestions: S.courses.suggestions }; }, planner: plannerModel, assignments: deadlinesModel, exams: examsModel, notes: notesModel, progress: progressModel })[r.name]());
-    hq.innerHTML = skin.shell(api, navModel(r)).replace('<!--VIEW-->', function () { return html; });
+    hq.innerHTML = quad ? html : skin.shell(api, navModel(r)).replace('<!--VIEW-->', function () { return html; });
     var brainSlot = hq.querySelector('[data-brain]');
     if (window.StudyBrain) { if (brainSlot) { try { window.StudyBrain.mount(brainSlot, skinBrain(brainModel())); } catch (e) { console.error(e); } } else window.StudyBrain.unmount(); }
     if (skin.after) { try { skin.after(api, r); } catch (e) { console.error(e); } }
@@ -1198,7 +1259,7 @@
     if (window.StudyLibrary) { try { if (r.name === 'library') window.StudyLibrary.after(api); else if (r.name !== 'learn' || key0 !== 'learn') window.StudyLibrary.leave(); } catch (e) { console.error(e); } }
     if (r.name === 'learn' && quizPage()) { try { window.StudyQuiz.after(api); } catch (e) { console.error(e); } }
     if ((r.name === 'course' || r.name === 'courses') && window.StudyLibrary) { try { window.StudyLibrary.fill(api); } catch (e) { console.error(e); } }
-    var key = r.name + (r.key || '');
+    var key = r.today ? 'today' : r.name + (r.key || '');
     if (key !== lastRoute) {
       if (lastRoute !== null) { window.scrollTo(0, 0); var mn = document.getElementById('main'); if (mn) mn.focus({ preventScroll: true }); }
       lastRoute = key; track('studyhq_view', { view: r.name, demo: DEMO, concept: skin.id });
