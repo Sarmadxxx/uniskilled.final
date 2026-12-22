@@ -20,8 +20,8 @@ for (const theme of ['light', 'dark']) {
     await expect(page.locator('.cai-hello h2')).toContainText('understand');
     await expect(page.locator('.cai-status')).toContainText('January');
     await expect(page.locator('.cai-sp[data-act="cmp-scope"]').first()).toBeVisible();
-    // The menu shows the page as current (side menu on desktop, the tab bar on phones).
-    await expect(page.locator(':is(.cp, .gd) a[href="#/companion"][aria-current="page"]:visible').first()).toBeVisible();
+    // The menu shows where you are: its group Study on desktop, the tab bar on phones.
+    await expect(page.locator('.quad-menu [data-quad=study]:has(a[href="#/companion"][aria-current="page"]) > summary.on:visible, .cp-tabbar a[href="#/companion"][aria-current="page"]:visible').first()).toBeVisible();
 
     // Ask: answers come from the student's own notes and files.
     await page.fill('#cmpQ', 'confidence interval');
