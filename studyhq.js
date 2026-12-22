@@ -1187,6 +1187,8 @@
     const link = (url,title,sub) => '<a href="'+esc(url)+'">'+line(title,sub)+'</a>';
     const group = (title,sub,links) => '<details><summary>'+line(title,sub)+'</summary>'+links+'</details>';
     const tab = (id,title) => link('tutor-dashboard.html?tab='+id,title);
+    let fromTutor = false;
+    try { fromTutor = sessionStorage.getItem('usk_home') === 'tutor'; } catch (e) {}
     const teaching = tutor.isTutor ? group('Teaching','Tutor tools',
       tab('overview','Overview & earnings')+tab('requests','Booking requests')+tab('sessions','Sessions')+
       tab('groupSessions','Group sessions')+link('calendar.html','Calendar')+link('manage-availability.html','Availability')+
@@ -1207,9 +1209,11 @@
         ${link('#/learn','QuizMe',dest.practice.meta===T('br.quiz','Quiz me')?'Practice questions':dest.practice.meta)}
         ${group(T('nav.planner','Planner'),dest.exams.meta,link('#/planner','Weekly planner')+link('#/assignments','Exams & deadlines'))}
         ${group('Tutoring','Find a tutor',link('find-tutors.html','Find a tutor')+link('#/sessions','My sessions')+
-          link('#/requests','My requests')+link('group-sessions.html','Group sessions')+link('messages.html','Messages')+
+          link('#/requests','My requests')+link('group-sessions.html','Group sessions') +
           (tutor.ready&&!tutor.isTutor?link('#/teach','Become a tutor'):''))}
         ${teaching}
+        ${fromTutor ? '<a class="cp-back" href="tutor-dashboard.html">← Tutor dashboard</a>' : ''}
+        ${link('messages.html','Messages',tutor.unread?tutor.unread+' unread':'')}
         ${group('More','Sources, AI and settings',link('#/sources','Find sources')+link('#/companion','Campus AI')+
           link('#/progress','My progress')+link('#/settings','Settings'))}
         <footer><small>Next up</small>${link('#/today',next?next.title:rows.length?'Review your week':'Set up your courses')}</footer>

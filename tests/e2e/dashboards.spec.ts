@@ -85,12 +85,11 @@ for (const role of ['student', 'tutor'] as const) {
       await page.goto(file);
       await page.locator('.sidebar-nav a.nav-item[href^="messages"]').first().click();
     } else {
-      // Students: the old dashboard now forwards to Study Campus, whose menu holds Messages
-      // (side menu on desktop; on phones the menu slides in from "More" in the tab bar).
+      // The courtyard menu exposes the inbox directly on both screen sizes.
       await page.goto('studyhq.html');
-      await expect(page.locator('.cp')).toBeVisible();
-      if ((page.viewportSize()?.width ?? 1280) <= 760) await page.locator('.cp-tabbar [data-cp="menu"]').click();
-      await page.locator('.cp-side a[href^="messages"]').click();
+      const campus = page.getByRole('navigation', { name: 'Study Campus', exact: true });
+      await expect(campus).toBeVisible();
+      await campus.getByRole('link', { name: /^Messages/ }).click();
     }
     await expect(page).toHaveURL(/\/messages(\.html)?$/);
   });
