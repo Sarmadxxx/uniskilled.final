@@ -191,6 +191,7 @@ test('student: Back on Messages leads to Study Campus', async ({ page }) => {
 
 // Every Study Campus page: the home page's menu at the left, the campus picture behind, the page itself beside it.
 test('one menu and the campus picture on every Study Campus page', async ({ page, isMobile }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('us_analytics_consent', 'no'); } catch { /* storage off */ } });   // the cookie question covers the phone tab bar
   await page.goto('/studyhq.html?demo=1');
   const names = () => page.locator('.quad-menu > a, .quad-menu > details > summary').evaluateAll((l) => l.map((e) => e.childNodes[0].textContent));
   const home = await names();
