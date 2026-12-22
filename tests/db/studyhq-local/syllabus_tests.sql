@@ -1,5 +1,6 @@
 -- Syllabus library: access and matching, on a local Postgres. Every row must show pass = t.
---   createdb syl_test; psql -d syl_test -f setup.sql -f <release1 migration> -f syllabus_tests.sql  (this file loads the syllabus migration)
+--   createdb -T template0 --locale-provider=icu --icu-locale=en-US --locale=C.utf8 syl_test   (same language rules as the live database);
+--   psql -d syl_test -f setup.sql -f <release1 migration> -f syllabus_tests.sql  (this file loads the syllabus migration)
 CREATE TABLE public.student_profiles (user_id uuid UNIQUE REFERENCES public.users(id) ON DELETE CASCADE, university text);
 CREATE TABLE public.tutor_profiles (user_id uuid UNIQUE REFERENCES public.users(id) ON DELETE CASCADE, location text);
 INSERT INTO public.users VALUES ('33333333-3333-3333-3333-333333333333','c@x'),('44444444-4444-4444-4444-444444444444','d@x'),('55555555-5555-5555-5555-555555555555','e@x');
@@ -62,4 +63,13 @@ INSERT INTO res (test, pass) SELECT 'a student''s week plan comes before the top
 SELECT pg_temp.me('22222222-2222-2222-2222-222222222222') \g /dev/null
 INSERT INTO res (test, pass) SELECT 'a Berlin student does not get Qatar topics', count(*) = 0 FROM public.syllabus_find(ARRAY['cmps303']);
 RESET ROLE;
+INSERT INTO res (test, pass) SELECT 'Turkish letters: both spellings meet', public.syllabus_uni_key('İstanbul Bilgi Üniversitesi') = public.syllabus_uni_key('Bilgi University');
+UPDATE public.student_profiles SET university = 'Istanbul Bilgi University' WHERE user_id = '22222222-2222-2222-2222-222222222222';
+SET ROLE authenticated;
+INSERT INTO public.study_syllabi (course_label, weeks) VALUES ('İktisat 101','[{"n":1,"title":"a"},{"n":2,"title":"b"},{"n":3,"title":"c"}]');
+SELECT public.syllabus_share((SELECT id FROM public.study_syllabi WHERE course_label='İktisat 101'), ARRAY['İktisat 101']) \g /dev/null
+INSERT INTO res (test, pass) SELECT 'Turkish course is found with the website''s key', count(*) = 1 FROM public.syllabus_find(ARRAY['iktisat101']);
+RESET ROLE;
 SELECT test, pass FROM res ORDER BY n;
+SELECT 'DATA ' || count(*) || ' ' || md5(string_agg(concat_ws('|', label, uni_key, keys::text, weeks::text, source_url), E'\n' ORDER BY label COLLATE "C")) FROM public.course_syllabi WHERE origin = 'official';
+SELECT 'FUNC ' || proname || ' ' || md5(prosrc) FROM pg_proc WHERE proname LIKE 'syllabus\_%' ORDER BY 1;

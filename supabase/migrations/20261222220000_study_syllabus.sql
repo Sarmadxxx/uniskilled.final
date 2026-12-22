@@ -17,7 +17,9 @@ CREATE TABLE IF NOT EXISTS public.syllabus_unis (
 ALTER TABLE public.syllabus_unis ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.syllabus_unis FROM PUBLIC, anon, authenticated;
 INSERT INTO public.syllabus_unis (alias_key, uni_key)
-SELECT public.course_key(a), public.course_key(u) FROM (VALUES
+-- Keys go through course_key() twice: with this database's language rules the Turkish "İ" needs the second pass
+-- to give the same key as the website ("İstanbul" -> "istanbul").
+SELECT public.course_key(public.course_key(a)), public.course_key(public.course_key(u)) FROM (VALUES
   ('TU Berlin','Technische Universität Berlin'),('Technical University of Berlin','Technische Universität Berlin'),('Technical University Berlin','Technische Universität Berlin'),
   ('FU Berlin','Freie Universität Berlin'),('Free University of Berlin','Freie Universität Berlin'),('Free University Berlin','Freie Universität Berlin'),
   ('HU Berlin','Humboldt-Universität zu Berlin'),('Humboldt University','Humboldt-Universität zu Berlin'),('Humboldt University of Berlin','Humboldt-Universität zu Berlin'),('Humboldt Universität','Humboldt-Universität zu Berlin'),
@@ -36,7 +38,7 @@ SELECT public.course_key(a), public.course_key(u) FROM (VALUES
 -- "The University of Vienna" = "University of Vienna"; then known other spellings.
 CREATE OR REPLACE FUNCTION public.syllabus_uni_key(p text) RETURNS text
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
-  WITH k AS (SELECT public.course_key(regexp_replace(btrim(coalesce(p, '')), '^the\s+', '', 'i')) AS k)
+  WITH k AS (SELECT public.course_key(public.course_key(regexp_replace(btrim(coalesce(p, '')), '^the\s+', '', 'i'))) AS k)
   SELECT coalesce((SELECT u.uni_key FROM public.syllabus_unis u WHERE u.alias_key = k.k), k.k) FROM k
 $$;
 
@@ -145,7 +147,7 @@ BEGIN
   IF uni IS NULL OR public.course_key(uni) IS NULL THEN RAISE EXCEPTION 'Add your university first.'; END IF;
   w := public.syllabus_clean(mine.weeks, 'weeks'); d := public.syllabus_clean(mine.dates, 'dates');
   IF jsonb_array_length(w) < 3 THEN RAISE EXCEPTION 'A shared syllabus needs at least 3 weeks.'; END IF;
-  SELECT array_agg(DISTINCT k) INTO ks FROM (SELECT public.course_key(x) k FROM unnest(p_keys || mine.course_label) x) q
+  SELECT array_agg(DISTINCT k) INTO ks FROM (SELECT public.course_key(public.course_key(x)) k FROM unnest(p_keys || mine.course_label) x) q
     WHERE char_length(k) BETWEEN 3 AND 120;
   IF ks IS NULL OR cardinality(ks) > 4 THEN RAISE EXCEPTION 'Course name not usable.'; END IF;
   IF (SELECT count(*) FROM public.course_syllabi WHERE contributor = me AND created_at > now() - interval '1 day') >= 15 THEN
