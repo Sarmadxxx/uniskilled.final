@@ -39,6 +39,7 @@
 .quad-syl li b{flex:none;width:20px;text-align:end;font-weight:700}.quad-syl li span{overflow-wrap:anywhere}
 .quad-syl li[aria-current]{background:var(--pick);color:var(--on);font-weight:700}
 .quad-syl .syl-n b{color:var(--ink)}.quad-syl p a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.syl-is{display:grid;gap:6px;margin:0 0 14px}.quad .syl-is button{min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--hover);color:var(--ink);font:650 14.5px/1.3 Manrope,Arial,sans-serif;text-align:start;cursor:pointer}.quad .syl-is button:hover{border-color:#0b5fb0}
 .quad .syl-up{position:relative;width:100%}.quad-syl .syl-up input{position:absolute;inset:0;width:100%;min-height:0;height:100%;margin:0;opacity:0;cursor:pointer}.syl-up:focus-within{outline:3px solid #28a9e0;outline-offset:2px}
 .quad .syl-l{min-height:42px;margin-inline-end:18px;padding:0;border:0;background:none;color:var(--ink);font:650 14.5px Manrope,Arial,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .syl-b,.quad .syl-b{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border:1px solid #0b5fb0;border-radius:10px;background:#0b5fb0;color:#fff;font:700 14.5px Manrope,Arial,sans-serif;cursor:pointer}

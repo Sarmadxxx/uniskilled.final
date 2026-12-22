@@ -166,6 +166,7 @@ a{color:var(--act2)}
 </div>
 
 <script src="analytics.js" defer></script>
+<script src="course-suggest.js?v=1"></script>
 <script>
 (function () {
   'use strict';
@@ -195,6 +196,8 @@ a{color:var(--act2)}
     track('join_step1', { course: !!label, uni: !!uni });
     show(2);
   }
+  // Courses of the chosen university while typing; picking one fills in the name and the code.
+  CourseSuggest.attach([$('course'), $('code')], document.querySelector('#f1 .row2'), { sb: { rpc: function (f, a) { return a.p_uni ? sb.rpc(f, a) : Promise.resolve({ data: [] }); } }, uni: function () { return $('uni').value.trim(); }, pick: function (c) { $('course').value = c.name; $('code').value = c.code; track('course_suggestion', { at: 'join' }); } });
   $('f1').addEventListener('submit', function (e) { e.preventDefault(); keep(); });
   $('skip').addEventListener('click', function () { $('uni').value = $('course').value = $('code').value = ''; keep(); });
   $('back').addEventListener('click', function () { clearAlert(); show(1); });

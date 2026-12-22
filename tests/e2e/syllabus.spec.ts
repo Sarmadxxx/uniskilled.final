@@ -7,7 +7,7 @@ type Row = Record<string, any>;
 const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
 const ck = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
 
-async function student(page: Page, o: { university?: string; courses?: string[]; library?: Row[]; first?: { label: string; uni: string } } = {}) {
+async function student(page: Page, o: { university?: string; courses?: string[]; library?: Row[]; suggest?: string[]; first?: { label: string; uni: string } } = {}) {
   const exp = Math.floor(Date.now() / 1000) + 3600, user = { id: UID, aud: 'authenticated', role: 'authenticated', email: 's@example.com', user_metadata: { full_name: 'Mira Koch', role: 'student' }, app_metadata: {} };
   const db = { university: o.university ?? '', courses: (o.courses ?? []).map((name, i) => ({ id: `c${i}`, name, course_key: ck(name), exam_date: null, archived: false })) as Row[], mine: [] as Row[], items: [] as Row[], calls: [] as [string, any][] };
   await page.addInitScript(([k, s, f]) => { localStorage.setItem(k as string, s as string); if (f && !sessionStorage.getItem('once')) { localStorage.setItem('usk_first_course', f as string); sessionStorage.setItem('once', '1'); } },
@@ -18,6 +18,7 @@ async function student(page: Page, o: { university?: string; courses?: string[];
     if (body) db.calls.push([t, body]);
     if (t === 'user') return r.fulfill({ json: user });
     if (t === 'syllabus_find') return r.fulfill({ json: db.university ? (o.library ?? []).filter((s) => s.uni === db.university && s.keys.some((k: string) => body.p_keys.includes(k))) : [] });
+    if (t === 'syllabus_suggest') return r.fulfill({ json: (o.suggest ?? []).filter((l) => l.toLowerCase().includes(body.p_q.toLowerCase())).map((label) => ({ label })) });
     if (t === 'syllabus_share') return r.fulfill({ json: 'shared-1' });
     if (t === 'study_syllabi') { if (m === 'POST') { const x = { id: `y${db.mine.length}`, shared_id: null, ...body, course_key: ck(body.course_label) }; db.mine = db.mine.filter((y) => y.course_key !== x.course_key).concat(x); return r.fulfill({ json: x }); } if (m === 'DELETE') { db.mine = []; return r.fulfill({ status: 204 }); } return r.fulfill({ json: db.mine }); }
     if (t === 'study_courses') { if (m === 'POST') { const x = { id: `c${db.courses.length}`, exam_date: null, archived: false, ...body, course_key: ck(body.name) }; db.courses.push(x); return r.fulfill({ json: x }); } if (m === 'PATCH') return r.fulfill({ status: 204 }); return r.fulfill({ json: db.courses }); }
@@ -116,6 +117,46 @@ test('a file can be dropped on the card; a wrong file says what to do', async ({
   await page.getByRole('button', { name: 'Close' }).click();
   await drop('plan.txt', 'Week 1: The cell\nWeek 2: Membranes and transport\nWeek 3: Enzymes and energy');
   await expect(page.locator('#sylW li')).toHaveCount(3);
+});
+
+const MATH = ['MATH 101 Calculus I', 'MATH 102 Calculus II'];
+const calculus = () => ({ ...topicList(), id: 'off2', label: MATH[0], keys: ['math101calculusi', 'math101', 'calculusi'], weeks: ['Limits', 'Continuity', 'Integration'].map((title, i) => ({ n: i + 1, title })) });
+
+test('a course name that is too general: the home page asks which one is meant', async ({ page }) => {
+  const db = await student(page, { university: 'Qatar University', courses: ['Math'], library: [calculus()], suggest: MATH });
+  await page.goto('studyhq.html');
+  await expect(page.locator('.syl-is button')).toHaveText(MATH);
+  await page.getByRole('button', { name: MATH[0] }).click();
+  await expect(page.locator('.quad-syl')).toContainText('Limits');
+  await expect(page.locator('.quad-syl')).toContainText(MATH[0]);
+  expect(db.mine[0]).toMatchObject({ course_label: 'Math', found_as: MATH[0], origin: 'official' });
+});
+
+test('adding a course suggests the university’s courses, by keyboard too', async ({ page }) => {
+  const db = await student(page, { university: 'Qatar University', library: [calculus()], suggest: MATH });
+  await page.goto('studyhq.html');
+  await page.locator('.quad-syl [data-act="add-course"]').click();
+  const box = page.locator('#fCourseNew');
+  await box.fill('calc');
+  await expect(page.getByRole('option')).toHaveCount(2);
+  await box.press('ArrowDown'); await box.press('Enter');
+  await expect(box).toHaveValue(MATH[0]);
+  await expect(page.getByRole('listbox')).toBeHidden();
+  await box.press('Enter');
+  await expect.poll(() => db.courses[0]?.name).toBe(MATH[0]);
+  await expect.poll(() => db.mine[0]?.origin).toBe('official');
+});
+
+test('sign-up suggests courses of the university that was typed', async ({ page }) => {
+  await page.route(/supabase\.co/, (r) => r.fulfill({ json: r.request().url().includes('syllabus_suggest') ? (r.request().postDataJSON().p_uni === 'Qatar University' ? MATH.map((label) => ({ label })) : []) : {} }));
+  await page.goto('join.html');
+  await page.locator('#uni').fill('Qatar University');
+  await page.locator('#course').fill('math');
+  await page.getByRole('option', { name: /Calculus II/ }).click();
+  await expect(page.locator('#course')).toHaveValue('Calculus II');
+  await expect(page.locator('#code')).toHaveValue('MATH 102');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.locator('#sub2')).toContainText('MATH 102 Calculus II');
 });
 
 test('one switch for light and dark, remembered', async ({ page }) => {
