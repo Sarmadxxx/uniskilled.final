@@ -55,7 +55,7 @@ for (const role of ['student', 'tutor'] as const) {
 
   test(`${role} dashboard: notification bell is in the header and opens/closes`, async ({ page }) => {
     await signIn(page, role);
-    await page.goto(file);
+    await page.goto(role === 'tutor' ? `${file}?tab=requests` : file);
     const bell = page.locator('#site-nav #uskBell');
     await expect(bell).toBeVisible();
     await expect(bell.locator('.usk-count')).toHaveText('3');
@@ -82,7 +82,7 @@ for (const role of ['student', 'tutor'] as const) {
   test(`${role} dashboard: Messages link opens the inbox`, async ({ page }) => {
     await signIn(page, role);
     if (role === 'tutor') {
-      await page.goto(file);
+      await page.goto(`${file}?tab=requests`);
       await page.locator('.sidebar-nav a.nav-item[href^="messages"]').first().click();
     } else {
       // The courtyard menu exposes the inbox directly on both screen sizes.
@@ -105,10 +105,10 @@ test('tutor dashboard: a tab opens in view, even on phones', async ({ page }) =>
   }
 });
 
-test('tutor dashboard: an unknown tab falls back to the overview', async ({ page }) => {
+test('tutor dashboard: an unknown tab falls back to Earnings & payouts', async ({ page }) => {
   await signIn(page, 'tutor');
   await page.goto('tutor-dashboard.html?tab=nope');
-  await expect(page.locator('#page-overview')).toBeVisible();
+  await expect(page.locator('#page-earnings')).toBeVisible();
 });
 
 test('old student dashboard links open My sessions in Study Campus, with the notification bell', async ({ page }) => {
@@ -119,64 +119,68 @@ test('old student dashboard links open My sessions in Study Campus, with the not
   await expect(page.getByRole('heading', { name: 'My sessions & bookings' })).toBeVisible();
 });
 
-// The Overlook (19 Dec 2026): today's lessons are lit windows, and the classroom is only offered close to
-// the start, because opening it tells the student that the lesson has begun.
-async function withLessons(page: Page, minutesAhead: number[]) {
+// 22 Dec 2026: Study Campus is the home page for tutors too. The old tutor home is gone; what only it
+// showed (earnings, courses, verification) is on Earnings & payouts.
+async function asTutor(page: Page, lessons: { m: number; status: string }[] = []) {
   await signIn(page, 'tutor');
-  await page.clock.setFixedTime(new Date('2026-12-19T12:00:00Z'));
-  const now = Date.parse('2026-12-19T12:00:00Z');
-  const rows = minutesAhead.map((m, i) => ({
-    id: `s${i}`, tutor_id: UID, student_id: `u${i}`, student_name: `Student${i} Test`, subject: 'Statistics II', status: m < -60 ? 'completed' : 'confirmed',
-    price: 20, currency: 'EUR', duration_minutes: 60, starts_at: new Date(now + m * 60_000).toISOString(), ends_at: new Date(now + (m + 60) * 60_000).toISOString(),
-    completed_at: m < -60 ? new Date(now + (m + 60) * 60_000).toISOString() : null, scheduled_date: '2026-12-19', scheduled_time: '12:00:00', timezone: 'UTC',
+  const now = Date.now();
+  const rows = lessons.map(({ m, status }, i) => ({
+    id: `s${i}`, tutor_id: UID, student_id: `u${i}`, student_name: `Student${i} Test`, subject: 'Statistics II', status, price: 20, currency: 'EUR', duration_minutes: 60,
+    starts_at: new Date(now + m * 60_000).toISOString(), ends_at: new Date(now + (m + 60) * 60_000).toISOString(),
+    completed_at: status === 'completed' ? new Date(now + (m + 60) * 60_000).toISOString() : null, scheduled_date: '2026-12-19', scheduled_time: '12:00:00', timezone: 'UTC',
   }));
-  await page.route(/rest\/v1\/sessions/, (r) => r.fulfill({ json: r.request().url().includes('eq.pending') ? [] : rows }));
+  await page.route(/rest\/v1\/sessions/, (r) => r.fulfill({ json: r.request().url().includes('student_id=eq') ? [] : rows }));
+  await page.route(/rest\/v1\/tutor_profiles/, (r) => r.fulfill({ json: (r.request().headers()['accept'] || '').includes('vnd.pgrst.object') ? { user_id: UID, subjects: ['Statistics II'], currency: 'EUR', hourly_rate: 20 } : [{ user_id: UID }] }));
 }
 
-test('tutor overview: next lesson and lesson windows', async ({ page }) => {
-  await withLessons(page, [-120, 180, 300]);
+test('tutor: the old home address opens Study Campus', async ({ page }) => {
+  await asTutor(page);
   await page.goto('tutor-dashboard.html');
-  await expect(page.locator('#ovWho')).toContainText('with Student1');
-  await expect(page.locator('#ovLine')).toHaveText('Next lesson, in 3 hours');
-  await expect(page.locator('#ovGo')).toHaveText('See lesson');
-  await expect(page.locator('.ovk-win')).toHaveCount(3);
-  await expect(page.locator('.ovk-win.next b')).toContainText('Student1');
+  await page.waitForURL(/\/studyhq/);
+  await expect(page.locator('.quad-menu')).toBeVisible();
+});
+
+test('tutor: Study Campus shows the next lesson, open requests and every tutor page', async ({ page }) => {
+  await asTutor(page, [{ m: 180, status: 'confirmed' }, { m: 600, status: 'pending' }, { m: 900, status: 'pending' }]);
+  await page.goto('studyhq.html');
+  await expect(page.locator('.quad-now')).toContainText('with Student0');
+  await expect(page.locator('.quad-go')).toHaveText('Answer 2 booking requests');
+  const teaching = page.locator('[data-quad=teaching]');
+  await teaching.locator('summary').click();
+  for (const name of ['Booking requests', 'Sessions', 'Calendar', 'Availability', 'Group sessions', 'Open subject requests', 'Earnings & payouts', 'Reviews', 'Notifications', 'My tutor profile'])
+    await expect(teaching.getByRole('link', { name: new RegExp(`^${name}`) })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(teaching.getByRole('link', { name: 'Reviews' })).toBeHidden();
+  await teaching.locator('summary').click();
+  await teaching.getByRole('link', { name: 'Earnings & payouts' }).click();
+  await expect(page.locator('#page-earnings')).toBeVisible();
+});
+
+test('tutor: Earnings & payouts keeps the numbers from the old home', async ({ page }) => {
+  await asTutor(page, [{ m: -120, status: 'completed' }, { m: 180, status: 'confirmed' }]);
+  await page.goto('tutor-dashboard.html?tab=overview');   // address used by payout notifications
+  await expect(page.locator('#page-earnings')).toBeVisible();
   await expect(page.locator('#statSessions')).toHaveText('1');
   await expect(page.locator('#statEarnings')).toHaveText('€16');
 });
 
-test('tutor overview: the lesson can be opened from 15 minutes before', async ({ page }) => {
-  await withLessons(page, [10]);
-  await page.goto('tutor-dashboard.html');
-  await expect(page.locator('#ovGo')).toHaveText('Open lesson');
-});
-
-test('tutor overview: nothing booked, and the hero stays out of the other tabs', async ({ page }) => {
-  await withLessons(page, []);
-  await page.goto('tutor-dashboard.html');
-  await expect(page.locator('#ovWho')).toHaveText('No lessons booked yet');
-  await expect(page.locator('#ovGo')).toHaveAttribute('href', 'manage-availability');
-  await page.goto('tutor-dashboard.html?tab=sessions');
-  await expect(page.locator('#page-sessions')).toBeVisible();
-  await expect(page.locator('#ovHero')).toBeHidden();
-});
-
-// 19 Dec 2026: Messages and the dashboard's own sections had no way back.
-test('tutor: every page opened from the dashboard menu has a way back to it', async ({ page }) => {
-  await signIn(page, 'tutor');
-  await page.goto('tutor-dashboard.html');
-  await expect(page.locator('#ovHi')).toHaveClass(/ready/);
-  for (const path of ['messages.html', 'calendar.html', 'manage-availability.html', 'feed.html', 'tutor-dashboard.html?tab=notifications', 'tutor-dashboard.html?tab=sessions', 'tutor-dashboard.html?tab=referrals']) {
+test('tutor: every tutor page has a way back to Study Campus', async ({ page }) => {
+  await asTutor(page);
+  for (const path of ['messages.html', 'calendar.html', 'manage-availability.html', 'feed.html', 'tutor-dashboard.html?tab=notifications', 'tutor-dashboard.html?tab=sessions', 'tutor-dashboard.html?tab=earnings', 'tutor-dashboard.html?tab=referrals']) {
     await page.goto(path);
     const back = page.locator('a[data-back]:visible');
-    await expect(back, path).toHaveText('← Back to Dashboard');
+    await expect(back, path).toHaveText('← Back to Study Campus');
     await expect(back, path).toBeInViewport();
     await back.click();
-    await expect(page, path).toHaveURL(/\/tutor-dashboard$/);
+    await expect(page, path).toHaveURL(/\/studyhq(\.html)?$/);
   }
+});
+
+test('student: the menu has no tutor tools', async ({ page }) => {
+  await signIn(page, 'student');
   await page.goto('studyhq.html');
-  await page.locator('.cp-back').click();
-  await expect(page).toHaveURL(/\/tutor-dashboard(\?mode=tutor)?$/);
+  await expect(page.locator('.quad-menu')).toBeVisible();
+  await expect(page.locator('[data-quad=teaching]')).toHaveCount(0);
 });
 
 test('student: Back on Messages leads to Study Campus', async ({ page }) => {

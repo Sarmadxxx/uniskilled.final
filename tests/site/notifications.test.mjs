@@ -41,7 +41,7 @@ test('tutor: bare dashboard links open the matching tab', () => {
   assert.equal(d('payment_received'), 'tutor-dashboard.html?tab=sessions');
   assert.equal(d('group_session_cancelled'), 'tutor-dashboard.html?tab=groupSessions');
   assert.equal(d('new_review'), 'tutor-dashboard.html?tab=reviews');
-  assert.equal(d('university_verified'), 'tutor-dashboard.html?tab=overview');
+  assert.equal(d('university_verified'), 'tutor-dashboard.html?tab=earnings');
 });
 
 test('specific links are kept (pay, classroom, rate, admin)', () => {

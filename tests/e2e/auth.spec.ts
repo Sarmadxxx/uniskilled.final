@@ -23,8 +23,8 @@ async function fakeBackend(page: Page) {
     if (path === '/auth/v1/logout') return r.fulfill({ status: 204 });
     return r.fulfill({ json: [] });
   });
-  // The dashboards themselves aren't under test here.
-  await page.route(/\/(tutor|student)-dashboard\.html/, (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Dashboard</title><p>dashboard</p>' }));
+  // The home pages themselves aren't under test here.
+  await page.route(/\/((tutor|student)-dashboard|studyhq)(\.html)?$/, (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Dashboard</title><p>dashboard</p>' }));
   return calls;
 }
 
@@ -36,7 +36,7 @@ for (const keep of [false, true]) {
     await page.fill('#password', 'CorrectHorse-9!');
     if (keep) await page.check('#keepSignedIn'); else await page.uncheck('#keepSignedIn');
     await page.click('button[type="submit"]');
-    await page.waitForURL(/dashboard(\.html)?/);
+    await page.waitForURL(/studyhq/);   // Study Campus is home for students and tutors
     await page.waitForTimeout(500);
     expect(calls.filter((c) => c.includes('/auth/v1/logout')), 'sign-in must not call log-out').toEqual([]);
     expect(await page.evaluate((k) => localStorage.getItem(k), KEY), 'login stays stored').not.toBeNull();
