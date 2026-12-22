@@ -63,8 +63,8 @@ INSERT INTO res (test, pass) SELECT 'a student''s week plan comes before the top
 SELECT pg_temp.me('22222222-2222-2222-2222-222222222222') \g /dev/null
 INSERT INTO res (test, pass) SELECT 'a Berlin student does not get Qatar topics', count(*) = 0 FROM public.syllabus_find(ARRAY['cmps303']);
 RESET ROLE;
-\ir ../../../supabase/migrations/20261222233000_course_suggestions.sql
-\ir ../../../supabase/migrations/20261222233000_course_suggestions.sql
+\ir ../../../supabase/migrations/20261222215543_course_suggestions.sql
+\ir ../../../supabase/migrations/20261222215543_course_suggestions.sql
 INSERT INTO res (test, pass) SELECT 'topics: 240 courses, no key points to two of them', (SELECT count(*) FROM public.course_syllabi WHERE origin='official') = 240 AND NOT EXISTS (SELECT 1 FROM public.course_syllabi, unnest(keys) k WHERE origin='official' GROUP BY k HAVING count(*) > 1);
 INSERT INTO res (test, pass) SELECT 'new topics are complete', bool_and(jsonb_array_length(weeks) BETWEEN 4 AND 7 AND public.syllabus_clean(weeks,'weeks') = weeks) FROM public.course_syllabi WHERE label LIKE 'INTA %' OR label IN ('MATH 102 Calculus II','MATH 119 Business Mathematics I');
 SET ROLE anon;
