@@ -34,11 +34,13 @@
 .quad-syl select,.quad-syl input{width:100%;min-height:40px;margin:0 0 10px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--hover);color:var(--ink);font:650 15px Manrope,Arial,sans-serif}
 .quad-syl option{color:#0f2460;background:#fff}
 .quad-syl .syl-w{margin:0 0 4px;font-weight:700;color:var(--ink)}
-.quad-syl ol{list-style:none;margin:0 -8px 10px;padding:0}
+.quad-syl :is(ol,ul){list-style:none;margin:0 -8px 10px;padding:0}
 .quad-syl li{display:flex;gap:10px;padding:7px 8px;border-radius:9px;font-size:14.5px;color:var(--soft);line-height:1.3}
 .quad-syl li b{flex:none;width:20px;text-align:end;font-weight:700}.quad-syl li span{overflow-wrap:anywhere}
 .quad-syl li[aria-current]{background:var(--pick);color:var(--on);font-weight:700}
-.quad-syl .syl-n b{color:var(--ink)}
+.quad-syl .syl-n b{color:var(--ink)}.quad-syl p a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.quad .syl-up{position:relative;width:100%}.quad-syl .syl-up input{position:absolute;inset:0;width:100%;min-height:0;height:100%;margin:0;opacity:0;cursor:pointer}.syl-up:focus-within{outline:3px solid #28a9e0;outline-offset:2px}
+.quad .syl-l{min-height:42px;margin-inline-end:18px;padding:0;border:0;background:none;color:var(--ink);font:650 14.5px Manrope,Arial,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .syl-b,.quad .syl-b{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border:1px solid #0b5fb0;border-radius:10px;background:#0b5fb0;color:#fff;font:700 14.5px Manrope,Arial,sans-serif;cursor:pointer}
 .syl-b:hover{background:#094e92}.syl-b:disabled{opacity:.6;cursor:default}
 .quad .syl-b.two{width:100%;background:transparent;border-color:var(--line);color:var(--ink)}.quad .syl-b.two:hover{background:var(--hover)}

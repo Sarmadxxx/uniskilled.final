@@ -46,4 +46,20 @@ INSERT INTO res (test, pass) SELECT 'visitors cannot search', pg_temp.fails($$SE
 RESET ROLE;
 DELETE FROM public.users WHERE id = '11111111-1111-1111-1111-111111111111';
 INSERT INTO res (test, pass) SELECT 'account deleted: private copy gone, shared topics stay without a name', (SELECT count(*) FROM public.study_syllabi WHERE user_id='11111111-1111-1111-1111-111111111111') = 0 AND contributor IS NULL FROM public.course_syllabi;
+-- Topic lists from public course descriptions (loaded twice: must not double).
+\ir ../../../supabase/migrations/20261222230000_syllabus_topics_qatar.sql
+\ir ../../../supabase/migrations/20261222230000_syllabus_topics_qatar.sql
+INSERT INTO res (test, pass) SELECT 'topics: 212 courses, once each, every one with 3+ topics and a source', count(*) = 212 AND count(DISTINCT label) = 212 AND bool_and(jsonb_array_length(weeks) BETWEEN 3 AND 8 AND source_url LIKE 'https://%.qu.edu.qa/%' AND cardinality(keys) = 3) FROM public.course_syllabi WHERE origin = 'official';
+INSERT INTO res (test, pass) SELECT 'topics: no course code or name points to two courses', count(*) = 0 FROM (SELECT k FROM public.course_syllabi, unnest(keys) k WHERE origin = 'official' GROUP BY k HAVING count(*) > 1) q;
+INSERT INTO res (test, pass) SELECT 'topics: nothing is lost by the cleaning rules', bool_and(public.syllabus_clean(weeks, 'weeks') = weeks) FROM public.course_syllabi WHERE origin = 'official';
+INSERT INTO res (test, pass) SELECT 'topics need a source', pg_temp.fails($$INSERT INTO public.course_syllabi (university, uni_key, label, keys, origin) VALUES ('X1','x1','a','{abc}','official')$$) ILIKE '%violates check%';
+SET ROLE authenticated;
+SELECT pg_temp.me('33333333-3333-3333-3333-333333333333') \g /dev/null
+INSERT INTO res (test, pass) SELECT 'a Qatar student finds the topics by code', count(*) = 1 AND min(origin) = 'official' AND min(weeks->0->>'title') = 'Linked lists' AND min(source_url) LIKE '%subj_code_in=CMPS&crse_numb_in=303' FROM public.syllabus_find(ARRAY['cmps303']);
+INSERT INTO public.study_syllabi (course_label, weeks) VALUES ('CMPS 303','[{"n":1,"title":"Lists"},{"n":2,"title":"Stacks"},{"n":3,"title":"Trees"}]');
+SELECT public.syllabus_share((SELECT id FROM public.study_syllabi WHERE course_label='CMPS 303'), ARRAY['CMPS 303']) \g /dev/null
+INSERT INTO res (test, pass) SELECT 'a student''s week plan comes before the topic list', (array_agg(origin))[1] = 'student' AND count(*) = 2 FROM public.syllabus_find(ARRAY['cmps303']);
+SELECT pg_temp.me('22222222-2222-2222-2222-222222222222') \g /dev/null
+INSERT INTO res (test, pass) SELECT 'a Berlin student does not get Qatar topics', count(*) = 0 FROM public.syllabus_find(ARRAY['cmps303']);
+RESET ROLE;
 SELECT test, pass FROM res ORDER BY n;

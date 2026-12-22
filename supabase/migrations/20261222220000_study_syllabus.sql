@@ -68,11 +68,14 @@ CREATE TABLE IF NOT EXISTS public.course_syllabi (
   dates       jsonb NOT NULL DEFAULT '[]',
   origin      text NOT NULL DEFAULT 'student' CHECK (origin IN ('student', 'official')),
   contributor uuid REFERENCES public.users(id) ON DELETE SET NULL,
+  source_url  text CHECK (source_url IS NULL OR (source_url LIKE 'https://%' AND char_length(source_url) <= 500)),
   hidden      boolean NOT NULL DEFAULT false,
   created_at  timestamptz NOT NULL DEFAULT now(),
   updated_at  timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (contributor, uni_key, label)
+  UNIQUE (contributor, uni_key, label),
+  CHECK (origin <> 'official' OR source_url IS NOT NULL)               -- official topics always name their page
 );
+CREATE UNIQUE INDEX IF NOT EXISTS course_syllabi_official_idx ON public.course_syllabi (uni_key, label) WHERE origin = 'official';
 CREATE INDEX IF NOT EXISTS course_syllabi_find_idx ON public.course_syllabi USING gin (keys);
 CREATE INDEX IF NOT EXISTS course_syllabi_uni_idx ON public.course_syllabi (uni_key);
 ALTER TABLE public.course_syllabi ENABLE ROW LEVEL SECURITY;          -- no policy: functions only
@@ -89,6 +92,7 @@ CREATE TABLE IF NOT EXISTS public.study_syllabi (
   dates        jsonb NOT NULL DEFAULT '[]' CHECK (jsonb_typeof(dates) = 'array' AND pg_column_size(dates) <= 40000),
   origin       text NOT NULL DEFAULT 'own' CHECK (origin IN ('own', 'student', 'official')),
   shared_id    uuid REFERENCES public.course_syllabi(id) ON DELETE SET NULL,
+  source_url   text CHECK (source_url IS NULL OR (source_url LIKE 'https://%' AND char_length(source_url) <= 500)),
   created_at   timestamptz NOT NULL DEFAULT now(),
   UNIQUE (user_id, course_key)
 );
@@ -116,16 +120,17 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
                   (SELECT nullif(btrim(location), '')   FROM public.tutor_profiles   WHERE user_id = auth.uid() LIMIT 1))
 $$;
 
--- Shared syllabi for my courses at my university, best first (official, then newest). Never says who shared it.
+-- Shared syllabi for my courses at my university, best first: added by a student (weeks
+-- and dates, newest first), then the university's own topic list. Never says who shared it.
 CREATE OR REPLACE FUNCTION public.syllabus_find(p_keys text[])
-RETURNS TABLE (id uuid, label text, keys text[], semester text, starts date, weeks jsonb, dates jsonb, origin text)
+RETURNS TABLE (id uuid, label text, keys text[], semester text, starts date, weeks jsonb, dates jsonb, origin text, source_url text)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
-  SELECT s.id, s.label, s.keys, s.semester, s.starts, s.weeks, s.dates, s.origin
+  SELECT s.id, s.label, s.keys, s.semester, s.starts, s.weeks, s.dates, s.origin, s.source_url
   FROM public.course_syllabi s
   WHERE auth.uid() IS NOT NULL AND cardinality(p_keys) BETWEEN 1 AND 120
     AND s.uni_key = public.syllabus_uni_key(public.syllabus_my_uni()) AND s.keys && p_keys AND NOT s.hidden
     AND NOT EXISTS (SELECT 1 FROM public.syllabus_reports r WHERE r.shared_id = s.id AND r.user_id = auth.uid())
-  ORDER BY (s.origin = 'official') DESC, s.updated_at DESC LIMIT 60
+  ORDER BY (s.origin = 'official'), s.updated_at DESC LIMIT 60
 $$;
 
 -- Share my own saved syllabus with students of the same course at my university.

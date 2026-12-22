@@ -1,12 +1,14 @@
 /* The syllabus on the Study Campus home page. No AI: a shared library plus a fixed-rule reader.
  *  1. After sign-in, every course without a syllabus is looked up in the library of the student's own
  *     university (syllabus_find). A match is saved to the account and shown at once.
+ *     The library also holds topic lists from public course descriptions (origin 'official', no weeks or dates).
+ *     They are shown as topics until a student adds the real plan, which then replaces them for everyone.
  *  2. No match: the student adds the file once (PDF, Word or pasted text). It is read on the device
  *     (studyhq-syllabus-logic.js), checked by the student, and shared with the course only if they choose to.
  * Files are never uploaded here; only week topics and dates are saved. Table: supabase/migrations/20261222220000. */
 (function () {
   'use strict';
-  const L = window.StudySyllabusLogic, COLS = 'id,course_label,course_key,semester,starts,weeks,dates,origin,shared_id';
+  const L = window.StudySyllabusLogic, COLS = 'id,course_label,course_key,semester,starts,weeks,dates,origin,shared_id,source_url';
   let X = null, D = { ready: false, rows: [], pick: '', found: 0 }, dlg = null, F = null;
   const e = s => X.esc(s), $ = q => dlg.querySelector(q);
   const day = s => { const p = String(s).split('-'); return new Date(+p[0], p[1] - 1, +p[2]); };
@@ -15,6 +17,8 @@
   const bad = r => { if (r.error) throw r.error; return r.data; };
   const rowOf = key => D.rows.find(r => r.course_key === key);
   const uni = () => X.university() || '';
+  const topics = r => r.origin === 'official' && !r.starts && !(r.dates || []).length;      // a topic list without weeks
+  const current = () => { const cs = X.courses(); return cs.find(x => x.key === D.pick) || cs.find(x => rowOf(x.key)) || cs[0]; };
 
   /* ---------------------------------------------------------------- data */
   async function load(ctx) {
@@ -28,20 +32,24 @@
   // Look for the missing ones. Runs on every visit, so a syllabus a classmate adds later also arrives by itself.
   async function look() {
     if (X.demo || !uni()) return;
-    const miss = X.courses().filter(c => !rowOf(c.key)); if (!miss.length) return;
+    const miss = X.courses().filter(c => !rowOf(c.key) || topics(rowOf(c.key))); if (!miss.length) return;
     const all = [...new Set(miss.flatMap(c => L.keys(c.label)))].slice(0, 120); if (!all.length) return;
     let hits; try { hits = bad(await X.sb.rpc('syllabus_find', { p_keys: all })) || []; } catch (x) { return; }
     const got = [];
     for (const c of miss) {
-      const mine = L.keys(c.label), h = hits.find(s => s.keys.includes(mine[0])) || hits.find(s => s.keys.some(k => mine.includes(k)));
+      const mine = L.keys(c.label), best = l => l.find(s => s.keys.includes(mine[0])) || l.find(s => s.keys.some(k => mine.includes(k)));
+      const h = best(hits.filter(s => s.origin !== 'official')) || (rowOf(c.key) ? null : best(hits));
       if (!h) continue;
-      try { D.rows.push(bad(await X.sb.from('study_syllabi').insert({ user_id: X.uid, course_label: c.label, semester: h.semester, starts: h.starts, weeks: h.weeks, dates: h.dates, origin: h.origin, shared_id: h.id }).select(COLS).single())); got.push(c.label); } catch (x) { /* next visit tries again */ }
+      try {
+        const row = bad(await X.sb.from('study_syllabi').upsert({ user_id: X.uid, course_label: c.label, semester: h.semester, starts: h.starts, weeks: h.weeks, dates: h.dates, origin: h.origin, shared_id: h.id, source_url: h.source_url || null }, { onConflict: 'user_id,course_key' }).select(COLS).single());
+        D.rows = D.rows.filter(r => r.course_key !== row.course_key).concat(row); got.push(c.label);
+      } catch (x) { /* next visit tries again */ }
     }
-    if (got.length) { D.pick = X.courses().find(c => c.label === got[0]).key; X.track('syllabus_found', { n: got.length }); X.render(); X.toast(got.length === 1 ? 'We found the syllabus for ' + got[0] + '.' : 'We found the syllabus for ' + got.length + ' of your courses.'); }
+    if (got.length) { D.pick = X.courses().find(c => c.label === got[0]).key; X.track('syllabus_found', { n: got.length }); X.render(); X.toast(got.length === 1 ? 'We found ' + (topics(rowOf(D.pick)) ? 'the topics' : 'the syllabus') + ' for ' + got[0] + '.' : 'We found ' + got.length + ' of your courses at ' + uni() + '.'); }
   }
   async function save(row, share) {
     if (X.demo) { row = Object.assign({ id: 'new-' + Date.now(), course_key: L.key(row.course_label), shared_id: null }, row); }
-    else row = bad(await X.sb.from('study_syllabi').upsert(Object.assign({ user_id: X.uid, shared_id: null }, row), { onConflict: 'user_id,course_key' }).select(COLS).single());
+    else row = bad(await X.sb.from('study_syllabi').upsert(Object.assign({ user_id: X.uid, shared_id: null, source_url: null }, row), { onConflict: 'user_id,course_key' }).select(COLS).single());
     D.rows = D.rows.filter(r => r.course_key !== row.course_key).concat(row); D.pick = row.course_key;
     if (share && !X.demo) row.shared_id = bad(await X.sb.rpc('syllabus_share', { p_id: row.id, p_keys: L.names(row.course_label) }));
     return row;
@@ -62,13 +70,14 @@
     if (!D.ready) return '';
     const cs = X.courses();
     if (!cs.length) return box('Your syllabus', '<p>Add your first course and we look for its syllabus at your university.</p><button class="syl-b" data-act="add-course">Add a course</button>');
-    const c = cs.find(x => x.key === D.pick) || cs.find(x => rowOf(x.key)) || cs[0], r = rowOf(c.key);
-    const tabs = cs.length > 1 ? '<label class="syl-sel"><span class="sr">Course</span><select data-syl-pick>' + cs.map(x => '<option value="' + e(x.key) + '"' + (x === c ? ' selected' : '') + '>' + e(x.label) + (rowOf(x.key) ? '' : ' (no syllabus yet)') + '</option>').join('') + '</select></label>' : '<p class="syl-c">' + e(c.label) + '</p>';
+    const c = current(), r = rowOf(c.key);
+    const tabs = cs.length > 1 ? '<label class="syl-sel"><span class="sr">Course</span><select data-syl-pick>' + cs.map(x => '<option value="' + e(x.key) + '"' + (x.key === c.key ? ' selected' : '') + '>' + e(x.label) + (rowOf(x.key) ? '' : ' (no syllabus yet)') + '</option>').join('') + '</select></label>' : '<p class="syl-c">' + e(c.label) + '</p>';
     if (!r) {
       return box('Syllabus', tabs + (uni()
-        ? '<p>Nobody at ' + e(uni()) + ' has added this one yet. Add the file from your lecturer once and your weeks and exam dates appear here.</p><button class="syl-b" data-syl="add">Add syllabus</button>'
+        ? '<p>Nobody at ' + e(uni()) + ' has added this one yet. Choose the file from your lecturer and your weeks and exam dates appear here.</p>' + pick
         : '<p>Which university do you go to? We use it to find your syllabus.</p><form data-syl-uni><input name="uni" maxlength="150" required autocomplete="organization" aria-label="Your university" placeholder="e.g. TU Berlin"><button class="syl-b">Find it</button></form>'));
     }
+    if (topics(r)) return box('Syllabus', tabs + '<p class="syl-w">Topics</p><ul>' + r.weeks.slice(0, 7).map(x => '<li>' + e(x.title) + '</li>').join('') + '</ul><p>From the ' + source(r) + '. Add your lecturer’s file to see weeks and exam dates.</p>' + pick + '<button class="syl-l" data-syl="open">Details</button>');
     const n = L.weekNow(r, new Date()), w = r.weeks, last = w.length ? w[w.length - 1].n : 0;
     const from = !w.length ? 0 : n == null || n < 1 ? 0 : Math.max(0, Math.min(w.length - 4, w.findIndex(x => x.n >= Math.min(n, last)) - 1));
     const list = w.slice(from, from + 4).map(x => '<li' + (x.n === n ? ' aria-current="step"' : '') + '><b>' + x.n + '</b><span>' + e(x.title) + '</span></li>').join('');
@@ -78,6 +87,10 @@
       (next ? '<p class="syl-n">Next: <b>' + e(next.title) + '</b>, ' + e(show(next.date)) + (next.weight ? ' (' + next.weight + '%)' : '') + '</p>' : '') +
       '<button class="syl-b two" data-syl="open">Full syllabus</button>');
   }
+  const ACCEPT = '.pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain';
+  // One click: this opens the file window directly. The file can also be dropped anywhere on the card.
+  const pick = '<label class="syl-b syl-up"><input type="file" data-syl-file accept="' + ACCEPT + '">Add syllabus file</label><button class="syl-l" data-syl="add">Paste text instead</button>';
+  const source = r => /^https:\/\//.test(r.source_url || '') ? '<a href="' + e(r.source_url) + '" target="_blank" rel="noopener">university’s course description</a>' : 'university’s course description';
   const box = (h, inner) => '<section class="quad-syl" aria-label="Syllabus"><h2>' + h + '</h2>' + inner + '</section>';
 
   /* ---------------------------------------------------------------- dialogs */
@@ -96,20 +109,20 @@
   function full(r) {
     const n = L.weekNow(r, new Date()), add = newDates(r), old = (r.dates || []).length && r.dates.every(d => day(d.date) < today());
     F = { row: r };
-    open('<h2>' + e(r.course_label) + '</h2><p class="syl-s">' + e([uni(), r.semester].filter(Boolean).join(', ')) + (r.origin === 'student' ? '. Added by a student on your course, so check it against your lecturer’s version.' : '') + '</p>' +
-      (r.weeks.length ? '<h3>Week by week</h3><ol class="syl-all">' + r.weeks.map(w => '<li' + (w.n === n ? ' aria-current="step"' : '') + '><b>' + w.n + '</b><span>' + e(w.title) + '</span><small>' + (w.date ? e(show(w.date)) : '') + '</small></li>').join('') + '</ol>' : '') +
+    open('<h2>' + e(r.course_label) + '</h2><p class="syl-s">' + e([uni(), r.semester].filter(Boolean).join(', ')) + (r.origin === 'student' ? '. Added by a student on your course, so check it against your lecturer’s version.' : '') + (topics(r) ? '. Topics from the ' + source(r) + '. Your lecturer may teach them in another order.' : '') + '</p>' +
+      (topics(r) ? '<h3>Topics</h3><ul class="syl-dates">' + r.weeks.map(w => '<li><span>' + e(w.title) + '</span></li>').join('') + '</ul>' : r.weeks.length ? '<h3>Week by week</h3><ol class="syl-all">' + r.weeks.map(w => '<li' + (w.n === n ? ' aria-current="step"' : '') + '><b>' + w.n + '</b><span>' + e(w.title) + '</span><small>' + (w.date ? e(show(w.date)) : '') + '</small></li>').join('') + '</ol>' : '') +
       ((r.dates || []).length ? '<h3>Exams and hand-ins</h3>' + (old ? '<p class="syl-s">These dates have passed. They may be from an earlier semester.</p>' : '') + '<ul class="syl-dates">' + r.dates.map(d => '<li><span>' + e(d.title) + (d.weight ? ' <small>' + d.weight + '%</small>' : '') + '</span><b>' + e(show(d.date, { day: 'numeric', month: 'short', year: 'numeric' })) + '</b></li>').join('') + '</ul>' : '') +
       '<p class="syl-err" role="alert"></p><div class="syl-f">' +
       (add.length ? '<button type="button" class="syl-b" data-syl="dates">' + (add.length === 1 ? 'Add 1 date' : 'Add ' + add.length + ' dates') + ' to my deadlines</button>' : '') +
       (r.origin === 'own' && !r.shared_id && r.weeks.length >= 3 ? '<button type="button" class="syl-b two" data-syl="share">Share with my course</button>' : '') +
-      '<button type="button" class="syl-b two" data-syl="edit">Edit</button>' +
-      (r.shared_id && r.origin === 'student' ? '<button type="button" class="syl-b two" data-syl="wrong">This isn’t right</button>' : '<button type="button" class="syl-b two" data-syl="drop">Remove</button>') + '</div>');
+      (topics(r) ? '' : '<button type="button" class="syl-b two" data-syl="edit">Edit</button>') +
+      (r.shared_id && r.origin !== 'own' ? '<button type="button" class="syl-b two" data-syl="wrong">This isn’t right</button>' : '<button type="button" class="syl-b two" data-syl="drop">Remove</button>') + '</div>');
   }
-  function start(label) {
+  function start(label, paste) {
     F = { label: label };
     open('<h2>Add the syllabus for ' + e(label) + '</h2><p class="syl-s">Use the course outline from your lecturer. It is read on this device and the file itself is not uploaded.</p>' +
-      '<label class="syl-drop"><input type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"><b>Choose a file</b><span>PDF or Word. You can also drop it here.</span></label>' +
-      '<details><summary>No file? Paste the schedule instead</summary><textarea id="sylText" rows="8" maxlength="60000" aria-label="Schedule" placeholder="Week 1: Introduction&#10;Week 2: Supply and demand"></textarea><button type="button" class="syl-b" data-syl="paste">Read it</button></details><p class="syl-err" role="alert"></p>');
+      '<label class="syl-drop"><input type="file" accept="' + ACCEPT + '"><b>Choose a file</b><span>PDF or Word. You can also drop it here.</span></label>' +
+      '<details' + (paste ? ' open' : '') + '><summary>No file? Paste the schedule instead</summary><textarea id="sylText" rows="8" maxlength="60000" aria-label="Schedule" placeholder="Week 1: Introduction&#10;Week 2: Supply and demand"></textarea><button type="button" class="syl-b" data-syl="paste">Read it</button></details><p class="syl-err" role="alert"></p>');
   }
   async function read(file) {
     say('Reading…');
@@ -174,10 +187,17 @@
   function change(ev) { if (ev.target.type === 'file' && ev.target.files[0]) read(ev.target.files[0]); }
   document.addEventListener('click', ev => {
     const b = ev.target.closest('.quad-syl [data-syl]'); if (!b || !X) return;
-    const cs = X.courses(), c = cs.find(x => x.key === D.pick) || cs.find(x => rowOf(x.key)) || cs[0];
-    if (b.dataset.syl === 'open') full(rowOf(c.key)); else if (b.dataset.syl === 'add') start(c.label);
+    const c = current();
+    if (b.dataset.syl === 'open') full(rowOf(c.key)); else if (b.dataset.syl === 'add') { start(c.label, true); $('#sylText').focus(); }
   });
-  document.addEventListener('change', ev => { if (ev.target.matches('[data-syl-pick]')) { D.pick = ev.target.value; X.render(); const s = document.querySelector('[data-syl-pick]'); if (s) s.focus(); } });
+  // From the home page straight to the result: file chosen or dropped -> read -> check.
+  const take = file => { if (!X || !file || !current()) return; start(current().label); read(file); };
+  const onCard = ev => ev.target.closest && ev.target.closest('.quad-syl') && document.querySelector('.syl-up');
+  document.addEventListener('dragover', ev => { if (onCard(ev)) ev.preventDefault(); });
+  document.addEventListener('drop', ev => { if (onCard(ev)) { ev.preventDefault(); take(ev.dataTransfer.files[0]); } });
+  document.addEventListener('change', ev => {
+    if (ev.target.matches('[data-syl-file]')) { const f = ev.target.files[0]; ev.target.value = ''; return take(f); }
+     if (ev.target.matches('[data-syl-pick]')) { D.pick = ev.target.value; X.render(); const s = document.querySelector('[data-syl-pick]'); if (s) s.focus(); } });
   document.addEventListener('submit', async ev => {
     if (!ev.target.matches('[data-syl-uni]')) return; ev.preventDefault();
     const v = L.tidy(ev.target.uni.value).slice(0, 150); if (!v) return;
@@ -234,7 +254,7 @@
     const mon = today(); mon.setDate(mon.getDate() - (mon.getDay() + 6) % 7); const at = n => { const d = new Date(mon); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 101).slice(1) + '-' + String(d.getDate() + 100).slice(1); };
     const plan = (label, t, dates, origin) => ({ id: 'd-' + label, course_label: label, course_key: L.key(label), semester: 'Winter 2026/27', starts: at(-42), weeks: t.map((x, i) => ({ n: i + 1, title: x })), dates: dates, origin: origin, shared_id: 'demo' });
     return [plan('STAT 201', ['Data and distributions', 'Probability rules', 'Random variables', 'Sampling', 'Confidence intervals', 'Hypothesis tests', 'Comparing two groups', 'Correlation', 'Simple regression', 'Multiple regression', 'Model checking', 'Review'], [], 'student'),
-      plan('ECON 110', ['Scarcity and choice', 'Supply and demand', 'Elasticity', 'Consumer choice', 'Costs and production', 'Perfect competition', 'Monopoly', 'Price controls', 'Externalities', 'Public goods', 'Inequality', 'Review'], [], 'student')];
+      Object.assign(plan('ECON 110', ['Supply and demand', 'Market equilibrium', 'Elasticity', 'Consumer choice', 'Market structures'], [], 'official'), { starts: null, semester: null })];
   }
   window.StudySyllabus = { load: load, card: card, look: look, forget: () => { D.rows = []; } };
 })();
