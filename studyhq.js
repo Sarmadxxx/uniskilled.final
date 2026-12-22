@@ -1180,7 +1180,8 @@
   function quizPage() { return skin.id === 'campus' && S.dailyReady && window.StudyQuiz && window.StudyQuiz.ok() && !(ui.review && !ui.review.finished); }
   function focusSig(el) { return el && el.getAttribute && el.getAttribute('data-act') ? el.getAttribute('data-act') + '|' + (el.getAttribute('data-id') || el.getAttribute('data-v') || el.getAttribute('data-kind') || '') : null; }
   // Home for students and tutors: the living courtyard (quad.css, quad-living.js) and one menu for everything.
-  let quadOpen = '';   // which menu group is open; kept while the page redraws
+  // Menu sections open and close in place; the choice is remembered on this device.
+  function sectionOpen(id, first) { const v = lsGet('shq_menu', {})[id]; return v == null ? first : v; }
   // Light mode shows the courtyard by day, dark mode by night. The same setting as on every Study Campus page.
   function isDark() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
   // The name from the saved login, for the moment before the account has loaded.
@@ -1192,19 +1193,17 @@
     const due = S.dailyReady ? queueNow(allCards()).total : 0;
     const files = S.files.length + S.items.filter(i => ['note', 'resource'].includes(i.kind)).length;
     const link = (url, title, n, ask) => '<a href="' + esc(url) + '"' + (url === '#/' + cur ? ' aria-current="page"' : '') + '>' + esc(title) + (n ? '<small' + (ask ? ' class="ask"' : '') + '>' + esc(n) + '</small>' : '') + '</a>';
-    const group = (id, title, links, n) => '<details data-quad="' + id + '"' + (quadOpen === id ? ' open' : '') + '><summary' + (links.includes('aria-current') ? ' class="on"' : '') + '>' + esc(title) + (n ? '<small class="ask">' + n + '</small>' : '') + '</summary><div class="quad-sub"><b>' + esc(title) + '</b>' + links + '</div></details>';
-    const planner = T('nav.planner', 'Planner'), tutoring = T('grp-tutoring', 'Tutoring');
+    // The section of the open page always stays open. A closed section shows its number on the heading.
+    const group = (id, title, links, n, first) => '<details data-quad="' + id + '"' + (links.includes('aria-current') || sectionOpen(id, first) ? ' open' : '') + '><summary>' + esc(title) + (n ? '<small class="ask">' + esc(n) + '</small>' : '') + '</summary>' + links + '</details>';
     return `<nav class="quad-menu" aria-label="Study Campus">
         ${link('#/overview', T('nav.home', 'Home'))}
         ${link('#/today', T('nav.today', 'Today'))}
-        ${link('#/courses', T('cp.courses', 'My courses'), S.courses.list.length)}
-        ${link('#/library', T('nav.mylibrary', 'Library'), files)}
-        ${link('#/learn', T('nav.quiz', 'Quiz me'), due)}
-        ${link('#/companion', T('cp.ai', 'Campus AI'))}
-        ${group('plan', planner, link('#/planner', 'Weekly planner') + link('#/assignments', T('cp.deadlines', 'Deadlines & exams')) + link('#/progress', T('nav.progress', 'My progress')) + link('#/sources', T('nav.sources', 'Find sources')))}
-        ${group('tutoring', tutoring, link('find-tutors.html', T('find-a-tutor', 'Find a tutor')) + link('#/sessions', T('cp.lessons', 'My lessons'), tut.pay ? tut.pay + ' to pay' : '', true) + link('#/requests', T('cp.requests', 'Requests')) +
-          link('group-sessions.html', T('nav.groups', 'Group sessions')) + (tut.ready && !tut.isTutor ? link('#/teach', T('cp.become-tutor', 'Become a tutor')) : ''), tut.pay)}
-        ${tut.isTutor ? group('teaching', T('grp-teaching', 'Teaching'), window.StudyTutoring.teachMenu().map(m => link(m[0], m[2], m[3], true)).join(''), teach.waiting) : ''}
+        ${group('study', T('grp-study', 'Study'), link('#/courses', T('cp.courses', 'My courses'), S.courses.list.length) + link('#/library', T('nav.mylibrary', 'Library'), files) + link('#/learn', T('nav.quiz', 'Quiz me'), due) +
+          link('#/companion', T('cp.ai', 'Campus AI')) + link('#/sources', T('nav.sources', 'Find sources')), 0, true)}
+        ${group('plan', 'Plan', link('#/planner', 'Weekly planner') + link('#/assignments', T('cp.deadlines', 'Deadlines & exams')) + link('#/progress', T('nav.progress', 'My progress')), 0, true)}
+        ${group('tutoring', T('grp-tutoring', 'Tutoring'), link('find-tutors.html', T('find-a-tutor', 'Find a tutor')) + link('#/sessions', T('cp.lessons', 'My lessons'), tut.pay ? tut.pay + ' to pay' : '', true) + link('#/requests', T('cp.requests', 'Requests')) +
+          link('group-sessions.html', T('nav.groups', 'Group sessions')) + (tut.ready && !tut.isTutor ? link('#/teach', T('cp.become-tutor', 'Become a tutor')) : ''), tut.pay, !tut.isTutor)}
+        ${tut.isTutor ? group('teaching', T('grp-teaching', 'Teaching'), window.StudyTutoring.teachMenu().map(m => link(m[0], m[2], m[3], true)).join(''), teach.waiting, false) : ''}
         <hr>
         ${link('messages.html', T('nav.messages', 'Messages'), tut.unread, true)}
         ${link('#/settings', T('nav.settings', 'Settings'))}
@@ -1237,16 +1236,9 @@
         <ul>${cards}</ul>
         ${go ? '<a class="quad-go" href="' + esc(go[0]) + '">' + esc(go[1]) + '</a>' : '<button class="quad-go" data-act="add-course">Add a course</button>'}</section></main>`;
   }
-  // One menu group open at a time; a click elsewhere or Escape closes it.
-  function quadGroup(id) { quadOpen = id; hq.querySelectorAll('[data-quad]').forEach(d => { d.open = d.dataset.quad === id; }); }
   document.addEventListener('click', function (e) {
-    const s = e.target.closest('[data-quad]>summary');
-    if (s) { e.preventDefault(); quadGroup(s.parentNode.open ? '' : s.parentNode.dataset.quad); }
-    else if (quadOpen && (e.target.closest('.quad-menu a') || !e.target.closest('.quad-menu'))) quadGroup('');
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Escape' || !quadOpen) return;
-    const s = hq.querySelector('[data-quad="' + quadOpen + '"]>summary'); quadGroup(''); if (s) s.focus();
+    const s = e.target.closest('[data-quad]>summary'); if (!s) return;
+    const m = lsGet('shq_menu', {}); m[s.parentNode.dataset.quad] = !s.parentNode.open; lsSet('shq_menu', m);
   });
   function render() {
     var sig = focusSig(document.activeElement);
@@ -1266,7 +1258,9 @@
     else if (r.name === 'sessions' || r.name === 'requests' || r.name === 'refer' || r.name === 'teach') html = window.StudyTutoring ? window.StudyTutoring.view(r.name, api) : '';
     else if (r.name === 'overview' && needsOnboarding()) html = onboardingView();
     else html = (v[r.name] || v.overview)(api, ({ overview: overviewModel, courses: function () { return { courses: S.courses.list.map(courseModel), suggestions: S.courses.suggestions }; }, planner: plannerModel, assignments: deadlinesModel, exams: examsModel, notes: notesModel, progress: progressModel })[r.name]());
+    var menu = hq.querySelector('.quad-menu'), menuAt = menu ? menu.scrollTop : 0;
     hq.innerHTML = quad ? html : skin.shell(api, navModel(r)).replace('<!--VIEW-->', function () { return html; });
+    menu = hq.querySelector('.quad-menu'); if (menu) menu.scrollTop = menuAt;
     if (window.LivingCampus) { var art = hq.querySelector('.quad-art'); if (art && (quad || window.innerWidth > 760)) window.LivingCampus.show(art, isDark() ? 'night' : 'day', !quad); else window.LivingCampus.leave(); }
     var brainSlot = hq.querySelector('[data-brain]');
     if (window.StudyBrain) { if (brainSlot) { try { window.StudyBrain.mount(brainSlot, skinBrain(brainModel())); } catch (e) { console.error(e); } } else window.StudyBrain.unmount(); }

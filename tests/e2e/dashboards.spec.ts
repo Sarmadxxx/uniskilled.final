@@ -149,8 +149,11 @@ test('tutor: Study Campus shows the next lesson, open requests and every tutor p
   await teaching.locator('summary').click();
   for (const name of ['Booking requests', 'Sessions', 'Calendar', 'Availability', 'Group sessions', 'Open subject requests', 'Earnings & payouts', 'Reviews', 'Notifications', 'My tutor profile'])
     await expect(teaching.getByRole('link', { name: new RegExp(`^${name}`) })).toBeVisible();
-  await page.keyboard.press('Escape');
+  await page.reload();   // an opened section stays open on the next visit
+  await expect(teaching.getByRole('link', { name: 'Reviews' })).toBeVisible();
+  await teaching.locator('summary').click();
   await expect(teaching.getByRole('link', { name: 'Reviews' })).toBeHidden();
+  await expect(teaching.locator('summary')).toContainText('2');   // closed: the number moves to the heading
   await teaching.locator('summary').click();
   await teaching.getByRole('link', { name: 'Earnings & payouts' }).click();
   await expect(page.locator('#page-earnings')).toBeVisible();
@@ -203,7 +206,6 @@ test('one menu and the campus picture on every Study Campus page', async ({ page
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
   if (isMobile) await page.locator('.cp-tabbar [data-cp="menu"]').click();
-  await page.locator('.quad-menu summary').first().click();
   await page.getByRole('link', { name: 'Weekly planner' }).click();
   await expect(page).toHaveURL(/#\/planner/);
 });
