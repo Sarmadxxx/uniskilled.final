@@ -314,10 +314,10 @@
   "tutor-profile.js.time.afternoon": "بعد الظهر",
   "tutor-profile.js.time.evening": "المساء",
   "tutor-profile.js.time.flexible": "مرن",
-  "tutor-profile.tell-students-about-yourself.placeholder": "عرّف الطلاب بنفسك...",
+  "tutor-profile.tell-students-about-yourself.placeholder": "ماذا تدرس؟ ما المواضيع التي يمكنك المساعدة فيها؟ اذكر مثالًا.",
   "tutor-profile.sections.arialabel": "أقسام هذا الملف",
   "tutor-profile.tab-courses": "المقررات",
-  "tutor-profile.teaching-style": "أسلوب التدريس",
+  "tutor-profile.teaching-style": "تفاصيل الجلسة",
   "tutor-profile.education": "التعليم",
   "tutor-profile.languages": "اللغات",
   "tutor-profile.next-days": "أيام التدريس القادمة",
@@ -344,5 +344,11 @@
     "few": "مدرّس من الطلاب · اجتاز {{count}} مقررات يمكنك حجزها",
     "many": "مدرّس من الطلاب · اجتاز {{count}} مقررًا يمكنك حجزه",
     "other": "مدرّس من الطلاب · اجتاز {{count}} مقرر يمكنك حجزه"
-  }
+  },
+  "tutor-profile.cover-title": "صورة الغلاف",
+  "tutor-profile.archway": "بوابة الجامعة",
+  "tutor-profile.reading": "قاعة المطالعة",
+  "tutor-profile.js.days-guide": "الأيام المميزة هي أيام التدريس. تحقّق من الأوقات المتاحة عند الحجز.",
+  "tutor-profile.js.one-review": "تقييم",
+  "tutor-profile.js.review-plural": "التقييمات"
 }
