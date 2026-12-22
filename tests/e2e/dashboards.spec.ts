@@ -79,11 +79,11 @@ for (const role of ['student', 'tutor'] as const) {
     expect(w.doc, 'horizontal scrolling').toBeLessThanOrEqual(w.vw);
   });
 
-  test(`${role} dashboard: Messages link opens the inbox`, async ({ page }) => {
+  test(`${role} dashboard: Messages link opens the inbox`, async ({ page, isMobile }) => {
     await signIn(page, role);
     if (role === 'tutor') {
       await page.goto(`${file}?tab=requests`);
-      await page.locator('.sidebar-nav a.nav-item[href^="messages"]').first().click();
+      await page.locator(isMobile ? '.sidebar-nav a.nav-item[href^="messages"]' : '.cf-side a[href^="messages"]').first().click();
     } else {
       // The courtyard menu exposes the inbox directly on both screen sizes.
       await page.goto('studyhq.html');
@@ -149,11 +149,9 @@ test('tutor: Study Campus shows the next lesson, open requests and every tutor p
   await teaching.locator('summary').click();
   for (const name of ['Booking requests', 'Sessions', 'Calendar', 'Availability', 'Group sessions', 'Open subject requests', 'Earnings & payouts', 'Reviews', 'Notifications', 'My tutor profile'])
     await expect(teaching.getByRole('link', { name: new RegExp(`^${name}`) })).toBeVisible();
-  await page.reload();   // an opened section stays open on the next visit
-  await expect(teaching.getByRole('link', { name: 'Reviews' })).toBeVisible();
-  await teaching.locator('summary').click();
+  await page.keyboard.press('Escape');
   await expect(teaching.getByRole('link', { name: 'Reviews' })).toBeHidden();
-  await expect(teaching.locator('summary')).toContainText('2');   // closed: the number moves to the heading
+  await expect(teaching.locator('summary')).toContainText('2');
   await teaching.locator('summary').click();
   await teaching.getByRole('link', { name: 'Earnings & payouts' }).click();
   await expect(page.locator('#page-earnings')).toBeVisible();
@@ -167,15 +165,17 @@ test('tutor: Earnings & payouts keeps the numbers from the old home', async ({ p
   await expect(page.locator('#statEarnings')).toHaveText('€16');
 });
 
-test('tutor: every tutor page has a way back to Study Campus', async ({ page }) => {
+test('tutor: every tutor page has a way back to Study Campus', async ({ page, isMobile }) => {
   await asTutor(page);
   for (const path of ['messages.html', 'calendar.html', 'manage-availability.html', 'feed.html', 'tutor-dashboard.html?tab=notifications', 'tutor-dashboard.html?tab=sessions', 'tutor-dashboard.html?tab=earnings', 'tutor-dashboard.html?tab=referrals']) {
     await page.goto(path);
-    const back = page.locator('a[data-back]:visible');
-    await expect(back, path).toHaveText('← Back to Study Campus');
+    // Wide screens: the Study Campus menu itself (the feed keeps its link). Phones: the link at the top.
+    const menu = !isMobile && path !== 'feed.html';
+    const back = menu ? page.locator('.cf-side').getByRole('link', { name: 'Home' }) : page.locator('a[data-back]:visible');
+    if (!menu) await expect(back, path).toHaveText('← Back to Study Campus');
     await expect(back, path).toBeInViewport();
     await back.click();
-    await expect(page, path).toHaveURL(/\/studyhq(\.html)?$/);
+    await expect(page, path).toHaveURL(/\/studyhq(\.html)?(#\/overview)?$/);
   }
 });
 
@@ -206,6 +206,32 @@ test('one menu and the campus picture on every Study Campus page', async ({ page
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
   if (isMobile) await page.locator('.cp-tabbar [data-cp="menu"]').click();
-  await page.getByRole('link', { name: 'Weekly planner' }).click();
+  const plan = page.locator('[data-quad=plan]');
+  if (!(await plan.getByRole('link', { name: 'Weekly planner' }).isVisible())) await plan.locator('summary').click();
+  await plan.getByRole('link', { name: 'Weekly planner' }).click();
   await expect(page).toHaveURL(/#\/planner/);
+});
+
+test('tutor: Messages and the Teaching pages have the menu, open at their own entry', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'phones keep the back link');
+  await asTutor(page, [{ m: 600, status: 'pending' }]);
+  await page.goto('studyhq.html'); await expect(page.locator('[data-quad=teaching] summary')).toContainText('1');   // Study Campus leaves the numbers behind
+  for (const [path, name] of [['messages.html', 'Messages'], ['calendar.html', 'Calendar'], ['manage-availability.html', 'Availability'], ['tutor-dashboard.html?tab=requests', 'Booking requests'], ['tutor-dashboard.html?tab=reviews', 'Reviews']]) {
+    await page.goto(path);
+    await expect(page.locator('.cf-side [aria-current=page]'), path).toContainText(name);
+    await expect(page.locator('.quad-bg'), path).toBeVisible();
+    await expect(page.locator('[data-quad=teaching] summary'), path).toContainText('1');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
+  }
+  await page.goto('tutor-dashboard.html?tab=earnings');
+  await expect(page.locator('#page-earnings > .profile-card')).toContainText('Edit Profile');   // the old side panel's card moved here
+  await page.locator('[data-quad=study] summary').hover();
+  await page.locator('[data-quad=study]').getByRole('link', { name: 'My courses' }).click();
+  await expect(page).toHaveURL(/studyhq(\.html)?#\/courses/);
+});
+
+test('the tutor profile stays a separate page', async ({ page }) => {
+  await asTutor(page);
+  await page.goto('tutor-profile.html');
+  await expect(page.locator('.cf-side')).toHaveCount(0);
 });

@@ -1180,34 +1180,17 @@
   function quizPage() { return skin.id === 'campus' && S.dailyReady && window.StudyQuiz && window.StudyQuiz.ok() && !(ui.review && !ui.review.finished); }
   function focusSig(el) { return el && el.getAttribute && el.getAttribute('data-act') ? el.getAttribute('data-act') + '|' + (el.getAttribute('data-id') || el.getAttribute('data-v') || el.getAttribute('data-kind') || '') : null; }
   // Home for students and tutors: the living courtyard (quad.css, quad-living.js) and one menu for everything.
-  // Menu sections open and close in place; the choice is remembered on this device.
-  function sectionOpen(id, first) { const v = lsGet('shq_menu', {})[id]; return v == null ? first : v; }
   // Light mode shows the courtyard by day, dark mode by night. The same setting as on every Study Campus page.
   function isDark() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
   // The name from the saved login, for the moment before the account has loaded.
   function savedName() { try { return DEMO ? '' : JSON.parse(localStorage.getItem('sb-orghkbbohnabcietidiv-auth-token')).user.user_metadata.full_name || ''; } catch (e) { return ''; } }
   // The one Study Campus menu: on the home page and at the left of every other page. cur = the page that is open.
   function campusMenu(cur) {
-    cur = { course: 'courses', exams: 'assignments' }[cur] || cur;
     const tut = tutoringCounts(), teach = tut.teach || {};
-    const due = S.dailyReady ? queueNow(allCards()).total : 0;
-    const files = S.files.length + S.items.filter(i => ['note', 'resource'].includes(i.kind)).length;
-    const link = (url, title, n, ask) => '<a href="' + esc(url) + '"' + (url === '#/' + cur ? ' aria-current="page"' : '') + '>' + esc(title) + (n ? '<small' + (ask ? ' class="ask"' : '') + '>' + esc(n) + '</small>' : '') + '</a>';
-    // The section of the open page always stays open. A closed section shows its number on the heading.
-    const group = (id, title, links, n, first) => '<details data-quad="' + id + '"' + (links.includes('aria-current') || sectionOpen(id, first) ? ' open' : '') + '><summary>' + esc(title) + (n ? '<small class="ask">' + esc(n) + '</small>' : '') + '</summary>' + links + '</details>';
-    return `<nav class="quad-menu" aria-label="Study Campus">
-        ${link('#/overview', T('nav.home', 'Home'))}
-        ${link('#/today', T('nav.today', 'Today'))}
-        ${group('study', T('grp-study', 'Study'), link('#/courses', T('cp.courses', 'My courses'), S.courses.list.length) + link('#/library', T('nav.mylibrary', 'Library'), files) + link('#/learn', T('nav.quiz', 'Quiz me'), due) +
-          link('#/companion', T('cp.ai', 'Campus AI')) + link('#/sources', T('nav.sources', 'Find sources')), 0, true)}
-        ${group('plan', 'Plan', link('#/planner', 'Weekly planner') + link('#/assignments', T('cp.deadlines', 'Deadlines & exams')) + link('#/progress', T('nav.progress', 'My progress')), 0, true)}
-        ${group('tutoring', T('grp-tutoring', 'Tutoring'), link('find-tutors.html', T('find-a-tutor', 'Find a tutor')) + link('#/sessions', T('cp.lessons', 'My lessons'), tut.pay ? tut.pay + ' to pay' : '', true) + link('#/requests', T('cp.requests', 'Requests')) +
-          link('group-sessions.html', T('nav.groups', 'Group sessions')) + (tut.ready && !tut.isTutor ? link('#/teach', T('cp.become-tutor', 'Become a tutor')) : ''), tut.pay, !tut.isTutor)}
-        ${tut.isTutor ? group('teaching', T('grp-teaching', 'Teaching'), window.StudyTutoring.teachMenu().map(m => link(m[0], m[2], m[3], true)).join(''), teach.waiting, false) : ''}
-        <hr>
-        ${link('messages.html', T('nav.messages', 'Messages'), tut.unread, true)}
-        ${link('#/settings', T('nav.settings', 'Settings'))}
-      </nav>`;
+    const m = { cur: { course: 'courses', exams: 'assignments' }[cur] || cur, isTutor: tut.isTutor, ready: tut.ready, courses: S.courses.list.length, due: S.dailyReady ? queueNow(allCards()).total : 0,
+      files: S.files.length + S.items.filter(i => ['note', 'resource'].includes(i.kind)).length, pay: tut.pay, unread: tut.unread, waiting: teach.waiting };
+    if (!DEMO && tut.ready) CampusMenu.remember(S.uid, m);
+    return CampusMenu.html(m);
   }
   function courtyard() {
     const courses = S.courses.list, suggested = !courses.length && S.courses.suggestions.length > 0;
@@ -1236,10 +1219,6 @@
         <ul>${cards}</ul>
         ${go ? '<a class="quad-go" href="' + esc(go[0]) + '">' + esc(go[1]) + '</a>' : '<button class="quad-go" data-act="add-course">Add a course</button>'}</section></main>`;
   }
-  document.addEventListener('click', function (e) {
-    const s = e.target.closest('[data-quad]>summary'); if (!s) return;
-    const m = lsGet('shq_menu', {}); m[s.parentNode.dataset.quad] = !s.parentNode.open; lsSet('shq_menu', m);
-  });
   function render() {
     var sig = focusSig(document.activeElement);
     recompute();
@@ -1258,9 +1237,7 @@
     else if (r.name === 'sessions' || r.name === 'requests' || r.name === 'refer' || r.name === 'teach') html = window.StudyTutoring ? window.StudyTutoring.view(r.name, api) : '';
     else if (r.name === 'overview' && needsOnboarding()) html = onboardingView();
     else html = (v[r.name] || v.overview)(api, ({ overview: overviewModel, courses: function () { return { courses: S.courses.list.map(courseModel), suggestions: S.courses.suggestions }; }, planner: plannerModel, assignments: deadlinesModel, exams: examsModel, notes: notesModel, progress: progressModel })[r.name]());
-    var menu = hq.querySelector('.quad-menu'), menuAt = menu ? menu.scrollTop : 0;
     hq.innerHTML = quad ? html : skin.shell(api, navModel(r)).replace('<!--VIEW-->', function () { return html; });
-    menu = hq.querySelector('.quad-menu'); if (menu) menu.scrollTop = menuAt;
     if (window.LivingCampus) { var art = hq.querySelector('.quad-art'); if (art && (quad || window.innerWidth > 760)) window.LivingCampus.show(art, isDark() ? 'night' : 'day', !quad); else window.LivingCampus.leave(); }
     var brainSlot = hq.querySelector('[data-brain]');
     if (window.StudyBrain) { if (brainSlot) { try { window.StudyBrain.mount(brainSlot, skinBrain(brainModel())); } catch (e) { console.error(e); } } else window.StudyBrain.unmount(); }

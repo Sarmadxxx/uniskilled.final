@@ -125,14 +125,6 @@
   function counts() {
     return { pay: D.sessions.filter(function (s) { return s.status === 'awaiting_payment'; }).length + D.seats.filter(function (s) { return s.status === 'awaiting_payment'; }).length, unread: D.unread, isTutor: D.isTutor, ready: D.ready, teach: D.teach };
   }
-  // Every tutor page, for the Study Campus menus: [address, icon, name, count]
-  function teachMenu() {
-    var tab = 'tutor-dashboard.html?tab=';
-    return [[tab + 'requests', 'flag', T('teach.requests', 'Booking requests'), D.teach && D.teach.waiting], [tab + 'sessions', 'user', T('teach.sessions', 'Sessions')], ['calendar.html', 'cal', T('teach.calendar', 'Calendar')],
-      ['manage-availability.html', 'clock', T('teach.availability', 'Availability')], [tab + 'groupSessions', 'users', T('teach.groups', 'Group sessions')], [tab + 'subjectRequests', 'search', T('teach.open', 'Open subject requests')],
-      [tab + 'earnings', 'chart', T('teach.earnings', 'Earnings & payouts')], [tab + 'reviews', 'star', T('teach.reviews', 'Reviews')], [tab + 'notifications', 'alert', T('teach.notifications', 'Notifications')], ['tutor-profile.html', 'cap', T('teach.profile', 'My tutor profile')]];
-  }
-
   /* ------------------------------------------------------------------ views */
   var STATUS = {
     pending: ['wait', 'Waiting for the tutor'], awaiting_payment: ['now', 'Payment due'], confirmed: ['ok', 'Confirmed'],
@@ -368,5 +360,5 @@
     e.preventDefault(); e.stopPropagation();
     submitTeach(f, ctx && ctx.api);
   }, true);
-  root.StudyTutoring = { load: load, reload: reload, view: view, act: act, counts: counts, teachMenu: teachMenu, _data: D };
+  root.StudyTutoring = { load: load, reload: reload, view: view, act: act, counts: counts, _data: D };
 })(window);
