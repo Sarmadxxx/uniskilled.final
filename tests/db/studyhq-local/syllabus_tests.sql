@@ -6,8 +6,8 @@ CREATE TABLE public.tutor_profiles (user_id uuid UNIQUE REFERENCES public.users(
 INSERT INTO public.users VALUES ('33333333-3333-3333-3333-333333333333','c@x'),('44444444-4444-4444-4444-444444444444','d@x'),('55555555-5555-5555-5555-555555555555','e@x');
 INSERT INTO public.student_profiles VALUES ('11111111-1111-1111-1111-111111111111','TU Berlin'),('22222222-2222-2222-2222-222222222222','Technische Universität Berlin'),
   ('33333333-3333-3333-3333-333333333333','Qatar University'),('44444444-4444-4444-4444-444444444444','the technical university of berlin');
-\ir ../../../supabase/migrations/20261222220000_study_syllabus.sql
-\ir ../../../supabase/migrations/20261222220000_study_syllabus.sql
+\ir ../../../supabase/migrations/20261222212415_study_syllabus.sql
+\ir ../../../supabase/migrations/20261222212415_study_syllabus.sql
 CREATE TEMP TABLE res (n serial, test text, pass boolean); GRANT ALL ON res TO PUBLIC; GRANT ALL ON SEQUENCE res_n_seq TO PUBLIC;
 CREATE FUNCTION pg_temp.fails(p text) RETURNS text LANGUAGE plpgsql AS $f$ BEGIN EXECUTE p; RETURN NULL; EXCEPTION WHEN OTHERS THEN RETURN SQLERRM; END $f$;
 CREATE FUNCTION pg_temp.me(p text) RETURNS void LANGUAGE sql AS $f$ SELECT set_config('request.jwt.claim.sub', p, false) $f$;
@@ -48,8 +48,8 @@ RESET ROLE;
 DELETE FROM public.users WHERE id = '11111111-1111-1111-1111-111111111111';
 INSERT INTO res (test, pass) SELECT 'account deleted: private copy gone, shared topics stay without a name', (SELECT count(*) FROM public.study_syllabi WHERE user_id='11111111-1111-1111-1111-111111111111') = 0 AND contributor IS NULL FROM public.course_syllabi;
 -- Topic lists from public course descriptions (loaded twice: must not double).
-\ir ../../../supabase/migrations/20261222230000_syllabus_topics_qatar.sql
-\ir ../../../supabase/migrations/20261222230000_syllabus_topics_qatar.sql
+\ir ../../../supabase/migrations/20261222212531_syllabus_topics_qatar.sql
+\ir ../../../supabase/migrations/20261222212531_syllabus_topics_qatar.sql
 INSERT INTO res (test, pass) SELECT 'topics: 212 courses, once each, every one with 3+ topics and a source', count(*) = 212 AND count(DISTINCT label) = 212 AND bool_and(jsonb_array_length(weeks) BETWEEN 3 AND 8 AND source_url LIKE 'https://%.qu.edu.qa/%' AND cardinality(keys) = 3) FROM public.course_syllabi WHERE origin = 'official';
 INSERT INTO res (test, pass) SELECT 'topics: no course code or name points to two courses', count(*) = 0 FROM (SELECT k FROM public.course_syllabi, unnest(keys) k WHERE origin = 'official' GROUP BY k HAVING count(*) > 1) q;
 INSERT INTO res (test, pass) SELECT 'topics: nothing is lost by the cleaning rules', bool_and(public.syllabus_clean(weeks, 'weeks') = weeks) FROM public.course_syllabi WHERE origin = 'official';

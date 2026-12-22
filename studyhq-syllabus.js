@@ -5,7 +5,7 @@
  *     They are shown as topics until a student adds the real plan, which then replaces them for everyone.
  *  2. No match: the student adds the file once (PDF, Word or pasted text). It is read on the device
  *     (studyhq-syllabus-logic.js), checked by the student, and shared with the course only if they choose to.
- * Files are never uploaded here; only week topics and dates are saved. Table: supabase/migrations/20261222220000. */
+ * Files are never uploaded here; only week topics and dates are saved. Table: supabase/migrations/20261222212415. */
 (function () {
   'use strict';
   const L = window.StudySyllabusLogic, COLS = 'id,course_label,course_key,semester,starts,weeks,dates,origin,shared_id,source_url';
