@@ -188,3 +188,22 @@ test('student: Back on Messages leads to Study Campus', async ({ page }) => {
   await page.goto('messages.html');
   await expect(page.locator('a[data-back]')).toHaveAttribute('href', 'studyhq.html');
 });
+
+// Every Study Campus page: the home page's menu at the left, the campus picture behind, the page itself beside it.
+test('one menu and the campus picture on every Study Campus page', async ({ page, isMobile }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('us_analytics_consent', 'no'); } catch { /* storage off */ } });   // the cookie question covers the phone tab bar
+  await page.goto('/studyhq.html?demo=1');
+  const names = () => page.locator('.quad-menu > a, .quad-menu > details > summary').evaluateAll((l) => l.map((e) => e.childNodes[0].textContent));
+  const home = await names();
+  for (const [r, open] of [['today', 'Today'], ['courses', 'My courses'], ['library', 'Library'], ['learn', 'Quiz me'], ['companion', 'Campus AI'], ['assignments', 'Deadlines & exams'], ['sessions', 'My lessons'], ['settings', 'Settings']]) {
+    await page.evaluate((x) => { location.hash = '#/' + x; }, r);
+    await expect(page.locator('.quad-menu a[aria-current="page"]')).toContainText(open);
+    expect(await names()).toEqual(home);
+    await expect(page.locator('.quad-bg .quad-art')).toHaveCount(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
+  if (isMobile) await page.locator('.cp-tabbar [data-cp="menu"]').click();
+  await page.locator('.quad-menu summary').first().click();
+  await page.getByRole('link', { name: 'Weekly planner' }).click();
+  await expect(page).toHaveURL(/#\/planner/);
+});

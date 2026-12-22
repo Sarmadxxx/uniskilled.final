@@ -1,14 +1,15 @@
 /* Study Campus home: the living courtyard. One picture, lit and moved by a small WebGL shader
  * (clouds, leaves, fountain, windows at night). Without WebGL, or before it has loaded, quad.css shows the
  * still picture. The canvas is created once and moved into each newly drawn page, so it never restarts.
- *   LivingCampus.show(slot, 'day' | 'night')   LivingCampus.leave() */
+ *   LivingCampus.show(slot, 'day' | 'night', rest)   rest = draw it once and stand still (inner pages stay fast)
+ *   LivingCampus.leave() */
 window.LivingCampus = (function () {
   let one = null;
   return {
-    show(slot, light) {
+    show(slot, light, rest) {
       const first = !one;
       if (first) { const c = document.createElement('canvas'); c.setAttribute('aria-hidden', 'true'); one = make(c); one.canvas = c; }
-      slot.append(one.canvas); one.away = false;
+      slot.append(one.canvas); one.away = false; one.rest = !!rest;
       one.set(light === 'night' ? 1 : 0, light === 'evening' ? 1 : 0, first);
     },
     leave() { if (one) { one.away = true; one.stop(); } },
@@ -68,7 +69,7 @@ window.LivingCampus = (function () {
     gl.uniform1f(U.t, s.clock + 40); gl.uniform1f(U.night, s.night); gl.uniform1f(U.gold, s.gold); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   function loop(now) { if (now - s.last > 30) draw(now); s.raf = requestAnimationFrame(loop); }
-  const run = () => { cancelAnimationFrame(s.raf); s.last = performance.now(); if (!s.ok || s.away || document.hidden) return; if (still.matches) draw(s.last); else s.raf = requestAnimationFrame(loop); };
+  const run = () => { cancelAnimationFrame(s.raf); s.last = performance.now(); if (!s.ok || s.away || document.hidden) return; if (still.matches || s.rest) { if (s.rest) { s.night = s.tNight; s.gold = s.tGold; } draw(s.last); } else s.raf = requestAnimationFrame(loop); };
   s.set = (night, gold, now) => { s.tNight = night; s.tGold = gold; if (now) { s.night = night; s.gold = gold; } run(); };
   s.stop = () => cancelAnimationFrame(s.raf);
   s.freeze = t => { cancelAnimationFrame(s.raf); s.clock = t; s.night = s.tNight; s.gold = s.tGold; s.last = performance.now(); draw(s.last); };

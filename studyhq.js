@@ -1170,6 +1170,7 @@
           count: n[0] === 'assignments' ? soonCount() : n[0] === 'exams' ? upExams : n[0] === 'learn' && S.dailyReady ? queueNow(allCards()).total : n[0] === 'sessions' ? tutoringCounts().pay : 0, warn: (n[0] === 'assignments' && overdue > 0) || (n[0] === 'sessions' && tutoringCounts().pay > 0) };
       }),
       courses: S.courses.list.map(function (c) { return { key: c.key, label: c.label, color: colorOf(c.key), href: courseHref(c.key), current: r.name === 'course' && r.key === c.key }; }),
+      menu: skin.id === 'campus' ? campusMenu(r.today ? 'today' : r.name) : '',
       route: r, term: term(), profile: S.profile, user: S.user
     };
   }
@@ -1184,6 +1185,31 @@
   function isDark() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
   // The name from the saved login, for the moment before the account has loaded.
   function savedName() { try { return DEMO ? '' : JSON.parse(localStorage.getItem('sb-orghkbbohnabcietidiv-auth-token')).user.user_metadata.full_name || ''; } catch (e) { return ''; } }
+  // The one Study Campus menu: on the home page and at the left of every other page. cur = the page that is open.
+  function campusMenu(cur) {
+    cur = { course: 'courses', exams: 'assignments' }[cur] || cur;
+    const tut = tutoringCounts(), teach = tut.teach || {};
+    const due = S.dailyReady ? queueNow(allCards()).total : 0;
+    const files = S.files.length + S.items.filter(i => ['note', 'resource'].includes(i.kind)).length;
+    const link = (url, title, n, ask) => '<a href="' + esc(url) + '"' + (url === '#/' + cur ? ' aria-current="page"' : '') + '>' + esc(title) + (n ? '<small' + (ask ? ' class="ask"' : '') + '>' + esc(n) + '</small>' : '') + '</a>';
+    const group = (id, title, links, n) => '<details data-quad="' + id + '"' + (quadOpen === id ? ' open' : '') + '><summary' + (links.includes('aria-current') ? ' class="on"' : '') + '>' + esc(title) + (n ? '<small class="ask">' + n + '</small>' : '') + '</summary><div class="quad-sub"><b>' + esc(title) + '</b>' + links + '</div></details>';
+    const planner = T('nav.planner', 'Planner'), tutoring = T('grp-tutoring', 'Tutoring');
+    return `<nav class="quad-menu" aria-label="Study Campus">
+        ${link('#/overview', T('nav.home', 'Home'))}
+        ${link('#/today', T('nav.today', 'Today'))}
+        ${link('#/courses', T('cp.courses', 'My courses'), S.courses.list.length)}
+        ${link('#/library', T('nav.mylibrary', 'Library'), files)}
+        ${link('#/learn', T('nav.quiz', 'Quiz me'), due)}
+        ${link('#/companion', T('cp.ai', 'Campus AI'))}
+        ${group('plan', planner, link('#/planner', 'Weekly planner') + link('#/assignments', T('cp.deadlines', 'Deadlines & exams')) + link('#/progress', T('nav.progress', 'My progress')) + link('#/sources', T('nav.sources', 'Find sources')))}
+        ${group('tutoring', tutoring, link('find-tutors.html', T('find-a-tutor', 'Find a tutor')) + link('#/sessions', T('cp.lessons', 'My lessons'), tut.pay ? tut.pay + ' to pay' : '', true) + link('#/requests', T('cp.requests', 'Requests')) +
+          link('group-sessions.html', T('nav.groups', 'Group sessions')) + (tut.ready && !tut.isTutor ? link('#/teach', T('cp.become-tutor', 'Become a tutor')) : ''), tut.pay)}
+        ${tut.isTutor ? group('teaching', T('grp-teaching', 'Teaching'), window.StudyTutoring.teachMenu().map(m => link(m[0], m[2], m[3], true)).join(''), teach.waiting) : ''}
+        <hr>
+        ${link('messages.html', T('nav.messages', 'Messages'), tut.unread, true)}
+        ${link('#/settings', T('nav.settings', 'Settings'))}
+      </nav>`;
+  }
   function courtyard() {
     const courses = S.courses.list, suggested = !courses.length && S.courses.suggestions.length > 0;
     const rows = suggested ? S.courses.suggestions : courses;
@@ -1191,10 +1217,6 @@
     const dark = isDark(), dest = brainModel().dests, tut = tutoringCounts(), teach = tut.teach || {};
     const next = S.dailyReady && dailyModel().suggestions[0];
     const due = S.dailyReady ? queueNow(allCards()).total : 0;
-    const files = S.files.length + S.items.filter(i => ['note', 'resource'].includes(i.kind)).length;
-    const link = (url, title, n, ask) => '<a href="' + esc(url) + '">' + esc(title) + (n ? '<small' + (ask ? ' class="ask"' : '') + '>' + esc(n) + '</small>' : '') + '</a>';
-    const group = (id, title, links, n) => '<details data-quad="' + id + '"' + (quadOpen === id ? ' open' : '') + '><summary>' + esc(title) + (n ? '<small class="ask">' + n + '</small>' : '') + '</summary><div class="quad-sub"><b>' + esc(title) + '</b>' + links + '</div></details>';
-    const planner = T('nav.planner', 'Planner'), tutoring = T('grp-tutoring', 'Tutoring');
     // The line under the greeting: for tutors their teaching comes first, then the next exam or deadline.
     const lines = [];
     if (tut.isTutor) lines.push(teach.next ? 'Next lesson ' + teach.next : 'No lessons booked yet');
@@ -1208,21 +1230,7 @@
     }).join('') || '<li><button data-act="ical">Import timetable</button></li>';
     return `<main id="main" tabindex="-1" class="quad${dark ? ' night' : ''}">
       <div class="quad-view"><div class="quad-art"></div></div>
-      <nav class="quad-menu" aria-label="Study Campus">
-        <a href="#/overview" aria-current="page">${esc(T('nav.home', 'Home'))}</a>
-        ${link('#/today', T('nav.today', 'Today'))}
-        ${link('#/courses', T('cp.courses', 'My courses'), courses.length)}
-        ${link('#/library', T('nav.mylibrary', 'Library'), files)}
-        ${link('#/learn', T('nav.quiz', 'Quiz me'), due)}
-        ${link('#/companion', T('cp.ai', 'Campus AI'))}
-        ${group('plan', planner, link('#/planner', 'Weekly planner') + link('#/assignments', T('cp.deadlines', 'Deadlines & exams')) + link('#/progress', T('nav.progress', 'My progress')) + link('#/sources', T('nav.sources', 'Find sources')))}
-        ${group('tutoring', tutoring, link('find-tutors.html', T('find-a-tutor', 'Find a tutor')) + link('#/sessions', T('cp.lessons', 'My lessons'), tut.pay ? tut.pay + ' to pay' : '', true) + link('#/requests', T('cp.requests', 'Requests')) +
-          link('group-sessions.html', T('nav.groups', 'Group sessions')) + (tut.ready && !tut.isTutor ? link('#/teach', T('cp.become-tutor', 'Become a tutor')) : ''), tut.pay)}
-        ${tut.isTutor ? group('teaching', T('grp-teaching', 'Teaching'), window.StudyTutoring.teachMenu().map(m => link(m[0], m[2], m[3], true)).join(''), teach.waiting) : ''}
-        <hr>
-        ${link('messages.html', T('nav.messages', 'Messages'), tut.unread, true)}
-        ${link('#/settings', T('nav.settings', 'Settings'))}
-      </nav>
+      ${campusMenu('overview')}
       <button class="quad-light" data-act="theme" role="switch" aria-checked="${dark}" aria-label="${esc(T('dark-mode', 'Dark mode'))}">${ic('sun', 19)}${ic('moon', 18)}</button>
       ${window.StudySyllabus ? window.StudySyllabus.card() : ''}
       <section class="quad-now"><div><h1>Welcome${first ? ', ' + esc(first) : ''}</h1><p>${lines.map(esc).join(' · ')}</p></div>
@@ -1259,7 +1267,7 @@
     else if (r.name === 'overview' && needsOnboarding()) html = onboardingView();
     else html = (v[r.name] || v.overview)(api, ({ overview: overviewModel, courses: function () { return { courses: S.courses.list.map(courseModel), suggestions: S.courses.suggestions }; }, planner: plannerModel, assignments: deadlinesModel, exams: examsModel, notes: notesModel, progress: progressModel })[r.name]());
     hq.innerHTML = quad ? html : skin.shell(api, navModel(r)).replace('<!--VIEW-->', function () { return html; });
-    if (window.LivingCampus) { if (quad) window.LivingCampus.show(hq.querySelector('.quad-art'), isDark() ? 'night' : 'day'); else window.LivingCampus.leave(); }
+    if (window.LivingCampus) { var art = hq.querySelector('.quad-art'); if (art && (quad || window.innerWidth > 760)) window.LivingCampus.show(art, isDark() ? 'night' : 'day', !quad); else window.LivingCampus.leave(); }
     var brainSlot = hq.querySelector('[data-brain]');
     if (window.StudyBrain) { if (brainSlot) { try { window.StudyBrain.mount(brainSlot, skinBrain(brainModel())); } catch (e) { console.error(e); } } else window.StudyBrain.unmount(); }
     if (skin.after) { try { skin.after(api, r); } catch (e) { console.error(e); } }

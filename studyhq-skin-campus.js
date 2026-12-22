@@ -1,6 +1,6 @@
 /* Study Campus design C — Campus (the 2026/27 redesign).
- * A white side menu grouped Study / Tutoring / Courses that is always open on load and can be shrunk to icons
- * or hidden; a top bar; Home led by the living brain with My courses right under it; a phone tab bar; and a
+ * The menu of the home page (studyhq.js campusMenu) at the left of every page, the campus picture behind it
+ * and the page itself on one sheet; a top bar; Home led by the living brain with My courses right under it; a phone tab bar; and a
  * dark mode in the brain's navy. Layout only: all data and actions come from studyhq.js, exactly as with the
  * Study Garden skin, whose screens are reused for every page this skin does not redraw yet.
  * The default design since 12 Dec 2026; ?design=garden switches a device back to Study Garden. */
@@ -14,32 +14,15 @@
   var css = G.css.split('body[data-concept="garden"]').join('body[data-concept="campus"]') + `
 body[data-concept="campus"]{background:#F5F6F3}
 .cp{--cp-ink:#1A3763;--cp-tx:#22324F;--cp-mu:#5B6B85;--cp-ln:#E3E8F0;--cp-act:#0B6FAF;--cp-sky:#28A9E0;--cp-card:#fff;--cp-page:#F5F6F3;--cp-side:#fff;--cp-soft:#F3F6FA;
-  display:flex;min-height:100vh;background:var(--cp-page);color:var(--cp-tx);font-family:Manrope,system-ui,sans-serif}
+  position:relative;display:flex;min-height:calc(100vh - 64px);color:var(--cp-tx);font-family:Manrope,system-ui,sans-serif}
 .cp *{box-sizing:border-box;min-width:0}
 .cp a{color:inherit}
-.cp-side{position:sticky;top:var(--cp-navh,64px);height:calc(100vh - var(--cp-navh,64px));flex:none;width:248px;display:flex;flex-direction:column;padding:14px 10px;background:var(--cp-side);border-right:1px solid #E7EAEE;transition:width .25s ease;z-index:30}
-.cp-brand{display:flex;align-items:center;gap:10px;height:42px;padding:0 6px;margin-bottom:6px}
-.cp-logo{flex:none;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#1B4F8A,#0B1730 70%);display:grid;place-items:center;color:#9BE3FF}
-.cp-brand b{display:block;font-size:15.5px;color:var(--cp-ink);white-space:nowrap}.cp-brand small{display:block;font-size:11px;color:var(--cp-mu);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cp-ib{margin-left:auto;flex:none;width:30px;height:30px;border-radius:8px;border:1px solid var(--cp-ln);background:var(--cp-card);color:var(--cp-mu);display:grid;place-items:center;cursor:pointer}
-.cp-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;margin:0 -4px;padding:0 4px}
-.cp-side h4{margin:14px 11px 4px;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#8A94A6;white-space:nowrap}
-.cp-nav{display:flex;flex-direction:column;gap:2px}
-.cp-nav a,.cp-nav button{display:flex;align-items:center;gap:12px;min-height:38px;padding:0 11px;border:0;border-radius:10px;background:none;color:#3C4B63;font:600 14px Manrope,system-ui,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer;text-align:left}
-.cp-nav a:hover,.cp-nav button:hover{background:#F3F6FA}
-.cp-nav a[aria-current="page"]{background:#EAF3FA;color:var(--cp-act)}
-.cp-nav svg{flex:none}
+.cp-side{position:sticky;top:var(--cp-navh,64px);align-self:flex-start;height:calc(100vh - var(--cp-navh,64px));flex:none;width:238px;z-index:30}
+.quad-bg{position:fixed;inset:var(--cp-navh,64px) 0 0;overflow:hidden}
 .cp-n{margin-left:auto;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;background:#E6F2FA;color:var(--cp-act)}
 .cp-n.warn{background:#FDE7E4;color:#B42318}
-.cp-dot{flex:none;width:9px;height:9px;border-radius:3px;margin:0 3px}
-.cp-foot{margin-top:8px;padding-top:8px;border-top:1px solid #EEF1F5}
-.cp.mini .cp-side{width:72px}
-.cp.mini .cp-lbl,.cp.mini .cp-side h4,.cp.mini .cp-n,.cp.mini .cp-brand div{display:none}
-.cp.mini .cp-brand{flex-direction:column;height:auto;gap:8px}.cp.mini .cp-ib{margin:0}
-.cp.mini .cp-nav a,.cp.mini .cp-nav button{justify-content:center;padding:0}
-.cp.hide .cp-side{display:none}
-.cp-main{flex:1;min-width:0;display:flex;flex-direction:column}
-.cp-top{position:relative;z-index:20;display:flex;align-items:center;gap:12px;height:64px;padding:0 24px;background:color-mix(in srgb,var(--cp-page) 88%,transparent);backdrop-filter:blur(10px)}
+.cp-main{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;margin:16px;margin-inline-start:0;border-radius:18px;background:color-mix(in srgb,var(--cp-page) 97%,transparent);box-shadow:0 8px 30px rgba(10,25,60,.2)}
+.cp-top{position:relative;z-index:20;display:flex;align-items:center;gap:12px;height:64px;padding:0 24px}
 .cp-top h1{margin:0;font-size:18px;font-weight:800;color:var(--cp-ink);letter-spacing:-.01em;white-space:nowrap}
 .cp-sp{flex:1}
 .cp-btn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--cp-ln);background:var(--cp-card);color:var(--cp-ink);font:700 13.5px Manrope,system-ui,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
@@ -183,15 +166,16 @@ html[data-theme="dark"] .cp-ringn{background:conic-gradient(#3FAE46 0 var(--p,70
 .cp-muted{color:var(--cp-mu);font-size:13.5px}
 @media (max-width:1100px){.cp-cols{grid-template-columns:1fr}}
 @media (max-width:760px){
-  .cp-side{position:fixed;top:0;bottom:0;left:0;height:100vh;z-index:1100;width:min(300px,86vw)!important;transform:translateX(-105%);transition:transform .3s ease;box-shadow:20px 0 50px rgba(14,31,61,.2);display:flex!important}
+  .cp-side{position:fixed;top:0;bottom:0;left:0;height:100vh;overflow:auto;z-index:1100;width:min(300px,86vw);padding:12px 0;background:#fff;transform:translateX(-105%);visibility:hidden;transition:transform .3s ease,visibility .3s;box-shadow:20px 0 50px rgba(14,31,61,.2)}
+  .cp-side.night{background:#14244a}
+  .cp.open .cp-side{visibility:visible}
+  .cp-main{margin:10px 8px 84px}
+  .quad-bg{top:56px}
   .cp.open .cp-side{transform:none}
-  .cp .cp-lbl,.cp .cp-side h4,.cp .cp-n,.cp .cp-brand div{display:revert!important}
-  .cp .cp-nav a,.cp .cp-nav button{justify-content:flex-start!important;padding:0 11px!important}
-  .cp-brand .cp-ib{display:none}
   .cp.open .cp-scrim{display:block;position:fixed;inset:0;background:rgba(14,22,40,.35);z-index:1050}
   .cp-top{padding:0 14px;height:58px}.cp-top h1{font-size:16.5px}
   .cp-top .cp-hide-ph{display:none}
-  .cp-body{padding:0 12px 96px}
+  .cp-body{padding:0 12px 24px}
   .cp-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cp-tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;justify-content:space-around;padding:6px 6px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-top:1px solid var(--cp-ln)}
   .cp-tabbar a,.cp-tabbar button{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;border:0;background:none;color:#5B6B85;font:700 10.5px Manrope,system-ui,sans-serif;text-decoration:none;cursor:pointer}
@@ -250,12 +234,7 @@ html[data-theme="dark"] .cp .shq-check[aria-checked="true"],html[data-theme="dar
 html[data-theme="dark"] .cp .gd-day.today .date{background:#28A9E0;color:#04121F}
 html[data-theme="dark"] .cp :is(.shq-file,.shq-note-c){background:rgba(155,227,255,.04)}
 html[data-theme="dark"] .cp{--cp-ink:#EEF5FF;--cp-tx:#C9D6EA;--cp-mu:#8FA3C1;--cp-ln:rgba(155,227,255,.12);--cp-card:#10224A;--cp-side:#091530;--cp-soft:rgba(155,227,255,.07);
-  --cp-page:#0A1630;background:radial-gradient(90% 60% at 50% -5%,#15305F 0%,rgba(21,48,95,0) 70%),linear-gradient(180deg,#0C1A36 0%,#0A1630 50%,#08122A 100%)}
-html[data-theme="dark"] .cp-side{border-color:rgba(155,227,255,.08)}
-html[data-theme="dark"] .cp-nav a,html[data-theme="dark"] .cp-nav button{color:#B7C6DD}
-html[data-theme="dark"] .cp-nav a:hover,html[data-theme="dark"] .cp-nav button:hover{background:rgba(155,227,255,.07)}
-html[data-theme="dark"] .cp-nav a[aria-current="page"]{background:rgba(40,169,224,.16);color:#9BE3FF}
-html[data-theme="dark"] .cp-foot{border-color:rgba(155,227,255,.1)}
+  --cp-page:#0A1630}
 html[data-theme="dark"] :is(.cp-card,.cp-panel){background:linear-gradient(180deg,#112650,#0F2147);border-color:rgba(155,227,255,.1)}
 html[data-theme="dark"] :is(.cp-steps li,.cp-rows li){border-color:rgba(155,227,255,.09)}
 html[data-theme="dark"] .cp-bar{background:rgba(155,227,255,.12)}
@@ -269,9 +248,9 @@ html[data-theme="dark"] body[data-concept="campus"]{--d-ink:#EEF5FF;--d-ink2:#C9
 `;
 
   /* UI state that must survive re-renders (studyhq.js redraws the whole shell on every change). */
-  var st = window.__cpState || (window.__cpState = { mini: false, hide: false, open: false });
+  var st = window.__cpState || (window.__cpState = { open: false });
 
-  function cls() { return 'cp' + (st.mini ? ' mini' : '') + (st.hide ? ' hide' : '') + (st.open ? ' open' : ''); }
+  function cls() { return 'cp' + (st.open ? ' open' : ''); }
   function root() { return document.querySelector('.cp'); }
   if (!window.__cpBound) {
     window.__cpBound = true;
@@ -279,41 +258,18 @@ html[data-theme="dark"] body[data-concept="campus"]{--d-ink:#EEF5FF;--d-ink2:#C9
       var b = e.target.closest && e.target.closest('[data-cp]');
       if (!b) { if (st.open && e.target.closest && e.target.closest('.cp-side a')) { st.open = false; var r0 = root(); if (r0) r0.className = cls(); } return; }
       var k = b.getAttribute('data-cp');
-      if (k === 'mini') st.mini = !st.mini;
-      else if (k === 'menu') { if (window.innerWidth <= 760) st.open = true; else st.hide = !st.hide; }
+      if (k === 'menu') st.open = true;
       else if (k === 'close') st.open = false;
       var r = root(); if (r) r.className = cls();
-      var mb = document.querySelector('[data-cp="menu"]'); if (mb) mb.setAttribute('aria-expanded', String(window.innerWidth <= 760 ? st.open : !st.hide));
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st.open) { st.open = false; var r = root(); if (r) r.className = cls(); } });
     window.addEventListener('hashchange', function () { st.open = false; });
   }
 
   function shell(a, nav) {
-    var p = nav.profile || {}, u = nav.user || {};
     var byId = function (id) { return nav.items.filter(function (n) { return n.id === id; })[0]; };
-    var tc = a.tutoring ? a.tutoring() : { pay: 0, unread: 0, isTutor: false, ready: false };
-    var link = function (n, label, icon) {
-      if (!n) return '';
-      var c = n.count ? '<span class="cp-n' + (n.warn ? ' warn' : '') + '">' + n.count + '</span>' : '';
-      return '<a href="' + n.href + '" title="' + a.esc(label || n.label) + '"' + (n.current ? ' aria-current="page"' : '') + '>' + a.ic(icon || n.icon, 19) + '<span class="cp-lbl">' + a.esc(label || n.label) + '</span>' + c + '</a>';
-    };
-    var ext = function (href, icon, label, count, warn) { return '<a href="' + href + '" title="' + a.esc(label) + '">' + a.ic(icon, 19) + '<span class="cp-lbl">' + a.esc(label) + '</span>' + (count ? '<span class="cp-n' + (warn ? ' warn' : '') + '">' + count + '</span>' : '') + '</a>'; };
-    var study = link(byId('overview'), a.T('nav.home', 'Home')) + link(byId('courses'), a.T('cp.courses', 'My courses')) + link(byId('companion'), a.T('cp.ai', 'Campus AI')) + link(byId('learn')) +
-      link(byId('library')) + link(byId('sources')) + link(byId('assignments'), a.T('cp.deadlines', 'Deadlines & exams')) + link(byId('planner')) + link(byId('progress'));
-    var sess = byId('sessions');
-    // Tutoring: the existing UniSkilled pages. Tutors get their dashboard and their own profile
-    // (tutor-profile.html without an id opens the signed-in tutor's profile); everyone else can apply to teach.
-    var tutorLinks = tc.isTutor ? '' : (tc.ready ? link(byId('teach'), a.T('cp.become-tutor', 'Become a tutor'), 'cap') : '');
-    var tutoring = ext('find-tutors.html', 'search', a.T('find-a-tutor', 'Find a tutor')) + tutorLinks + link(sess, a.T('cp.lessons', 'My lessons')) + link(byId('requests'), a.T('cp.requests', 'Requests')) +
-      ext('messages.html', 'chat', a.T('nav.messages', 'Messages'), tc.unread) + ext('group-sessions.html', 'users', a.T('nav.groups', 'Group sessions'));
-    var courses = nav.courses.map(function (c) { return '<a href="' + c.href + '" title="' + a.esc(c.label) + '"' + (c.current ? ' aria-current="page"' : '') + '><span class="cp-dot" style="background:' + c.color + '"></span><span class="cp-lbl">' + a.esc(c.label) + '</span></a>'; }).join('') +
-      '<button type="button" data-act="add-course" title="' + a.esc(a.T('add-course', 'Add a course')) + '" style="color:var(--cp-act)">' + a.ic('plus', 18) + '<span class="cp-lbl">' + a.esc(a.T('add-course', 'Add a course')) + '</span></button>';
-    var foot = link(byId('settings'));   // Refer & earn left out of Study Campus (Sarmad, 4 Dec)
     var cur = nav.items.filter(function (n) { return n.current; })[0];
-    var title = nav.route.name === 'overview' ? a.T('nav.home', 'Home') : nav.route.name === 'course' ? a.T('cp.courses', 'My courses') : cur ? ({ companion: a.T('cp.ai', 'Campus AI'), assignments: a.T('cp.deadlines', 'Deadlines & exams'), sessions: a.T('cp.lessons', 'My lessons'), courses: a.T('cp.courses', 'My courses') }[cur.id] || cur.label) : 'Study Campus';
-    var name = String(u.full_name || p.full_name || '').trim();
-    var initials = name ? name.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase() : '';
+    var title = nav.route.today ? a.T('nav.today', 'Today') : nav.route.name === 'overview' ? a.T('nav.home', 'Home') : nav.route.name === 'course' ? a.T('cp.courses', 'My courses') : cur ? ({ companion: a.T('cp.ai', 'Campus AI'), assignments: a.T('cp.deadlines', 'Deadlines & exams'), sessions: a.T('cp.lessons', 'My lessons'), courses: a.T('cp.courses', 'My courses') }[cur.id] || cur.label) : 'Study Campus';
     var dark = document.documentElement.getAttribute('data-theme') === 'dark';
     var learn = byId('learn'), r = nav.route.name;
     var tab = function (href, icon, label, on, n) { return '<a href="' + href + '"' + (on ? ' aria-current="page"' : '') + '>' + a.ic(icon, 22) + '<span>' + a.esc(label) + '</span>' + (n ? '<span class="cp-n">' + n + '</span>' : '') + '</a>'; };
@@ -321,14 +277,9 @@ html[data-theme="dark"] body[data-concept="campus"]{--d-ink:#EEF5FF;--d-ink2:#C9
       tab('#/learn', 'brain', a.T('nav.quiz', 'Quiz me'), r === 'learn', learn && learn.count) + tab('#/companion', 'spark', a.T('cp.ai', 'Campus AI'), r === 'companion') +
       '<button type="button" data-cp="menu" aria-label="' + a.esc(a.T('cp.more', 'More')) + '">' + a.ic('more', 22) + '<span>' + a.esc(a.T('cp.more', 'More')) + '</span></button>';
     return '<div class="' + cls() + '">' +
-      '<aside class="cp-side" aria-label="Study Campus"><div class="cp-brand"><span class="cp-logo">' + a.ic('campus', 20) + '</span><div><b>Study Campus</b><small>' + a.esc(p.university || 'UniSkilled') + '</small></div>' +
-      '<button type="button" class="cp-ib" data-cp="mini" aria-label="' + a.esc(a.T('cp.shrink', 'Shrink the menu to icons')) + '" title="' + a.esc(a.T('cp.shrink', 'Shrink the menu to icons')) + '">' + a.ic(st.mini ? 'arrow' : 'grid', 15) + '</button></div>' +
-      '<div class="cp-scroll"><h4>' + a.esc(a.T('grp-study', 'Study')) + '</h4><nav class="cp-nav" aria-label="' + a.esc(a.T('grp-study', 'Study')) + '">' + study + '</nav>' +
-      '<h4>' + a.esc(a.T('grp-tutoring', 'Tutoring')) + '</h4><nav class="cp-nav" aria-label="' + a.esc(a.T('grp-tutoring', 'Tutoring')) + '">' + tutoring + '</nav>' +
-      (tc.isTutor ? '<h4>' + a.esc(a.T('grp-teaching', 'Teaching')) + '</h4><nav class="cp-nav" aria-label="' + a.esc(a.T('grp-teaching', 'Teaching')) + '">' + window.StudyTutoring.teachMenu().map(function (m) { return ext(m[0], m[1], m[2], m[3], true); }).join('') + '</nav>' : '') +
-      '<h4>' + a.esc(a.T('my-courses', 'My courses')) + '</h4><nav class="cp-nav" aria-label="' + a.esc(a.T('my-courses', 'My courses')) + '">' + courses + '</nav></div>' +
-      '<nav class="cp-nav cp-foot" aria-label="' + a.esc(a.T('grp-account', 'Account')) + '">' + foot + '</nav></aside><div class="cp-scrim" data-cp="close"></div>' +
-      '<div class="cp-main"><header class="cp-top">' + '<button type="button" class="cp-btn cp-sq" data-cp="menu" aria-expanded="' + !st.hide + '" aria-label="' + a.esc(a.T('cp.menu', 'Show or hide the menu')) + '" title="' + a.esc(a.T('cp.menu', 'Show or hide the menu')) + '">' + a.ic('grid', 18) + '</button>' +
+      '<div class="quad-bg' + (dark ? ' night' : '') + '" aria-hidden="true"><div class="quad-art"></div></div>' +
+      '<aside class="cp-side quad-side' + (dark ? ' night' : '') + '">' + nav.menu + '</aside><div class="cp-scrim" data-cp="close"></div>' +
+      '<div class="cp-main"><header class="cp-top">' +
       '<h1>' + a.esc(title) + '</h1><span class="cp-sp"></span>' +
       '<button type="button" class="cp-btn cp-sq" data-act="theme" role="switch" aria-checked="' + dark + '" aria-label="' + a.esc(a.T('dark-mode', 'Dark mode')) + '" title="' + a.esc(dark ? a.T('br.light', 'Light mode') : a.T('br.dark', 'Dark mode')) + '">' + a.ic(dark ? 'sun' : 'moon', 18) + '</button>' +
       '<button type="button" class="cp-btn pri" data-act="quick-capture">' + a.ic('plus', 16) + '<span class="cp-hide-ph">' + a.esc(a.T('capture-h', 'Quick add')) + '</span></button>' +

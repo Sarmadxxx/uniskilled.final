@@ -1,19 +1,21 @@
 /* Study Campus home: the courtyard (studyhq.js courtyard(), quad-living.js) */
-.quad{--glass:rgba(250,251,252,.82);--ink:#0f2460;--soft:#43527a;--hover:rgba(255,255,255,.6);--line:rgba(15,36,96,.13);--pick:#0f2460;--on:#fff;position:relative;height:calc(100svh - 64px);min-height:560px;overflow:hidden;color:var(--ink);font:500 15px/1.35 Manrope,Arial,sans-serif;background:#8fa3b8}
-.quad.night{--glass:rgba(10,22,48,.74);--ink:#fff;--soft:#c3cfe8;--hover:rgba(255,255,255,.13);--line:rgba(255,255,255,.16);--pick:#fff;--on:#0f2460;background:#0b1730}
+.quad,.quad-side{--glass:rgba(250,251,252,.82);--ink:#0f2460;--soft:#43527a;--hover:rgba(255,255,255,.6);--line:rgba(15,36,96,.13);--pick:#0f2460;--on:#fff;color:var(--ink);font:500 15px/1.35 Manrope,Arial,sans-serif}
+.quad{position:relative;height:calc(100svh - 64px);min-height:560px;overflow:hidden;background:#8fa3b8}
+.quad.night,.quad-side.night{--glass:rgba(10,22,48,.74);--ink:#fff;--soft:#c3cfe8;--hover:rgba(255,255,255,.13);--line:rgba(255,255,255,.16);--pick:#fff;--on:#0f2460}
+.quad.night{background:#0b1730}
 .quad *{box-sizing:border-box}
 #demoBar:not([hidden])~#hq .quad{height:calc(100svh - 104px)}
 .quad-art{position:absolute;left:50%;top:0;aspect-ratio:2;height:max(100%,50vw);transform:translateX(-50%);background:url(quad-day.webp) 0 0/100% 100%}
-.quad.night .quad-art{background-image:url(quad-night.webp)}
+:is(.quad,.quad-bg).night .quad-art{background-image:url(quad-night.webp)}
 .quad-art canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0}.quad-art canvas.on{opacity:1}
-.quad :is(a,button,summary){color:inherit;text-decoration:none;background:none;border:0;font:inherit;cursor:pointer;text-align:start}
-.quad :focus-visible{outline:3px solid #28a9e0;outline-offset:1px}
+:is(.quad,.quad-side) :is(a,button,summary){color:inherit;text-decoration:none;background:none;border:0;font:inherit;cursor:pointer;text-align:start}
+:is(.quad,.quad-side) :focus-visible{outline:3px solid #28a9e0;outline-offset:1px}
 .quad-menu,.quad-sub,.quad-light,.quad-now{background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:16px;box-shadow:0 8px 30px rgba(10,25,60,.2)}
 /* menu: groups open beside it, so it never needs a scrollbar */
 .quad-menu{position:absolute;z-index:3;inset-block-start:16px;inset-inline-start:16px;width:206px;padding:8px}
 .quad-menu a,.quad-menu summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:clamp(33px,5.1svh,41px);padding:0 12px;border-radius:10px;font-weight:650}
 .quad-menu :is(a,summary):hover,.quad-menu details[open]>summary{background:var(--hover)}
-.quad-menu a[aria-current]{background:var(--pick);color:var(--on)}
+.quad-menu a[aria-current],.quad-menu summary.on{background:var(--pick)!important;color:var(--on)}.quad-menu a[aria-current] small:not(.ask){color:inherit}
 .quad-menu small{font-size:13px;font-weight:600;color:var(--soft);white-space:nowrap}
 .quad-menu small.ask{background:#0b5fb0;color:#fff;border-radius:20px;padding:2px 8px}
 .quad-menu hr{border:0;border-top:1px solid var(--line);margin:6px 12px}
@@ -84,7 +86,7 @@ html[data-theme=dark] .syl-d{--i:#eef5ff;--s:#b7c6dd;--l:#2a3f6d;--f:#0c1b3b;--c
 .quad .quad-light{top:12px;inset-inline-end:12px}.quad-light svg{padding:12px}
 .quad-syl{position:relative;inset:auto;order:2;width:auto;max-height:none;margin:0 12px 12px;background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}.quad.night .quad-syl{background:#14244a}
 .quad-menu,.quad-now{position:relative;inset:auto;width:auto;margin:0 12px 12px;background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
-.quad.night :is(.quad-menu,.quad-now){background:#14244a}
+:is(.quad,.quad-side).night :is(.quad-menu,.quad-now){background:#14244a}
 .quad-now{order:1;margin-top:-34px;flex-wrap:wrap;gap:12px}
 .quad-now ul{display:flex;flex-wrap:wrap;margin:0 -8px;width:calc(100% + 16px)}
 .quad-now .quad-go{width:100%;max-width:none;margin:0}
@@ -94,3 +96,5 @@ html[data-theme=dark] .syl-d{--i:#eef5ff;--s:#b7c6dd;--l:#2a3f6d;--f:#0c1b3b;--c
 .quad-sub{position:static;width:auto;padding:0 0 6px;padding-inline-start:12px;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
 .quad-sub>b{display:none}.quad-menu details[open]>summary::after{transform:rotate(135deg)}
 }
+/* on the inner pages the groups open over text, so they are solid there */
+@media(min-width:761px){.quad-side .quad-sub{background:#f8fafc;-webkit-backdrop-filter:none;backdrop-filter:none}.quad-side.night .quad-sub{background:#132448}}
