@@ -54,7 +54,7 @@
     var bare = /^(tutor|student)-dashboard\.html$/.test(link) || link === '';
     if (!bare) return link;                                   // specific page (pay, classroom, rate, profile…)
     if (c.section === 'messages') return 'messages.html';
-    if (role === 'tutor') return 'tutor-dashboard.html?tab=' + (TUTOR_TABS[c.section] || 'overview');
+    if (role === 'tutor') return 'tutor-dashboard.html?tab=' + (TUTOR_TABS[c.section] || 'earnings');
     if (c.section === 'groupSessions') return 'group-sessions.html';
     // Pages that host the bell themselves (Study Campus) can send booking updates to their own section.
     if (S.home && (c.section === 'sessions' || c.section === 'subjectRequests')) return S.home[c.section] || link || 'student-dashboard.html';

@@ -117,11 +117,13 @@
   if (mode === 'app' && fromTutor && role === 'student') role = 'tutor';
   var isTutor = role === 'tutor';
   // Students' bookings live in Study Campus (My sessions); the old student dashboard only redirects there.
-  var dash = isTutor ? 'tutor-dashboard.html' : 'studyhq.html#/sessions';
+  var dash = isTutor ? 'tutor-dashboard.html?tab=sessions' : 'studyhq.html#/sessions';
   // Students start in Study Campus; their tutoring dashboard (bookings, sessions) sits next to it.
   var isStudent = role === 'student';
-  var home = isStudent ? 'studyhq.html' : dash;
-  var homeLabel = isStudent ? L('nav.studyWorkspace', 'Study Campus') : L('nav.dashboard', 'Dashboard');
+  // Study Campus is the one home page for students and tutors (22 Dec 2026).
+  var hasCampus = isStudent || isTutor;
+  var home = hasCampus ? 'studyhq.html' : dash;
+  var homeLabel = hasCampus ? L('nav.studyWorkspace', 'Study Campus') : L('nav.dashboard', 'Dashboard');
   var prof = isTutor ? 'tutor-profile.html' : 'student-profile.html';
   if (current === 'DASH') current = dash;
   var full = String(meta.full_name || '').trim();
@@ -139,7 +141,7 @@
   var items;
   if (mode === 'app' && user) {
     items = isTutor
-      ? [[dash, L('nav.dashboard', 'Dashboard')], ['studyhq.html', L('nav.studyWorkspace', 'Study Campus')], ['messages.html', L('nav.messages', 'Messages')], ['calendar.html', L('nav.calendar', 'Calendar')], ['manage-availability.html', L('nav.availability', 'Availability')]]
+      ? [['studyhq.html', L('nav.studyWorkspace', 'Study Campus')], ['messages.html', L('nav.messages', 'Messages')], ['calendar.html', L('nav.calendar', 'Calendar')], ['manage-availability.html', L('nav.availability', 'Availability')]]
       : isStudent ? [['studyhq.html', L('nav.studyWorkspace', 'Study Campus')], [dash, L('nav.tutoring', 'Tutoring')], ['find-tutors.html', L('nav.findTutors', 'Find Tutors')], ['courses.html', L('nav.courses', 'Courses')], ['messages.html', L('nav.messages', 'Messages')], ['calendar.html', L('nav.calendar', 'Calendar')]]
       : [[dash, L('nav.dashboard', 'Dashboard')], ['find-tutors.html', L('nav.findTutors', 'Find Tutors')], ['courses.html', L('nav.courses', 'Courses')], ['messages.html', L('nav.messages', 'Messages')], ['calendar.html', L('nav.calendar', 'Calendar')]];
   } else {
@@ -164,7 +166,7 @@
   if (user) {
     // Students and tutors (tutors are university students too) each have their own study workspace.
     var studyItem = role === 'student' || isTutor ? mi('studyhq.html', L('nav.studyWorkspace', 'Study Campus')) : '';
-    var menuItems = mi(prof, L('nav.myProfile', 'My profile')) + (isStudent ? studyItem + mi(dash, L('nav.tutoringDashboard', 'Tutoring dashboard')) : mi(dash, L('nav.dashboard', 'Dashboard')) + studyItem) + mi('calendar.html', L('nav.calendar', 'Calendar')) +
+    var menuItems = mi(prof, L('nav.myProfile', 'My profile')) + (isStudent ? studyItem + mi(dash, L('nav.tutoringDashboard', 'Tutoring dashboard')) : isTutor ? studyItem : mi(dash, L('nav.dashboard', 'Dashboard'))) + mi('calendar.html', L('nav.calendar', 'Calendar')) +
       '<div class="snav-sep" role="separator"></div><button type="button" class="snav-mi snav-out" role="menuitem" data-signout>' + L('nav.signOut', 'Sign out') + '</button>';
     end = (mode === 'public' ? '<a href="' + home + '" class="snav-text">' + homeLabel + '</a>' : '') +
       '<div class="snav-acct"><button type="button" class="snav-acct-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="snavAcctMenu" aria-label="' + esc(L('nav.accountMenuFor', 'Account menu for {{name}}', { name: full || first })) + '">' +
@@ -280,7 +282,7 @@
 
   // Back buttons (see the note at the top)
   function fillBack() {
-    document.querySelectorAll('a[data-back]').forEach(function (a) { a.href = isTutor ? 'tutor-dashboard.html' : home; a.textContent = L('nav.backToDashboard', '← Back to Dashboard'); });
+    document.querySelectorAll('a[data-back]').forEach(function (a) { a.href = home; a.textContent = hasCampus ? L('nav.backToCampus', '← Back to Study Campus') : L('nav.backToDashboard', '← Back to Dashboard'); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fillBack); else fillBack();
 

@@ -10,7 +10,6 @@
   if (!G) return;
 
   // Opened from the tutor dashboard in this tab: offer the way back
-  function fromTutorDash() { try { return sessionStorage.getItem('usk_home') === 'tutor'; } catch (e) { return false; } }
 
   var css = G.css.split('body[data-concept="garden"]').join('body[data-concept="campus"]') + `
 body[data-concept="campus"]{background:#F5F6F3}
@@ -305,8 +304,7 @@ html[data-theme="dark"] body[data-concept="campus"]{--d-ink:#EEF5FF;--d-ink2:#C9
     var sess = byId('sessions');
     // Tutoring: the existing UniSkilled pages. Tutors get their dashboard and their own profile
     // (tutor-profile.html without an id opens the signed-in tutor's profile); everyone else can apply to teach.
-    var tutorLinks = tc.isTutor ? ext('tutor-dashboard.html?mode=tutor', 'grid', a.T('nav.tutor-dash', 'Tutor dashboard')) + ext('tutor-profile.html', 'user', a.T('cp.tutor-profile', 'My tutor profile'))
-      : (tc.ready ? link(byId('teach'), a.T('cp.become-tutor', 'Become a tutor'), 'cap') : '');
+    var tutorLinks = tc.isTutor ? '' : (tc.ready ? link(byId('teach'), a.T('cp.become-tutor', 'Become a tutor'), 'cap') : '');
     var tutoring = ext('find-tutors.html', 'search', a.T('find-a-tutor', 'Find a tutor')) + tutorLinks + link(sess, a.T('cp.lessons', 'My lessons')) + link(byId('requests'), a.T('cp.requests', 'Requests')) +
       ext('messages.html', 'chat', a.T('nav.messages', 'Messages'), tc.unread) + ext('group-sessions.html', 'users', a.T('nav.groups', 'Group sessions'));
     var courses = nav.courses.map(function (c) { return '<a href="' + c.href + '" title="' + a.esc(c.label) + '"' + (c.current ? ' aria-current="page"' : '') + '><span class="cp-dot" style="background:' + c.color + '"></span><span class="cp-lbl">' + a.esc(c.label) + '</span></a>'; }).join('') +
@@ -327,9 +325,10 @@ html[data-theme="dark"] body[data-concept="campus"]{--d-ink:#EEF5FF;--d-ink2:#C9
       '<button type="button" class="cp-ib" data-cp="mini" aria-label="' + a.esc(a.T('cp.shrink', 'Shrink the menu to icons')) + '" title="' + a.esc(a.T('cp.shrink', 'Shrink the menu to icons')) + '">' + a.ic(st.mini ? 'arrow' : 'grid', 15) + '</button></div>' +
       '<div class="cp-scroll"><h4>' + a.esc(a.T('grp-study', 'Study')) + '</h4><nav class="cp-nav" aria-label="' + a.esc(a.T('grp-study', 'Study')) + '">' + study + '</nav>' +
       '<h4>' + a.esc(a.T('grp-tutoring', 'Tutoring')) + '</h4><nav class="cp-nav" aria-label="' + a.esc(a.T('grp-tutoring', 'Tutoring')) + '">' + tutoring + '</nav>' +
+      (tc.isTutor ? '<h4>' + a.esc(a.T('grp-teaching', 'Teaching')) + '</h4><nav class="cp-nav" aria-label="' + a.esc(a.T('grp-teaching', 'Teaching')) + '">' + window.StudyTutoring.teachMenu().map(function (m) { return ext(m[0], m[1], m[2], m[3], true); }).join('') + '</nav>' : '') +
       '<h4>' + a.esc(a.T('my-courses', 'My courses')) + '</h4><nav class="cp-nav" aria-label="' + a.esc(a.T('my-courses', 'My courses')) + '">' + courses + '</nav></div>' +
       '<nav class="cp-nav cp-foot" aria-label="' + a.esc(a.T('grp-account', 'Account')) + '">' + foot + '</nav></aside><div class="cp-scrim" data-cp="close"></div>' +
-      '<div class="cp-main"><header class="cp-top">' + (fromTutorDash() ? '<a class="cp-btn cp-back" href="tutor-dashboard.html" aria-label="' + a.esc(a.T('nav.tutor-dash', 'Tutor dashboard')) + '"><svg class="flip-rtl" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg><span class="cp-hide-ph">' + a.esc(a.T('nav.tutor-dash', 'Tutor dashboard')) + '</span></a>' : '') + '<button type="button" class="cp-btn cp-sq" data-cp="menu" aria-expanded="' + !st.hide + '" aria-label="' + a.esc(a.T('cp.menu', 'Show or hide the menu')) + '" title="' + a.esc(a.T('cp.menu', 'Show or hide the menu')) + '">' + a.ic('grid', 18) + '</button>' +
+      '<div class="cp-main"><header class="cp-top">' + '<button type="button" class="cp-btn cp-sq" data-cp="menu" aria-expanded="' + !st.hide + '" aria-label="' + a.esc(a.T('cp.menu', 'Show or hide the menu')) + '" title="' + a.esc(a.T('cp.menu', 'Show or hide the menu')) + '">' + a.ic('grid', 18) + '</button>' +
       '<h1>' + a.esc(title) + '</h1><span class="cp-sp"></span>' +
       '<button type="button" class="cp-btn cp-sq" data-act="theme" role="switch" aria-checked="' + dark + '" aria-label="' + a.esc(a.T('dark-mode', 'Dark mode')) + '" title="' + a.esc(dark ? a.T('br.light', 'Light mode') : a.T('br.dark', 'Dark mode')) + '">' + a.ic(dark ? 'sun' : 'moon', 18) + '</button>' +
       '<button type="button" class="cp-btn pri" data-act="quick-capture">' + a.ic('plus', 16) + '<span class="cp-hide-ph">' + a.esc(a.T('capture-h', 'Quick add')) + '</span></button>' +

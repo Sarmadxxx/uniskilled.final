@@ -19,7 +19,7 @@
 (function (root) {
   'use strict';
   var FN = 'https://orghkbbohnabcietidiv.supabase.co/functions/v1/';
-  var D = { ready: false, failed: false, demo: false, sessions: [], rated: {}, resched: {}, seats: [], requests: [], unread: 0, isTutor: false, ref: null };
+  var D = { ready: false, failed: false, demo: false, sessions: [], rated: {}, resched: {}, seats: [], requests: [], unread: 0, isTutor: false, teach: null, ref: null };
   var ctx = null;
 
   function esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
@@ -96,6 +96,13 @@
       D.requests = r[3].data || [];
       D.unread = r[4].count || 0;
       D.isTutor = !!(r[5].data);
+      // Tutors: what the menu and the home page show about their teaching (open requests, next lesson).
+      D.teach = null;
+      if (D.isTutor) {
+        var tl = await sb.from('sessions').select('id,status,student_name,starts_at,ends_at,scheduled_date,scheduled_time,duration_minutes').eq('tutor_id', uid).in('status', ['pending', 'confirmed']).order('starts_at', { ascending: true }).limit(200);
+        var soon = (tl.data || []).filter(function (s) { var e = endOf(s); return s.status === 'confirmed' && e && e > new Date(); }).sort(function (a, b) { return startOf(a) - startOf(b); })[0];
+        D.teach = { waiting: (tl.data || []).filter(function (s) { return s.status === 'pending'; }).length, next: soon ? when(startOf(soon)) + (soon.student_name ? ' with ' + String(soon.student_name).split(' ')[0] : '') : '' };
+      }
       // Refer & earn (moved here from the old student dashboard): same RPC and table.
       try {
         var me = (await sb.rpc('get_my_account').maybeSingle()).data;
@@ -116,7 +123,14 @@
   }
   async function reload() { await load(ctx); if (ctx && ctx.render) ctx.render(); }
   function counts() {
-    return { pay: D.sessions.filter(function (s) { return s.status === 'awaiting_payment'; }).length + D.seats.filter(function (s) { return s.status === 'awaiting_payment'; }).length, unread: D.unread, isTutor: D.isTutor, ready: D.ready };
+    return { pay: D.sessions.filter(function (s) { return s.status === 'awaiting_payment'; }).length + D.seats.filter(function (s) { return s.status === 'awaiting_payment'; }).length, unread: D.unread, isTutor: D.isTutor, ready: D.ready, teach: D.teach };
+  }
+  // Every tutor page, for the Study Campus menus: [address, icon, name, count]
+  function teachMenu() {
+    var tab = 'tutor-dashboard.html?tab=';
+    return [[tab + 'requests', 'flag', T('teach.requests', 'Booking requests'), D.teach && D.teach.waiting], [tab + 'sessions', 'user', T('teach.sessions', 'Sessions')], ['calendar.html', 'cal', T('teach.calendar', 'Calendar')],
+      ['manage-availability.html', 'clock', T('teach.availability', 'Availability')], [tab + 'groupSessions', 'users', T('teach.groups', 'Group sessions')], [tab + 'subjectRequests', 'search', T('teach.open', 'Open subject requests')],
+      [tab + 'earnings', 'chart', T('teach.earnings', 'Earnings & payouts')], [tab + 'reviews', 'star', T('teach.reviews', 'Reviews')], [tab + 'notifications', 'alert', T('teach.notifications', 'Notifications')], ['tutor-profile.html', 'cap', T('teach.profile', 'My tutor profile')]];
   }
 
   /* ------------------------------------------------------------------ views */
@@ -224,7 +238,7 @@
   function teachView() {
     var top = head(T('teach-h', 'Teach on UniSkilled'), T('teach-sub', 'Passed a course? Help other students with it and get paid per lesson.'));
     if (!D.ready) return '<div class="shq-page">' + top + '</div>';
-    if (D.isTutor) return '<div class="shq-page">' + top + '<section class="shq-sec"><p>' + esc(T('teach-already', 'You already have a tutor profile.')) + '</p><div class="shq-row">' + link('tutor-dashboard.html?mode=tutor', T('nav.tutor-dash', 'Tutor Dashboard'), 'primary') + '</div></section></div>';
+    if (D.isTutor) return '<div class="shq-page">' + top + '<section class="shq-sec"><p>' + esc(T('teach-already', 'You already have a tutor profile.')) + '</p><div class="shq-row">' + link('tutor-dashboard.html?tab=requests', T('teach.requests', 'Booking requests'), 'primary') + '</div></section></div>';
     return '<div class="shq-page">' + top + '<section class="shq-sec"><form class="shq-teach" data-tut-form="teach" novalidate>' +
       '<label class="shq-lbl" for="tTeachSubj">' + esc(T('teach-subj', 'Courses or subjects you can teach')) + '</label><input class="shq-input" id="tTeachSubj" required placeholder="' + esc(T('teach-subj-ph', 'e.g. STAT 201, Microeconomics, Python')) + '">' +
       '<div class="shq-teach-row"><div><label class="shq-lbl" for="tTeachRate">' + esc(T('teach-rate', 'Hourly rate')) + '</label><input class="shq-input" id="tTeachRate" type="number" min="15" step="1" placeholder="20"></div>' +
@@ -246,7 +260,7 @@
     var res = await ctx.sb.from('tutor_profiles').upsert({ user_id: ctx.uid, subjects: subjects, hourly_rate: rate ? parseFloat(rate) : null, currency: cur, teaching_format: 'online', bio: form.querySelector('#tTeachBio').value.trim() || null }, { onConflict: 'user_id' });
     btn.disabled = false;
     if (res.error) { err.textContent = srv(res.error.message); return; }
-    location.href = 'tutor-dashboard.html?mode=tutor';
+    location.href = 'tutor-dashboard.html?tab=earnings';   // verification and courses are the next steps
   }
   function view(name) { return name === 'requests' ? requestsView() : name === 'refer' ? referView() : name === 'teach' ? teachView() : sessionsView(); }
 
@@ -354,5 +368,5 @@
     e.preventDefault(); e.stopPropagation();
     submitTeach(f, ctx && ctx.api);
   }, true);
-  root.StudyTutoring = { load: load, reload: reload, view: view, act: act, counts: counts, _data: D };
+  root.StudyTutoring = { load: load, reload: reload, view: view, act: act, counts: counts, teachMenu: teachMenu, _data: D };
 })(window);

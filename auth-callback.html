@@ -50,7 +50,7 @@ a{display:inline-block;margin-top:18px;padding:12px 20px;border-radius:12px;back
     var role = meta.role || 'student';
     var isNew = session.user && session.user.created_at && Date.now() - Date.parse(session.user.created_at) < 10 * 60 * 1000;
     try { window.usTrack && window.usTrack(isNew ? 'signup_completed' : 'signed_in', { role: role, via: (session.user.app_metadata || {}).provider || 'email', flow: 'callback' }, { now: true }); } catch (e) { /* analytics off */ }
-    location.replace(role === 'tutor' ? 'tutor-dashboard.html' : role === 'admin' ? 'admin.html' : 'studyhq.html');
+    location.replace(role === 'admin' ? 'admin.html' : 'studyhq.html');
   }
   var done = false;
   sb.auth.onAuthStateChange(function (ev, session) { if (session && !done) { done = true; go(session); } });
