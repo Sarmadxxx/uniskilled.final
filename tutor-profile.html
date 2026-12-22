@@ -22,14 +22,12 @@
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="en_GB">
 <title data-i18n="tutor-profile.title">Tutor Profile — UniSkilled</title>
-<link rel="preload" as="image" href="media/profile/hall-1100.webp" media="(max-width:760px)" fetchpriority="high">
-<link rel="preload" as="image" href="media/profile/hall-2304.webp" media="(min-width:761px)" fetchpriority="high">
 <link rel="stylesheet" href="fonts/fonts.css">
 <script src="vendor/supabase-js/2.39.3/supabase.js"></script>
 <script src="supabase-config.js"></script>
 <style>
 /* Tutor profile, "Library hall" (18 Dec 2026). Same colours, type and buttons as Find a Tutor.
-   Cover: an original 3D render of a library hall mirrored in its floor. No cards: one white sheet, one navy booking panel. */
+   Cover: two curated campus views. No cards: one white sheet, one navy booking panel. */
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--ink:#14294f;--ink2:#22324f;--mid:#52617b;--light:#52617b;--border:#dde3ec;--line2:#c9d2df;--navy:#0f2460;--blue:#0b6faf;--blue2:#095d93;--sky:#28a9e0;--wash:#eaf5fc;--off:#f3f7fb;--white:#fff;--green:#0a6b4a;--green-bg:#e8f6f0;--red:#b91c1c;--red-bg:#fef2f2;--yellow:#d29a12}
 body{font-family:'Manrope',system-ui,sans-serif;background:#fff;color:var(--ink2);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip}
@@ -207,6 +205,73 @@ a.pf-day.on:hover{background:var(--blue)}.pf-day.now{box-shadow:inset 0 0 0 2px 
 <script src="reviews-ui.js?v=1"></script>
 <script src="language-picker.js"></script>
 <script src="analytics.js" defer></script>
+<style>
+/* Compact identity and teaching record */
+.pf-cover{width:min(100%,1920px)}
+.pf-cover img{object-position:68% 42%}
+.pf-cover::after{/*rtl:ignore*/background:linear-gradient(#050a18df,transparent 105px),linear-gradient(90deg,#050a18 4%,#050a18e8 30%,#050a18ba 49%,transparent 72%)}
+.pf-top{overflow-wrap:anywhere}
+.pf-id{min-height:350px;padding-block:84px 30px;grid-template-columns:154px minmax(0,1fr) 350px;column-gap:28px}
+.avatar-wrap{width:154px;height:154px}
+.profile-name{font-size:clamp(34px,3.2vw,48px)}
+.profile-title{font-size:17px;margin-top:8px}
+.pf-stats{margin-top:18px}
+.stat-num{font-size:22px}
+.stat-item{padding-inline:18px}
+.pf-book{margin-top:-116px;box-shadow:0 16px 38px -18px #09143880}
+.tp-sec{padding-top:36px;scroll-margin-top:145px}
+.pf-group{scroll-margin-top:145px}
+.pf-tabs{height:60px;gap:24px}
+.card-title{font-size:1.4rem;letter-spacing:-.025em}
+.about-text{font-size:1.075rem;line-height:1.68;max-width:66ch}
+.pf-rows li{min-height:74px}
+.pf-rows h3,.pf-edu h3{font-size:1.1rem}
+.pf-facts,.pf-edu{border:0;border-radius:14px;background:#f3f7fc;padding:20px;gap:20px}
+.pf-facts div{column-gap:10px}
+.pf-facts svg{width:22px;height:22px}
+.pf-cal{gap:7px}
+.pf-day{height:60px}
+.pf-day.on{background:#e5f1ff;color:#113e79}
+a.pf-day.on:hover{color:white}
+.pf-day.now{box-shadow:inset 0 0 0 2px #1a6bff}
+.pf-cal-note{color:var(--mid);font-size:.94rem;margin-bottom:16px}
+.pf-covers{display:flex;gap:12px;border:0;padding:0;margin:0 0 18px}
+.pf-covers label{flex:1;cursor:pointer;font-size:14px}
+.pf-covers img{display:block;width:100%;border-radius:8px;margin-block:6px}
+.pf-covers label:has(:checked) img{outline:2px solid var(--blue)}
+@media(max-width:1180px){
+ .pf-id{grid-template-columns:126px minmax(0,1fr);padding-bottom:40px}
+ .avatar-wrap{width:126px;height:126px}
+ .pf-book{margin-top:20px}
+ .pf-cover::after{/*rtl:ignore*/background:linear-gradient(#050a18cf,transparent 110px),linear-gradient(90deg,#050a18 0%,#050a18cf 55%,#050a1840)}
+ .pf-tabs{gap:17px}
+}
+@media(max-width:940px){.pf-book{margin-top:-18px}}
+@media(max-width:640px){
+ .pf-id{min-height:0;padding-block:100px 46px}
+ .pf-cover{height:204px}
+ .pf-cover img{object-position:76% 45%}
+ .pf-cover::after{background:linear-gradient(#050a18df, #050a1820 45%,#050a18 99%)}
+ .avatar-wrap{width:88px;height:88px;margin-bottom:10px}
+ .avatar{font-size:2rem}
+ .profile-name{font-size:32px}
+ .profile-title{font-size:15px}
+ .profile-meta{font-size:13px;gap:8px 12px}
+ .stat-item{padding-inline:0}
+ .stat-num{font-size:18px}
+ .pf-book{margin-top:-22px}
+ .tp-sec{padding-top:28px}
+ .about-text{font-size:1rem}
+ .pf-facts,.pf-edu{padding:14px}
+ .pf-day{height:48px}
+ .pf-cal{gap:4px}
+}
+</style>
+<style>.pf-rows h3 a.pf-match{display:block;color:#1153ac;font-size:.88rem;margin-top:6px;letter-spacing:0}
+.pf-proof{display:inline-block;font-size:.83rem;color:#556278;margin:4px 0}
+.pf-proof.checked{background:#e5f7ef;color:#075b40;border-radius:6px;padding:3px 8px;font-weight:700}
+#nextAppointment{border-left:3px solid #5ccdf7;padding-inline-start:12px;margin-bottom:16px;font-size:.9rem;color:#cceaff}
+#nextAppointment a,#nextAppointment time{display:block;color:white;font-size:1.04rem;font-weight:700;line-height:1.5}</style>
 </head>
 <body>
 
@@ -216,7 +281,7 @@ a.pf-day.on:hover{background:var(--blue)}.pf-day.now{box-shadow:inset 0 0 0 2px 
 <!-- PROFILE ("Library hall", 18 Dec 2026). Every id the page script uses is kept. -->
 <main class="pf loading" id="pf">
 <header class="pf-hero profile-header">
-  <div class="pf-cover" aria-hidden="true"><picture><source media="(max-width:760px)" srcset="media/profile/hall-1100.webp"><img src="media/profile/hall-2304.webp" width="2304" height="990" alt=""></picture></div>
+  <div class="pf-cover" aria-hidden="true"><img id="profileCover" src="media/profile/archway.webp" fetchpriority="high" width="2172" height="724" alt=""></div>
   <div class="wrap pf-id">
     <div class="avatar-wrap" id="avatarWrap">
       <div class="avatar" id="avatarEl">?</div>
@@ -244,7 +309,7 @@ a.pf-day.on:hover{background:var(--blue)}.pf-day.now{box-shadow:inset 0 0 0 2px 
     <nav class="pf-tabs" id="pfTabs" data-i18n-attr="aria-label:tutor-profile.sections.arialabel" aria-label="Sections of this profile">
       <a href="#about" data-i18n="tutor-profile.about">About</a>
       <a href="#courses" data-i18n="tutor-profile.tab-courses">Courses</a>
-      <a href="#teaching" data-i18n="tutor-profile.teaching-style">Teaching style</a>
+      <a href="#teaching" data-i18n="tutor-profile.teaching-style">Session details</a>
       <a href="#education" data-i18n="tutor-profile.education">Education</a>
       <a href="#availability" data-i18n="tutor-profile.availability">Availability</a>
       <a href="#reviews" data-i18n="tutor-profile.reviews">Reviews</a>
@@ -288,7 +353,7 @@ a.pf-day.on:hover{background:var(--blue)}.pf-day.now{box-shadow:inset 0 0 0 2px 
 
     <section class="card tp-sec" id="teaching">
       <div class="card-head">
-        <h2 data-i18n="tutor-profile.teaching-style" class="card-title">Teaching style</h2>
+        <h2 data-i18n="tutor-profile.teaching-style" class="card-title">Session details</h2>
         <button data-i18n="tutor-profile.edit-6" class="edit-btn owner-only" onclick="openModal('modalTeaching')" style="display:none;">Edit</button>
       </div>
       <div id="styleBody"></div>
@@ -319,7 +384,7 @@ a.pf-day.on:hover{background:var(--blue)}.pf-day.now{box-shadow:inset 0 0 0 2px 
     </section>
     <section class="card tp-sec pf-sub" id="certificates">
       <div class="card-head">
-        <h2 data-i18n="tutor-profile.certificates-grades" class="card-title">Certificates &amp; grades</h2>
+        <h2 data-i18n="tutor-profile.certificates-grades" class="card-title">Academic achievements &amp; documents</h2>
         <button data-i18n="tutor-profile.edit-5" class="edit-btn owner-only" onclick="openModal('modalCerts')" style="display:none;">Edit</button>
       </div>
       <div data-i18n="tutor-profile.no-certificates-added-yet" class="card-body" id="certsBody">
@@ -334,6 +399,7 @@ a.pf-day.on:hover{background:var(--blue)}.pf-day.now{box-shadow:inset 0 0 0 2px 
         <h2 data-i18n="tutor-profile.availability" class="card-title">Availability</h2>
         <button data-i18n="tutor-profile.edit-7" class="edit-btn owner-only" onclick="openModal('modalTeaching')" style="display:none;">Edit</button>
       </div>
+      <p class="pf-cal-note" id="calendarGuide"></p>
       <div class="pf-cal" id="availGrid"></div>
       <div id="prefTimeDisplay"></div>
     </section>
@@ -366,6 +432,7 @@ a.pf-day.on:hover{background:var(--blue)}.pf-day.now{box-shadow:inset 0 0 0 2px 
 
   <!-- BOOKING PANEL (stays in view on desktop) -->
   <aside class="pf-book tp-book">
+    <div id="nextAppointment" hidden></div>
     <p class="pf-now" id="pfNow" hidden></p>
     <div class="tp-price"><span class="rate-big" id="rateDisplay">—</span><span data-i18n="tutor-profile.per-hour" class="rate-sub">per hour</span></div>
     <div id="bookActions"></div>
@@ -390,7 +457,12 @@ a.pf-day.on:hover{background:var(--blue)}.pf-day.now{box-shadow:inset 0 0 0 2px 
     <div class="modal-head"><div data-i18n="tutor-profile.edit-about" class="modal-title">Edit About</div><button class="modal-close" onclick="closeModal('modalBio')">✕</button></div>
     <div class="modal-body">
       <div class="alert-bar" id="alertBio"></div>
-      <div class="form-group"><label data-i18n="tutor-profile.bio" for="inputBio" class="form-label">Bio</label><textarea data-i18n-attr="placeholder:tutor-profile.tell-students-about-yourself.placeholder" class="form-textarea" id="inputBio" rows="5" placeholder="Tell students about yourself..."></textarea></div>
+      <fieldset class="pf-covers">
+        <legend data-i18n="tutor-profile.cover-title" class="form-label">Profile cover</legend>
+        <label><img src="media/profile/archway.webp" loading="lazy" alt=""><input type="radio" name="profileCoverChoice" id="archChoice" checked> <span data-i18n="tutor-profile.archway">University archway</span></label>
+        <label><img src="media/profile/reading.webp" loading="lazy" alt=""><input type="radio" name="profileCoverChoice" id="hallChoice"> <span data-i18n="tutor-profile.reading">Reading hall</span></label>
+      </fieldset>
+      <div class="form-group"><label data-i18n="tutor-profile.bio" for="inputBio" class="form-label">Bio</label><textarea data-i18n-attr="placeholder:tutor-profile.tell-students-about-yourself.placeholder" class="form-textarea" id="inputBio" rows="5" placeholder="What do you study? Which topics can you help with? Give one example."></textarea></div>
       <div class="form-group"><label data-i18n="tutor-profile.first-name" for="inputFirst" class="form-label">First name</label><input data-i18n-attr="placeholder:tutor-profile.first-name-2.placeholder" type="text" class="form-input" id="inputFirst" placeholder="First name"></div>
       <div class="form-group"><label data-i18n="tutor-profile.last-name" for="inputLast" class="form-label">Last name</label><input data-i18n-attr="placeholder:tutor-profile.last-name-2.placeholder" type="text" class="form-input" id="inputLast" placeholder="Last name"></div>
       <div class="form-row">
@@ -528,6 +600,11 @@ a.pf-day.on:hover{background:var(--blue)}.pf-day.now{box-shadow:inset 0 0 0 2px 
           <select class="form-select" id="inputSessionLen"><option data-i18n="tutor-profile.60-min" value="60">60 min</option><option data-i18n="tutor-profile.90-min" value="90">90 min</option><option data-i18n="tutor-profile.120-min" value="120">120 min</option><option data-i18n="tutor-profile.flexible" value="flexible">Flexible</option></select>
         </div>
       </div>
+      <div class="form-group">
+        <label for="teachingStart" class="form-label" data-i18n="tutor-profile.start-time">Weekly appointment time (optional)</label>
+        <input id="teachingStart" type="time" class="form-input" aria-describedby="slotHelp">
+        <p id="slotHelp" class="pf-hint"><span data-i18n="tutor-profile.slot-help">Offer one session on each selected teaching day. Clear the time to stop publishing it. Time zone</span> <b id="teachingZone"></b></p>
+      </div>
       <div class="form-group"><label data-i18n="tutor-profile.preferred-time" for="inputPrefTime" class="form-label">Preferred time</label>
         <select class="form-select" id="inputPrefTime"><option data-i18n="tutor-profile.any-time" value="">Any time</option><option data-i18n="tutor-profile.morning-8am12pm" value="morning">Morning (8am–12pm)</option><option data-i18n="tutor-profile.afternoon-12pm5pm" value="afternoon">Afternoon (12pm–5pm)</option><option data-i18n="tutor-profile.evening-5pm10pm" value="evening">Evening (5pm–10pm)</option><option data-i18n="tutor-profile.flexible-2" value="flexible">Flexible</option></select>
       </div>
@@ -540,7 +617,7 @@ a.pf-day.on:hover{background:var(--blue)}.pf-day.now{box-shadow:inset 0 0 0 2px 
         </div>
       </div>
       <div class="form-group"><label data-i18n="tutor-profile.how-you-teach" for="inputTeachStyle" class="form-label">How you teach (optional)</label><textarea data-i18n-attr="placeholder:tutor-profile.how-you-teach.placeholder" class="form-textarea" id="inputTeachStyle" rows="4" maxlength="600" placeholder="For example: how you start a first lesson, what students should bring, how you prepare them for the exam."></textarea></div>
-      <div data-i18n="tutor-profile.max-studentsweek" class="form-group"><label for="inputMaxStudents" class="form-label">Max students/week</label><input type="number" class="form-input" id="inputMaxStudents" placeholder="5" min="1" max="50"></div>
+      <div data-i18n="tutor-profile.max-studentsweek" class="form-group"><label for="inputMaxStudents" class="form-label">Students per week</label><input type="number" class="form-input" id="inputMaxStudents" placeholder="5" min="1" max="50"></div>
     </div>
     <div data-i18n="tutor-profile.cancel-save-6" class="modal-footer">
       <button class="btn btn-outline" onclick="closeModal('modalTeaching')">Cancel</button>
@@ -607,6 +684,8 @@ const _supabase = window.supabase.createClient(
 function showProfile() { document.getElementById('pf').classList.remove('loading'); }
 setTimeout(showProfile, 8000);
 
+const archCover = 'media/profile/archway.webp';
+const readingCover = 'media/profile/reading.webp';
 let isOwner = false;
 let tutorId = null;
 let currentUserId = null;
@@ -756,6 +835,56 @@ function applyTutorSeo(fullName, p, tp, subjects) {
   } else if (rob) { rob.remove(); }
 }
 
+
+// A highlight is a suggestion, never a reservation. Booking checks the slot again.
+async function profileHighlights() {
+  try {
+    const { data, error } = await _supabase.rpc('profile_highlights', {p_tutor:tutorId});
+    return error ? {} : data || {};
+  } catch (_) { return {}; }
+}
+async function reviewedFiles(docs, highlights) {
+  const valid = new Set(highlights.verified || []);
+  if (!valid.size || !window.crypto?.subtle) return [];
+  return Promise.all(docs.map(async c => {
+    if (!__certPath(c)) return false;
+    const data = new TextEncoder().encode([c.subject,c.grade ?? '',c.fileUrl].join('\x1f'));
+    const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256',data));
+    return valid.has(Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join(''));
+  }));
+}
+async function showCourseMatches() {
+  if (!currentUserId || viewerRole !== 'student' || isOwner) return;
+  const key = value => String(value || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
+  const results = await Promise.all([
+    _supabase.from('study_courses').select('name,course_key,archived').eq('user_id',currentUserId),
+    _supabase.from('study_items').select('course_key,course_label').eq('user_id',currentUserId)
+  ]);
+  if (results[0].error) return;
+  const mine = new Map(), archived = new Set();
+  for (const c of results[0].data || []) {
+    const k = c.course_key || key(c.name);
+    if (c.archived) archived.add(k);
+    else if (k) mine.set(key(c.name),k);
+  }
+  for (const c of results[1].data || []) {
+    const k = c.course_key || key(c.course_label);
+    if (k && !archived.has(k) && c.course_label) mine.set(key(c.course_label),k);
+  }
+  const mark = (selector, rows) => document.querySelectorAll(selector).forEach((el,i) => {
+    const k = (rows[i] || []).map(key).filter(Boolean).map(x=>mine.get(x)).find(Boolean);
+    if (!k || el.querySelector('.pf-match')) return;
+    const a = document.createElement('a');
+    a.className = 'pf-match';
+    a.textContent = T('match','Matches your Study Campus course →');
+    a.href = 'studyhq.html#/course/'+encodeURIComponent(k);
+    el.appendChild(a);
+  });
+  const names = new Set(courses.map(c=>String(c.course_name||'').trim().toLowerCase()));
+  mark('#subjectsBody li h3',subjects.filter(s=>!names.has(s.trim().toLowerCase())).map(s=>[s]));
+  mark('#coursesBody li h3',courses.map(c=>[c.course_code,c.course_name,[c.course_code,c.course_name].filter(Boolean).join(' ')]));
+}
+
 async function loadProfile() {
   // The owner loads their full record (for the edit forms); everyone else — signed in or not —
   // gets the public view, so visitors see real names and nobody sees payout details.
@@ -764,10 +893,11 @@ async function loadProfile() {
     ? await _supabase.from('users').select('id,full_name,avatar_url,cover_url,bio,country,city,language,timezone,website_url,linkedin_url,github_url,roles,role,gender,created_at').eq('id', tutorId).maybeSingle()
     : await _supabase.from('public_tutors').select('*').eq('id', tutorId).maybeSingle();
   // Owner's edit-form fields (still no payout details or meeting link — those come from get_my_tutor_private())
-  const TP_OWNER = TP_PUBLIC + ',materials_url,response_rate,completion_rate,no_show_count,updated_at,gender';
+  const TP_OWNER = TP_PUBLIC + ',teaching_start,teaching_zone,materials_url,response_rate,completion_rate,no_show_count,updated_at,gender';
   const { data: tp } = await _supabase.from('tutor_profiles').select(isOwner ? TP_OWNER : TP_PUBLIC).eq('user_id', tutorId).maybeSingle();
   if (!p && !tp) { showTutorNotFound(); return; }
   profileData = p; tutorData = tp;
+  const highlights = profileHighlights();
 
   const fullName = (p && p.full_name) || T('tutor', 'Tutor');
   const initials = fullName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
@@ -800,7 +930,7 @@ async function loadProfile() {
   if (avatarUrl) av.innerHTML = `<img src="${__safeUrl(avatarUrl)}" alt="${__esc(fullName)}">`;
   else av.textContent = initials;
 
-  // Cover: every profile shows the UniSkilled artwork; uploaded covers are no longer shown or changeable.
+  document.getElementById('profileCover').src = tp?.cover_url === readingCover ? readingCover : archCover;
 
   // Header
   document.getElementById('profileName').textContent = fullName;
@@ -822,7 +952,7 @@ async function loadProfile() {
   const eb = document.getElementById('tpEyebrow');
   if (eb) eb.textContent = courses.length
     ? T('eyebrow-courses', { one: 'Peer tutor · passed {{count}} course you can book', other: 'Peer tutor · passed {{count}} courses you can book' }, { count: courses.length })
-    : T('eyebrow', 'Peer tutor');
+    : [T('eyebrow', 'Peer tutor'), subjects.slice(0, 2).join(' · ')].filter(Boolean).join(' · ');
 
   // Rate
   const currency = tp?.currency || 'EUR';
@@ -896,6 +1026,7 @@ async function loadProfile() {
           ${c.grade ? `<span class="pf-num"><b>${__esc(c.grade)}</b>${H('grade-label', 'grade, self-reported')}</span>` : countHtml(c.course_name)}${bookBtn(c.course_name || c.course_code || '')}</li>`; }).join('')}</ul>`
     : '<span class="empty">' + H('no-courses', 'No courses added yet.') + '</span>';
 
+  showCourseMatches().catch(() => {});
   // Education
   const PI = {
     cap: '<path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2.5 9 2.5 12 0v-5"/>', screen: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
@@ -926,13 +1057,13 @@ async function loadProfile() {
   document.getElementById('teachingBody').innerHTML = `<div class="pf-facts">${[
     fact('screen', H('online', 'Online'), H('label.format', 'Format')),
     tp?.session_length ? fact('clock', tp.session_length === 'flexible' ? H('flexible', 'Flexible') : H('minutes', '{{n}} min', { n: tp.session_length }), H('label.session', 'Session')) : '',
-    tp?.max_students ? fact('people', __esc(tp.max_students), H('label.max-students', 'Max students/week')) : '',
+    tp?.max_students ? fact('people', __esc(tp.max_students), H('label.max-students', 'Weekly student limit')) : '',
     teachingLevels.length ? fact('cap', __esc(J(teachingLevels.map(l => levelLabels[l] || l))), H('label.levels', 'Levels')) : '',
     tp?.video_link ? fact('play', `<a href="${__safeUrl(tp.video_link)}" target="_blank" rel="noopener" style="color:var(--blue)">${H('watch', 'Watch')}</a>`, H('intro-video', 'Intro video')) : '',
   ].join('')}</div>`;
 
   // Certs (files are private: see renderCertificates)
-  renderCertificates();
+  renderCertificates(highlights);
 
   // Availability: the tutor's teaching days over the next three weeks, without the days they blocked
   const { data: blocks } = await _supabase.from('tutor_blocked_slots').select('blocked_date,all_day').eq('tutor_id', tutorId);
@@ -952,12 +1083,29 @@ async function loadProfile() {
     return on && canBook ? `<a class="${cls}" href="${__esc(bookLink())}" aria-label="${__esc(long)}: ${H('available', 'available')}">${inner}</a>`
       : `<span class="${cls}" role="img" aria-label="${__esc(long)}: ${on ? H('available', 'available') : H('not-available', 'not available')}">${inner}</span>`;
   }).join('');
+  document.getElementById('calendarGuide').textContent = fmt(monday, {day:'numeric', month:'short'}) + ' – ' + fmt(plus(monday,20), {day:'numeric', month:'short'}) +
+    (canBook && cells.includes('pf-day on') ? ' · ' + T('days-guide','Highlighted days are teaching days. Check available times when booking.') : '');
   document.getElementById('availGrid').innerHTML = labels.map(l => `<i aria-hidden="true">${__esc(l)}</i>`).join('') + cells;
   document.getElementById('prefTimeDisplay').textContent = tp?.preferred_time ? T('preferred', 'Preferred: {{time}}', { time: T('time.' + tp.preferred_time, tp.preferred_time) }) : '';
 
+  const appointment = document.getElementById('nextAppointment');
+  appointment.hidden = true;
+  const info = await highlights;
+  if (info.slot && Date.parse(info.slot) > Date.now()+7200000 && tp?.hourly_rate) {
+    const when = new Date(info.slot);
+    const local = new Intl.DateTimeFormat(document.documentElement.lang || 'en', {
+      weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZoneName:'short'
+    }).format(when);
+    appointment.textContent = T('next-local','Next appointment in your time zone');
+    const item = document.createElement(canBook ? 'a' : 'time');
+    item.textContent = local + ' · ' + T('minutes','{{n}} min',{n:info.minutes});
+    if (canBook) item.href = through('book-session.html?tutor='+encodeURIComponent(tutorId)+'&slot='+when.getTime());
+    appointment.appendChild(item);
+    appointment.hidden = false;
+  }
   const coming = Array.from({ length: 60 }, (_, i) => plus(today, i)).filter(teaches).slice(0, 4);
   const line = document.getElementById('pfNow'), box = document.getElementById('pfNext');
-  line.hidden = box.hidden = !coming.length;
+  box.hidden = !coming.length; line.hidden = !coming.length || !appointment.hidden;
   if (coming.length) {
     const away = Math.round((coming[0] - today) / 864e5);
     line.textContent = away === 0 ? T('next.today', 'Teaches today') : away === 1 ? T('next.tomorrow', 'Teaches tomorrow') : T('next.day', 'Teaches {{day}}', { day: fmt(coming[0], { weekday: 'long' }) });
@@ -998,9 +1146,12 @@ async function loadReviews() {
   const { data } = await _supabase.from('reviews').select('*').eq('tutor_id', tutorId).order('created_at', { ascending: false });
   const reviews = data || [];
   const sum = UsReviews.summary(reviews);
-  document.getElementById('statReviews').textContent = reviews.length;
+  const reviewCount = document.getElementById('statReviews');
+  reviewCount.textContent = reviews.length;
+  reviewCount.nextElementSibling.textContent = reviews.length === 1 ? T('one-review','Review') : T('review-plural','Reviews');
+  document.getElementById('statRating').closest('.stat-item').hidden = sum.isNew;
   document.getElementById('statRating').textContent = reviews.length ? sum.rating : '—';
-  document.getElementById('avgRatingDisplay').textContent = reviews.length ? sum.label : '';
+  document.getElementById('avgRatingDisplay').textContent = sum.isNew ? '' : sum.label;
   if (reviews.length > 0) {
     const body = document.getElementById('reviewsBody');
     body.innerHTML = UsReviews.listHtml(reviews, { replyable: isOwner });
@@ -1053,7 +1204,11 @@ async function saveBio() {
   const gender = document.getElementById('inputGender').value;
   const country = document.getElementById('inputCountry').value.trim();
   const { error: e1 } = await _supabase.from('users').update({ full_name: fullName || profileData?.full_name, gender: gender || null, country: country || null }).eq('id', currentUserId);
-  const { error: e2 } = await _supabase.from('tutor_profiles').upsert({ user_id: currentUserId, bio: bio || null }, { onConflict: 'user_id' });
+  const cover = document.getElementById('hallChoice').checked ? readingCover : archCover;
+  const previous = tutorData?.cover_url === readingCover ? readingCover : archCover;
+  const changes = { user_id: currentUserId, bio: bio || null };
+  if (cover !== previous) changes.cover_url = cover;
+  const { error: e2 } = await _supabase.from('tutor_profiles').upsert(changes, { onConflict: 'user_id' });
   if (e1 || e2) { showAlert('alertBio', T('error-saving', 'Error saving.'), 'error'); return; }
   showAlert('alertBio', T('saved', 'Saved!'), 'success');
   setTimeout(async () => { closeModal('modalBio'); await loadProfile(); }, 700);
@@ -1074,7 +1229,7 @@ async function saveSubjects() {
 let certVisibility = 'students', certCanView = false, certMyRequest = null, certRequests = [];
 const __certPath = c => (String(c.fileUrl || '').startsWith('private:') ? String(c.fileUrl).slice(8) : '');
 
-async function renderCertificates() {
+async function renderCertificates(info) {
   const body = document.getElementById('certsBody');
   if (!certificates.length) { body.innerHTML = '<span class="empty">' + H('no-certs', 'No certificates added yet.') + '</span>'; renderCertAccess(); return; }
   const hasFiles = certificates.some(c => c.fileUrl);
@@ -1091,6 +1246,7 @@ async function renderCertificates() {
       certMyRequest = req?.status || null;
     }
   }
+  const approved = await reviewedFiles(certificates, await (info || profileHighlights()));
   const signinHref = 'signin.html?redirect=' + encodeURIComponent(location.pathname + location.search + '#certificates');
   body.innerHTML = certificates.map((c, i) => {
     const isPdf = (c.fileName || '').toLowerCase().endsWith('.pdf');
@@ -1104,7 +1260,7 @@ async function renderCertificates() {
     return `<div class="cert-row">
       <div class="${__esc(iconClass)}" aria-hidden="true"><svg viewBox="0 0 24 24">${c.fileUrl ? '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>' : '<circle cx="12" cy="9" r="6"/><path d="m8.2 13.8-1.7 7.2 5.5-3 5.5 3-1.7-7.2"/>'}</svg></div>
       <div style="flex:1;">
-        <div class="cert-name">${__esc(c.subject)}</div>
+        <div class="cert-name">${__esc(c.subject)}</div><span class="pf-proof${approved[i] ? " checked" : ""}">${approved[i] ? H("proof-ok","Verified achievement") : H("proof-self","Tutor reported")}</span>
         <div class="cert-grade">${c.grade ? H('grade-colon', 'Grade: {{grade}}', { grade: c.grade }) : H('no-grade', 'No grade specified')}</div>
       </div>
       ${rightSide}
@@ -1276,7 +1432,13 @@ async function saveTeaching() {
     showToast(T('min-rate', 'The minimum hourly rate on UniSkilled is {{min}} (so a 60-minute session meets the {{min}} minimum booking value). Please update your rate.', { min: selectedCurrency === 'USD' ? '$17' : '€15' }), 'error');
     return;
   }
-  const data = { user_id: currentUserId, teaching_style: document.getElementById('inputTeachStyle').value.trim() || null, hourly_rate: rateVal, currency: selectedCurrency, session_length: document.getElementById('inputSessionLen').value || null, teaching_format: 'online', preferred_time: document.getElementById('inputPrefTime').value || null, max_students: document.getElementById('inputMaxStudents').value ? parseInt(document.getElementById('inputMaxStudents').value) : null, availability: availability.length > 0 ? availability : null };
+  const start = document.getElementById('teachingStart').value;
+  if (start && !availability.length) {
+    showAlert('alertTeaching',T('pick-days','Choose a teaching day or clear the appointment time.'),'error');
+    return;
+  }
+  const zone = document.getElementById('teachingZone').textContent;
+  const data = { teaching_start:start || null, teaching_zone:start ? zone : null, user_id: currentUserId, teaching_style: document.getElementById('inputTeachStyle').value.trim() || null, hourly_rate: rateVal, currency: selectedCurrency, session_length: document.getElementById('inputSessionLen').value || null, teaching_format: 'online', preferred_time: document.getElementById('inputPrefTime').value || null, max_students: document.getElementById('inputMaxStudents').value ? parseInt(document.getElementById('inputMaxStudents').value) : null, availability: availability.length > 0 ? availability : null };
   const { error } = await _supabase.from('tutor_profiles').upsert(data, { onConflict: 'user_id' });
   if (error) { showAlert('alertTeaching', T('error', 'Error: {{message}}', { message: error.message }), 'error'); return; }
   showAlert('alertTeaching', T('saved', 'Saved!'), 'success');
@@ -1387,6 +1549,7 @@ async function saveCerts() {
 function openModal(id) {
   document.getElementById(id).classList.add('open');
   if (id === 'modalBio') {
+    document.getElementById(tutorData?.cover_url === readingCover ? 'hallChoice' : 'archChoice').checked = true;
     document.getElementById('inputBio').value = tutorData?.bio || '';
     const name = (profileData?.full_name || '').split(' ');
     document.getElementById('inputFirst').value = name[0] || '';
@@ -1416,6 +1579,8 @@ function openModal(id) {
     document.getElementById('inputCurrency').value = tutorData?.currency || 'EUR';
     updateRateMinHint();
     document.getElementById('inputSessionLen').value = tutorData?.session_length || '60';
+    document.getElementById('teachingStart').value = (tutorData?.teaching_start || '').slice(0,5);
+    document.getElementById('teachingZone').textContent = tutorData?.teaching_zone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
     document.getElementById('inputPrefTime').value = tutorData?.preferred_time || '';
     document.getElementById('inputMaxStudents').value = tutorData?.max_students || '';
     document.querySelectorAll('.avail-toggle').forEach(btn => btn.classList.toggle('on', availability.includes(btn.getAttribute('data-day'))));

@@ -272,7 +272,7 @@ let currentUser=null;
 let tutorData=null;
 
 // Set min date to today
-document.getElementById('date').min=new Date().toISOString().split('T')[0];
+document.getElementById('date').min=__localISO(new Date());
 // Exam date: today up to ~13 months ahead (same limits the database checks)
 function __localISO(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 document.getElementById('examDate').min=__localISO(new Date());
@@ -282,6 +282,25 @@ let sessionPayload = null; // holds the booking details while submitting
 let step = 'details'; // kept for structural clarity, always resolves in one step now
 let blockedByDate = {}; // 'YYYY-MM-DD' -> [block, ...], fetched from tutor_blocked_slots
 
+let published = null;
+async function offeredAppointment(){
+  try {
+    const {data,error} = await _sb.rpc('profile_highlights',{p_tutor:tutorId});
+    if (error || !data?.slot || Date.parse(data.slot)!==Number(params.get('slot'))) return null;
+    const instant = new Date(data.slot), date = __localISO(instant);
+    const time = String(instant.getHours()).padStart(2,'0')+':'+String(instant.getMinutes()).padStart(2,'0');
+    // A repeated local hour is ambiguous in the date/time form.
+    const wall = new Date(date+'T'+time);
+    if (+wall!==+instant || [30,60,120].some(n=>{
+      const later=new Date(+wall+n*60000);
+      return later.getHours()===wall.getHours() && later.getMinutes()===wall.getMinutes();
+    })) return null;
+    return {date,time,duration:String(data.minutes)};
+  } catch (_) { return null; }
+}
+function usingAppointment(){
+  return published && ['date','time','duration'].every(k=>document.getElementById(k).value===published[k]);
+}
 async function init(){
   const {data:{session}}=await _sb.auth.getSession();
   if(!session){
@@ -319,6 +338,15 @@ async function init(){
   const minPrice = currency === 'USD' ? 17 : 15;
   document.getElementById('tutorRate').textContent = rate ? T('per-hour', '{{price}}/hr', { price: sym + rate }) : T('no-rate', 'Rate not set');
 
+  if (params.has('slot')) {
+    published = await offeredAppointment();
+    if (published) {
+      for (const k of ['date','time','duration']) document.getElementById(k).value=published[k];
+      const note=document.createElement('small');
+      note.textContent=T('local-time','Your time zone')+' · '+__viewerTz();
+      document.getElementById('time').after(note);
+    } else showAlert(T('changed','This time is unavailable. Please choose another time.'),'error');
+  }
   // Editable price / negotiation
   if (rate >= minPrice) {
     document.getElementById('currencySymbolLabel').textContent = sym;
@@ -397,7 +425,8 @@ function checkBlockedSlot() {
   const date = document.getElementById('date').value;
   const time = document.getElementById('time').value;
   const warningBox = document.getElementById('blockedWarning');
-  if (!date) { warningBox.style.display = 'none'; return; }
+  // The published instant is checked against blocks in the tutor's zone by profile_highlights.
+  if (!date || usingAppointment()) { warningBox.style.display = 'none'; return; }
 
   const blocks = blockedByDate[date] || [];
   const fullBlock = blocks.find(b => b.all_day);
@@ -455,6 +484,14 @@ async function submitBooking(){
   }
 
   setLoading(true);
+  if (usingAppointment()) {
+    const fresh = await offeredAppointment();
+    if (!fresh || fresh.duration !== duration) {
+      setLoading(false);
+      showAlert(T('changed','This time is unavailable. Please choose another time.'),'error');
+      return;
+    }
+  }
 
   const {data:sp}=await _sb.from('users').select('full_name').eq('id',currentUser.id).maybeSingle();
   const studentName=sp?.full_name||'Student';

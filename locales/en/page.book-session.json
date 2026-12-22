@@ -53,5 +53,7 @@
   "book-session.js.send-failed": "Could not send your request. Please try again.",
   "book-session.js.sent": "✅ Request sent! We'll notify you the moment {{name}} responds. If they accept, you'll have up to 24 hours to pay and lock in the session (or until 1 hour before it starts, if that's sooner).",
   "book-session.js.sending": "Sending request...",
-  "book-session.js.send": "Send request"
+  "book-session.js.send": "Send request",
+  "book-session.js.changed": "This time is unavailable. Please choose another time.",
+  "book-session.js.local-time": "Your time zone"
 }
