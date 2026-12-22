@@ -326,6 +326,7 @@
         for (var i = 0; i < paths.length; i += 100) fail(await sb.storage.from('study-files').remove(paths.slice(i, i + 100)));
         var tables = ['study_files', 'study_items', 'study_timetable', 'study_card_states', 'study_activity', 'study_reflections', 'study_courses'];
         for (var j = 0; j < tables.length; j++) fail(await sb.from(tables[j]).delete().eq('user_id', S.uid));
+        await sb.from('study_syllabi').delete().eq('user_id', S.uid); if (window.StudySyllabus) window.StudySyllabus.forget();
         if (S.remReady) { fail(await sb.from('study_reminders').delete().eq('user_id', S.uid)); S.rem = { email_daily: false, email_hour: 8, weekly_email: false, cal_token: null }; }
         S.follows = []; S.exams = []; S.items = []; S.timetable = []; S.cardStates = {}; S.log = []; S.reflections = []; S.files = [];
       }
@@ -1176,20 +1177,16 @@
   function quizPage() { return skin.id === 'campus' && S.dailyReady && window.StudyQuiz && window.StudyQuiz.ok() && !(ui.review && !ui.review.finished); }
   function focusSig(el) { return el && el.getAttribute && el.getAttribute('data-act') ? el.getAttribute('data-act') + '|' + (el.getAttribute('data-id') || el.getAttribute('data-v') || el.getAttribute('data-kind') || '') : null; }
   // Home for students and tutors: the living courtyard (quad.css, quad-living.js) and one menu for everything.
-  const QUAD_LIGHT = ['live', 'day', 'evening', 'night'];
   let quadOpen = '';   // which menu group is open; kept while the page redraws
-  function quadLight() {
-    const pick = lsGet('quad-light', 'live'), h = new Date().getHours();
-    const mode = QUAD_LIGHT.includes(pick) ? pick : 'live';
-    return { mode: mode, now: mode !== 'live' ? mode : h < 7 || h >= 18 ? 'night' : h < 9 || h >= 16 ? 'evening' : 'day' };
-  }
+  // Light mode shows the courtyard by day, dark mode by night. The same setting as on every Study Campus page.
+  function isDark() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
   // The name from the saved login, for the moment before the account has loaded.
   function savedName() { try { return DEMO ? '' : JSON.parse(localStorage.getItem('sb-orghkbbohnabcietidiv-auth-token')).user.user_metadata.full_name || ''; } catch (e) { return ''; } }
   function courtyard() {
     const courses = S.courses.list, suggested = !courses.length && S.courses.suggestions.length > 0;
     const rows = suggested ? S.courses.suggestions : courses;
     const first = String(S.user.full_name || savedName()).trim().split(/\s+/)[0];
-    const light = quadLight(), dest = brainModel().dests, tut = tutoringCounts(), teach = tut.teach || {};
+    const dark = isDark(), dest = brainModel().dests, tut = tutoringCounts(), teach = tut.teach || {};
     const next = S.dailyReady && dailyModel().suggestions[0];
     const due = S.dailyReady ? queueNow(allCards()).total : 0;
     const files = S.files.length + S.items.filter(i => ['note', 'resource'].includes(i.kind)).length;
@@ -1207,7 +1204,7 @@
       const match = /^([a-z]{2,8}[ -]?\d{2,5}[a-z]?)\s*[-:–—]?\s+(.+)/i.exec(c.label), label = esc(match ? match[1] : c.label);
       return '<li>' + (suggested ? '<button data-act="follow" data-label="' + esc(c.label) + '" title="' + esc(c.label) + '">+ ' + label + '</button>' : '<a href="' + esc(courseHref(c.key)) + '" title="' + esc(c.label) + '">' + label + '</a>') + '</li>';
     }).join('') || '<li><button data-act="ical">Import timetable</button></li>';
-    return `<main id="main" tabindex="-1" class="quad${light.now === 'night' ? ' night' : ''}">
+    return `<main id="main" tabindex="-1" class="quad${dark ? ' night' : ''}">
       <div class="quad-view"><div class="quad-art"></div></div>
       <nav class="quad-menu" aria-label="Study Campus">
         <a href="#/overview" aria-current="page">${esc(T('nav.home', 'Home'))}</a>
@@ -1224,21 +1221,12 @@
         ${link('messages.html', T('nav.messages', 'Messages'), tut.unread, true)}
         ${link('#/settings', T('nav.settings', 'Settings'))}
       </nav>
-      <div class="quad-light" role="group" aria-label="Time of day">${QUAD_LIGHT.map((m, i) => '<button data-light="' + m + '" aria-pressed="' + (m === light.mode) + '">' + ['Now', 'Day', 'Evening', 'Night'][i] + '</button>').join('')}</div>
+      <button class="quad-light" data-act="theme" role="switch" aria-checked="${dark}" aria-label="${esc(T('dark-mode', 'Dark mode'))}">${ic('sun', 19)}${ic('moon', 18)}</button>
+      ${window.StudySyllabus ? window.StudySyllabus.card() : ''}
       <section class="quad-now"><div><h1>Welcome${first ? ', ' + esc(first) : ''}</h1><p>${lines.map(esc).join(' · ')}</p></div>
         <ul>${cards}</ul>
         ${go ? '<a class="quad-go" href="' + esc(go[0]) + '">' + esc(go[1]) + '</a>' : '<button class="quad-go" data-act="add-course">Add a course</button>'}</section></main>`;
   }
-  hq.addEventListener('click', function (e) {
-    const b = e.target.closest('[data-light]'), root = hq.querySelector('.quad');
-    if (b) {
-      lsSet('quad-light', b.dataset.light);
-      const light = quadLight();
-      root.classList.toggle('night', light.now === 'night');
-      root.querySelectorAll('[data-light]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-      window.LivingCampus && window.LivingCampus.show(root.querySelector('.quad-art'), light.now);
-    }
-  });
   // One menu group open at a time; a click elsewhere or Escape closes it.
   function quadGroup(id) { quadOpen = id; hq.querySelectorAll('[data-quad]').forEach(d => { d.open = d.dataset.quad === id; }); }
   document.addEventListener('click', function (e) {
@@ -1269,7 +1257,7 @@
     else if (r.name === 'overview' && needsOnboarding()) html = onboardingView();
     else html = (v[r.name] || v.overview)(api, ({ overview: overviewModel, courses: function () { return { courses: S.courses.list.map(courseModel), suggestions: S.courses.suggestions }; }, planner: plannerModel, assignments: deadlinesModel, exams: examsModel, notes: notesModel, progress: progressModel })[r.name]());
     hq.innerHTML = quad ? html : skin.shell(api, navModel(r)).replace('<!--VIEW-->', function () { return html; });
-    if (window.LivingCampus) { if (quad) window.LivingCampus.show(hq.querySelector('.quad-art'), quadLight().now); else window.LivingCampus.leave(); }
+    if (window.LivingCampus) { if (quad) window.LivingCampus.show(hq.querySelector('.quad-art'), isDark() ? 'night' : 'day'); else window.LivingCampus.leave(); }
     var brainSlot = hq.querySelector('[data-brain]');
     if (window.StudyBrain) { if (brainSlot) { try { window.StudyBrain.mount(brainSlot, skinBrain(brainModel())); } catch (e) { console.error(e); } } else window.StudyBrain.unmount(); }
     if (skin.after) { try { skin.after(api, r); } catch (e) { console.error(e); } }
@@ -2020,8 +2008,28 @@
     var f = null; try { f = JSON.parse(raw); } catch (e) { return; }
     var label = f && String(f.label || '').trim().slice(0, 80);
     if (!label || !H.courseKey(label) || Date.now() - (+f.at || 0) > 7 * 864e5 || (S.follows || []).length) return;
+    if (f.uni && !(S.profile || {}).university) try { await saveUniversity(String(f.uni).trim().slice(0, 150)); } catch (e) { /* asked again on the home page */ }
     try { await store.follow(label); track('studyhq_course_added', { first: true }); if (S.items) S.courses = H.buildCourses({ follows: S.follows, exams: S.exams, items: S.items, sessions: S.sessions }); toast(T('first-course', '{{c}} is ready. Add its deadlines next.').replace('{{c}}', label)); }
     catch (e) { /* the student can add it by hand */ }
+  }
+
+  /* the syllabus (studyhq-syllabus.js) */
+  async function saveUniversity(name) {
+    if (!DEMO) { var r = await window._sb.from('student_profiles').upsert({ user_id: S.uid, university: name }, { onConflict: 'user_id' }); if (r.error) throw r.error; }
+    S.profile = Object.assign({}, S.profile, { university: name });
+  }
+  async function loadSyllabus() {
+    var place = '';
+    if (!DEMO && !(S.profile || {}).university) { var t = await window._sb.from('tutor_profiles').select('location').eq('user_id', S.uid).maybeSingle(); place = (t.data && t.data.location) || ''; }
+    var follow = store.follow;
+    store.follow = async function (label) { await follow(label); setTimeout(window.StudySyllabus.look, 0); };   // a new course is looked up at once
+    await window.StudySyllabus.load({
+      sb: window._sb, uid: S.uid, demo: DEMO, esc: esc, toast: toast, track: track, render: function () { if (route().name === 'overview') render(); },
+      courses: function () { return S.courses.list.map(function (c) { return { key: c.key, label: c.label }; }); },
+      items: function () { return S.items; }, university: function () { return (S.profile || {}).university || place; }, saveUniversity: saveUniversity,
+      addItem: function (row) { return store.addItem(row); },
+      setExam: async function (key, date) { var f = S.follows.filter(function (x) { return (x.course_key || H.courseKey(x.course_code)) === key; })[0]; if (f && !f.exam_date) await store.setExam(f.id, date); }
+    });
   }
 
   /* ---------------------------------------------------------------- start */
@@ -2046,6 +2054,7 @@
       render();
       flushOutbox();
       loadHelp().then(render, function () {});
+      if (window.StudySyllabus && S.itemsReady) loadSyllabus().catch(function () { /* the rest of the page works without it */ });
       if (window.StudyTutoring) window.StudyTutoring.load({ sb: window._sb, uid: S.uid, demo: DEMO, render: render, api: api }).then(render, function () {});
       // The UniSkilled notification bell in the header (same as the dashboards); booking updates open My sessions.
       if (!DEMO && window.USKNotify) try { window.USKNotify.mount({ sb: window._sb, userId: S.uid, role: 'student', home: { sessions: 'studyhq.html#/sessions', subjectRequests: 'studyhq.html#/requests' } }); } catch (e) {}

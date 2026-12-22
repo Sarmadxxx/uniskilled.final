@@ -1,7 +1,7 @@
 /* Study Campus home: the living courtyard. One picture, lit and moved by a small WebGL shader
  * (clouds, leaves, fountain, windows at night). Without WebGL, or before it has loaded, quad.css shows the
  * still picture. The canvas is created once and moved into each newly drawn page, so it never restarts.
- *   LivingCampus.show(slot, 'day' | 'evening' | 'night')   LivingCampus.leave() */
+ *   LivingCampus.show(slot, 'day' | 'night')   LivingCampus.leave() */
 window.LivingCampus = (function () {
   let one = null;
   return {
