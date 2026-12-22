@@ -131,6 +131,7 @@ test('sample preview: "Start yours free" in the bar, and the invitation when add
   await inv.locator('.shq-inv-x').click();
   await expect(inv).toHaveCount(0);
   // Once per visit: adding another course does not ask again.
+  await page.evaluate(() => { location.hash = '#/courses'; });
   await page.locator('[data-act="add-course"]').first().evaluate((el: HTMLElement) => el.click());
   await page.fill('#fCourseNew', 'ECON 230');
   await page.click('#dlgSave');
