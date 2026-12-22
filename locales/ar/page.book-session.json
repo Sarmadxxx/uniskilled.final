@@ -53,5 +53,7 @@
   "book-session.js.send-failed": "تعذّر إرسال طلبك. يُرجى المحاولة مرة أخرى.",
   "book-session.js.sent": "✅ أُرسل الطلب! سنُعلمك فور ردّ {{name}}. إذا قبِل، يكون أمامك ما يصل إلى 24 ساعة للدفع وتثبيت الجلسة (أو حتى ساعة واحدة قبل بدئها، أيّهما أقرب).",
   "book-session.js.sending": "جارٍ إرسال الطلب...",
-  "book-session.js.send": "إرسال الطلب"
+  "book-session.js.send": "إرسال الطلب",
+  "book-session.js.changed": "هذا الوقت غير متاح. يُرجى اختيار وقت آخر.",
+  "book-session.js.local-time": "منطقتك الزمنية"
 }

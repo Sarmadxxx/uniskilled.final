@@ -22,7 +22,7 @@
   "tutor-profile.academic-background": "Academic background",
   "tutor-profile.edit-4": "Edit",
   "tutor-profile.no-academic-info-added": "<span class=\"empty\">No academic info added yet.</span>",
-  "tutor-profile.certificates-grades": "Certificates &amp; grades",
+  "tutor-profile.certificates-grades": "Academic achievements & documents",
   "tutor-profile.edit-5": "Edit",
   "tutor-profile.no-certificates-added-yet": "<span class=\"empty\">No certificates added yet.</span>",
   "tutor-profile.levels-languages": "Levels &amp; languages",
@@ -338,5 +338,12 @@
   "tutor-profile.reading": "Reading hall",
   "tutor-profile.js.days-guide": "Highlighted days are teaching days. Check available times when booking.",
   "tutor-profile.js.one-review": "Review",
-  "tutor-profile.js.review-plural": "Reviews"
+  "tutor-profile.js.review-plural": "Reviews",
+  "tutor-profile.start-time": "Weekly appointment time (optional)",
+  "tutor-profile.slot-help": "Offer one session on each selected teaching day. Clear the time to stop publishing it. Time zone",
+  "tutor-profile.js.pick-days": "Choose a teaching day or clear the appointment time.",
+  "tutor-profile.js.next-local": "Next appointment in your time zone",
+  "tutor-profile.js.match": "Matches your Study Campus course →",
+  "tutor-profile.js.proof-ok": "Verified achievement",
+  "tutor-profile.js.proof-self": "Tutor reported"
 }

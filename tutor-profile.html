@@ -267,6 +267,11 @@ a.pf-day.on:hover{color:white}
  .pf-cal{gap:4px}
 }
 </style>
+<style>.pf-rows h3 a.pf-match{display:block;color:#1153ac;font-size:.88rem;margin-top:6px;letter-spacing:0}
+.pf-proof{display:inline-block;font-size:.83rem;color:#556278;margin:4px 0}
+.pf-proof.checked{background:#e5f7ef;color:#075b40;border-radius:6px;padding:3px 8px;font-weight:700}
+#nextAppointment{border-left:3px solid #5ccdf7;padding-inline-start:12px;margin-bottom:16px;font-size:.9rem;color:#cceaff}
+#nextAppointment a,#nextAppointment time{display:block;color:white;font-size:1.04rem;font-weight:700;line-height:1.5}</style>
 </head>
 <body>
 
@@ -379,7 +384,7 @@ a.pf-day.on:hover{color:white}
     </section>
     <section class="card tp-sec pf-sub" id="certificates">
       <div class="card-head">
-        <h2 data-i18n="tutor-profile.certificates-grades" class="card-title">Certificates &amp; grades</h2>
+        <h2 data-i18n="tutor-profile.certificates-grades" class="card-title">Academic achievements &amp; documents</h2>
         <button data-i18n="tutor-profile.edit-5" class="edit-btn owner-only" onclick="openModal('modalCerts')" style="display:none;">Edit</button>
       </div>
       <div data-i18n="tutor-profile.no-certificates-added-yet" class="card-body" id="certsBody">
@@ -427,6 +432,7 @@ a.pf-day.on:hover{color:white}
 
   <!-- BOOKING PANEL (stays in view on desktop) -->
   <aside class="pf-book tp-book">
+    <div id="nextAppointment" hidden></div>
     <p class="pf-now" id="pfNow" hidden></p>
     <div class="tp-price"><span class="rate-big" id="rateDisplay">—</span><span data-i18n="tutor-profile.per-hour" class="rate-sub">per hour</span></div>
     <div id="bookActions"></div>
@@ -593,6 +599,11 @@ a.pf-day.on:hover{color:white}
         <div class="form-group"><label data-i18n="tutor-profile.session-length" for="inputSessionLen" class="form-label">Session length</label>
           <select class="form-select" id="inputSessionLen"><option data-i18n="tutor-profile.60-min" value="60">60 min</option><option data-i18n="tutor-profile.90-min" value="90">90 min</option><option data-i18n="tutor-profile.120-min" value="120">120 min</option><option data-i18n="tutor-profile.flexible" value="flexible">Flexible</option></select>
         </div>
+      </div>
+      <div class="form-group">
+        <label for="teachingStart" class="form-label" data-i18n="tutor-profile.start-time">Weekly appointment time (optional)</label>
+        <input id="teachingStart" type="time" class="form-input" aria-describedby="slotHelp">
+        <p id="slotHelp" class="pf-hint"><span data-i18n="tutor-profile.slot-help">Offer one session on each selected teaching day. Clear the time to stop publishing it. Time zone</span> <b id="teachingZone"></b></p>
       </div>
       <div class="form-group"><label data-i18n="tutor-profile.preferred-time" for="inputPrefTime" class="form-label">Preferred time</label>
         <select class="form-select" id="inputPrefTime"><option data-i18n="tutor-profile.any-time" value="">Any time</option><option data-i18n="tutor-profile.morning-8am12pm" value="morning">Morning (8am–12pm)</option><option data-i18n="tutor-profile.afternoon-12pm5pm" value="afternoon">Afternoon (12pm–5pm)</option><option data-i18n="tutor-profile.evening-5pm10pm" value="evening">Evening (5pm–10pm)</option><option data-i18n="tutor-profile.flexible-2" value="flexible">Flexible</option></select>
@@ -824,6 +835,56 @@ function applyTutorSeo(fullName, p, tp, subjects) {
   } else if (rob) { rob.remove(); }
 }
 
+
+// A highlight is a suggestion, never a reservation. Booking checks the slot again.
+async function profileHighlights() {
+  try {
+    const { data, error } = await _supabase.rpc('profile_highlights', {p_tutor:tutorId});
+    return error ? {} : data || {};
+  } catch (_) { return {}; }
+}
+async function reviewedFiles(docs, highlights) {
+  const valid = new Set(highlights.verified || []);
+  if (!valid.size || !window.crypto?.subtle) return [];
+  return Promise.all(docs.map(async c => {
+    if (!__certPath(c)) return false;
+    const data = new TextEncoder().encode([c.subject,c.grade ?? '',c.fileUrl].join('\x1f'));
+    const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256',data));
+    return valid.has(Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join(''));
+  }));
+}
+async function showCourseMatches() {
+  if (!currentUserId || viewerRole !== 'student' || isOwner) return;
+  const key = value => String(value || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
+  const results = await Promise.all([
+    _supabase.from('study_courses').select('name,course_key,archived').eq('user_id',currentUserId),
+    _supabase.from('study_items').select('course_key,course_label').eq('user_id',currentUserId)
+  ]);
+  if (results[0].error) return;
+  const mine = new Map(), archived = new Set();
+  for (const c of results[0].data || []) {
+    const k = c.course_key || key(c.name);
+    if (c.archived) archived.add(k);
+    else if (k) mine.set(key(c.name),k);
+  }
+  for (const c of results[1].data || []) {
+    const k = c.course_key || key(c.course_label);
+    if (k && !archived.has(k) && c.course_label) mine.set(key(c.course_label),k);
+  }
+  const mark = (selector, rows) => document.querySelectorAll(selector).forEach((el,i) => {
+    const k = (rows[i] || []).map(key).filter(Boolean).map(x=>mine.get(x)).find(Boolean);
+    if (!k || el.querySelector('.pf-match')) return;
+    const a = document.createElement('a');
+    a.className = 'pf-match';
+    a.textContent = T('match','Matches your Study Campus course →');
+    a.href = 'studyhq.html#/course/'+encodeURIComponent(k);
+    el.appendChild(a);
+  });
+  const names = new Set(courses.map(c=>String(c.course_name||'').trim().toLowerCase()));
+  mark('#subjectsBody li h3',subjects.filter(s=>!names.has(s.trim().toLowerCase())).map(s=>[s]));
+  mark('#coursesBody li h3',courses.map(c=>[c.course_code,c.course_name,[c.course_code,c.course_name].filter(Boolean).join(' ')]));
+}
+
 async function loadProfile() {
   // The owner loads their full record (for the edit forms); everyone else — signed in or not —
   // gets the public view, so visitors see real names and nobody sees payout details.
@@ -832,10 +893,11 @@ async function loadProfile() {
     ? await _supabase.from('users').select('id,full_name,avatar_url,cover_url,bio,country,city,language,timezone,website_url,linkedin_url,github_url,roles,role,gender,created_at').eq('id', tutorId).maybeSingle()
     : await _supabase.from('public_tutors').select('*').eq('id', tutorId).maybeSingle();
   // Owner's edit-form fields (still no payout details or meeting link — those come from get_my_tutor_private())
-  const TP_OWNER = TP_PUBLIC + ',materials_url,response_rate,completion_rate,no_show_count,updated_at,gender';
+  const TP_OWNER = TP_PUBLIC + ',teaching_start,teaching_zone,materials_url,response_rate,completion_rate,no_show_count,updated_at,gender';
   const { data: tp } = await _supabase.from('tutor_profiles').select(isOwner ? TP_OWNER : TP_PUBLIC).eq('user_id', tutorId).maybeSingle();
   if (!p && !tp) { showTutorNotFound(); return; }
   profileData = p; tutorData = tp;
+  const highlights = profileHighlights();
 
   const fullName = (p && p.full_name) || T('tutor', 'Tutor');
   const initials = fullName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
@@ -964,6 +1026,7 @@ async function loadProfile() {
           ${c.grade ? `<span class="pf-num"><b>${__esc(c.grade)}</b>${H('grade-label', 'grade, self-reported')}</span>` : countHtml(c.course_name)}${bookBtn(c.course_name || c.course_code || '')}</li>`; }).join('')}</ul>`
     : '<span class="empty">' + H('no-courses', 'No courses added yet.') + '</span>';
 
+  showCourseMatches().catch(() => {});
   // Education
   const PI = {
     cap: '<path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2.5 9 2.5 12 0v-5"/>', screen: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
@@ -1000,7 +1063,7 @@ async function loadProfile() {
   ].join('')}</div>`;
 
   // Certs (files are private: see renderCertificates)
-  renderCertificates();
+  renderCertificates(highlights);
 
   // Availability: the tutor's teaching days over the next three weeks, without the days they blocked
   const { data: blocks } = await _supabase.from('tutor_blocked_slots').select('blocked_date,all_day').eq('tutor_id', tutorId);
@@ -1025,9 +1088,24 @@ async function loadProfile() {
   document.getElementById('availGrid').innerHTML = labels.map(l => `<i aria-hidden="true">${__esc(l)}</i>`).join('') + cells;
   document.getElementById('prefTimeDisplay').textContent = tp?.preferred_time ? T('preferred', 'Preferred: {{time}}', { time: T('time.' + tp.preferred_time, tp.preferred_time) }) : '';
 
+  const appointment = document.getElementById('nextAppointment');
+  appointment.hidden = true;
+  const info = await highlights;
+  if (info.slot && Date.parse(info.slot) > Date.now()+7200000 && tp?.hourly_rate) {
+    const when = new Date(info.slot);
+    const local = new Intl.DateTimeFormat(document.documentElement.lang || 'en', {
+      weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',timeZoneName:'short'
+    }).format(when);
+    appointment.textContent = T('next-local','Next appointment in your time zone');
+    const item = document.createElement(canBook ? 'a' : 'time');
+    item.textContent = local + ' · ' + T('minutes','{{n}} min',{n:info.minutes});
+    if (canBook) item.href = through('book-session.html?tutor='+encodeURIComponent(tutorId)+'&slot='+when.getTime());
+    appointment.appendChild(item);
+    appointment.hidden = false;
+  }
   const coming = Array.from({ length: 60 }, (_, i) => plus(today, i)).filter(teaches).slice(0, 4);
   const line = document.getElementById('pfNow'), box = document.getElementById('pfNext');
-  line.hidden = box.hidden = !coming.length;
+  box.hidden = !coming.length; line.hidden = !coming.length || !appointment.hidden;
   if (coming.length) {
     const away = Math.round((coming[0] - today) / 864e5);
     line.textContent = away === 0 ? T('next.today', 'Teaches today') : away === 1 ? T('next.tomorrow', 'Teaches tomorrow') : T('next.day', 'Teaches {{day}}', { day: fmt(coming[0], { weekday: 'long' }) });
@@ -1151,7 +1229,7 @@ async function saveSubjects() {
 let certVisibility = 'students', certCanView = false, certMyRequest = null, certRequests = [];
 const __certPath = c => (String(c.fileUrl || '').startsWith('private:') ? String(c.fileUrl).slice(8) : '');
 
-async function renderCertificates() {
+async function renderCertificates(info) {
   const body = document.getElementById('certsBody');
   if (!certificates.length) { body.innerHTML = '<span class="empty">' + H('no-certs', 'No certificates added yet.') + '</span>'; renderCertAccess(); return; }
   const hasFiles = certificates.some(c => c.fileUrl);
@@ -1168,6 +1246,7 @@ async function renderCertificates() {
       certMyRequest = req?.status || null;
     }
   }
+  const approved = await reviewedFiles(certificates, await (info || profileHighlights()));
   const signinHref = 'signin.html?redirect=' + encodeURIComponent(location.pathname + location.search + '#certificates');
   body.innerHTML = certificates.map((c, i) => {
     const isPdf = (c.fileName || '').toLowerCase().endsWith('.pdf');
@@ -1181,7 +1260,7 @@ async function renderCertificates() {
     return `<div class="cert-row">
       <div class="${__esc(iconClass)}" aria-hidden="true"><svg viewBox="0 0 24 24">${c.fileUrl ? '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>' : '<circle cx="12" cy="9" r="6"/><path d="m8.2 13.8-1.7 7.2 5.5-3 5.5 3-1.7-7.2"/>'}</svg></div>
       <div style="flex:1;">
-        <div class="cert-name">${__esc(c.subject)}</div>
+        <div class="cert-name">${__esc(c.subject)}</div><span class="pf-proof${approved[i] ? " checked" : ""}">${approved[i] ? H("proof-ok","Verified achievement") : H("proof-self","Tutor reported")}</span>
         <div class="cert-grade">${c.grade ? H('grade-colon', 'Grade: {{grade}}', { grade: c.grade }) : H('no-grade', 'No grade specified')}</div>
       </div>
       ${rightSide}
@@ -1353,7 +1432,13 @@ async function saveTeaching() {
     showToast(T('min-rate', 'The minimum hourly rate on UniSkilled is {{min}} (so a 60-minute session meets the {{min}} minimum booking value). Please update your rate.', { min: selectedCurrency === 'USD' ? '$17' : '€15' }), 'error');
     return;
   }
-  const data = { user_id: currentUserId, teaching_style: document.getElementById('inputTeachStyle').value.trim() || null, hourly_rate: rateVal, currency: selectedCurrency, session_length: document.getElementById('inputSessionLen').value || null, teaching_format: 'online', preferred_time: document.getElementById('inputPrefTime').value || null, max_students: document.getElementById('inputMaxStudents').value ? parseInt(document.getElementById('inputMaxStudents').value) : null, availability: availability.length > 0 ? availability : null };
+  const start = document.getElementById('teachingStart').value;
+  if (start && !availability.length) {
+    showAlert('alertTeaching',T('pick-days','Choose a teaching day or clear the appointment time.'),'error');
+    return;
+  }
+  const zone = document.getElementById('teachingZone').textContent;
+  const data = { teaching_start:start || null, teaching_zone:start ? zone : null, user_id: currentUserId, teaching_style: document.getElementById('inputTeachStyle').value.trim() || null, hourly_rate: rateVal, currency: selectedCurrency, session_length: document.getElementById('inputSessionLen').value || null, teaching_format: 'online', preferred_time: document.getElementById('inputPrefTime').value || null, max_students: document.getElementById('inputMaxStudents').value ? parseInt(document.getElementById('inputMaxStudents').value) : null, availability: availability.length > 0 ? availability : null };
   const { error } = await _supabase.from('tutor_profiles').upsert(data, { onConflict: 'user_id' });
   if (error) { showAlert('alertTeaching', T('error', 'Error: {{message}}', { message: error.message }), 'error'); return; }
   showAlert('alertTeaching', T('saved', 'Saved!'), 'success');
@@ -1494,6 +1579,8 @@ function openModal(id) {
     document.getElementById('inputCurrency').value = tutorData?.currency || 'EUR';
     updateRateMinHint();
     document.getElementById('inputSessionLen').value = tutorData?.session_length || '60';
+    document.getElementById('teachingStart').value = (tutorData?.teaching_start || '').slice(0,5);
+    document.getElementById('teachingZone').textContent = tutorData?.teaching_zone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
     document.getElementById('inputPrefTime').value = tutorData?.preferred_time || '';
     document.getElementById('inputMaxStudents').value = tutorData?.max_students || '';
     document.querySelectorAll('.avail-toggle').forEach(btn => btn.classList.toggle('on', availability.includes(btn.getAttribute('data-day'))));
