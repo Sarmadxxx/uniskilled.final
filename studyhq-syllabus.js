@@ -8,8 +8,8 @@
  * Files are never uploaded here; only week topics and dates are saved. Table: supabase/migrations/20261222212415. */
 (function () {
   'use strict';
-  const L = window.StudySyllabusLogic, COLS = 'id,course_label,course_key,semester,starts,weeks,dates,origin,shared_id,source_url';
-  let X = null, D = { ready: false, rows: [], pick: '', found: 0 }, dlg = null, F = null;
+  const L = window.StudySyllabusLogic, COLS = 'id,course_label,course_key,semester,starts,weeks,dates,origin,shared_id,source_url,found_as';
+  let X = null, D = { ready: false, rows: [], pick: '', maybe: {} }, dlg = null, F = null;
   const e = s => X.esc(s), $ = q => dlg.querySelector(q);
   const day = s => { const p = String(s).split('-'); return new Date(+p[0], p[1] - 1, +p[2]); };
   const show = (s, o) => day(s).toLocaleDateString(document.documentElement.lang || undefined, o || { day: 'numeric', month: 'short' });
@@ -18,6 +18,7 @@
   const rowOf = key => D.rows.find(r => r.course_key === key);
   const uni = () => X.university() || '';
   const topics = r => r.origin === 'official' && !r.starts && !(r.dates || []).length;      // a topic list without weeks
+  const known = c => (rowOf(c.key) || {}).found_as || c.label;                              // the name to search with
   const current = () => { const cs = X.courses(); return cs.find(x => x.key === D.pick) || cs.find(x => rowOf(x.key)) || cs[0]; };
 
   /* ---------------------------------------------------------------- data */
@@ -33,25 +34,38 @@
   async function look() {
     if (X.demo || !uni()) return;
     const miss = X.courses().filter(c => !rowOf(c.key) || topics(rowOf(c.key))); if (!miss.length) return;
-    const all = [...new Set(miss.flatMap(c => L.keys(c.label)))].slice(0, 120); if (!all.length) return;
+    const all = [...new Set(miss.flatMap(c => L.keys(known(c))))].slice(0, 120); if (!all.length) return;
     let hits; try { hits = bad(await X.sb.rpc('syllabus_find', { p_keys: all })) || []; } catch (x) { return; }
     const got = [];
     for (const c of miss) {
-      const mine = L.keys(c.label), best = l => l.find(s => s.keys.includes(mine[0])) || l.find(s => s.keys.some(k => mine.includes(k)));
+      const mine = L.keys(known(c)), best = l => l.find(s => s.keys.includes(mine[0])) || l.find(s => s.keys.some(k => mine.includes(k)));
       const h = best(hits.filter(s => s.origin !== 'official')) || (rowOf(c.key) ? null : best(hits));
       if (!h) continue;
-      try {
-        const row = bad(await X.sb.from('study_syllabi').upsert({ user_id: X.uid, course_label: c.label, semester: h.semester, starts: h.starts, weeks: h.weeks, dates: h.dates, origin: h.origin, shared_id: h.id, source_url: h.source_url || null }, { onConflict: 'user_id,course_key' }).select(COLS).single());
-        D.rows = D.rows.filter(r => r.course_key !== row.course_key).concat(row); got.push(c.label);
-      } catch (x) { /* next visit tries again */ }
+      try { await keep(c, h, (rowOf(c.key) || {}).found_as); got.push(c.label); } catch (x) { /* next visit tries again */ }
     }
     if (got.length) { D.pick = X.courses().find(c => c.label === got[0]).key; X.track('syllabus_found', { n: got.length }); X.render(); X.toast(got.length === 1 ? 'We found ' + (topics(rowOf(D.pick)) ? 'the topics' : 'the syllabus') + ' for ' + got[0] + '.' : 'We found ' + got.length + ' of your courses at ' + uni() + '.'); }
   }
+  async function keep(c, h, as) {
+    const row = bad(await X.sb.from('study_syllabi').upsert({ user_id: X.uid, course_label: c.label, semester: h.semester, starts: h.starts, weeks: h.weeks, dates: h.dates, origin: h.origin, shared_id: h.id, source_url: h.source_url || null, found_as: as || null }, { onConflict: 'user_id,course_key' }).select(COLS).single());
+    D.rows = D.rows.filter(r => r.course_key !== row.course_key).concat(row);
+  }
+  // A name that is too general ("Math"): ask which of the university's courses is meant.
+  function guess(c) {
+    if (X.demo || !uni() || !window.CourseSuggest) return '';
+    const g = D.maybe[c.key];
+    if (!g) { D.maybe[c.key] = []; window.CourseSuggest.find(X.sb, c.label, '').then(l => { D.maybe[c.key] = l.slice(0, 4); if (l.length) X.render(); }); return ''; }
+    return g.length ? '<p class="syl-w">Is it one of these?</p><div class="syl-is">' + g.map((l, i) => '<button type="button" data-syl-is="' + i + '">' + e(l) + '</button>').join('') + '</div>' : '';
+  }
+  async function choose(c, label) {
+    const keys = L.keys(label), hits = bad(await X.sb.rpc('syllabus_find', { p_keys: keys })) || [], h = hits.find(s => s.origin !== 'official') || hits.find(s => s.keys.includes(keys[0]));
+    if (!h) throw Error('none');
+    await keep(c, h, label); D.pick = c.key; X.track('syllabus_chosen', {}); X.render();
+  }
   async function save(row, share) {
     if (X.demo) { row = Object.assign({ id: 'new-' + Date.now(), course_key: L.key(row.course_label), shared_id: null }, row); }
-    else row = bad(await X.sb.from('study_syllabi').upsert(Object.assign({ user_id: X.uid, shared_id: null, source_url: null }, row), { onConflict: 'user_id,course_key' }).select(COLS).single());
+    else row = bad(await X.sb.from('study_syllabi').upsert(Object.assign({ user_id: X.uid, shared_id: null, source_url: null, found_as: (rowOf(L.key(row.course_label)) || {}).found_as || null }, row), { onConflict: 'user_id,course_key' }).select(COLS).single());
     D.rows = D.rows.filter(r => r.course_key !== row.course_key).concat(row); D.pick = row.course_key;
-    if (share && !X.demo) row.shared_id = bad(await X.sb.rpc('syllabus_share', { p_id: row.id, p_keys: L.names(row.course_label) }));
+    if (share && !X.demo) row.shared_id = bad(await X.sb.rpc('syllabus_share', { p_id: row.id, p_keys: L.names(row.found_as || row.course_label) }));
     return row;
   }
   // Exams and hand-ins that are still ahead and not in Study Campus yet.
@@ -73,11 +87,12 @@
     const c = current(), r = rowOf(c.key);
     const tabs = cs.length > 1 ? '<label class="syl-sel"><span class="sr">Course</span><select data-syl-pick>' + cs.map(x => '<option value="' + e(x.key) + '"' + (x.key === c.key ? ' selected' : '') + '>' + e(x.label) + (rowOf(x.key) ? '' : ' (no syllabus yet)') + '</option>').join('') + '</select></label>' : '<p class="syl-c">' + e(c.label) + '</p>';
     if (!r) {
+      const g = guess(c);
       return box('Syllabus', tabs + (uni()
-        ? '<p>Nobody at ' + e(uni()) + ' has added this one yet. Choose the file from your lecturer and your weeks and exam dates appear here.</p>' + pick
+        ? g + '<p>' + (g ? 'Not in the list? ' : 'Nobody at ' + e(uni()) + ' has added this one yet. ') + 'Choose the file from your lecturer and your weeks and exam dates appear here.</p>' + pick
         : '<p>Which university do you go to? We use it to find your syllabus.</p><form data-syl-uni><input name="uni" maxlength="150" required autocomplete="organization" aria-label="Your university" placeholder="e.g. TU Berlin"><button class="syl-b">Find it</button></form>'));
     }
-    if (topics(r)) return box('Syllabus', tabs + '<p class="syl-w">Topics</p><ul>' + r.weeks.slice(0, 7).map(x => '<li>' + e(x.title) + '</li>').join('') + '</ul><p>From the ' + source(r) + '. Add your lecturer’s file to see weeks and exam dates.</p>' + pick + '<button class="syl-l" data-syl="open">Details</button>');
+    if (topics(r)) return box('Syllabus', tabs + '<p class="syl-w">' + (r.found_as ? e(r.found_as) : 'Topics') + '</p><ul>' + r.weeks.slice(0, 7).map(x => '<li>' + e(x.title) + '</li>').join('') + '</ul><p>From the ' + source(r) + '. Add your lecturer’s file to see weeks and exam dates.</p>' + pick + '<button class="syl-l" data-syl="open">Details</button>');
     const n = L.weekNow(r, new Date()), w = r.weeks, last = w.length ? w[w.length - 1].n : 0;
     const from = !w.length ? 0 : n == null || n < 1 ? 0 : Math.max(0, Math.min(w.length - 4, w.findIndex(x => x.n >= Math.min(n, last)) - 1));
     const list = w.slice(from, from + 4).map(x => '<li' + (x.n === n ? ' aria-current="step"' : '') + '><b>' + x.n + '</b><span>' + e(x.title) + '</span></li>').join('');
@@ -177,7 +192,7 @@
         full(saved); if (share && saved.shared_id) X.toast('Saved. Students on your course get it automatically.'); return;
       }
       if (a === 'dates') { const list = newDates(r); await addDates(r, list); X.render(); full(r); X.toast(list.length === 1 ? 'Date added to your deadlines.' : list.length + ' dates added to your deadlines.'); return; }
-      if (a === 'share') { if (!uni()) { b.disabled = false; return say('Add your university in Settings first.'); } if (!X.demo) r.shared_id = bad(await X.sb.rpc('syllabus_share', { p_id: r.id, p_keys: L.names(r.course_label) })); else r.shared_id = 'demo'; full(r); return X.toast('Shared. Students on your course get it automatically.'); }
+      if (a === 'share') { if (!uni()) { b.disabled = false; return say('Add your university in Settings first.'); } if (!X.demo) r.shared_id = bad(await X.sb.rpc('syllabus_share', { p_id: r.id, p_keys: L.names(r.found_as || r.course_label) })); else r.shared_id = 'demo'; full(r); return X.toast('Shared. Students on your course get it automatically.'); }
       if (a === 'wrong' || a === 'drop') {
         if (!X.demo) { if (a === 'wrong') bad(await X.sb.rpc('syllabus_report', { p_shared: r.shared_id })); bad(await X.sb.from('study_syllabi').delete().eq('id', r.id).eq('user_id', X.uid)); }
         D.rows = D.rows.filter(x => x !== r); dlg.close(); X.render(); X.toast(a === 'wrong' ? 'Thanks. We removed it from your page.' : 'Syllabus removed.');
@@ -185,6 +200,11 @@
     } catch (x) { b.disabled = false; say('That did not work. ' + (x && x.message ? x.message : 'Please try again.')); }
   }
   function change(ev) { if (ev.target.type === 'file' && ev.target.files[0]) read(ev.target.files[0]); }
+  document.addEventListener('click', async ev => {
+    const is = ev.target.closest('[data-syl-is]'); if (!is || !X) return;
+    const c = current(), label = D.maybe[c.key][+is.dataset.sylIs]; document.querySelectorAll('[data-syl-is]').forEach(x => { x.disabled = true; });
+    try { await choose(c, label); } catch (x) { X.render(); X.toast('That did not work. Please try again.'); }
+  });
   document.addEventListener('click', ev => {
     const b = ev.target.closest('.quad-syl [data-syl]'); if (!b || !X) return;
     const c = current();

@@ -252,7 +252,9 @@
           var req = await sb.from('subject_requests').select('subject,status').eq('student_id', S.uid).eq('status', 'open').limit(50);
           out.requested = (req.data || []).map(function (r) { return H.courseKey(r.subject); }).filter(Boolean);
           if (keys.length) {
-            var tc = await sb.from('tutor_courses').select('tutor_id,course_code,course_name,course_key,university,grade').in('course_key', keys).limit(200);
+            // "MATH 101 Calculus I" also finds tutors who listed "MATH 101" or "Calculus I".
+            var also = {}; keys.forEach(function (k) { var f = S.follows.filter(function (x) { return (x.course_key || H.courseKey(x.course_code)) === k; })[0]; also[k] = [k].concat(f && window.StudySyllabusLogic ? StudySyllabusLogic.keys(f.course_code) : []); });
+            var tc = await sb.from('tutor_courses').select('tutor_id,course_code,course_name,course_key,university,grade').in('course_key', [].concat.apply([], keys.map(function (k) { return also[k]; }))).limit(200);
             var rows = tc.data || [], ids = rows.map(function (r) { return r.tutor_id; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
             if (ids.length) {
               var r3 = await Promise.all([
@@ -261,7 +263,7 @@
                 sb.from('reviews').select('tutor_id,rating').in('tutor_id', ids)
               ]);
               keys.forEach(function (k) {
-                out.tutorsByKey[k] = H.rankTutors({ rows: rows.filter(function (r) { return r.course_key === k; }), profiles: r3[0].data || [], people: r3[1].data || [], reviews: r3[2].data || [], myUni: (S.profile || {}).university });
+                out.tutorsByKey[k] = H.rankTutors({ rows: rows.filter(function (r, i, a) { return also[k].indexOf(r.course_key) >= 0 && a.findIndex(function (x) { return x.tutor_id === r.tutor_id && also[k].indexOf(x.course_key) >= 0; }) === i; }), profiles: r3[0].data || [], people: r3[1].data || [], reviews: r3[2].data || [], myUni: (S.profile || {}).university });
               });
             }
           }
@@ -1330,6 +1332,8 @@
     editing = { kind: 'course' };
     openDialog(T('add-course', 'Add a course'), field('fCourseNew', T('f.course-code', 'Course code or name'), '<input id="fCourseNew" maxlength="120" placeholder="' + esc(T('ph.course2', 'e.g. STAT 201 or Microeconomics')) + '">') +
       '<p class="hint">' + esc(T('course-help', 'Use the code from your timetable when you can: it links the course to its public page and to tutors who teach it.')) + '</p>', false);
+    var box = document.getElementById('fCourseNew');
+    if (!DEMO && window.CourseSuggest) CourseSuggest.attach([box], box, { sb: window._sb, uni: myUni, pick: function (c) { box.value = c.label; track('course_suggestion', { at: 'campus' }); } });
   }
   function openTerm() {
     editing = { kind: 'term' };
@@ -2018,15 +2022,16 @@
     if (!DEMO) { var r = await window._sb.from('student_profiles').upsert({ user_id: S.uid, university: name }, { onConflict: 'user_id' }); if (r.error) throw r.error; }
     S.profile = Object.assign({}, S.profile, { university: name });
   }
+  var place = '';
+  function myUni() { return (S.profile || {}).university || place; }
   async function loadSyllabus() {
-    var place = '';
     if (!DEMO && !(S.profile || {}).university) { var t = await window._sb.from('tutor_profiles').select('location').eq('user_id', S.uid).maybeSingle(); place = (t.data && t.data.location) || ''; }
     var follow = store.follow;
-    store.follow = async function (label) { await follow(label); setTimeout(window.StudySyllabus.look, 0); };   // a new course is looked up at once
+    store.follow = async function (label) { await follow(label); if (S.items) S.courses = H.buildCourses({ follows: S.follows, exams: S.exams, items: S.items, sessions: S.sessions }); setTimeout(window.StudySyllabus.look, 0); };   // a new course is looked up at once
     await window.StudySyllabus.load({
       sb: window._sb, uid: S.uid, demo: DEMO, esc: esc, toast: toast, track: track, render: function () { if (route().name === 'overview') render(); },
       courses: function () { return S.courses.list.map(function (c) { return { key: c.key, label: c.label }; }); },
-      items: function () { return S.items; }, university: function () { return (S.profile || {}).university || place; }, saveUniversity: saveUniversity,
+      items: function () { return S.items; }, university: myUni, saveUniversity: saveUniversity,
       addItem: function (row) { return store.addItem(row); },
       setExam: async function (key, date) { var f = S.follows.filter(function (x) { return (x.course_key || H.courseKey(x.course_code)) === key; })[0]; if (f && !f.exam_date) await store.setExam(f.id, date); }
     });

@@ -63,6 +63,17 @@ INSERT INTO res (test, pass) SELECT 'a student''s week plan comes before the top
 SELECT pg_temp.me('22222222-2222-2222-2222-222222222222') \g /dev/null
 INSERT INTO res (test, pass) SELECT 'a Berlin student does not get Qatar topics', count(*) = 0 FROM public.syllabus_find(ARRAY['cmps303']);
 RESET ROLE;
+\ir ../../../supabase/migrations/20261222215543_course_suggestions.sql
+\ir ../../../supabase/migrations/20261222215543_course_suggestions.sql
+INSERT INTO res (test, pass) SELECT 'topics: 240 courses, no key points to two of them', (SELECT count(*) FROM public.course_syllabi WHERE origin='official') = 240 AND NOT EXISTS (SELECT 1 FROM public.course_syllabi, unnest(keys) k WHERE origin='official' GROUP BY k HAVING count(*) > 1);
+INSERT INTO res (test, pass) SELECT 'new topics are complete', bool_and(jsonb_array_length(weeks) BETWEEN 4 AND 7 AND public.syllabus_clean(weeks,'weeks') = weeks) FROM public.course_syllabi WHERE label LIKE 'INTA %' OR label IN ('MATH 102 Calculus II','MATH 119 Business Mathematics I');
+SET ROLE anon;
+INSERT INTO res (test, pass) SELECT 'suggest: ' || q, coalesce((SELECT string_agg(label, ';') FROM public.syllabus_suggest(q, u)), '') LIKE want FROM (VALUES
+  ('Math','QU','MATH 101 Calculus I;%'), ('calculus 1','Qatar University','MATH 101 Calculus I'), ('math101','Qatar University','MATH 101 Calculus I'), ('international relations','Qatar University','%INTA 401 International Relations Theory%'),
+  ('intro political science','Qatar University','INTA 102%'), ('Mknkjmn','Qatar University',''), ('Math','TU Berlin',''), ('Math',NULL,''), ('m','Qatar University',''), ('%','Qatar University',''), ('the','Qatar University','%'), ('economics','Qatar University','%')) v(q,u,want);
+INSERT INTO res (test, pass) SELECT 'suggest: 8 at most', count(*) = 8 FROM public.syllabus_suggest('engl', 'Qatar University');
+INSERT INTO res (test, pass) SELECT 'suggest: only the university''s own names, not what a student shared', count(*) = 1 FROM public.syllabus_suggest('cmps 303', 'Qatar University');
+RESET ROLE;
 INSERT INTO res (test, pass) SELECT 'Turkish letters: both spellings meet', public.syllabus_uni_key('İstanbul Bilgi Üniversitesi') = public.syllabus_uni_key('Bilgi University');
 UPDATE public.student_profiles SET university = 'Istanbul Bilgi University' WHERE user_id = '22222222-2222-2222-2222-222222222222';
 SET ROLE authenticated;
