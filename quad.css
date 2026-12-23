@@ -118,3 +118,15 @@ body.cf #page-earnings>.profile-card .profile-card-body>:not(.profile-av){width:
 body.cf #page-earnings>.profile-card .profile-card-body>*{flex:none;margin:0!important}
 }
 @media(min-width:1001px) and (max-width:1250px){body.cf .chat-layout{grid-template-columns:290px minmax(0,1fr)}}
+/* dark: the pages write their colours as var(--d-…, light colour); the names only exist here */
+.cf-side .cf-dark{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:40px;padding:0 12px;border-radius:10px;font-weight:650}.cf-side .cf-dark:hover{background:var(--hover)}
+.cf-dark i{position:relative;width:36px;height:20px;border-radius:20px;background:#8291ad;transition:background .15s}.cf-dark i::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}.cf-dark[aria-checked=true] i{background:#2f86d6}.cf-dark[aria-checked=true] i::after{inset-inline-start:19px}
+html[data-theme=dark] body.cf{--d-card:#10224a;--d-soft:#182c58;--d-tint:#1d3767;--d-amb-bg:#3d2f12;--d-red-bg:#46202a;--d-grn-bg:#113a36;--d-btn:#2466ad;--d-btn2:#2d74c0;
+  --d-ink:#eef5ff;--d-ink2:#d3def0;--d-mid:#a9bbd6;--d-red:#ffaaa3;--d-amb:#ffd27a;--d-grn:#84e3bd;--d-link:#8fc4fb;--d-line:#2a3f6d;--d-amb-ln:#7a5c1e;--d-red-ln:#7c3a44;--d-grn-ln:#2c6b5c;color-scheme:dark;background:#0a1630;color:#eef5ff}
+html[data-theme=dark] body.cf:not(:has(#cal)){--ink:#eef5ff;--ink2:#d3def0;--mid:#a9bbd6;--light:#a9bbd6;--border:#2a3f6d;--line:#2a3f6d;--line2:#223560;--white:#10224a;--off:#182c58;--canvas:#182c58;--tint:#1d3767;--blue:#2a6fc0;--blue-d:#3a80d2;--green-bg:#113a36;--red-bg:#46202a}
+html[data-theme=dark] body.cf #site-nav{--d-card:initial;--d-soft:initial;--d-tint:initial;--d-btn:initial;--d-ink:initial;--d-ink2:initial;--d-mid:initial;--d-link:initial;--d-line:initial;--d-red:initial;--ink:#0f172a;--ink2:#334155;--mid:#5b6474;--border:#e2e8f0;--off:#f8fafc;--white:#fff;color-scheme:light;color:#0f172a}
+html[data-theme=dark] body.cf :is(input,select,textarea):not([type=checkbox],[type=radio],#msgInput,.chat-input){background:var(--d-soft);color:var(--d-ink);border-color:var(--d-line)}
+html[data-theme=dark] body.cf .cf-side{--ink:#fff;--line:rgba(255,255,255,.16)}
+html[data-theme=dark] body.cf :is(.main,.layout){background-color:transparent}
+@media(min-width:1001px){html[data-theme=dark] body.cf :is(.chat-layout,.page,.layout:not(.page *)){background:#0a1630}html[data-theme=dark] body.cf .chat-layout{background:var(--d-card)}html[data-theme=dark] body.cf #page-earnings>.profile-card{border-color:var(--d-line)!important;background:var(--d-card)}}
+html[data-theme=dark] body.cf .us-back{background:var(--d-card);border-color:var(--d-line);color:var(--d-ink)}

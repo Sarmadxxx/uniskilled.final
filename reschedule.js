@@ -30,20 +30,20 @@
     var css = ''
       + '.session-row:has(.us-rs-note){flex-wrap:wrap}'
       + '.us-rs-note{flex-basis:100%;margin-top:0.6rem;padding:0.65rem 0.8rem;border-radius:9px;font-size:0.8rem;line-height:1.45;display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem}'
-      + '.us-rs-note.mine{background:#f8fafc;border:1px solid #e2e8f0;color:#334155}'
-      + '.us-rs-note.theirs{background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a}'
+      + '.us-rs-note.mine{background:var(--d-soft,#f8fafc);border:1px solid var(--d-line,#e2e8f0);color:var(--d-ink2,#334155)}'
+      + '.us-rs-note.theirs{background:var(--d-tint,#eff6ff);border:1px solid var(--d-line,#bfdbfe);color:var(--d-ink,#1e3a8a)}'
       + '.us-rs-note .us-rs-text{flex:1 1 220px}'
       + '.us-rs-btn{font-family:Manrope,sans-serif;font-size:0.8rem;font-weight:700;border-radius:8px;padding:0.45rem 0.8rem;cursor:pointer;min-height:36px}'
       + '.us-rs-btn.primary{background:#1a6bff;color:#fff;border:none}'
-      + '.us-rs-btn.ghost{background:#fff;color:#334155;border:1.5px solid #e2e8f0}'
+      + '.us-rs-btn.ghost{background:var(--d-card,#fff);color:var(--d-ink2,#334155);border:1.5px solid var(--d-line,#e2e8f0)}'
       + '.us-rs-btn:disabled{opacity:0.6;cursor:default}'
       + '#usRsOverlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,0.5);z-index:1001;align-items:center;justify-content:center;padding:1rem}'
-      + '#usRsDialog{background:#fff;border-radius:16px;max-width:440px;width:100%;padding:1.6rem;font-family:Manrope,sans-serif;max-height:90vh;overflow:auto}'
-      + '#usRsDialog label{display:block;font-size:0.78rem;font-weight:700;color:#334155;margin-bottom:0.3rem}'
-      + '#usRsDialog input{width:100%;box-sizing:border-box;padding:0.6rem;border:1.5px solid #e2e8f0;border-radius:8px;font-family:Manrope,sans-serif;font-size:0.9rem}'
+      + '#usRsDialog{background:var(--d-card,#fff);border-radius:16px;max-width:440px;width:100%;padding:1.6rem;font-family:Manrope,sans-serif;max-height:90vh;overflow:auto}'
+      + '#usRsDialog label{display:block;font-size:0.78rem;font-weight:700;color:var(--d-ink2,#334155);margin-bottom:0.3rem}'
+      + '#usRsDialog input{width:100%;box-sizing:border-box;padding:0.6rem;border:1.5px solid var(--d-line,#e2e8f0);border-radius:8px;font-family:Manrope,sans-serif;font-size:0.9rem}'
       + '#usRsDialog input:focus,.us-rs-btn:focus-visible{outline:2px solid #1a6bff;outline-offset:2px}'
-      + '.us-rs-rules{font-size:0.78rem;color:#5b6474;background:#f8fafc;border-radius:8px;padding:0.6rem 0.75rem;margin:0.8rem 0;line-height:1.5}'
-      + '.us-rs-warn{font-size:0.78rem;color:#92400e;background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:0.6rem 0.75rem;margin:0.8rem 0;line-height:1.5}';
+      + '.us-rs-rules{font-size:0.78rem;color:var(--d-mid,#5b6474);background:var(--d-soft,#f8fafc);border-radius:8px;padding:0.6rem 0.75rem;margin:0.8rem 0;line-height:1.5}'
+      + '.us-rs-warn{font-size:0.78rem;color:var(--d-amb,#92400e);background:var(--d-amb-bg,#fffbeb);border:1px solid var(--d-amb-ln,#fcd34d);border-radius:8px;padding:0.6rem 0.75rem;margin:0.8rem 0;line-height:1.5}';
     var s = document.createElement('style');
     s.id = 'usRsStyles';
     s.textContent = css;
@@ -58,8 +58,8 @@
     o.innerHTML = ''
       + '<div id="usRsDialog" role="dialog" aria-modal="true" aria-labelledby="usRsTitle">'
       + '  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.6rem;">'
-      + '    <h2 id="usRsTitle" style="font-size:1.05rem;font-weight:800;color:#0f172a;margin:0;">' + esc(T('title', 'Propose a new time')) + '</h2>'
-      + '    <button type="button" id="usRsClose" aria-label="' + esc(T('close', 'Close')) + '" style="background:none;border:none;font-size:1.4rem;color:#5b6474;cursor:pointer;line-height:1;min-width:36px;min-height:36px;">×</button>'
+      + '    <h2 id="usRsTitle" style="font-size:1.05rem;font-weight:800;color:var(--d-ink,#0f172a);margin:0;">' + esc(T('title', 'Propose a new time')) + '</h2>'
+      + '    <button type="button" id="usRsClose" aria-label="' + esc(T('close', 'Close')) + '" style="background:none;border:none;font-size:1.4rem;color:var(--d-mid,#5b6474);cursor:pointer;line-height:1;min-width:36px;min-height:36px;">×</button>'
       + '  </div>'
       + '  <div id="usRsBody"></div>'
       + '</div>';
@@ -122,7 +122,7 @@
       if (!req) {
         var startsIn = s.starts_at ? new Date(s.starts_at).getTime() - Date.now() : Infinity;
         if ((s.reschedule_count || 0) >= MAX_MOVES || startsIn < 2 * 3600 * 1000) return '';
-        return '<button class="btn-join" style="background:#fff;color:#1a6bff;border:1.5px solid #bfdbfe;margin-left:0.4rem;" onclick="UsResched.open(\'' + esc(s.id) + '\')">' + esc(T('reschedule', 'Reschedule')) + '</button>';
+        return '<button class="btn-join" style="background:var(--d-card,#fff);color:var(--d-link,#1a6bff);border:1.5px solid var(--d-line,#bfdbfe);margin-left:0.4rem;" onclick="UsResched.open(\'' + esc(s.id) + '\')">' + esc(T('reschedule', 'Reschedule')) + '</button>';
       }
       if (req.requested_by === myId) {
         return '<div class="us-rs-note mine"><span class="us-rs-text">⏳ ' + H('mine', 'You asked to move this to <strong>{{when}}</strong>. Waiting for {{name}} to reply — the session stays at its current time until then.', { when: fmtWhen(req.new_date, req.new_time, s.timezone), name: otherName }) + '</span>'
@@ -136,7 +136,7 @@
     open: async function (sessionId) {
       ensureModal();
       var body = document.getElementById('usRsBody');
-      body.innerHTML = '<p style="font-size:0.86rem;color:#334155;">' + esc(T('loading', 'Loading…')) + '</p>';
+      body.innerHTML = '<p style="font-size:0.86rem;color:var(--d-ink2,#334155);">' + esc(T('loading', 'Loading…')) + '</p>';
       document.getElementById('usRsOverlay').style.display = 'flex';
       state.sessionId = sessionId;
 
@@ -147,7 +147,7 @@
         .eq('id', sessionId).maybeSingle();
       var s = r.data;
       if (!s || (s.status !== 'confirmed' && s.status !== 'awaiting_payment')) {
-        body.innerHTML = '<p style="font-size:0.86rem;color:#dc2626;">' + esc(T('no-longer', 'This session can no longer be rescheduled.')) + '</p>';
+        body.innerHTML = '<p style="font-size:0.86rem;color:var(--d-red,#dc2626);">' + esc(T('no-longer', 'This session can no longer be rescheduled.')) + '</p>';
         return;
       }
       state.session = s;
@@ -165,7 +165,7 @@
       }
 
       body.innerHTML = ''
-        + '<p style="font-size:0.86rem;color:#334155;line-height:1.5;margin:0;">' + H('currently', 'Currently: <strong>{{when}}</strong>.', { when: fmtWhen(s.scheduled_date, s.scheduled_time, s.timezone) }) + '<br>'
+        + '<p style="font-size:0.86rem;color:var(--d-ink2,#334155);line-height:1.5;margin:0;">' + H('currently', 'Currently: <strong>{{when}}</strong>.', { when: fmtWhen(s.scheduled_date, s.scheduled_time, s.timezone) }) + '<br>'
         + H('stays', 'Your session stays at this time until {{name}} accepts the new one.', { name: otherName }) + ' '
         + (paid ? H('no-payment', 'No new payment is needed.') : H('still-pay', 'The booking still needs to be paid; if the new time is sooner, the payment deadline moves earlier with it.')) + '</p>'
         + '<div class="us-rs-rules">' + H('rules', 'Times are in <strong>{{city}} time</strong>. A session can be moved up to {{max}} times ({{left}} left), to a date within {{days}} days of the original, and at least 2 hours from now.', { city: tzCity(s.timezone), max: MAX_MOVES, left: movesLeft, days: MAX_DAYS }) + '</div>'
@@ -174,7 +174,7 @@
         + '  <div style="flex:1;"><label for="usRsDate">' + esc(T('new-date', 'New date')) + '</label><input type="date" id="usRsDate" min="' + ymd(new Date()) + '" max="' + ymd(maxDate) + '"></div>'
         + '  <div style="flex:1;"><label for="usRsTime">' + esc(T('new-time', 'New time')) + '</label><input type="time" id="usRsTime"></div>'
         + '</div>'
-        + '<div id="usRsError" role="alert" style="display:none;font-size:0.8rem;color:#dc2626;margin-top:0.6rem;"></div>'
+        + '<div id="usRsError" role="alert" style="display:none;font-size:0.8rem;color:var(--d-red,#dc2626);margin-top:0.6rem;"></div>'
         + '<div style="display:flex;flex-direction:column;gap:0.5rem;margin-top:1rem;">'
         + '  <button type="button" id="usRsSubmit" class="us-rs-btn primary" style="padding:0.7rem;font-size:0.86rem;">' + esc(T('send', 'Send request')) + '</button>'
         + '  <button type="button" id="usRsCancel" class="us-rs-btn ghost" style="padding:0.6rem;font-size:0.84rem;">' + esc(T('keep', 'Keep the current time')) + '</button>'
@@ -200,7 +200,7 @@
       var s = state.session;
       var otherName = (s.student_id === state.myId) ? (s.tutor_name || T('your-tutor', 'your tutor')) : (s.student_name || T('the-student', 'the student'));
       document.getElementById('usRsBody').innerHTML = ''
-        + '<p style="font-size:0.88rem;color:#334155;line-height:1.5;">✅ ' + H('sent', "Request sent. We've let {{name}} know. The session stays at its current time until they accept.", { name: otherName }) + '</p>'
+        + '<p style="font-size:0.88rem;color:var(--d-ink2,#334155);line-height:1.5;">✅ ' + H('sent', "Request sent. We've let {{name}} know. The session stays at its current time until they accept.", { name: otherName }) + '</p>'
         + '<button type="button" id="usRsDone" class="us-rs-btn primary" style="width:100%;padding:0.7rem;margin-top:0.8rem;">' + esc(T('done', 'Done')) + '</button>';
       document.getElementById('usRsDone').addEventListener('click', function () { close(); changed(); });
       window.usTrack && window.usTrack('reschedule_requested', {});

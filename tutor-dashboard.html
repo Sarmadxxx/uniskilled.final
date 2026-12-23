@@ -27,7 +27,7 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--blue:#1a6bff;--ink:#0f172a;--ink2:#334155;--mid:#5b6474;--light:#5b6474;--border:#e2e8f0;--white:#fff;--off:#f8fafc;--green:#047857;--green-bg:#ecfdf5;--red:#dc2626;--red-bg:#fef2f2;--yellow:#f59e0b;}
-body{font-family:'Manrope',sans-serif;background:#f1f5f9;color:var(--ink);min-height:100vh;display:flex;flex-direction:column;}
+body{font-family:'Manrope',sans-serif;background:var(--d-soft,#f1f5f9);color:var(--ink);min-height:100vh;display:flex;flex-direction:column;}
 
 /* NAV */
 nav{height:62px;background:rgba(255,255,255,0.97);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;z-index:100;}
@@ -38,7 +38,7 @@ nav{height:62px;background:rgba(255,255,255,0.97);border-bottom:1px solid var(--
 .nav-link:hover{background:var(--off);color:var(--ink);}
 .nav-cta{font-size:0.83rem;font-weight:700;background:var(--blue);color:#fff;text-decoration:none;padding:0.45rem 1.1rem;border-radius:8px;}
 .nav-burger{display:none;background:none;border:none;font-size:1.4rem;cursor:pointer;}
-.mobile-nav{display:none;position:fixed;top:62px;left:0;right:0;background:#fff;border-bottom:1px solid var(--border);z-index:99;padding:1rem;flex-direction:column;gap:0.5rem;}
+.mobile-nav{display:none;position:fixed;top:62px;left:0;right:0;background:var(--d-card,#fff);border-bottom:1px solid var(--border);z-index:99;padding:1rem;flex-direction:column;gap:0.5rem;}
 .mobile-nav a{display:block;padding:0.75rem 1rem;font-weight:600;color:var(--ink);text-decoration:none;border-radius:10px;background:var(--off);}
 
 /* LAYOUT */
@@ -46,13 +46,13 @@ nav{height:62px;background:rgba(255,255,255,0.97);border-bottom:1px solid var(--
 
 /* SIDEBAR */
 .sidebar{display:flex;flex-direction:column;gap:1rem;position:sticky;top:78px;}
-.profile-card{background:#fff;border-radius:14px;border:1px solid var(--border);overflow:hidden;}
+.profile-card{background:var(--d-card,#fff);border-radius:14px;border:1px solid var(--border);overflow:hidden;}
 .profile-cover{height:60px;background:linear-gradient(135deg,#0b1f4a,#1a6bff);}
 .profile-card-body{padding:0 1.2rem 1.2rem;text-align:center;margin-top:-30px;}
 .profile-av{width:60px;height:60px;border-radius:50%;border:3px solid #fff;background:linear-gradient(135deg,#1a6bff,#7c3aed);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:1.1rem;margin:0 auto 0.6rem;overflow:hidden;cursor:pointer;}
 .profile-av img{width:100%;height:100%;object-fit:cover;}
 .profile-name{font-weight:800;font-size:0.9rem;cursor:pointer;margin-bottom:0.15rem;}
-.profile-name:hover{color:var(--blue);}
+.profile-name:hover{color:var(--d-link,var(--blue));}
 a.profile-name{display:block;color:var(--ink);text-decoration:none;}
 a.profile-av{text-decoration:none;}
 .profile-sub{font-size:0.72rem;color:var(--mid);line-height:1.4;margin-bottom:0.8rem;}
@@ -60,32 +60,32 @@ a.profile-av{text-decoration:none;}
 .switch-btn{display:none;width:100%;margin-top:0.5rem;padding:0.5rem;background:var(--green);color:#fff;border:none;border-radius:8px;font-family:'Manrope',sans-serif;font-size:0.78rem;font-weight:700;cursor:pointer;transition:all .18s;}
 .switch-btn:hover{opacity:0.88;}
 .become-btn{display:none;width:100%;margin-top:0.5rem;padding:0.5rem;background:var(--off);border:1.5px dashed var(--border);border-radius:8px;font-family:'Manrope',sans-serif;font-size:0.78rem;font-weight:700;color:var(--mid);cursor:pointer;transition:all .18s;}
-.become-btn:hover{border-color:var(--blue);color:var(--blue);background:#eff6ff;}
-.payout-btn{display:block;width:100%;margin-top:0.5rem;padding:0.5rem;background:#f0fdf4;border:1.5px solid #86efac;border-radius:8px;font-family:'Manrope',sans-serif;font-size:0.78rem;font-weight:700;color:#15803d;cursor:pointer;text-align:center;transition:all .18s;}
-.payout-btn:hover{background:#dcfce7;border-color:#4ade80;}
-.payout-btn.connected{background:#f0fdf4;border-color:#86efac;color:#15803d;cursor:default;}
-.payout-btn.pending{background:#fffbeb;border-color:#fcd34d;color:#92400e;}
+.become-btn:hover{border-color:var(--blue);color:var(--d-link,var(--blue));background:var(--d-tint,#eff6ff);}
+.payout-btn{display:block;width:100%;margin-top:0.5rem;padding:0.5rem;background:var(--d-grn-bg,#f0fdf4);border:1.5px solid var(--d-grn-ln,#86efac);border-radius:8px;font-family:'Manrope',sans-serif;font-size:0.78rem;font-weight:700;color:var(--d-grn,#15803d);cursor:pointer;text-align:center;transition:all .18s;}
+.payout-btn:hover{background:var(--d-grn-bg,#dcfce7);border-color:#4ade80;}
+.payout-btn.connected{background:var(--d-grn-bg,#f0fdf4);border-color:var(--d-grn-ln,#86efac);color:var(--d-grn,#15803d);cursor:default;}
+.payout-btn.pending{background:var(--d-amb-bg,#fffbeb);border-color:var(--d-amb-ln,#fcd34d);color:var(--d-amb,#92400e);}
 .dual-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:600;display:none;align-items:center;justify-content:center;padding:1rem;}
 .dual-modal-overlay.open{display:flex;}
-.dual-modal{background:#fff;border-radius:16px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto;}
+.dual-modal{background:var(--d-card,#fff);border-radius:16px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto;}
 .dual-modal-head{display:flex;align-items:center;justify-content:space-between;padding:1.2rem 1.4rem;border-bottom:1px solid var(--border);}
 .dual-modal-title{font-weight:800;font-size:1rem;}
 .dual-modal-close{background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--mid);}
 .dual-modal-body{padding:1.4rem;}
 .dual-modal-footer{padding:1rem 1.4rem;border-top:1px solid var(--border);display:flex;gap:0.7rem;justify-content:flex-end;}
 .dm-form-group{margin-bottom:0.9rem;}
-.dm-label{display:block;font-size:0.8rem;font-weight:700;color:#374151;margin-bottom:0.35rem;}
-.dm-input,.dm-select{width:100%;padding:0.7rem 0.9rem;border:1.5px solid #8792a2;border-radius:9px;font-family:'Manrope',sans-serif;font-size:0.87rem;outline:none;}
+.dm-label{display:block;font-size:0.8rem;font-weight:700;color:var(--d-ink2,#374151);margin-bottom:0.35rem;}
+.dm-input,.dm-select{width:100%;padding:0.7rem 0.9rem;border:1.5px solid var(--d-line,#8792a2);border-radius:9px;font-family:'Manrope',sans-serif;font-size:0.87rem;outline:none;}
 .dm-input:focus,.dm-select:focus{border-color:var(--blue);}
 .dm-alert{padding:0.65rem 1rem;border-radius:8px;font-size:0.82rem;font-weight:600;margin-bottom:0.8rem;display:none;}
-.dm-alert.success{background:var(--green-bg);color:var(--green);display:block;}
-.dm-alert.error{background:#fef2f2;color:#dc2626;display:block;}
+.dm-alert.success{background:var(--green-bg);color:var(--d-grn,var(--green));display:block;}
+.dm-alert.error{background:var(--d-red-bg,#fef2f2);color:var(--d-red,#dc2626);display:block;}
 .dm-row{display:grid;grid-template-columns:1fr 1fr;gap:0.7rem;}
 @media(max-width:500px){.dm-row{grid-template-columns:1fr;}}
-.sidebar-nav{background:#fff;border-radius:14px;border:1px solid var(--border);overflow:hidden;}
+.sidebar-nav{background:var(--d-card,#fff);border-radius:14px;border:1px solid var(--border);overflow:hidden;}
 .nav-item{display:flex;align-items:center;justify-content:space-between;padding:0.78rem 1.2rem;font-size:0.85rem;font-weight:600;color:var(--ink2);cursor:pointer;transition:all .15s;text-decoration:none;border-left:3px solid transparent;}
-.nav-item:hover{background:var(--off);color:var(--blue);}
-.nav-item.active{background:#eff6ff;color:#1550d4;border-left-color:var(--blue);}
+.nav-item:hover{background:var(--off);color:var(--d-link,var(--blue));}
+.nav-item.active{background:var(--d-tint,#eff6ff);color:var(--d-link,#1550d4);border-left-color:var(--blue);}
 .nav-item-left{display:flex;align-items:center;gap:0.75rem;}
 .nav-badge{background:var(--red);color:#fff;font-size:0.65rem;font-weight:700;padding:1px 6px;border-radius:100px;min-width:18px;text-align:center;}
 .nav-badge.green{background:var(--green);}
@@ -108,7 +108,7 @@ a.profile-av{text-decoration:none;}
 .hero-stat-l{font-size:0.62rem;text-transform:uppercase;letter-spacing:0.08em;}
 
 /* CARDS */
-.card{background:#fff;border-radius:14px;border:1px solid var(--border);}
+.card{background:var(--d-card,#fff);border-radius:14px;border:1px solid var(--border);}
 .card-head{display:flex;align-items:center;justify-content:space-between;padding:1.1rem 1.4rem;border-bottom:1px solid var(--border);}
 .card-title{font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.09em;color:var(--light);}
 .card-body{padding:1.2rem 1.4rem;}
@@ -125,9 +125,9 @@ a.profile-av{text-decoration:none;}
 .request-meta{font-size:0.75rem;color:var(--mid);margin-bottom:0.7rem;}
 .request-actions{display:flex;gap:0.6rem;flex-wrap:wrap;}
 .btn-accept{flex:1;min-width:140px;padding:0.55rem;background:var(--green);color:#fff;border:none;border-radius:8px;font-family:'Manrope',sans-serif;font-weight:700;font-size:0.82rem;cursor:pointer;}
-.btn-decline{flex:1;min-width:120px;padding:0.55rem;background:#fff;color:var(--red);border:1.5px solid var(--red);border-radius:8px;font-family:'Manrope',sans-serif;font-weight:700;font-size:0.82rem;cursor:pointer;}
-.btn-msg{padding:0.55rem 0.9rem;background:#fff;color:var(--blue);border:1.5px solid var(--blue);border-radius:8px;font-family:'Manrope',sans-serif;font-weight:700;font-size:0.82rem;cursor:pointer;}
-.btn-msg-wide{flex:1;min-width:140px;padding:0.55rem 0.9rem;background:#fff;color:var(--blue);border:1.5px solid var(--blue);border-radius:8px;font-family:'Manrope',sans-serif;font-weight:700;font-size:0.82rem;cursor:pointer;}
+.btn-decline{flex:1;min-width:120px;padding:0.55rem;background:var(--d-card,#fff);color:var(--d-red,var(--red));border:1.5px solid var(--red);border-radius:8px;font-family:'Manrope',sans-serif;font-weight:700;font-size:0.82rem;cursor:pointer;}
+.btn-msg{padding:0.55rem 0.9rem;background:var(--d-card,#fff);color:var(--d-link,var(--blue));border:1.5px solid var(--blue);border-radius:8px;font-family:'Manrope',sans-serif;font-weight:700;font-size:0.82rem;cursor:pointer;}
+.btn-msg-wide{flex:1;min-width:140px;padding:0.55rem 0.9rem;background:var(--d-card,#fff);color:var(--d-link,var(--blue));border:1.5px solid var(--blue);border-radius:8px;font-family:'Manrope',sans-serif;font-weight:700;font-size:0.82rem;cursor:pointer;}
 
 /* SESSION ROWS */
 .session-row{display:flex;align-items:center;gap:1rem;padding:0.8rem 0;border-bottom:1px solid var(--border);flex-wrap:wrap;}
@@ -149,11 +149,11 @@ a.profile-av{text-decoration:none;}
 .session-name{font-weight:700;font-size:0.85rem;}
 .session-sub{font-size:0.72rem;color:var(--mid);}
 .badge{font-size:0.68rem;font-weight:700;padding:2px 8px;border-radius:100px;white-space:nowrap;}
-.badge-pending{background:#fff7ed;color:#c2410c;}
-.badge-confirmed{background:var(--green-bg);color:var(--green);}
+.badge-pending{background:var(--d-amb-bg,#fff7ed);color:var(--d-amb,#c2410c);}
+.badge-confirmed{background:var(--green-bg);color:var(--d-grn,var(--green));}
 .badge-completed{background:var(--off);color:var(--mid);}
-.badge-awaiting-payment{background:#fef3c7;color:#92400e;}
-.badge-expired{background:#fee2e2;color:#b91c1c;}
+.badge-awaiting-payment{background:var(--d-amb-bg,#fef3c7);color:var(--d-amb,#92400e);}
+.badge-expired{background:var(--d-red-bg,#fee2e2);color:var(--d-red,#b91c1c);}
 
 /* NOTIF ROWS */
 
@@ -174,51 +174,51 @@ a.profile-av{text-decoration:none;}
 }
 /* ===== Redesign 11 Oct 2026 — scoped to the sidebar menu and the Overview page only ===== */
 .sidebar-nav{padding:8px;display:flex;flex-direction:column;gap:2px}
-.sidebar-nav .nav-group{font-size:0.75rem;line-height:1rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5b6474;padding:12px 12px 6px}
+.sidebar-nav .nav-group{font-size:0.75rem;line-height:1rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--d-mid,#5b6474);padding:12px 12px 6px}
 .sidebar-nav .nav-group:first-child{padding-top:6px}
-.sidebar-nav .nav-item{gap:8px;min-height:40px;padding:0 12px;border-radius:10px;border-left:0;font-size:0.875rem;font-weight:600;color:#334155}
-.sidebar-nav .nav-item:hover{background:#eef4ff;color:#0f172a}
-.sidebar-nav .nav-item.active{background:#eef4ff;color:#01367c;box-shadow:inset 3px 0 0 #01367c}
+.sidebar-nav .nav-item{gap:8px;min-height:40px;padding:0 12px;border-radius:10px;border-left:0;font-size:0.875rem;font-weight:600;color:var(--d-ink2,#334155)}
+.sidebar-nav .nav-item:hover{background:var(--d-tint,#eef4ff);color:var(--d-ink,#0f172a)}
+.sidebar-nav .nav-item.active{background:var(--d-tint,#eef4ff);color:var(--d-ink,#01367c);box-shadow:inset 3px 0 0 #01367c}
 .sidebar-nav .nav-item-left{gap:12px}
 .sidebar-nav svg.ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sidebar-nav .nav-badge{background:#01367c;font-size:12px;line-height:22px;height:22px;padding:0 6px;min-width:22px}
 .sidebar-nav .nav-badge.green{background:#047857}
 
 #page-earnings > * + *{margin-top:24px}
-#page-earnings .ov-head .hero-title{font-size:1.75rem;line-height:2.25rem;font-weight:800;letter-spacing:-.02em;color:#0f172a;margin:0}
-#page-earnings .ov-head .hero-sub{font-size:0.9375rem;line-height:1.5rem;color:#334155;margin:4px 0 0;opacity:1}
+#page-earnings .ov-head .hero-title{font-size:1.75rem;line-height:2.25rem;font-weight:800;letter-spacing:-.02em;color:var(--d-ink,#0f172a);margin:0}
+#page-earnings .ov-head .hero-sub{font-size:0.9375rem;line-height:1.5rem;color:var(--d-ink2,#334155);margin:4px 0 0;opacity:1}
 #page-earnings .ov-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-#page-earnings .ov-stat{background:#fff;border:1px solid #e3e8ef;border-radius:14px;padding:16px 20px;display:flex;flex-direction:column;justify-content:space-between}
-#page-earnings .ov-stat-l{font-size:0.8125rem;line-height:1.1875rem;font-weight:600;color:#5b6474}
-#page-earnings .ov-stat-n{font-size:1.75rem;line-height:2.25rem;font-weight:800;color:#0f172a;margin-top:4px}
+#page-earnings .ov-stat{background:var(--d-card,#fff);border:1px solid var(--d-line,#e3e8ef);border-radius:14px;padding:16px 20px;display:flex;flex-direction:column;justify-content:space-between}
+#page-earnings .ov-stat-l{font-size:0.8125rem;line-height:1.1875rem;font-weight:600;color:var(--d-mid,#5b6474)}
+#page-earnings .ov-stat-n{font-size:1.75rem;line-height:2.25rem;font-weight:800;color:var(--d-ink,#0f172a);margin-top:4px}
 #page-earnings .ov-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
-#page-earnings .card{border-color:#e3e8ef}
+#page-earnings .card{border-color:var(--d-line,#e3e8ef)}
 #page-earnings .card-head{padding:16px 24px}
-#page-earnings .card-title{font-size:1.125rem;line-height:1.625rem;font-weight:700;letter-spacing:0;text-transform:none;color:#0f172a}
-#page-earnings .card-head a{font-size:0.875rem!important;font-weight:700!important;color:#1550d4!important;text-decoration:none}
+#page-earnings .card-title{font-size:1.125rem;line-height:1.625rem;font-weight:700;letter-spacing:0;text-transform:none;color:var(--d-ink,#0f172a)}
+#page-earnings .card-head a{font-size:0.875rem!important;font-weight:700!important;color:var(--d-link,#1550d4)!important;text-decoration:none}
 #page-earnings .card-head a:hover{text-decoration:underline}
 #page-earnings .card-body{padding:16px 24px}
 #page-earnings .empty-state{padding:20px 8px}
 #page-earnings .empty-icon{display:none}
-#page-earnings .empty-text{font-size:0.875rem;color:#5b6474}
-#page-earnings .request-row{background:none;border:0;border-bottom:1px solid #eef1f5;border-radius:0;padding:16px 0;margin:0}
+#page-earnings .empty-text{font-size:0.875rem;color:var(--d-mid,#5b6474)}
+#page-earnings .request-row{background:none;border:0;border-bottom:1px solid var(--d-line,#eef1f5);border-radius:0;padding:16px 0;margin:0}
 #page-earnings .request-row:first-child{padding-top:4px}
 #page-earnings .request-row:last-child{border-bottom:0;padding-bottom:4px}
 #page-earnings .request-name{font-size:0.9375rem}
-#page-earnings .request-subject{font-size:0.875rem;color:#334155}
-#page-earnings .request-meta{font-size:0.8125rem;color:#5b6474;margin-bottom:12px}
+#page-earnings .request-subject{font-size:0.875rem;color:var(--d-ink2,#334155)}
+#page-earnings .request-meta{font-size:0.8125rem;color:var(--d-mid,#5b6474);margin-bottom:12px}
 #page-earnings .request-actions{justify-content:flex-end;gap:8px}
 #page-earnings .btn-accept,#page-earnings .btn-decline,#page-earnings .btn-msg,#page-earnings .btn-msg-wide,#page-earnings .btn-join{flex:0 0 auto;min-width:0;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:10px;font-size:0.875rem;font-weight:700;line-height:1;white-space:nowrap}
 #page-earnings .btn-accept,#page-earnings .btn-join{background:#1a6bff;color:#fff;border:1px solid #1a6bff}
 #page-earnings .btn-accept:hover,#page-earnings .btn-join:hover{background:#1550d4;border-color:#1550d4}
-#page-earnings .btn-decline,#page-earnings .btn-msg,#page-earnings .btn-msg-wide{background:#fff;color:#0f172a;border:1px solid #c3cad5}
-#page-earnings .btn-msg:hover,#page-earnings .btn-msg-wide:hover{border-color:#1550d4;color:#1550d4}
-#page-earnings .btn-decline:hover{border-color:#b91c1c;color:#b91c1c}
+#page-earnings .btn-decline,#page-earnings .btn-msg,#page-earnings .btn-msg-wide{background:var(--d-card,#fff);color:var(--d-ink,#0f172a);border:1px solid var(--d-line,#c3cad5)}
+#page-earnings .btn-msg:hover,#page-earnings .btn-msg-wide:hover{border-color:#1550d4;color:var(--d-link,#1550d4)}
+#page-earnings .btn-decline:hover{border-color:var(--d-red,#b91c1c);color:var(--d-red,#b91c1c)}
 #page-earnings .session-row{gap:12px;padding:14px 0}
-#page-earnings .session-av{width:40px;height:40px;background:#f1f5f9;color:#334155;font-size:13px}
+#page-earnings .session-av{width:40px;height:40px;background:var(--d-soft,#f1f5f9);color:var(--d-ink2,#334155);font-size:13px}
 #page-earnings .session-info{flex:1 1 180px;min-width:0}
 #page-earnings .session-name{font-size:0.9375rem}
-#page-earnings .session-sub{font-size:0.8125rem;color:#5b6474}
+#page-earnings .session-sub{font-size:0.8125rem;color:var(--d-mid,#5b6474)}
 #page-earnings .session-row .btn-join{margin-left:0!important}
 #page-earnings .badge{font-size:12px;padding:3px 10px;text-transform:capitalize}
 @media(max-width:1200px){#page-earnings .ov-grid{grid-template-columns:1fr}}
@@ -234,88 +234,88 @@ a.profile-av{text-decoration:none;}
 
 /* ===== Study Campus look (3 Dec 2026): look only. Same tabs, addresses and scripts. ===== */
 :root{--blue:#1d4f91}
-body{background:#f6f6f3}
-.profile-card,.sidebar-nav,.card,.stat-card,.ov-stat{border-color:#e8eaee!important;border-radius:16px!important;box-shadow:none!important}
+body{background:var(--d-soft,#f6f6f3)}
+.profile-card,.sidebar-nav,.card,.stat-card,.ov-stat{border-color:var(--d-line,#e8eaee)!important;border-radius:16px!important;box-shadow:none!important}
 .profile-cover{background:#0a1729 url(studyhq-brain-poster-phone.webp) center 35%/cover no-repeat}
 .profile-av{background:linear-gradient(135deg,#0f2240,#2f7fd0)}
-.profile-btn{background:#0f2240;border-radius:999px;padding:.6rem}
-.profile-btn:hover{background:#1b3560}
+.profile-btn{background:var(--d-btn,#0f2240);border-radius:999px;padding:.6rem}
+.profile-btn:hover{background:var(--d-btn2,#1b3560)}
 .sidebar-nav{padding:10px;gap:0}
-.td-grp{display:flex;flex-direction:column;gap:2px;background:#f6f7f9;border-radius:14px;padding:4px;margin-bottom:6px}
+.td-grp{display:flex;flex-direction:column;gap:2px;background:var(--d-soft,#f6f7f9);border-radius:14px;padding:4px;margin-bottom:6px}
 .td-grp:last-child{margin-bottom:0}
-.sidebar-nav .td-grp .nav-group{font-size:.66rem;font-weight:800;letter-spacing:.08em;color:#8a95a8;padding:6px 9px 2px}
-.sidebar-nav .nav-item{border-radius:10px;color:#3a4860}
-.sidebar-nav .nav-item:hover{background:rgba(255,255,255,.75);color:#14243b}
-.sidebar-nav .nav-item.active{background:#fff;color:#14243b;font-weight:700;box-shadow:0 1px 3px rgba(20,36,59,.10)}
+.sidebar-nav .td-grp .nav-group{font-size:.66rem;font-weight:800;letter-spacing:.08em;color:var(--d-mid,#8a95a8);padding:6px 9px 2px}
+.sidebar-nav .nav-item{border-radius:10px;color:var(--d-ink2,#3a4860)}
+.sidebar-nav .nav-item:hover{background:rgba(255,255,255,.75);color:var(--d-ink,#14243b)}
+.sidebar-nav .nav-item.active{background:var(--d-card,#fff);color:var(--d-ink,#14243b);font-weight:700;box-shadow:0 1px 3px rgba(20,36,59,.10)}
 .sidebar-nav .nav-item.active svg.ico{color:#2f7fd0}
-.sidebar-nav .nav-badge{background:#0f2240}
-.switch-btn{background:#fff;color:#0f2240;border:1.5px solid #cfddf1;border-radius:999px}
+.sidebar-nav .nav-badge{background:var(--d-btn,#0f2240)}
+.switch-btn{background:var(--d-card,#fff);color:var(--d-ink,#0f2240);border:1.5px solid var(--d-line,#cfddf1);border-radius:999px}
 .become-btn{border-radius:999px}
-#page-earnings .card-head a{color:#1d4f91!important}
-#page-earnings .btn-accept,#page-earnings .btn-join:not([style]),.uv-btn{background:#0f2240!important;border-color:#0f2240!important;color:#fff!important}
-#page-earnings .btn-accept:hover,#page-earnings .btn-join:not([style]):hover,.uv-btn:hover{background:#1b3560!important;border-color:#1b3560!important}
+#page-earnings .card-head a{color:var(--d-link,#1d4f91)!important}
+#page-earnings .btn-accept,#page-earnings .btn-join:not([style]),.uv-btn{background:var(--d-btn,#0f2240)!important;border-color:#0f2240!important;color:#fff!important}
+#page-earnings .btn-accept:hover,#page-earnings .btn-join:not([style]):hover,.uv-btn:hover{background:var(--d-btn2,#1b3560)!important;border-color:#1b3560!important}
 /* ===== Full-width layout and open sections (19 Dec 2026) ===== */
 .layout{grid-template-columns:232px minmax(0,1fr);grid-template-rows:auto 1fr;max-width:2000px;padding:0;gap:0;align-items:stretch}
 .sidebar{grid-row:1/3;top:64px;align-self:start;max-height:calc(100vh - 64px);overflow-y:auto;overscroll-behavior:contain;padding:14px 10px 24px;gap:14px;scrollbar-width:thin}
-.layout{background:linear-gradient(#fff,#fff) left top/232px 100% no-repeat}
+.layout{background:linear-gradient(var(--d-card,#fff),var(--d-card,#fff)) left top/232px 100% no-repeat}
 .sidebar .profile-card,.sidebar .sidebar-nav{border:0!important;border-radius:0!important;background:none}
 .sidebar .sidebar-nav{padding:0;overflow:visible}
 .sidebar .td-grp{background:none;padding:0;margin-bottom:2px}
-.sidebar-nav .td-grp .nav-group{font-size:.75rem;font-weight:600;letter-spacing:0;text-transform:none;color:#52617b;padding:12px 12px 4px}
+.sidebar-nav .td-grp .nav-group{font-size:.75rem;font-weight:600;letter-spacing:0;text-transform:none;color:var(--d-mid,#52617b);padding:12px 12px 4px}
 .sidebar-nav .nav-item{border-radius:6px;min-height:38px;font-size:.875rem}
-.sidebar-nav .nav-item:hover{background:#f3f6fa}
-.sidebar-nav .nav-item.active{background:#eaf1f8;color:#0f2460;box-shadow:none}
-.main{border-left:1px solid #dde3ec;padding:28px 4% 56px;display:block}
+.sidebar-nav .nav-item:hover{background:var(--d-soft,#f3f6fa)}
+.sidebar-nav .nav-item.active{background:var(--d-tint,#eaf1f8);color:var(--d-ink,#0f2460);box-shadow:none}
+.main{border-left:1px solid var(--d-line,#dde3ec);padding:28px 4% 56px;display:block}
 .main>div{max-width:1500px}
-body[data-tab=earnings],body[data-tab=earnings] .main{background:#fff}
+body[data-tab=earnings],body[data-tab=earnings] .main{background:var(--d-card,#fff)}
 .td-back{margin-bottom:18px}
-.ov-figs{display:flex;flex-wrap:wrap;gap:20px 56px}.ov-figs strong{display:block;font:600 2.125rem/1.1 'Source Serif 4',Georgia,'IBM Plex Sans Arabic',serif;color:#14294f}.ov-figs small{font-size:.875rem;color:#52617b}
-@media(min-width:901px){.profile-card{order:2;border-top:1px solid #e8eaee!important}.profile-cover{display:none}.profile-card-body{margin-top:14px;padding:0 8px}}
+.ov-figs{display:flex;flex-wrap:wrap;gap:20px 56px}.ov-figs strong{display:block;font:600 2.125rem/1.1 'Source Serif 4',Georgia,'IBM Plex Sans Arabic',serif;color:var(--d-ink,#14294f)}.ov-figs small{font-size:.875rem;color:var(--d-mid,#52617b)}
+@media(min-width:901px){.profile-card{order:2;border-top:1px solid var(--d-line,#e8eaee)!important}.profile-cover{display:none}.profile-card-body{margin-top:14px;padding:0 8px}}
 
 @media(min-width:901px) and (max-width:1240px){.layout{grid-template-columns:208px minmax(0,1fr);background-size:208px 100%}}
 
 #page-earnings .ov-2{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:36px 52px;align-items:start}
 #page-earnings>*+*{margin-top:36px}
 #page-earnings .card:not(#coursesNudge){background:none;border:0!important;border-radius:0!important}
-#page-earnings .card:not(#coursesNudge)>.card-head{padding:0 0 12px;border-bottom:1px solid #dde3ec}
+#page-earnings .card:not(#coursesNudge)>.card-head{padding:0 0 12px;border-bottom:1px solid var(--d-line,#dde3ec)}
 #page-earnings .card:not(#coursesNudge)>.card-body{padding:0}
-#page-earnings .card-title{font:600 1.5rem/1.2 'Source Serif 4',Georgia,'IBM Plex Sans Arabic',serif;letter-spacing:-.01em;color:#14294f}
-#page-earnings .card-head span{font-size:.875rem;color:#52617b;font-weight:500}
+#page-earnings .card-title{font:600 1.5rem/1.2 'Source Serif 4',Georgia,'IBM Plex Sans Arabic',serif;letter-spacing:-.01em;color:var(--d-ink,#14294f)}
+#page-earnings .card-head span{font-size:.875rem;color:var(--d-mid,#52617b);font-weight:500}
 #page-earnings .empty-state{text-align:start;padding:16px 0}
-#page-earnings .ov-wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid #dde3ec;border-radius:8px;overflow:hidden;margin-top:14px;min-height:150px}
+#page-earnings .ov-wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--d-line,#dde3ec);border-radius:8px;overflow:hidden;margin-top:14px;min-height:150px}
 #page-earnings .wk-card>.card-head{border:0!important;padding-bottom:0!important}
-.ov-wk>div{padding:10px 8px;border-inline-start:1px solid #dde3ec;font-size:13px}.ov-wk>div:first-child{border-inline-start:0}
-.ov-wk .t{background:#f5f7fa}.ov-wk em{font-style:normal;font-weight:700;display:block;margin-bottom:8px}
+.ov-wk>div{padding:10px 8px;border-inline-start:1px solid var(--d-line,#dde3ec);font-size:13px}.ov-wk>div:first-child{border-inline-start:0}
+.ov-wk .t{background:var(--d-soft,#f5f7fa)}.ov-wk em{font-style:normal;font-weight:700;display:block;margin-bottom:8px}
 .ov-wk span{display:block;border-inline-start:3px solid #0b6faf;padding:2px 0 2px;padding-inline-start:7px;margin-bottom:8px;line-height:1.3;font-weight:600;overflow-wrap:anywhere}
-.ov-wk .d{border-color:#c9d2df;color:#52617b}.ov-wk .n{border-color:#c58a3e}.ov-wk .w{border-inline-start-style:dashed;border-color:#8a96a8;color:#52617b}
-.ov-earn strong{display:block;font:600 2.375rem/1 'Source Serif 4',Georgia,serif;color:#14294f;margin-top:14px}
-.ov-earn p{font-size:.875rem;color:#52617b;line-height:1.5;margin-top:10px}
-.ov-bars{display:flex;align-items:flex-end;gap:8px;height:108px;margin-top:16px}.ov-bars div{flex:1;min-width:0;text-align:center;font-size:12px;color:#52617b}.ov-bars div::before{content:'';display:block;background:#c3cfdf;height:var(--v);border-radius:3px 3px 0 0;margin-bottom:5px}.ov-bars .c::before{background:#0f2460}
-.ov-cr{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #eef1f5;font-weight:600;font-size:.9375rem}.ov-cr:last-child{border:0}.ov-cr span{color:#52617b;font-weight:500;font-size:.875rem;white-space:nowrap}
+.ov-wk .d{border-color:var(--d-line,#c9d2df);color:var(--d-mid,#52617b)}.ov-wk .n{border-color:#c58a3e}.ov-wk .w{border-inline-start-style:dashed;border-color:#8a96a8;color:var(--d-mid,#52617b)}
+.ov-earn strong{display:block;font:600 2.375rem/1 'Source Serif 4',Georgia,serif;color:var(--d-ink,#14294f);margin-top:14px}
+.ov-earn p{font-size:.875rem;color:var(--d-mid,#52617b);line-height:1.5;margin-top:10px}
+.ov-bars{display:flex;align-items:flex-end;gap:8px;height:108px;margin-top:16px}.ov-bars div{flex:1;min-width:0;text-align:center;font-size:12px;color:var(--d-mid,#52617b)}.ov-bars div::before{content:'';display:block;background:#c3cfdf;height:var(--v);border-radius:3px 3px 0 0;margin-bottom:5px}.ov-bars .c::before{background:var(--d-btn,#0f2460)}
+.ov-cr{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--d-line,#eef1f5);font-weight:600;font-size:.9375rem}.ov-cr:last-child{border:0}.ov-cr span{color:var(--d-mid,#52617b);font-weight:500;font-size:.875rem;white-space:nowrap}
 #page-earnings .ov-2>.card:only-child,#page-earnings .ov-2>.solo{grid-column:1/-1}
 @media(max-width:1100px){#page-earnings .ov-2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){
   .layout{grid-template-columns:minmax(0,1fr);grid-template-rows:none;background:none}
   .sidebar{grid-row:auto;position:static;max-height:none;overflow:visible;padding:20px 5% 0}
-  .sidebar .profile-card{border:1px solid #e8eaee!important;border-radius:16px!important;background:#fff}
-  .sidebar .sidebar-nav{border:1px solid #e8eaee!important;border-radius:16px!important;background:#fff;padding:10px}
+  .sidebar .profile-card{border:1px solid var(--d-line,#e8eaee)!important;border-radius:16px!important;background:var(--d-card,#fff)}
+  .sidebar .sidebar-nav{border:1px solid var(--d-line,#e8eaee)!important;border-radius:16px!important;background:var(--d-card,#fff);padding:10px}
   .sidebar-nav .nav-item{min-height:44px}
   body .main{min-height:calc(100vh - 58px)}   /* a short section can still open at the top */
   .main{border-left:0}.main{padding:28px 5% 40px}
 }
 @media(max-width:699px){
   #page-earnings .ov-wk{grid-template-columns:1fr;border:0;border-radius:0;min-height:0}
-  .ov-wk>div,.ov-wk>div:first-child{border:0;border-top:1px solid #dde3ec;display:grid;grid-template-columns:74px 1fr;padding:12px 0}.ov-wk .t{background:none}.ov-wk span{grid-column:2}.ov-wk em{grid-row:1/30;margin:0}
+  .ov-wk>div,.ov-wk>div:first-child{border:0;border-top:1px solid var(--d-line,#dde3ec);display:grid;grid-template-columns:74px 1fr;padding:12px 0}.ov-wk .t{background:none}.ov-wk span{grid-column:2}.ov-wk em{grid-row:1/30;margin:0}
 }
 /* the campus is mirrored for right-to-left readers, so the greeting keeps the open sky; clock and labels stay readable */
 </style>
 <link rel="stylesheet" href="site.css">
-<link rel="stylesheet" href="quad.css?v=6">
+<link rel="stylesheet" href="quad.css?v=7">
 <script src="ui.js"></script>
-<script src="notifications.js?v=2"></script>
+<script src="notifications.js?v=4"></script>
 <script src="auth-guard.js"></script>
 <script src="reschedule.js"></script>
-<script src="reviews-ui.js?v=1"></script>
+<script src="reviews-ui.js?v=2"></script>
 <script src="university-verify.js"></script>
 <script src="analytics.js" defer></script>
 </head>
@@ -324,7 +324,7 @@ body[data-tab=earnings],body[data-tab=earnings] .main{background:#fff}
 
 <header id="site-nav" data-nav="app"></header>
 <script src="site-nav.js"></script>
-<script src="campus-menu.js?v=1" data-frame></script>
+<script src="campus-menu.js?v=2" data-frame></script>
 
 <div class="layout">
   <!-- SIDEBAR -->
@@ -335,7 +335,7 @@ body[data-tab=earnings],body[data-tab=earnings] .main{background:#fff}
         <a data-i18n-attr="aria-label:tutor-dashboard.your-profile.arialabel" class="profile-av" id="sideAv" href="tutor-profile" aria-label="Your profile">?</a>
         <a data-i18n="tutor-dashboard.loading" class="profile-name" id="sideName" href="tutor-profile">Loading...</a>
         <div class="profile-sub" id="sideSub"></div>
-        <a data-i18n="tutor-dashboard.not-verified-yet-get" href="#verify" id="sideVerifyLink" class="hit" style="display:none;font-size:0.75rem;font-weight:700;color:var(--blue);text-decoration:none;margin-bottom:0.6rem;">○ Not verified yet — get your badge</a>
+        <a data-i18n="tutor-dashboard.not-verified-yet-get" href="#verify" id="sideVerifyLink" class="hit" style="display:none;font-size:0.75rem;font-weight:700;color:var(--d-link,var(--blue));text-decoration:none;margin-bottom:0.6rem;">○ Not verified yet — get your badge</a>
         <a data-i18n="tutor-dashboard.edit-profile" href="tutor-profile" class="profile-btn">✏️ Edit Profile</a>
         <button data-i18n="tutor-dashboard.switch-to-student-mode" class="switch-btn" id="switchModeBtn" onclick="switchToStudent()">🎓 Switch to Student mode</button>
         <button data-i18n="tutor-dashboard.browse-as-student" class="become-btn" id="becomeStudentBtn" onclick="openBecomeStudentModal()">+ Browse as Student</button>
@@ -344,16 +344,16 @@ body[data-tab=earnings],body[data-tab=earnings] .main{background:#fff}
         <div id="paypalPayoutBox" style="display:none; margin-top:0.5rem;">
           <div id="paypalStatusLine" style="font-size:0.72rem; font-weight:700; text-align:center; padding:0.55rem 0.6rem; border-radius:8px; font-family:'Manrope',sans-serif; line-height:1.4; word-break:break-word; overflow-wrap:anywhere;"></div>
           <div id="paypalEmailForm" style="display:none; margin-top:0.4rem; flex-direction:column; gap:0.35rem;">
-            <input data-i18n-attr="placeholder:tutor-dashboard.your-paypalemailcom.placeholder" type="email" id="paypalEmailInput" placeholder="your-paypal@email.com" style="padding:0.45rem; border-radius:8px; border:1.5px solid #cbd5e1; font-size:0.75rem; font-family:'Manrope',sans-serif;">
-            <button data-i18n="tutor-dashboard.save-paypal-email" type="button" class="payout-btn" onclick="savePaypalEmail()" style="background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;">Save PayPal email</button>
-            <div id="paypalEmailError" style="display:none; font-size:0.68rem; color:#dc2626; font-family:'Manrope',sans-serif;"></div>
+            <input data-i18n-attr="placeholder:tutor-dashboard.your-paypalemailcom.placeholder" type="email" id="paypalEmailInput" placeholder="your-paypal@email.com" style="padding:0.45rem; border-radius:8px; border:1.5px solid var(--d-line,#cbd5e1); font-size:0.75rem; font-family:'Manrope',sans-serif;">
+            <button data-i18n="tutor-dashboard.save-paypal-email" type="button" class="payout-btn" onclick="savePaypalEmail()" style="background:var(--d-tint,#eff6ff);border-color:#93c5fd;color:var(--d-link,#1d4ed8);">Save PayPal email</button>
+            <div id="paypalEmailError" style="display:none; font-size:0.68rem; color:var(--d-red,#dc2626); font-family:'Manrope',sans-serif;"></div>
           </div>
         </div>
 
-        <button data-i18n="tutor-dashboard.change-payout-method" type="button" id="payoutMethodToggle" onclick="togglePayoutMethodPicker()" style="display:none; width:100%; margin-top:0.45rem; padding:0.3rem; background:none; border:none; font-family:'Manrope',sans-serif; font-size:0.68rem; font-weight:600; color:#64748b; cursor:pointer; text-decoration:underline;">⚙️ Change payout method</button>
+        <button data-i18n="tutor-dashboard.change-payout-method" type="button" id="payoutMethodToggle" onclick="togglePayoutMethodPicker()" style="display:none; width:100%; margin-top:0.45rem; padding:0.3rem; background:none; border:none; font-family:'Manrope',sans-serif; font-size:0.68rem; font-weight:600; color:var(--d-mid,#64748b); cursor:pointer; text-decoration:underline;">⚙️ Change payout method</button>
         <div data-i18n="tutor-dashboard.stripe-paypal" id="payoutMethodPicker" style="display:none; margin-top:0.4rem; gap:0.4rem;">
-          <button type="button" onclick="selectPayoutMethod('stripe')" style="flex:1; padding:0.4rem; border-radius:8px; border:1.5px solid #cbd5e1; background:#fff; font-size:0.72rem; font-weight:700; cursor:pointer; font-family:'Manrope',sans-serif;">💳 Stripe</button>
-          <button type="button" onclick="selectPayoutMethod('paypal')" style="flex:1; padding:0.4rem; border-radius:8px; border:1.5px solid #cbd5e1; background:#fff; font-size:0.72rem; font-weight:700; cursor:pointer; font-family:'Manrope',sans-serif;">🅿️ PayPal</button>
+          <button type="button" onclick="selectPayoutMethod('stripe')" style="flex:1; padding:0.4rem; border-radius:8px; border:1.5px solid var(--d-line,#cbd5e1); background:var(--d-card,#fff); font-size:0.72rem; font-weight:700; cursor:pointer; font-family:'Manrope',sans-serif;">💳 Stripe</button>
+          <button type="button" onclick="selectPayoutMethod('paypal')" style="flex:1; padding:0.4rem; border-radius:8px; border:1.5px solid var(--d-line,#cbd5e1); background:var(--d-card,#fff); font-size:0.72rem; font-weight:700; cursor:pointer; font-family:'Manrope',sans-serif;">🅿️ PayPal</button>
         </div>
       </div>
     </div>
@@ -454,7 +454,7 @@ body[data-tab=earnings],body[data-tab=earnings] .main{background:#fff}
 
     <!-- REFER & EARN PAGE -->
     <div id="page-referrals" style="display:none;">
-      <div class="card" style="padding:1.6rem 1.8rem;background:linear-gradient(135deg,#f5f3ff,#eff6ff);border-color:#ddd6fe;">
+      <div class="card" style="padding:1.6rem 1.8rem;background:var(--d-tint,linear-gradient(135deg,#f5f3ff,#eff6ff));border-color:var(--d-line,#ddd6fe);">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.8rem;margin-bottom:1.1rem;">
           <div>
             <div data-i18n="tutor-dashboard.refer-earn-2" style="font-weight:800;font-size:1.15rem;color:var(--ink);">🎁 Refer & earn</div>
@@ -462,13 +462,13 @@ body[data-tab=earnings],body[data-tab=earnings] .main{background:#fff}
           </div>
           <div style="text-align:right;">
             <div data-i18n="tutor-dashboard.your-credit-balance" style="font-size:0.7rem;color:var(--mid);font-weight:600;text-transform:uppercase;letter-spacing:0.03em;">Your credit balance</div>
-            <div id="creditBalanceDisplay" style="font-size:1.5rem;font-weight:800;color:#7c3aed;">—</div>
+            <div id="creditBalanceDisplay" style="font-size:1.5rem;font-weight:800;color:var(--d-link,#7c3aed);">—</div>
           </div>
         </div>
         <div style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center;">
-          <input data-i18n-attr="aria-label:tutor-dashboard.your-referral-link.arialabel;value:tutor-dashboard.loading-your-link.value" id="referralLinkInput" readonly aria-label="Your referral link" style="flex:1;min-width:220px;padding:0.7rem 1rem;border:1.5px solid #ddd6fe;border-radius:9px;font-family:'Manrope',sans-serif;font-size:0.85rem;color:var(--ink2);background:#fff;" value="Loading your link...">
+          <input data-i18n-attr="aria-label:tutor-dashboard.your-referral-link.arialabel;value:tutor-dashboard.loading-your-link.value" id="referralLinkInput" readonly aria-label="Your referral link" style="flex:1;min-width:220px;padding:0.7rem 1rem;border:1.5px solid var(--d-line,#ddd6fe);border-radius:9px;font-family:'Manrope',sans-serif;font-size:0.85rem;color:var(--ink2);background:var(--d-card,#fff);" value="Loading your link...">
           <button data-i18n="tutor-dashboard.copy-link" id="copyReferralBtn" onclick="copyReferralLink()" style="padding:0.7rem 1.2rem;background:#7c3aed;color:#fff;border:none;border-radius:9px;font-family:'Manrope',sans-serif;font-size:0.85rem;font-weight:700;cursor:pointer;white-space:nowrap;">📋 Copy link</button>
-          <button data-i18n="tutor-dashboard.share" id="shareReferralBtn" onclick="shareReferralLink()" style="padding:0.7rem 1.2rem;background:#fff;color:#7c3aed;border:1.5px solid #7c3aed;border-radius:9px;font-family:'Manrope',sans-serif;font-size:0.85rem;font-weight:700;cursor:pointer;white-space:nowrap;">↗ Share</button>
+          <button data-i18n="tutor-dashboard.share" id="shareReferralBtn" onclick="shareReferralLink()" style="padding:0.7rem 1.2rem;background:var(--d-card,#fff);color:var(--d-link,#7c3aed);border:1.5px solid #7c3aed;border-radius:9px;font-family:'Manrope',sans-serif;font-size:0.85rem;font-weight:700;cursor:pointer;white-space:nowrap;">↗ Share</button>
         </div>
         <div id="referralStats" style="font-size:0.8rem;color:var(--mid);margin-top:0.9rem;"></div>
       </div>
@@ -513,7 +513,7 @@ body[data-tab=earnings],body[data-tab=earnings] .main{background:#fff}
 
     <!-- SESSIONS PAGE -->
     <div id="page-sessions" style="display:none;">
-      <div class="card" id="awaitingPaymentCard" style="display:none;margin-bottom:1rem;background:#fffbeb;border:1.5px solid #fcd34d;">
+      <div class="card" id="awaitingPaymentCard" style="display:none;margin-bottom:1rem;background:var(--d-amb-bg,#fffbeb);border:1.5px solid var(--d-amb-ln,#fcd34d);">
         <div class="card-head"><h2 data-i18n="tutor-dashboard.waiting-for-student-payment" class="card-title">⏳ Waiting for Student Payment</h2></div>
         <div class="card-body" id="awaitingPaymentList"></div>
       </div>
@@ -530,7 +530,7 @@ body[data-tab=earnings],body[data-tab=earnings] .main{background:#fff}
       <div class="card">
         <div class="card-head">
           <h2 data-i18n="tutor-dashboard.group-sessions-2" class="card-title">👥 Group Sessions</h2>
-          <button data-i18n="tutor-dashboard.create-group-session" class="edit-btn" onclick="openGroupSessionModal()" style="background:#0f2240;color:#fff;border:0;border-radius:10px;padding:10px 16px;font:700 .875rem Manrope,sans-serif;cursor:pointer">+ Create Group Session</button>
+          <button data-i18n="tutor-dashboard.create-group-session" class="edit-btn" onclick="openGroupSessionModal()" style="background:var(--d-btn,#0f2240);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:700 .875rem Manrope,sans-serif;cursor:pointer">+ Create Group Session</button>
         </div>
         <div class="card-body" id="groupSessionsList">
           <div class="empty-state"><div class="empty-icon">👥</div><div data-i18n="tutor-dashboard.no-group-sessions-yet" class="empty-text">No group sessions yet</div></div>
@@ -558,7 +558,7 @@ body[data-tab=earnings],body[data-tab=earnings] .main{background:#fff}
     <div id="page-notifications" style="display:none;">
       <div class="card">
         <div class="card-head"><h2 data-i18n="tutor-dashboard.notifications-2" class="card-title">Notifications</h2>
-          <button data-i18n="tutor-dashboard.mark-all-as-read" type="button" class="usk-link" onclick="USKNotify.markAllRead()" style="background:none;border:0;color:var(--blue);font:700 0.8rem 'Manrope',sans-serif;cursor:pointer;">Mark all as read</button></div>
+          <button data-i18n="tutor-dashboard.mark-all-as-read" type="button" class="usk-link" onclick="USKNotify.markAllRead()" style="background:none;border:0;color:var(--d-link,var(--blue));font:700 0.8rem 'Manrope',sans-serif;cursor:pointer;">Mark all as read</button></div>
         <div class="card-body" id="notifsList"><div class="spinner"></div></div>
       </div>
     </div>
@@ -943,7 +943,7 @@ async function loadRequests() {
         const priceHtml = `<div style="margin-top:0.4rem;">
           <span style="font-weight:800;font-size:0.95rem;color:var(--ink);">${__esc(sym)}${__esc(offeredPrice.toFixed(2))}</span>
           ${isNegotiated
-            ? `<span style="margin-left:0.4rem;font-size:0.7rem;font-weight:700;color:#92400e;background:#fffbeb;padding:2px 8px;border-radius:100px;">🏷️ ${H('negotiated', 'Negotiated — your rate: {{price}}', { price: sym + expectedAtListedRate.toFixed(2) })}</span>`
+            ? `<span style="margin-left:0.4rem;font-size:0.7rem;font-weight:700;color:var(--d-amb,#92400e);background:var(--d-amb-bg,#fffbeb);padding:2px 8px;border-radius:100px;">🏷️ ${H('negotiated', 'Negotiated — your rate: {{price}}', { price: sym + expectedAtListedRate.toFixed(2) })}</span>`
             : `<span style="margin-left:0.4rem;font-size:0.72rem;color:var(--mid);">${H('listed-rate', 'at your listed rate')}</span>`}
         </div>`;
         return `
@@ -956,7 +956,7 @@ async function loadRequests() {
           </div>
           <span style="font-size:0.75rem;color:var(--mid);">${__esc(r.scheduled_date ? __D(r.scheduled_date) : '')} ${__esc(r.scheduled_time ? r.scheduled_time.slice(0,5) + __tzNote(r.timezone) : '')}</span>
         </div>
-        ${r.exam_date ? `<div class="request-meta" style="font-weight:700;color:#92400e;">📝 ${H('exam-on', 'Exam on {{date}}', { date: __examDate(r.exam_date) })}</div>` : ''}
+        ${r.exam_date ? `<div class="request-meta" style="font-weight:700;color:var(--d-amb,#92400e);">📝 ${H('exam-on', 'Exam on {{date}}', { date: __examDate(r.exam_date) })}</div>` : ''}
         <div class="request-meta">
           📋 ${H('min-online', '{{n}} min · Online', { n: r.duration_minutes || 60 })}
           ${__esc(r.notes ? ' · "' + r.notes.slice(0, 60) + '"' : '')}
@@ -1069,7 +1069,7 @@ function renderSubjectRequestRow(r) {
     <div class="request-row">
       <div class="request-header">
         <div>
-          <div class="request-name">${__esc(r.subject)}${isMatch ? ' <span style="background:var(--green-bg);color:var(--green);font-size:0.65rem;font-weight:700;padding:2px 7px;border-radius:100px;margin-left:6px;">' + H('matches', 'Matches your subjects') + '</span>' : ''}</div>
+          <div class="request-name">${__esc(r.subject)}${isMatch ? ' <span style="background:var(--green-bg);color:var(--d-grn,var(--green));font-size:0.65rem;font-weight:700;padding:2px 7px;border-radius:100px;margin-left:6px;">' + H('matches', 'Matches your subjects') + '</span>' : ''}</div>
           <div class="request-subject">${H('requested-by', 'Requested by {{name}}', { name: r.student_name || T('a-student', 'a student') })}${__esc(r.level ? ' · ' + r.level : '')}${__esc(r.frequency ? ' · ' + r.frequency : '')}</div>
         </div>
         <span style="font-size:0.75rem;color:var(--mid);">${__esc(__D(r.created_at))}</span>
@@ -1121,7 +1121,7 @@ function renderClusteredDemand(reqs) {
     const names = (window.I18N ? I18N.join : (a => a.join(', ')))(c.requests.map(r => r.student_name || T('a-student-cap', 'A student')));
     const ids = c.requests.map(r => r.student_id).join(',');
     const safeSubject = __jsStr(c.subject || '');
-    return `<div style="border:1px solid var(--border);border-radius:12px;padding:1rem 1.2rem;margin-bottom:0.8rem;background:#fffbeb;">
+    return `<div style="border:1px solid var(--border);border-radius:12px;padding:1rem 1.2rem;margin-bottom:0.8rem;background:var(--d-amb-bg,#fffbeb);">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.6rem;">
         <div>
           <div style="font-weight:800;font-size:0.92rem;">${__esc(c.subject)}</div>
@@ -1252,7 +1252,7 @@ async function loadSessions() {
           <div class="session-sub">${__esc(s.subject || '—')} ${__esc(s.scheduled_date ? '· ' + __D(s.scheduled_date, { month: 'short', day: 'numeric' }) : '')} ${__esc(s.scheduled_time ? '· ' + s.scheduled_time.slice(0,5) + __tzNote(s.timezone) : '')} — ${H('awaiting-note', 'you accepted this, now waiting on the student to pay')}</div>
         </div>
         <span class="badge badge-awaiting-payment" style="white-space:nowrap;">${__esc(timeLeftText)}</span>
-        <button class="btn-join" style="background:#fff;color:#b91c1c;border:1.5px solid #fecaca;margin-left:0.4rem;" onclick="openCancelModal('${s.id}', 'awaiting_payment')">${H('cancel-booking', 'Cancel booking')}</button>
+        <button class="btn-join" style="background:var(--d-card,#fff);color:var(--d-red,#b91c1c);border:1.5px solid var(--d-red-ln,#fecaca);margin-left:0.4rem;" onclick="openCancelModal('${s.id}', 'awaiting_payment')">${H('cancel-booking', 'Cancel booking')}</button>
         ${UsResched.rowHtml(s, __rr[s.id], userId)}
       </div>`;
     }).join('');
@@ -1279,13 +1279,13 @@ async function loadSessions() {
       ? `<button class="btn-join" onclick="joinSession('${s.id}','${__jsStr(s.subject||'Session')}','${__jsStr(s.student_name||'Student')}')">${L_JOIN}</button>`
       : '';
     const cancelBtn = (s.status === 'confirmed' || s.status === 'awaiting_payment')
-      ? `<button class="btn-join" style="background:#fff;color:#b91c1c;border:1.5px solid #fecaca;margin-left:0.4rem;" onclick="openCancelModal('${s.id}', '${s.status}')">${H('cancel', 'Cancel')}</button>`
+      ? `<button class="btn-join" style="background:var(--d-card,#fff);color:var(--d-red,#b91c1c);border:1.5px solid var(--d-red-ln,#fecaca);margin-left:0.4rem;" onclick="openCancelModal('${s.id}', '${s.status}')">${H('cancel', 'Cancel')}</button>`
       : '';
     // Issues can be reported until 48h after the session ended (same window open-dispute enforces)
     const reportOpen = s.status === 'confirmed'
       || (s.status === 'completed' && (!s.completed_at || Date.now() - new Date(s.completed_at).getTime() <= 48 * 3600 * 1000));
     const reportBtn = reportOpen
-      ? `<button class="btn-join" style="background:#fff;color:#92400e;border:1.5px solid #fcd34d;margin-left:0.4rem;" onclick="openReportModal('${s.id}')">${L_REPORT}</button>`
+      ? `<button class="btn-join" style="background:var(--d-card,#fff);color:var(--d-amb,#92400e);border:1.5px solid var(--d-amb-ln,#fcd34d);margin-left:0.4rem;" onclick="openReportModal('${s.id}')">${L_REPORT}</button>`
       : '';
     return `<div class="session-row">
       <div class="session-av">${__esc(ini)}</div>
@@ -1314,7 +1314,7 @@ async function loadReviews() {
     document.getElementById('statRating').textContent = sum.rating;
     document.getElementById('avgRatingDisplay').textContent = sum.label;
     const list = document.getElementById('reviewsList');
-    list.innerHTML = (sum.isNew ? '<div style="padding:0.8rem 1.4rem;font-size:0.8rem;color:var(--mid);background:#f8fafc;border-bottom:1px solid var(--border)">' + H('new-tutor-note', 'Students see you as a <b>New tutor</b> until you have 3 reviews. Then your average rating is shown.') + '</div>' : '')
+    list.innerHTML = (sum.isNew ? '<div style="padding:0.8rem 1.4rem;font-size:0.8rem;color:var(--mid);background:var(--d-soft,#f8fafc);border-bottom:1px solid var(--border)">' + H('new-tutor-note', 'Students see you as a <b>New tutor</b> until you have 3 reviews. Then your average rating is shown.') + '</div>' : '')
       + UsReviews.listHtml(reviews, { replyable: true });
     UsReviews.bindReplies(list, _sb, loadReviews);
   }
@@ -1481,15 +1481,15 @@ async function checkPayoutStatus() {
 
     if (tp?.paypal_email) {
       statusLine.innerHTML = `✅ ${H('pp.enabled', 'PayPal payouts enabled')}<br><span style="font-weight:500; font-size:0.9em; opacity:0.85;">${__esc(tp.paypal_email)}</span>`;
-      statusLine.style.background = '#f0fdf4';
+      statusLine.style.background = 'var(--d-grn-bg,#f0fdf4)';
       statusLine.style.border = '1.5px solid #86efac';
-      statusLine.style.color = '#15803d';
+      statusLine.style.color = 'var(--d-grn,#15803d)';
       emailForm.style.display = 'none';
     } else {
       statusLine.textContent = '⚠️ ' + T('pp.add', 'Add your PayPal email to get paid');
-      statusLine.style.background = '#fffbeb';
+      statusLine.style.background = 'var(--d-amb-bg,#fffbeb)';
       statusLine.style.border = '1.5px solid #fcd34d';
-      statusLine.style.color = '#92400e';
+      statusLine.style.color = 'var(--d-amb,#92400e)';
       emailForm.style.display = 'flex';
     }
   } else {
@@ -1760,7 +1760,7 @@ async function confirmCancel(confirmNoRefund, btn) {
   }
 
   if (data.error) {
-    document.getElementById('cancelModalBody').innerHTML = `<span style="color:#dc2626;">${__esc(SRV(data.error))}</span>`;
+    document.getElementById('cancelModalBody').innerHTML = `<span style="color:var(--d-red,#dc2626);">${__esc(SRV(data.error))}</span>`;
     document.getElementById('cancelModalActions').innerHTML = `<button onclick="closeCancelModal()" style="background:none;border:1.5px solid var(--border);color:var(--ink2);padding:0.65rem;border-radius:9px;font-family:'Manrope',sans-serif;font-size:0.86rem;font-weight:600;cursor:pointer;">${H('close', 'Close')}</button>`;
     return;
   }
@@ -1840,7 +1840,7 @@ async function joinSession(sessionId, subject, otherName) {
 </div>
 <!-- CREATE GROUP SESSION MODAL -->
 <div id="groupSessionModalOverlay" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.5);z-index:1000;align-items:center;justify-content:center;padding:1rem;">
-  <div style="background:#fff;border-radius:16px;max-width:440px;width:100%;max-height:90vh;overflow-y:auto;padding:1.6rem;font-family:'Manrope',sans-serif;">
+  <div style="background:var(--d-card,#fff);border-radius:16px;max-width:440px;width:100%;max-height:90vh;overflow-y:auto;padding:1.6rem;font-family:'Manrope',sans-serif;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem;">
       <div data-i18n="tutor-dashboard.create-group-session-2" style="font-size:1.1rem;font-weight:800;color:var(--ink);">Create Group Session</div>
       <button onclick="closeGroupSessionModal()" style="background:none;border:none;font-size:1.3rem;color:var(--mid);cursor:pointer;line-height:1;">×</button>
@@ -1850,7 +1850,7 @@ async function joinSession(sessionId, subject, otherName) {
       <div>
         <label data-i18n="tutor-dashboard.subject" for="gsSubject" style="font-size:0.78rem;font-weight:700;color:var(--ink);display:block;margin-bottom:0.3rem;">Subject</label>
         <select id="gsSubject" style="width:100%;padding:0.6rem;border:1.5px solid var(--border);border-radius:8px;font-family:'Manrope',sans-serif;font-size:0.88rem;"></select>
-        <div id="gsNotifyHint" style="display:none;font-size:0.76rem;color:var(--green);font-weight:600;margin-top:0.4rem;"></div>
+        <div id="gsNotifyHint" style="display:none;font-size:0.76rem;color:var(--d-grn,var(--green));font-weight:600;margin-top:0.4rem;"></div>
       </div>
 
       <div style="display:flex;gap:0.7rem;">
@@ -1876,7 +1876,7 @@ async function joinSession(sessionId, subject, otherName) {
         </div>
         <div style="flex:1;">
           <span data-i18n="tutor-dashboard.format" style="font-size:0.78rem;font-weight:700;color:var(--ink);display:block;margin-bottom:0.3rem;">Format</span>
-          <div data-i18n="tutor-dashboard.online" style="width:100%;box-sizing:border-box;padding:0.6rem;border:1.5px solid var(--border);border-radius:8px;font-family:'Manrope',sans-serif;font-size:0.88rem;background:#f8fafc;color:var(--ink2);">💻 Online</div>
+          <div data-i18n="tutor-dashboard.online" style="width:100%;box-sizing:border-box;padding:0.6rem;border:1.5px solid var(--border);border-radius:8px;font-family:'Manrope',sans-serif;font-size:0.88rem;background:var(--d-soft,#f8fafc);color:var(--ink2);">💻 Online</div>
         </div>
       </div>
 
@@ -1901,7 +1901,7 @@ async function joinSession(sessionId, subject, otherName) {
         <textarea data-i18n-attr="placeholder:tutor-dashboard.eg-covers-chapters-3-4.placeholder" id="gsNotes" rows="2" placeholder="e.g. Covers chapters 3-4, bring a calculator" style="width:100%;padding:0.6rem;border:1.5px solid var(--border);border-radius:8px;font-family:'Manrope',sans-serif;font-size:0.88rem;resize:vertical;"></textarea>
       </div>
 
-      <div id="gsError" style="display:none;font-size:0.8rem;color:#dc2626;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:0.6rem 0.8rem;"></div>
+      <div id="gsError" style="display:none;font-size:0.8rem;color:var(--d-red,#dc2626);background:var(--d-red-bg,#fef2f2);border:1px solid var(--d-red-ln,#fecaca);border-radius:8px;padding:0.6rem 0.8rem;"></div>
 
       <button data-i18n="tutor-dashboard.create-group-session-3" onclick="submitGroupSession()" id="gsSubmitBtn" style="background:var(--blue);color:#fff;border:none;padding:0.75rem;border-radius:9px;font-family:'Manrope',sans-serif;font-size:0.9rem;font-weight:700;cursor:pointer;margin-top:0.3rem;">Create Group Session</button>
     </div>
@@ -1910,7 +1910,7 @@ async function joinSession(sessionId, subject, otherName) {
 
 <!-- CANCEL SESSION MODAL -->
 <div id="cancelModalOverlay" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.5);z-index:1000;align-items:center;justify-content:center;padding:1rem;">
-  <div style="background:#fff;border-radius:16px;max-width:420px;width:100%;padding:1.6rem;font-family:'Manrope',sans-serif;">
+  <div style="background:var(--d-card,#fff);border-radius:16px;max-width:420px;width:100%;padding:1.6rem;font-family:'Manrope',sans-serif;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
       <div data-i18n="tutor-dashboard.cancel-this-session" style="font-size:1.05rem;font-weight:800;color:var(--ink);">Cancel this session?</div>
       <button onclick="closeCancelModal()" style="background:none;border:none;font-size:1.3rem;color:var(--mid);cursor:pointer;line-height:1;">×</button>
@@ -1922,13 +1922,13 @@ async function joinSession(sessionId, subject, otherName) {
 
 <!-- REPORT ISSUE MODAL -->
 <div id="reportModalOverlay" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.5);z-index:1000;align-items:center;justify-content:center;padding:1rem;">
-  <div style="background:#fff;border-radius:16px;max-width:420px;width:100%;padding:1.6rem;font-family:'Manrope',sans-serif;">
+  <div style="background:var(--d-card,#fff);border-radius:16px;max-width:420px;width:100%;padding:1.6rem;font-family:'Manrope',sans-serif;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
       <div data-i18n="tutor-dashboard.report-an-issue" style="font-size:1.05rem;font-weight:800;color:var(--ink);">⚠️ Report an Issue</div>
       <button onclick="closeReportModal()" style="background:none;border:none;font-size:1.3rem;color:var(--mid);cursor:pointer;line-height:1;">×</button>
     </div>
     <textarea data-i18n-attr="placeholder:tutor-dashboard.describe-the-issue.placeholder" id="reportReasonInput" rows="4" placeholder="Describe the issue..." style="width:100%;padding:0.7rem;border:1.5px solid var(--border);border-radius:8px;font-family:'Manrope',sans-serif;font-size:0.85rem;resize:vertical;margin-bottom:0.6rem;"></textarea>
-    <div id="reportModalError" style="display:none;font-size:0.78rem;color:#dc2626;margin-bottom:0.6rem;"></div>
+    <div id="reportModalError" style="display:none;font-size:0.78rem;color:var(--d-red,#dc2626);margin-bottom:0.6rem;"></div>
     <button data-i18n="tutor-dashboard.submit-report" onclick="submitReport()" id="reportSubmitBtn" style="width:100%;background:#dc2626;color:#fff;border:none;padding:0.7rem;border-radius:9px;font-family:'Manrope',sans-serif;font-size:0.86rem;font-weight:700;cursor:pointer;">Submit Report</button>
   </div>
 </div>
