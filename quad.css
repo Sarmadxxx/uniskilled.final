@@ -82,21 +82,28 @@ html[data-theme=dark] .syl-d{--i:#eef5ff;--s:#b7c6dd;--l:#2a3f6d;--f:#0c1b3b;--c
 .quad .quad-go{flex:none;display:grid;place-items:center;min-height:46px;padding:0 18px;border-radius:11px;background:#0b5fb0;color:#fff;font-weight:700;max-width:320px}
 .quad .quad-go:hover{background:#094e92}
 @media(max-width:1180px){.quad-now ul{display:none}.quad-now .quad-go{margin-inline-start:auto}}
+/* phones: the picture on top, then one sheet with what matters; the menu is the full-screen one (studyhq-skin-campus.js) */
+.quad-tiles,.quad-now>h2{display:none}
 @media(max-width:760px){
-.quad,#demoBar:not([hidden])~#hq .quad{height:auto;min-height:0;display:flex;flex-direction:column;padding-bottom:4px;background:#eef2f7}
-.quad.night{background:#0b1730}
-.quad-view{position:relative;height:46svh;min-height:300px;overflow:hidden}
-.quad-art{height:100%}
-.quad .quad-light{top:12px;inset-inline-end:12px}.quad-light svg{padding:12px}
-.quad-syl{position:relative;inset:auto;order:2;width:auto;max-height:none;margin:0 12px 12px;background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}.quad.night .quad-syl{background:#14244a}
-.quad-menu,.quad-now{position:relative;inset:auto;width:auto;margin:0 12px 12px;background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
-:is(.quad,.quad-side).night :is(.quad-menu,.quad-now){background:#14244a}
-.quad-now{order:1;margin-top:-34px;flex-wrap:wrap;gap:12px}
-.quad-now ul{display:flex;flex-wrap:wrap;margin:0 -8px;width:calc(100% + 16px)}
-.quad-now .quad-go{width:100%;max-width:none;margin:0}
-.quad-menu{order:3}
-.quad-menu a{min-height:46px}
-.quad-sub{position:static;width:auto;padding:0 0 6px;padding-inline-start:12px;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.quad,#demoBar:not([hidden])~#hq .quad{--sheet:#f5f6f3;--card:#fff;height:auto;min-height:calc(100svh - 58px);padding-bottom:calc(84px + env(safe-area-inset-bottom));overflow:visible;background:var(--sheet)}
+.quad.night{--sheet:#0a1630;--card:#14244a}
+.quad-view{position:relative;height:clamp(150px,27svh,230px);overflow:hidden}
+.quad-art{height:135%;top:-18%}
+.quad .quad-light{top:12px;inset-inline-end:12px;padding:0;border-radius:12px}.quad-light svg{padding:11px}.quad:not(.night) .quad-light svg:first-child,.quad.night .quad-light svg:last-child{display:none}
+.quad-now{position:relative;inset:auto;display:flex;flex-direction:column;align-items:stretch;gap:0;margin-top:-22px;padding:20px 16px 4px;border-radius:22px 22px 0 0;background:var(--sheet);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.quad-now h1{font-size:25px}.quad-now p{margin-top:4px;font-size:15px}
+.quad .quad-now .quad-go{order:1;width:100%;max-width:none;min-height:50px;margin:14px 0 0;border-radius:13px;font-size:16px}
+.quad-tiles{order:2;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.quad .quad-tiles a{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:11px;align-items:center;min-height:66px;padding:10px 13px;border-radius:14px;background:var(--card)}
+.quad-tiles svg{grid-row:1/3;color:#0b5fb0}.night .quad-tiles svg{color:#8fc4fb}.quad-tiles b{align-self:end;font-size:15px;line-height:1.2}.quad-tiles small{align-self:start;font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quad-now>h2{order:3;display:block;margin:24px 0 10px;font:800 18px/1.2 Manrope,Arial,sans-serif}
+.quad-now ul{order:4;display:flex;flex-wrap:wrap;gap:8px;margin:0}.quad-now li{max-width:100%}
+.quad-now li :is(a,button){max-width:100%;min-height:44px;padding:12px 15px;border-radius:12px;background:var(--card);font-size:15px;line-height:20px}
+.quad-syl{position:relative;inset:auto;width:auto;max-height:none;margin:22px 16px 8px;padding:18px;background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.quad{display:flex;flex-direction:column}.quad-now{order:1}.quad-syl{order:2}
+.quad-side .quad-menu{position:static;width:auto;margin:0;padding:0 12px;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-radius:0;font-size:16px}
+.quad-menu a{min-height:50px}.quad-menu summary{min-height:62px}
+.quad-menu .quad-sub{position:static;width:auto;padding:0 0 8px;padding-inline-start:12px;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
 .quad-sub>b,.quad-sub::before{display:none}.quad-menu details[open]>summary::after{transform:rotate(135deg)}
 .quad-menu a:not([aria-current]):hover{background:none}
 }

@@ -1192,6 +1192,9 @@
     if (!DEMO && tut.ready) CampusMenu.remember(S.uid, m);
     return CampusMenu.html(m);
   }
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';      // the page draws late, so a remembered position opened it half way down
+  const phoneMQ = window.matchMedia('(max-width:760px)');
+  phoneMQ.addEventListener('change', function () { if (S.user) render(); });
   function courtyard() {
     const courses = S.courses.list, suggested = !courses.length && S.courses.suggestions.length > 0;
     const rows = suggested ? S.courses.suggestions : courses;
@@ -1210,14 +1213,22 @@
       const match = /^([a-z]{2,8}[ -]?\d{2,5}[a-z]?)\s*[-:–—]?\s+(.+)/i.exec(c.label), label = esc(match ? match[1] : c.label);
       return '<li>' + (suggested ? '<button data-act="follow" data-label="' + esc(c.label) + '" title="' + esc(c.label) + '">+ ' + label + '</button>' : '<a href="' + esc(courseHref(c.key)) + '" title="' + esc(c.label) + '">' + label + '</a>') + '</li>';
     }).join('') || '<li><button data-act="ical">Import timetable</button></li>';
-    return `<main id="main" tabindex="-1" class="quad${dark ? ' night' : ''}">
+    // Phones: the menu and the bottom bar are the ones of every other page; the places people open most are tiles.
+    const phone = phoneMQ.matches, wrap = phone ? skin.phone(api, navModel({ name: 'overview' })) : null;
+    const tile = (url, icon, title, about) => '<a href="' + esc(url) + '">' + ic(icon, 22) + '<b>' + esc(title) + '</b><small>' + esc(about) + '</small></a>';
+    const n = (v, one, many, none) => v ? v + ' ' + (v === 1 ? one : many) : none;
+    const tiles = !phone ? '' : '<nav class="quad-tiles" aria-label="Shortcuts">' + tile('#/today', 'check', 'Today', next ? next.title : 'Plan your day') +
+      tile('messages.html', 'chat', 'Messages', n(tut.unread, 'new', 'new', 'Nothing new')) +
+      (tut.isTutor ? tile('calendar.html', 'cal', 'Calendar', 'Your week') + tile('tutor-dashboard.html?tab=requests', 'exam', 'Bookings', n(teach.waiting, 'waiting', 'waiting', 'None waiting'))
+        : tile('#/library', 'books', 'Library', 'Notes and files') + tile('find-tutors.html', 'cap', 'Find a tutor', 'Help with a course')) + '</nav><h2>' + (suggested ? 'Add your courses' : 'My courses') + '</h2>';
+    return (phone ? wrap.open : '') + `<main id="main" tabindex="-1" class="quad${dark ? ' night' : ''}">
       <div class="quad-view"><div class="quad-art"></div></div>
-      ${campusMenu('overview')}
+      ${phone ? '' : campusMenu('overview')}
       <button class="quad-light" data-act="theme" role="switch" aria-checked="${dark}" aria-label="${esc(T('dark-mode', 'Dark mode'))}">${ic('sun', 19)}${ic('moon', 18)}</button>
       ${window.StudySyllabus ? window.StudySyllabus.card() : ''}
       <section class="quad-now"><div><h1>Welcome${first ? ', ' + esc(first) : ''}</h1><p>${lines.map(esc).join(' · ')}</p></div>
-        <ul>${cards}</ul>
-        ${go ? '<a class="quad-go" href="' + esc(go[0]) + '">' + esc(go[1]) + '</a>' : '<button class="quad-go" data-act="add-course">Add a course</button>'}</section></main>`;
+        ${tiles}<ul>${cards}</ul>
+        ${go ? '<a class="quad-go" href="' + esc(go[0]) + '">' + esc(go[1]) + '</a>' : '<button class="quad-go" data-act="add-course">Add a course</button>'}</section></main>` + (phone ? wrap.close : '');
   }
   function render() {
     var sig = focusSig(document.activeElement);
@@ -1238,7 +1249,7 @@
     else if (r.name === 'overview' && needsOnboarding()) html = onboardingView();
     else html = (v[r.name] || v.overview)(api, ({ overview: overviewModel, courses: function () { return { courses: S.courses.list.map(courseModel), suggestions: S.courses.suggestions }; }, planner: plannerModel, assignments: deadlinesModel, exams: examsModel, notes: notesModel, progress: progressModel })[r.name]());
     hq.innerHTML = quad ? html : skin.shell(api, navModel(r)).replace('<!--VIEW-->', function () { return html; });
-    if (window.LivingCampus) { var art = hq.querySelector('.quad-art'); if (art && (quad || window.innerWidth > 760)) window.LivingCampus.show(art, isDark() ? 'night' : 'day', !quad); else window.LivingCampus.leave(); }
+    if (window.LivingCampus) { var art = hq.querySelector('.quad-art'); if (art && (quad || window.innerWidth > 760)) window.LivingCampus.show(art, isDark() ? 'night' : 'day', !quad || phoneMQ.matches); else window.LivingCampus.leave(); }
     var brainSlot = hq.querySelector('[data-brain]');
     if (window.StudyBrain) { if (brainSlot) { try { window.StudyBrain.mount(brainSlot, skinBrain(brainModel())); } catch (e) { console.error(e); } } else window.StudyBrain.unmount(); }
     if (skin.after) { try { skin.after(api, r); } catch (e) { console.error(e); } }
