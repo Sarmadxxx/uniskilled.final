@@ -4,7 +4,6 @@
 .quad.night,.quad-side.night{--glass:rgba(10,22,48,.74);--ink:#fff;--soft:#c3cfe8;--hover:rgba(255,255,255,.13);--line:rgba(255,255,255,.16);--pick:#fff;--on:#0f2460}
 .quad.night{background:#0b1730}
 .quad *{box-sizing:border-box}
-#demoBar:not([hidden])~#hq .quad{height:calc(100svh - 104px)}
 .quad-art{position:absolute;left:50%;top:0;aspect-ratio:2;height:max(100%,50vw);transform:translateX(-50%);background:url(quad-day.webp) 0 0/100% 100%}
 :is(.quad,.quad-bg).night .quad-art{background-image:url(quad-night.webp)}
 .quad-art canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0}.quad-art canvas.on{opacity:1}
@@ -86,7 +85,7 @@ html[data-theme=dark] .syl-d{--i:#eef5ff;--s:#b7c6dd;--l:#2a3f6d;--f:#0c1b3b;--c
 .quad-tiles,.quad-now>h2{display:none}
 @media(max-width:760px){
 .quad{--sheet:#f5f6f3;--card:#fff}
-.quad,#demoBar:not([hidden])~#hq .quad{height:auto;min-height:calc(100svh - 58px);padding-bottom:calc(84px + env(safe-area-inset-bottom));overflow:visible;background:var(--sheet)}
+.quad{height:auto;min-height:calc(100svh - 58px);padding-bottom:calc(84px + env(safe-area-inset-bottom));overflow:visible;background:var(--sheet)}
 .quad.night{--sheet:#0a1630;--card:#14244a}
 .quad-view{position:relative;height:clamp(150px,27svh,230px);overflow:hidden}
 .quad-art{height:135%;top:-18%}
