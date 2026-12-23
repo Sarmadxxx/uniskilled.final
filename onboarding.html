@@ -218,6 +218,16 @@ body:not([data-role="tutor"]) .why [data-for-role="tutor"],body[data-role="tutor
   .steps{gap:4px}
   .step{font-size:.6875rem}
 }
+.hero{position:relative;isolation:isolate;overflow:hidden;background:#102441;color:white;border-radius:22px;margin:22px 0;padding:36px 34px 42px}
+#studyVideo,.hero::before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.hero::before{content:"";background:linear-gradient(180deg,rgba(6,21,48,.58),rgba(6,21,48,.82));z-index:-1}
+.hero .lede,.hero .pills,.hero h1{color:white}
+.hero .pills svg{stroke:#76efca}
+#studyToggle{position:absolute;right:10px;bottom:10px;width:36px;height:36px;border-radius:50%;border:1px solid #ffffff80;background:#071834aa;color:white;cursor:pointer;font-weight:bold}
+@media(max-width:600px){
+  .hero{margin:12px -10px 18px;padding:24px 16px 46px;gap:10px;border-radius:16px}
+  .hero .pills{font-size:.8rem;gap:5px 12px}
+}
 @media (prefers-reduced-motion:reduce){.path,.cta,.faq summary::after{transition:none}}
 </style>
 <link rel="stylesheet" href="site.css">
@@ -232,6 +242,41 @@ body:not([data-role="tutor"]) .why [data-for-role="tutor"],body[data-role="tutor
 <main id="main" class="page">
   <div class="wrap" id="landing">
     <section class="hero" aria-labelledby="h">
+      <video id="studyVideo" muted playsinline preload="none" aria-hidden="true" disablepictureinpicture disableremoteplayback poster="media/hero/montage-poster.jpg"></video>
+      <button id="studyToggle" type="button" hidden aria-label="Pause video">Ⅱ</button>
+      <script>
+      (() => {
+        const video = document.getElementById('studyVideo');
+        const toggle = document.getElementById('studyToggle');
+        const motion = matchMedia('(prefers-reduced-motion: reduce)');
+        let enabled = !motion.matches;
+        function sync() {
+          if (!enabled || document.body.classList.contains('in-flow')) {
+            video.pause();
+            return;
+          }
+          if (!video.src) video.src = 'media/hero/montage-1080.mp4#t=11';
+          video.muted = true;
+          video.play().catch(() => {});
+        }
+        function render() {
+          toggle.textContent = video.paused ? '▶' : 'Ⅱ';
+          toggle.setAttribute('aria-label', video.paused ? 'Play video' : 'Pause video');
+        }
+        video.onplay = video.onpause = render;
+        video.onended = () => {
+          video.currentTime = 11;
+          sync();
+        };
+        video.onerror = () => { toggle.hidden = true; };
+        toggle.onclick = () => { enabled = video.paused; sync(); };
+        motion.addEventListener('change', () => { enabled = !motion.matches; sync(); });
+        new MutationObserver(sync).observe(document.body, {attributes:true, attributeFilter:['class']});
+        toggle.hidden = false;
+        render();
+        sync();
+      })();
+      </script>
       <h1 data-i18n="onboarding.create-your-free-uniskilled" id="h">Create your free UniSkilled account</h1>
       <p data-i18n="onboarding.book-a-fellow-student" class="lede">Book a fellow student who has already passed your exact course, or earn by tutoring the courses you've aced.</p>
       <ul class="pills">
