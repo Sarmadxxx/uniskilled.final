@@ -29,6 +29,19 @@ test('the old Study Campus page opens Study Campus with sample data', async ({ p
   await page.waitForURL(/studyhq(\.html)?\?demo=1/);
 });
 
+test('the courses page is off: old links open Find a Tutor, and nothing links to it', async ({ page }) => {
+  await page.route(/supabase\.co\//, (r) => r.fulfill({ json: [] }));
+  await page.goto('/courses.html?q=STAT');
+  await page.waitForURL(/find-tutors(\.html)?\?q=STAT/);
+  await expect(page.locator('#searchInput')).toHaveValue('STAT');
+  await expect(page.locator('#quickSubjects, .qs-chip')).toHaveCount(0);
+  for (const p of ['/find-tutors.html', '/index.html', '/course.html']) {
+    await page.goto(p);
+    await expect(page.locator('#site-nav a').first()).toBeAttached();
+    await expect(page.locator('a[href="courses"], a[href^="courses."]')).toHaveCount(0);
+  }
+});
+
 test('group request: a visitor signs in and keeps the request; a student sends it', async ({ page }) => {
   await page.route(/signin/, (r) => r.fulfill({ contentType: 'text/html', body: '<h1>sign in</h1>' }));
   await page.route(/\/rest\/v1\/group_sessions/, (r) => r.fulfill({ json: [] }));

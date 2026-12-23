@@ -1,13 +1,13 @@
 {
   "course.title": "Course — UniSkilled",
   "course.skip-to-content": "Skip to content",
-  "course.all-courses": "<a href=\"courses.html\">← All courses</a>",
+  "course.all-courses": "<a href=\"find-tutors.html\">← Find a tutor</a>",
   "course.meta.description": "Student tutors who passed this university course, and questions from classmates.",
   "course.meta.og-title": "Course — UniSkilled",
   "course.meta.og-description": "Student tutors who passed this university course, and questions from classmates.",
   "course.loading-course.arialabel": "Loading course",
   "course.js.incomplete": "This course link is incomplete.",
-  "course.js.browse": "Browse all courses",
+  "course.js.browse": "Find a tutor",
   "course.js.load-failed": "Could not load this course. Please refresh the page or try again in a moment.",
   "course.js.tutor": "Tutor",
   "course.js.seo-tutors": {

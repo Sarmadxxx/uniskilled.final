@@ -15,7 +15,7 @@ import { readFileSync, existsSync } from 'node:fs';
 const ROOT = join(__dirname, '..', '..');
 const OUT = join(ROOT, 'test-results', 'rtl-site');
 const PAGES = ['index.html', 'find-tutors.html', 'signin.html', 'onboarding.html', 'about.html', 'book-session.html',
-  'courses.html', 'group-sessions.html', 'legal.html', 'feed.html', 'rate-lesson.html', 'tutor-profile.html'];
+  'group-sessions.html', 'legal.html', 'feed.html', 'rate-lesson.html', 'tutor-profile.html'];
 
 test.beforeAll(() => {
   if (!existsSync(join(OUT, 'ar', 'index.html'))) {
