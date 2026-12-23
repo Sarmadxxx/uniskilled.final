@@ -67,5 +67,45 @@ test('notes: each note is a chapter, and the student’s own Q and A lines stay 
   assert.equal(q.card, 'n1:abc'); assert.equal(q.type, 'card');
 });
 test('Quiz me calls no AI and no outside service', () => {
-  for (const f of ['studyhq-quiz.js', 'studyhq-quiz-logic.js']) { const s = readFileSync(new URL('../../' + f, import.meta.url), 'utf8'); assert.ok(!/fetch\(|XMLHttpRequest|functions\.invoke|LanguageModel|openai|gemini|anthropic|https?:\/\/(?!\|)/i.test(s.replace(/https\?:/g, '')), f); }
+  for (const f of ['studyhq-quiz.js', 'studyhq-quiz-logic.js', 'studyhq-quiz-engine.js', 'studyhq-quiz-files.js']) { const s = readFileSync(new URL('../../' + f, import.meta.url), 'utf8'); assert.ok(!/fetch\(|XMLHttpRequest|functions\.invoke|LanguageModel|openai|gemini|anthropic|https?:\/\/(?!\|)/i.test(s.replace(/https\?:/g, '')), f); }
+});
+
+/* ---- the question maker (studyhq-quiz-engine.js) and the reader for Word, slides and text (studyhq-quiz-files.js) ---- */
+const Q = createRequire(import.meta.url)('../../studyhq-quiz-engine.js'), F = createRequire(import.meta.url)('../../studyhq-quiz-files.js');
+globalThis.QuizEngine = Q;
+const mk = (term, d, k = 0, p = 1) => ({ term, def: d, p, k, sec: '', rank: 4, quote: `${term} is ${d}.` });
+const MEM = { defs: [
+  mk('long-term memory (LTM)', 'the store that keeps knowledge and events for years'), mk('long-term memory', 'a store that keeps knowledge and events for many years'),
+  mk('sensory memory', 'a very brief copy of what the eyes and ears take in'), mk('working memory', 'the system that holds and changes a few items for a short time'),
+  mk('encoding', 'the step that turns what we notice into a lasting trace'), mk('retrieval', 'the act of bringing a stored trace back to mind'),
+  mk('memory trace', 'the change that a memory leaves in the brain')], gaps: [], terms: [] };
+test('engine: repeats are merged, a short form counts as an answer, and no question gives itself away', () => {
+  const b = Q.build([{ id: 'file:a', facts: MEM, cards: [] }], {}); assert.equal(b.merged, 1);
+  const ltm = b.list.find((q) => q.term === 'long-term memory'); assert.deepEqual(ltm.alt, ['LTM']); assert.equal(Q.mark('ltm', { a: 'long-term memory', alt: ['LTM'] }).right, true);
+  for (const q of b.list.filter((x) => x.type === 'blank' || x.type === 'choice')) {
+    const told = Q.toks(q.term).filter((w) => Q.toks(q.q).includes(w)); if (!told.length) continue;
+    assert.ok(q.type === 'choice' && q.o.every((o) => told.every((w) => Q.toks(o).includes(w))), q.q);
+  }
+  assert.ok(b.left.some((x) => x.term === 'memory trace' && /give the answer away/.test(x.why)));
+  for (const q of b.list.filter((x) => x.type === 'choice')) { assert.equal(new Set(q.o.map((o) => o.toLowerCase())).size, 4); assert.ok(q.o.includes(q.a)); }
+});
+test('engine: one question per fact, missed ones first, and matching needs four clearly different meanings', () => {
+  const l = Q.build([{ id: 'file:a', facts: MEM, cards: [] }], {}).list, p = Q.pick(l.filter((q) => q.type !== 'match'), 20, { seed: 3, stats: { 'file:a|retrieval': { last: false } } });
+  const key = l.find((q) => q.term === 'retrieval').fact, first = Q.pick(l.filter((q) => q.type !== 'match'), 1, { seed: 3, stats: { [key]: { last: false } } });
+  assert.equal(new Set(p.map((q) => q.fact)).size, p.length); assert.equal(first[0].fact, key);
+  const m = l.find((q) => q.type === 'match'); assert.equal(m.pairs.length, 4); assert.equal(new Set(m.pairs.map((x) => x.def)).size, 4);
+});
+test('engine: one slip in a long word is right with a spelling note, a different short word is not', () => {
+  assert.deepEqual(Q.mark('retreival', { a: 'retrieval' }).right, false); assert.deepEqual(Q.mark('retrievl', { a: 'retrieval' }), { right: true, spelling: true }); assert.equal(Q.mark('cat', { a: 'car' }).right, false);
+});
+test('files: lists of terms become cards, slides keep their number, and long texts are cut into notes without losing a line', () => {
+  const c = Q.importCards('term,meaning\nstack,"last in, first out"\nqueue;x\n,\n'); assert.equal(c.cards[0].a, 'last in, first out'); assert.ok(c.skipped >= 1);
+  const d = F.digest('# Slide 2: Cells\nDiffusion is defined as the spread of particles from a crowded place to an empty one.\n# Slide 3\nNothing here.'); assert.deepEqual(d.parts, ['Cells', 'Slide 3']); assert.equal(d.facts.defs[0].p, 2); assert.equal(d.facts.defs[0].k, 0);
+  const t = Array.from({ length: 900 }, (_, i) => `Line ${i} of a long lecture text that has to be kept whole.`).join('\n'), s = F.split(t); assert.ok(s.length > 1 && s.every((x) => x.length <= 19000)); assert.equal(s.join('\n'), t);
+});
+test('files: what cannot be used is refused with a reason', () => {
+  const why = (t) => { try { F.text(t); return ''; } catch (e) { return e.code; } };
+  assert.equal(why('   '), 'empty'); assert.equal(why('short'), 'empty'); assert.equal(why('Die Zelle ist die kleinste lebende Einheit und sie teilt sich in zwei neue Zellen. '.repeat(6)), 'lang');
+  assert.equal(why('We went for a walk and then it rained for the rest of the day, so we sat in the hall and talked. '.repeat(4)), 'thin'); assert.equal(why('A cell is defined as the smallest unit of life that can live and copy itself on its own. '.repeat(6000)), 'long');
+  assert.equal(F.text('stack :: last in, first out'), 'stack :: last in, first out');
 });
