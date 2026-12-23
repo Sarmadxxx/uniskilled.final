@@ -13,21 +13,20 @@
 /* menu: groups open beside it (campus-menu.js) */
 .quad-bg{position:fixed;inset:64px 0 0;overflow:hidden}
 .quad-menu{display:block;height:auto;border:0;position:absolute;z-index:3;inset:auto;inset-block-start:16px;inset-inline-start:16px;width:206px;padding:8px}
-.quad-menu a,.quad-menu summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;padding:0 12px;border-radius:10px;font-weight:650}
-.quad-menu summary{list-style:none;user-select:none;min-height:56px}.quad-menu summary::-webkit-details-marker{display:none}
-.quad-menu summary span{flex:1;min-width:0;font-weight:750}.quad-menu em{display:block;margin-top:1px;font-style:normal;font-weight:500;font-size:13px;color:var(--soft)}
+.quad-menu :is(a,summary){display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:42px;padding:0 12px;border-radius:10px;font-weight:650;line-height:1.25}
+.quad-menu summary{list-style:none;user-select:none}.quad-menu summary::-webkit-details-marker{display:none}
+.quad-menu span{flex:1;min-width:0;display:flex;align-items:center;gap:11px}
+.quad-menu svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.8}.quad-menu :is([aria-current],.on) svg{opacity:1}
 .quad-menu summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg);opacity:.6;flex:none}
 [dir=rtl] .quad-menu summary::after{transform:rotate(-135deg)}
 .quad-menu :is(a,summary):hover,.quad-menu details[open]>summary{background:var(--hover)}
-.quad-menu a[aria-current],.quad-menu summary.on{background:var(--pick)!important;color:var(--on)}.quad-menu :is(a[aria-current],summary.on) :is(em,small:not(.ask)){color:inherit;opacity:.85}
+.quad-menu a[aria-current],.quad-menu summary.on{background:var(--pick)!important;color:var(--on)}.quad-menu :is(a[aria-current],summary.on) small:not(.ask){color:inherit;opacity:.85}
 .quad-menu small{font-size:13px;font-weight:600;color:var(--soft);white-space:nowrap}
 .quad-menu small.ask{background:#0b5fb0;color:#fff;border-radius:20px;padding:2px 8px}
 .quad-menu hr{border:0;border-top:1px solid var(--line);margin:6px 12px}
 .quad-sub{position:absolute;inset-inline-start:calc(100% + 8px);width:250px;padding:8px}
 .quad-sub::before{content:"";position:absolute;inset-block:0;inset-inline-start:-10px;width:10px}
-.quad-sub>b{display:block;padding:8px 12px 6px;font-weight:800;font-size:16px}
-.quad-sub a{min-height:38px}
-@media(min-width:761px){.quad-menu .quad-sub{background:#f8fafc;-webkit-backdrop-filter:none;backdrop-filter:none}.night .quad-menu .quad-sub{background:#132448}}
+@media(min-width:761px){.quad-menu .quad-sub{background:#f8fafc;-webkit-backdrop-filter:none;backdrop-filter:none}.night .quad-menu .quad-sub{background:#1a2f5c;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 12px 34px rgba(0,0,0,.45)}}
 /* light or dark */
 .quad .quad-light{position:absolute;z-index:2;inset-block-start:16px;inset-inline-end:16px;display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 8px 30px rgba(10,25,60,.2)}
 .quad-light svg{box-sizing:content-box!important;padding:9px;border-radius:10px;width:20px;height:20px}
@@ -102,9 +101,9 @@ html[data-theme=dark] .syl-d{--i:#eef5ff;--s:#b7c6dd;--l:#2a3f6d;--f:#0c1b3b;--c
 .quad-syl{position:relative;inset:auto;width:auto;max-height:none;margin:22px 16px 8px;padding:18px;background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
 .quad{display:flex;flex-direction:column}.quad-now{order:1}.quad-syl{order:2}
 .quad-side .quad-menu{position:static;width:auto;margin:0;padding:0 12px;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-radius:0;font-size:16px}
-.quad-menu a{min-height:50px}.quad-menu summary{min-height:62px}
-.quad-menu .quad-sub{position:static;width:auto;padding:0 0 8px;padding-inline-start:12px;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
-.quad-sub>b,.quad-sub::before{display:none}.quad-menu details[open]>summary::after{transform:rotate(135deg)}
+.quad-menu :is(a,summary){min-height:50px}
+.quad-menu .quad-sub{position:static;width:auto;padding:0 0 8px;padding-inline-start:31px;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
+.quad-sub::before{display:none}.quad-menu details[open]>summary::after{transform:rotate(135deg)}
 .quad-menu a:not([aria-current]):hover{background:none}
 }
 /* Messages and the tutor pages: the same menu and picture around the page (campus-menu.js, data-frame) */
@@ -126,7 +125,7 @@ body.cf #page-earnings>.profile-card .profile-card-body>*{flex:none;margin:0!imp
 }
 @media(min-width:1001px) and (max-width:1250px){body.cf .chat-layout{grid-template-columns:290px minmax(0,1fr)}}
 /* dark: the pages write their colours as var(--d-…, light colour); the names only exist here */
-.cf-side .cf-dark{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:40px;padding:0 12px;border-radius:10px;font-weight:650}.cf-side .cf-dark:hover{background:var(--hover)}
+.cf-side .cf-dark{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:42px;padding:0 12px;border-radius:10px;font-weight:650}.cf-side .cf-dark:hover{background:var(--hover)}
 .cf-dark i{position:relative;width:36px;height:20px;border-radius:20px;background:#8291ad;transition:background .15s}.cf-dark i::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}.cf-dark[aria-checked=true] i{background:#2f86d6}.cf-dark[aria-checked=true] i::after{inset-inline-start:19px}
 html[data-theme=dark] body.cf{--d-card:#10224a;--d-soft:#182c58;--d-tint:#1d3767;--d-amb-bg:#3d2f12;--d-red-bg:#46202a;--d-grn-bg:#113a36;--d-btn:#2466ad;--d-btn2:#2d74c0;
   --d-ink:#eef5ff;--d-ink2:#d3def0;--d-mid:#a9bbd6;--d-red:#ffaaa3;--d-amb:#ffd27a;--d-grn:#84e3bd;--d-link:#8fc4fb;--d-line:#2a3f6d;--d-amb-ln:#7a5c1e;--d-red-ln:#7c3a44;--d-grn-ln:#2c6b5c;color-scheme:dark;background:#0a1630;color:#eef5ff}

@@ -158,6 +158,7 @@ test('tutor: Study Campus shows the next lesson, open requests and every tutor p
   await teaching.locator('summary').click();
   for (const name of ['Booking requests', 'Sessions', 'Calendar', 'Availability', 'Group sessions', 'Open subject requests', 'Earnings & payouts', 'Reviews', 'Notifications', 'My tutor profile'])
     await expect(teaching.getByRole('link', { name: new RegExp(`^${name}`) })).toBeVisible();
+  await expect(teaching.getByRole('link').first()).toHaveText('My tutor profile');
   await page.keyboard.press('Escape');
   await expect(teaching.getByRole('link', { name: 'Reviews' })).toBeHidden();
   await expect(teaching.locator('summary')).toContainText('2');
@@ -217,6 +218,7 @@ test('one menu and the campus picture on every Study Campus page', async ({ page
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
   if (isMobile) await page.locator('.cp-tabbar [data-cp="menu"]').click();
+  expect(home).toEqual(['Home', 'Today', 'Study Tools', 'Tutoring', 'Plan', 'Messages', 'Settings']);
   const plan = page.locator('[data-quad=plan]');
   if (!(await plan.getByRole('link', { name: 'Weekly planner' }).isVisible())) await plan.locator('summary').click();
   await plan.getByRole('link', { name: 'Weekly planner' }).click();
