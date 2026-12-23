@@ -187,7 +187,7 @@
     return '<header class="shq-page-h"><div><h1>' + esc(title) + '</h1><p>' + esc(sub) + '</p></div>' + (right ? '<div class="shq-row">' + right + '</div>' : '') + '</header>';
   }
   function sessionsView() {
-    var right = link('find-tutors.html', T('find', 'Find a tutor'), 'primary') + link('group-sessions.html', T('groups', 'Group sessions'));
+    var right = link('find-tutors.html', T('find', 'Find a tutor'), 'primary');
     var top = head(T('s-h', 'My sessions & bookings'), T('s-sub', 'Your tutoring lessons. Pay, join, reschedule or cancel here.'), right);
     if (!D.ready) return '<div class="shq-page">' + top + '<section class="shq-sec"><p class="shq-d-muted">' + esc(T('loading', 'Loading your lessons…')) + '</p></section></div>';
     if (D.failed) return '<div class="shq-page">' + top + '<section class="shq-sec"><p class="shq-d-muted">' + esc(T('fail', 'Your lessons could not be loaded. Please reload the page.')) + '</p></section></div>';

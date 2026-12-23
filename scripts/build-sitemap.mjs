@@ -34,7 +34,6 @@ const STATIC_PAGES = [
   { path: '/find-tutors',         file: 'find-tutors.html',    changefreq: 'daily',   priority: '0.9' },
   { path: '/group-sessions',      file: 'group-sessions.html', changefreq: 'daily',   priority: '0.8' },
   { path: '/courses',             file: 'courses.html',        changefreq: 'daily',   priority: '0.8' },
-  { path: '/study-campus',        file: 'study-campus.html',   changefreq: 'monthly', priority: '0.9' },
   { path: '/about',               file: 'about.html',          changefreq: 'monthly', priority: '0.7' },
   { path: '/onboarding',          file: 'onboarding.html',     changefreq: 'monthly', priority: '0.6' },
   { path: '/legal',               file: 'legal.html',          changefreq: 'yearly',  priority: '0.3' },
