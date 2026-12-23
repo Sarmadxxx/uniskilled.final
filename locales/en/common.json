@@ -368,6 +368,6 @@
   "server.email-rate-limit-exceeded": "Email rate limit exceeded",
   "server.auth-session-missing": "Auth session missing!",
   "server.for-security-purposes-you-can-only-request-this-after-n-seconds": "For security purposes, you can only request this after {{n}} seconds.",
-  "nav.aiCompanion": "AI Companion",
-  "nav.findCourse": "Find your course"
+  "nav.findCourse": "Find your course",
+  "nav.becomeTutor": "Become a tutor"
 }

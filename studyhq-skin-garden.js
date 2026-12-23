@@ -744,7 +744,7 @@ html:not([data-theme="dark"]) .gd-termbox{background:#f6f7f9}
     var acct = '<details class="gd-acct"><summary aria-label="' + a.esc(a.T('account-menu', 'Settings and tutoring dashboard')) + '">' + (initials ? a.esc(initials) : a.ic('user', 18)) + '</summary><div class="gd-more">' +
       '<a href="#/sessions">' + a.ic('user', 18) + a.esc(a.T('nav.sessions', 'My sessions')) + (tcm.pay ? ' <span class="n">' + tcm.pay + '</span>' : '') + '</a>' +
       '<a href="messages.html">' + a.ic('chat', 18) + a.esc(a.T('nav.messages', 'Messages')) + (tcm.unread ? ' <span class="n">' + tcm.unread + '</span>' : '') + '</a>' +
-      '<a href="find-tutors.html">' + a.ic('search', 18) + a.esc(a.T('find-a-tutor', 'Find a tutor')) + '</a><a href="group-sessions.html">' + a.ic('users', 18) + a.esc(a.T('nav.groups', 'Group sessions')) + '</a>' +
+      '<a href="find-tutors.html">' + a.ic('search', 18) + a.esc(a.T('find-a-tutor', 'Find a tutor')) + '</a>' +
       '<a href="#/requests">' + a.ic('flag', 18) + a.esc(a.T('nav.requests', 'My requests')) + '</a>' +
       '<a href="#/settings">' + a.ic('gear', 18) + a.esc(settings.label) + '</a>' + '<a href="#/refer">' + a.ic('gift', 18) + a.esc(a.T('nav.refer', 'Refer & earn')) + '</a>' + (tcm.isTutor ? '<a href="tutor-dashboard.html?mode=tutor">' + a.ic('cap', 18) + a.esc(a.T('nav.tutor-dash', 'Tutor Dashboard')) + '</a>' : '<a href="#/teach">' + a.ic('cap', 18) + a.esc(a.T('nav.teach', 'Teach on UniSkilled')) + '</a>') + themeBtn(a) + '</div></details>';
     // Phone: the pages of the current group as a switch at the top.
@@ -763,7 +763,7 @@ html:not([data-theme="dark"]) .gd-termbox{background:#f6f7f9}
     var tc = a.tutoring ? a.tutoring() : { pay: 0, unread: 0, isTutor: false };
     var ext = function (href, icon, label, count) { return '<a href="' + href + '" class="gd-navext2"><span class="ib">' + a.ic(icon, 17) + '</span>' + a.esc(label) + (count ? '<span class="n">' + count + '</span>' : '') + '</a>'; };
     var own = function (id) { var n = nav.items.filter(function (x) { return x.id === id; })[0]; if (!n) return ''; var c = n.count ? '<span class="n' + (n.warn ? ' warn' : '') + '">' + n.count + '</span>' : ''; return '<a href="' + n.href + '"' + (n.current ? ' aria-current="page"' : '') + '><span class="ib">' + a.ic(n.icon, 17) + '</span>' + a.esc(n.label) + c + '</a>'; };
-    var tutoring = ext('find-tutors.html', 'search', a.T('find-a-tutor', 'Find a tutor')) + own('sessions') + ext('group-sessions.html', 'users', a.T('nav.groups', 'Group sessions')) + ext('messages.html', 'chat', a.T('nav.messages', 'Messages'), tc.unread) + own('requests');
+    var tutoring = ext('find-tutors.html', 'search', a.T('find-a-tutor', 'Find a tutor')) + own('sessions') + ext('messages.html', 'chat', a.T('nav.messages', 'Messages'), tc.unread) + own('requests');
     // One account: tutors get their Tutor Dashboard; students can apply to teach. The old student dashboard is gone.
     var tutorDash = tc.isTutor ? ext('tutor-dashboard.html?mode=tutor', 'cap', a.T('nav.tutor-dash', 'Tutor Dashboard')) : (tc.ready ? own('teach') : '');
     items = grp('grp-study', 'Study', items.slice(0, 5).join('')) + grp('grp-plan', 'Plan', items.slice(5, 8).join('') + ext('calendar.html', 'cal', a.T('nav.calendar', 'Calendar'))) +

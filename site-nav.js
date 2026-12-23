@@ -34,12 +34,10 @@
     '.snav-text:hover{color:#dbe6ff}' +
     '.snav-cta{font-size:.85rem;font-weight:800;background:#fff;color:' + NAVY + ';padding:.55rem 1.1rem;border-radius:8px;text-decoration:none;white-space:nowrap;transition:background .15s}' +
     '.snav-cta:hover{background:#e6eeff}' +
-    '.snav-find{display:flex;align-items:center;gap:8px;font-size:.875rem;font-weight:600;color:#fff;text-decoration:none;white-space:nowrap;padding:8px 14px;border:1px solid rgba(255,255,255,.3);border-radius:10px;transition:background .15s,border-color .15s}' +
-    '.snav-find:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.55)}' +
     // Homepage: the header sits on the hero video, see-through until the page scrolls
     '.snav.snav-overlay:not(.scrolled) a,.snav.snav-overlay:not(.scrolled) button{text-shadow:0 1px 8px rgba(0,0,0,.55)}' +
     '.snav.snav-overlay:not(.scrolled) .snav-links>a{color:#fff;font-weight:600}' +
-    '.snav.snav-overlay{position:fixed;left:0;right:0;background:linear-gradient(180deg,rgba(0,0,0,.38) 0%,rgba(0,0,0,0) 100%);transition:background .2s,box-shadow .2s}' +
+    '.snav.snav-overlay{position:fixed;left:0;right:0;background:linear-gradient(180deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,.3) 60%,rgba(0,0,0,0) 100%);transition:background .2s,box-shadow .2s}' +
     '.snav.snav-overlay.scrolled,.snav.snav-overlay:has(.snav-m.open){background:' + NAVY + '}' +
     '.snav-acct{position:relative}' +
     '.snav-acct-btn{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:999px;' +
@@ -69,7 +67,6 @@
       '.snav-acct-btn{padding:3px;background:none;border-color:transparent;pointer-events:none}' +
       '.snav-cta{padding:.45rem .8rem;font-size:.8rem}' +
       '.snav-burger{display:flex}' +
-      '.snav-find{padding:0;width:40px;height:40px;justify-content:center;border-color:rgba(255,255,255,.28)}.snav-find span{display:none}' +
       '.snav-m.open{display:flex;flex-direction:column;position:absolute;top:58px;left:0;right:0;background:' + NAVY + ';' +
         'padding:4px max(20px,env(safe-area-inset-right,0px)) 18px max(20px,env(safe-area-inset-left,0px));' +
         'box-shadow:0 18px 30px rgba(8,18,48,.3);max-height:calc(100vh - 58px);overflow-y:auto}' +
@@ -145,8 +142,9 @@
       : isStudent ? [['studyhq.html', L('nav.studyWorkspace', 'Study Campus')], [dash, L('nav.tutoring', 'Tutoring')], ['find-tutors.html', L('nav.findTutors', 'Find Tutors')], ['courses.html', L('nav.courses', 'Courses')], ['messages.html', L('nav.messages', 'Messages')], ['calendar.html', L('nav.calendar', 'Calendar')]]
       : [[dash, L('nav.dashboard', 'Dashboard')], ['find-tutors.html', L('nav.findTutors', 'Find Tutors')], ['courses.html', L('nav.courses', 'Courses')], ['messages.html', L('nav.messages', 'Messages')], ['calendar.html', L('nav.calendar', 'Calendar')]];
   } else {
-    // Public menu (Dec 2026): Study Campus first, the AI Companion (signed-out visitors see it with sample data).
-    items = [[user ? 'studyhq.html' : 'study-campus.html', L('nav.studyWorkspace', 'Study Campus')], ['find-tutors.html', L('nav.findTutors', 'Find a tutor')], [user ? 'studyhq.html#/companion' : 'studyhq.html?demo=1#/companion', L('nav.aiCompanion', 'AI Companion')], ['about.html', L('nav.about', 'About')]];
+    // Public menu (Dec 2026): Study Campus first (signed-out visitors see it with sample data); teaching for everyone who isn't a tutor yet.
+    items = [[user ? 'studyhq.html' : 'studyhq.html?demo=1', L('nav.studyWorkspace', 'Study Campus')], ['find-tutors.html', L('nav.findTutors', 'Find a tutor')], ['about.html', L('nav.about', 'About')]];
+    if (!user || isStudent) items.splice(2, 0, [user ? 'studyhq.html#/teach' : 'onboarding.html?role=tutor', L('nav.becomeTutor', 'Become a tutor')]);
   }
   var main = items.map(function (i) { return link(i[0], i[1]); }).join('');
 
@@ -160,8 +158,6 @@
     return '<a class="snav-mi" role="menuitem" href="' + href + '"' + cur + '>' + label + '</a>';
   }
 
-  var SEARCH = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
-  var FIND = mode === 'public' ? '<a href="courses.html" class="snav-find" aria-label="' + esc(L('nav.findCourse', 'Find your course')) + '">' + SEARCH + '<span>' + L('nav.findCourse', 'Find your course') + '</span></a>' : '';
   var end, mEnd;
   if (user) {
     // Students and tutors (tutors are university students too) each have their own study workspace.
@@ -270,7 +266,7 @@
   root.innerHTML =
     '<a class="snav-logo" href="index.html" aria-label="' + esc(L('nav.home', 'UniSkilled home')) + '"><img src="uniskilled-logo-white-sm.png?v=20261101" alt="UniSkilled" width="153" height="38"></a>' +
     '<div class="snav-links" role="navigation" aria-label="' + esc(L('nav.main', 'Main')) + '">' + main + '</div>' +
-    '<div class="snav-end">' + LANG_BTN + FIND + end + '</div>' +
+    '<div class="snav-end">' + LANG_BTN + end + '</div>' +
     '<button class="snav-burger" type="button" aria-label="' + esc(L('nav.openMenu', 'Open menu')) + '" aria-expanded="false" aria-controls="snavMenu">' + BURGER + CLOSE + '</button>' +
     '<div class="snav-m" id="snavMenu" role="navigation" aria-label="' + esc(L('nav.mainMenu', 'Main menu')) + '">' + main + LANG_ROW + mEnd + '</div>';
 

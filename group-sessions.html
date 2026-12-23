@@ -15,12 +15,12 @@
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="en_GB">
 <title data-i18n="group-sessions.title">Group Sessions — UniSkilled</title>
-<meta data-i18n-attr="content:group-sessions.meta.description" name="description" content="Join a small-group tutoring session led by a verified university tutor and share the cost.">
+<meta data-i18n-attr="content:group-sessions.meta.description" name="description" content="Study with classmates and share one tutor. Ask for a group lesson in your course, 2 to 4 students, from €10 each.">
 <link rel="canonical" href="https://uniskilled.com/group-sessions">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="UniSkilled">
 <meta data-i18n-attr="content:group-sessions.meta.og-title" property="og:title" content="Group Sessions — UniSkilled">
-<meta data-i18n-attr="content:group-sessions.meta.og-description" property="og:description" content="Join a small-group tutoring session led by a verified university tutor and share the cost.">
+<meta data-i18n-attr="content:group-sessions.meta.og-description" property="og:description" content="Study with classmates and share one tutor. Ask for a group lesson in your course, 2 to 4 students, from €10 each.">
 <meta property="og:url" content="https://uniskilled.com/group-sessions">
 <meta property="og:image" content="https://uniskilled.com/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -31,11 +31,21 @@
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--blue:#1a6bff;--ink:#0f172a;--mid:#64748b;--light:#94a3b8;--border:#e2e8f0;--off:#f8fafc;--green:#059669;--green-bg:#ecfdf5;}
 body{font-family:'Manrope',sans-serif;background:#f8fafc;color:var(--ink);min-height:100vh;}
-nav{height:62px;background:rgba(255,255,255,0.97);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;z-index:100;}
-.page{max-width:900px;margin:0 auto;padding:2rem 5% 3rem;}
-.page-head{margin-bottom:1.5rem;}
-.page-title{font-size:1.5rem;font-weight:800;margin-bottom:0.4rem;}
-.page-sub{font-size:0.88rem;color:var(--mid);}
+.gp{position:relative;isolation:isolate;min-height:min(calc(100vh - 64px),820px);padding:56px max(5%,calc((100% - 1240px)/2));display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:56px;align-items:center;background:#0f2460}
+.gp>img{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover}
+.gp::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(6,14,42,.86),rgba(6,14,42,.72) 42%,rgba(6,14,42,.12) 78%)}
+.say{color:#fff;display:grid;gap:18px;max-width:560px}.say h1{font-size:clamp(2.1rem,4vw,3.3rem);line-height:1.06;letter-spacing:-.035em;font-weight:800;text-wrap:balance}.say p{font-size:1.0625rem;line-height:1.6;color:#f0f4ff}.say .m{font-weight:700}
+.gf{background:#fff;color:#0f2460;border-radius:20px;padding:30px;display:grid;gap:18px;box-shadow:0 30px 70px -24px rgba(5,12,36,.6)}.gf h2{font-size:1.6rem;letter-spacing:-.025em}
+.gf label,.gf legend{font-weight:700;font-size:.98rem}.gf input[type=text],.gf input[type=date]{display:block;width:100%;min-height:50px;margin-top:6px;border:1.5px solid #8792a2;border-radius:10px;padding:0 14px;font:500 1rem 'Manrope',sans-serif;color:#0f2460;background:#fff}
+.gf input:focus-visible,.gf button:focus-visible{outline:3px solid #28a9e0;outline-offset:2px}
+.gf fieldset{border:0;min-width:0}.gn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}.gn label{position:relative;cursor:pointer}.gn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.gn span{display:grid;place-items:center;min-height:50px;border:1.5px solid #8792a2;border-radius:10px}.gn input:checked+span{background:#0f2460;color:#fff;border-color:#0f2460}.gn input:focus-visible+span{outline:3px solid #28a9e0;outline-offset:2px}
+.gf button{min-height:52px;border:0;border-radius:10px;background:#1a6bff;color:#fff;font:700 1.02rem 'Manrope',sans-serif;cursor:pointer}.gf button:hover{background:#1558e0}.gf button:disabled{opacity:.6;cursor:default}
+.gf .msg{font-size:.92rem;line-height:1.5;color:#44547f}.gf .msg.ok{color:#0b6b49;font-weight:700}.gf .msg.err{color:#b91c1c;font-weight:700}
+.sec{max-width:1240px;margin:0 auto;padding:64px 5%}@media(min-width:1378px){.sec{padding-left:0;padding-right:0}}.sec h2{font-size:clamp(1.8rem,3.2vw,2.6rem);line-height:1.1;letter-spacing:-.03em;color:#0f2460;margin-bottom:28px}
+.sec[hidden]{display:none}#openGroups{padding-bottom:0}
+.sec ol{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}.sec li{border-top:4px solid #1a6bff;padding-top:18px}.sec li b{font-size:1.15rem;color:#0f2460}.sec li p{margin-top:6px;line-height:1.6;color:#44547f}
+@media(max-width:860px){.gp{grid-template-columns:minmax(0,1fr);min-height:0;padding:36px 16px 28px;gap:26px}.gp::before{background:rgba(6,14,42,.72)}.gf{padding:24px 20px}.sec{padding:52px 20px}.sec ol{grid-template-columns:minmax(0,1fr)}}
 
 .gs-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:1.3rem 1.5rem;margin-bottom:1rem;display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap;}
 .gs-icon{width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,#1a6bff,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;}
@@ -51,9 +61,6 @@ nav{height:62px;background:rgba(255,255,255,0.97);border-bottom:1px solid var(--
 .join-btn{background:var(--blue);color:#fff;border:none;padding:0.65rem 1.4rem;border-radius:9px;font-family:'Manrope',sans-serif;font-size:0.85rem;font-weight:700;cursor:pointer;}
 .join-btn:disabled{background:var(--light);cursor:not-allowed;}
 
-.empty-state{text-align:center;padding:4rem 1rem;color:var(--mid);}
-.spinner{width:28px;height:28px;border:3px solid rgba(26,107,255,0.2);border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite;margin:3rem auto;}
-@keyframes spin{to{transform:rotate(360deg)}}
 </style>
 <link rel="stylesheet" href="site.css">
 <script src="ui.js"></script>
@@ -63,12 +70,39 @@ nav{height:62px;background:rgba(255,255,255,0.97);border-bottom:1px solid var(--
 <header id="site-nav"></header>
 <script src="site-nav.js"></script>
 
-<main class="page" id="main">
-  <div class="page-head">
-    <h1 data-i18n="group-sessions.group-sessions" class="page-title">👥 Group Sessions</h1>
-    <div data-i18n="group-sessions.share-one-tutor-with" class="page-sub">Share one tutor with up to three classmates and split the cost. A session goes ahead once two students have paid.</div>
+<main id="main">
+<section class="gp"><img src="quad-day.webp" alt="" width="1774" height="887">
+  <div class="say">
+    <h1 data-i18n="group-sessions.h1">Stuck on the same course? Book one tutor together.</h1>
+    <p data-i18n="group-sessions.lede">Tell us the course and how many of you there are. Tutors who passed it get your request and can open a group lesson for you.</p>
+    <p data-i18n="group-sessions.price" class="m">2 to 4 students, from €10 each</p>
   </div>
-  <div id="groupSessionsList" aria-live="polite"><div class="spinner"></div></div>
+  <form class="gf" id="groupForm" novalidate>
+    <h2 data-i18n="group-sessions.ask">Ask for a group</h2>
+    <div><label data-i18n="group-sessions.course" for="gCourse">Course</label><input data-i18n-attr="placeholder:group-sessions.course-ph" type="text" id="gCourse" maxlength="80" placeholder="For example BIO 340 Immunology"></div>
+    <fieldset><legend data-i18n="group-sessions.count">How many are you?</legend><div class="gn">
+      <label><input type="radio" name="gCount" value="1"><span data-i18n="group-sessions.just-me">Just me</span></label>
+      <label><input type="radio" name="gCount" value="2" checked><span>2</span></label>
+      <label><input type="radio" name="gCount" value="3-4"><span data-i18n="group-sessions.three-four">3 or 4</span></label>
+    </div></fieldset>
+    <div><label data-i18n="group-sessions.exam" for="gExam">Exam date (optional)</label><input type="date" id="gExam"></div>
+    <button data-i18n="group-sessions.send" type="submit" id="gSend">Send request</button>
+    <p data-i18n="group-sessions.free" class="msg" id="gMsg" role="status">Asking is free. You pay only if you join a group.</p>
+  </form>
+</section>
+<section class="sec" id="openGroups" hidden>
+  <h2 data-i18n="group-sessions.open">Groups you can join now</h2>
+  <div id="groupSessionsList" aria-live="polite"></div>
+</section>
+<section class="sec">
+  <h2 data-i18n="group-sessions.how">How a group goes ahead</h2>
+  <ol>
+    <li><b data-i18n="group-sessions.s1">You ask</b><p data-i18n="group-sessions.s1p">One request is enough for your whole group.</p></li>
+    <li><b data-i18n="group-sessions.s2">A tutor opens it</b><p data-i18n="group-sessions.s2p">You see the date, time and price per student.</p></li>
+    <li><b data-i18n="group-sessions.s3">Two students pay</b><p data-i18n="group-sessions.s3p">That is the minimum. If fewer have paid 12 hours before the start, the group is cancelled and refunded.</p></li>
+    <li><b data-i18n="group-sessions.s4">You meet online</b><p data-i18n="group-sessions.s4p">Everyone joins the same UniSkilled classroom.</p></li>
+  </ol>
+</section>
 </main>
 
 <script>
@@ -93,12 +127,51 @@ const H = (k, en, v) => window.I18N ? I18N.h('groups.js.' + k, en, v) : (typeof 
 async function init() {
   const { data: { session } } = await _sb.auth.getSession();
   currentUser = session ? session.user : null;   // guests can browse; joining asks them to sign in
+  restoreDraft();
   await loadGroupSessions();
 }
 
-const EMPTY_HTML = '<div class="empty-state">' + T('empty', 'No open group sessions right now.') + '<br>' +
-  '<a href="find-tutors.html" style="color:var(--blue,#1a6bff);font-weight:700;text-decoration:none;">' + T('empty.link', 'Book a one-to-one tutor instead') + '</a>' +
-  T('empty.rest', ' or ask a tutor in Messages to open a group for your course.') + '</div>';
+// ── Ask for a group: an ordinary course request (tutors see it under "Open subject requests") that says it is for a group.
+// A visitor who is not signed in signs in when sending; what they chose is kept in this tab.
+const G_DRAFT = 'usk_group_request', gEl = id => document.getElementById(id);
+function gMsg(text, cls) { const m = gEl('gMsg'); m.textContent = text; m.className = 'msg ' + (cls || ''); }
+function restoreDraft() {
+  const d = new Date();
+  gEl('gExam').min = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(G_DRAFT) || 'null');
+    if (!saved) return;
+    if (currentUser) sessionStorage.removeItem(G_DRAFT);
+    gEl('gCourse').value = saved.course || ''; gEl('gExam').value = saved.exam || '';
+    const c = document.querySelector('input[name=gCount][value="' + (['1', '2', '3-4'].includes(saved.count) ? saved.count : '2') + '"]'); c.checked = true;
+    if (currentUser && saved.course) { gMsg(T('req.check', 'You are signed in. Check your request and send it.')); gEl('gSend').focus(); }
+  } catch (e) {}
+}
+async function sendGroupRequest(e) {
+  e.preventDefault();
+  const course = gEl('gCourse').value.trim(), exam = gEl('gExam').value, count = document.querySelector('input[name=gCount]:checked').value;
+  if (!course) { gMsg(T('req.need', 'Please enter your course.'), 'err'); gEl('gCourse').focus(); return; }
+  if (currentUser && (currentUser.user_metadata || {}).role === 'tutor') { gMsg(T('req.tutor', 'You are signed in as a tutor. Only student accounts can ask for a group.'), 'err'); return; }
+  if (!currentUser) {
+    try { sessionStorage.setItem(G_DRAFT, JSON.stringify({ course, exam, count })); } catch (x) {}
+    window.location.href = 'signin.html?redirect=' + encodeURIComponent('group-sessions.html');
+    return;
+  }
+  const btn = gEl('gSend'); btn.disabled = true;
+  // Tutors read this note in English, like the exam date on other requests
+  const [y, m, d] = exam.split('-').map(Number);
+  const note = (count === '1' ? 'Group request: 1 student who wants to join or start a group.' : 'Group request for ' + (count === '2' ? '2' : '3 to 4') + ' students.') +
+    (exam ? ' Exam date: ' + new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : '');
+  const { data: sp } = await _sb.from('student_profiles').select('university').eq('user_id', currentUser.id).maybeSingle();
+  const { error } = await _sb.from('subject_requests').insert({
+    student_id: currentUser.id, student_name: (currentUser.user_metadata || {}).full_name || 'Student',
+    subject: course, notes: note, university: (sp && sp.university || '').slice(0, 120) || null, status: 'open'
+  });
+  btn.disabled = false;
+  if (error) { gMsg(T('req.error', 'Your request could not be sent. Please try again.'), 'err'); return; }
+  gEl('gCourse').value = ''; gEl('gExam').value = '';
+  gMsg(T('req.sent', 'Request sent. Tutors who can help will write to you. You can follow it in Study Campus under Requests.'), 'ok');
+}
 
 async function loadGroupSessions() {
   const list = document.getElementById('groupSessionsList');
@@ -107,8 +180,7 @@ async function loadGroupSessions() {
     .select('*').eq('status', 'open').order('scheduled_date', { ascending: true });
 
   if (!sessions || sessions.length === 0) {
-    list.innerHTML = EMPTY_HTML;
-    return;
+    return;   // nothing open: the page is the request form
   }
 
   const ids = sessions.map(s => s.id);
@@ -128,10 +200,10 @@ async function loadGroupSessions() {
   });
 
   if (visible.length === 0) {
-    list.innerHTML = EMPTY_HTML;
-    return;
+    return;   // nothing open: the page is the request form
   }
 
+  document.getElementById('openGroups').hidden = false;
   list.innerHTML = visible.map(gs => {
     const participants = (allParticipants || []).filter(p => p.group_session_id === gs.id);
     const confirmed = participants.filter(p => p.status === 'confirmed');
@@ -156,14 +228,13 @@ async function loadGroupSessions() {
     }
 
     return `<div class="gs-card">
-      <div class="gs-icon">👥</div>
       <div class="gs-info">
         <div class="gs-subject">${__esc(gs.subject)}</div>
         <div class="gs-tutor">${H('with', 'with {{name}}', { name: gs.tutor_name || T('tutor', 'Tutor') })}</div>
         <div class="gs-meta">
-          <span>📅 ${__esc(date)} · ${__esc(gs.scheduled_time.slice(0,5) + __tzNote(gs.timezone))}</span>
-          <span>⏱️ ${H('minutes', '{{n}} min', { n: gs.duration_minutes })}</span>
-          <span>💻 ${T('online', 'Online')}</span>
+          <span>${__esc(date)} · ${__esc(gs.scheduled_time.slice(0,5) + __tzNote(gs.timezone))}</span>
+          <span>${H('minutes', '{{n}} min', { n: gs.duration_minutes })}</span>
+          <span>${T('online', 'Online')}</span>
         </div>
       </div>
       <span class="gs-spots ${__esc(isFull ? 'full' : '')}">${__esc(isFull ? T('full', 'Full') : T('spots', { one: '{{count}} spot left', other: '{{count}} spots left' }, { count: spotsLeft }))}</span>
@@ -201,6 +272,7 @@ async function joinGroupSession(groupSessionId) {
   window.location.href = 'complete-payment.html?group_participant=' + participant.id;
 }
 
+document.getElementById('groupForm').addEventListener('submit', sendGroupRequest);
 document.addEventListener('DOMContentLoaded', init);
 </script>
 </body>
