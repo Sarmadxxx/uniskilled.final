@@ -391,6 +391,5 @@ for (const theme of ['light', 'dark'])
           return out;
         });
         expect.soft(poor, at).toEqual([]);
-        if (who === 'sample') expect.soft(await page.evaluate(() => { scrollTo(0, 0); const b = document.getElementById('demoBar')!.getBoundingClientRect(), m = document.querySelector('.cp.open'); return !!m || !!document.elementFromPoint(b.x + b.width / 2, b.y + 4)?.closest('#demoBar'); }), at + ': sample bar visible').toBe(true);
       }
     });

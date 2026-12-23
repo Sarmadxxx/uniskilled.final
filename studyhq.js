@@ -1985,13 +1985,6 @@
     } else if (s.matches('select[data-act="capacity"]')) { ui.capacity = +s.value; ui.minutes = Math.min(120, Math.max(30, ui.capacity)); lsSet('shq_capacity', ui.capacity); render(); }
   });
 
-  /* ---------------------------------------------------------------- preview: concept switcher */
-  function demoBar() {
-    var bar = document.getElementById('demoBar');
-    if (!bar) return;
-    bar.hidden = false;
-    bar.innerHTML = '<span>' + esc(T('demo-bar2', 'Sample semester. Explore freely, this is example data.')) + '</span><a href="join.html?from=preview">' + esc(T('demo-start', 'Start yours free')) + ' →</a>';
-  }
 
   // The first course a new student typed on join.html waits on this device until their first visit.
   // Added only to an empty course list and only within a week, so it can never duplicate or surprise.
@@ -2033,7 +2026,6 @@
     applySkin();
     try {
       if (DEMO) {
-        demoBar();
         if (!window.StudyHQDemo) await loadScript('studyhq-demo.js?v=19');
       } else {
         var r = await window._sb.auth.getSession();

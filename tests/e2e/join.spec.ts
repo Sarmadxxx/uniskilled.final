@@ -115,13 +115,12 @@ test('auth-callback: an error in the link is shown as text, with a way to sign i
   await expect(page.locator('#box a[href="signin.html"]')).toBeVisible();
 });
 
-test('sample preview: "Start yours free" in the bar, and the invitation when adding your own course', async ({ page }) => {
+test('sample preview: the invitation when adding your own course', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => { if (!IGNORED.some((r) => r.test(e.message))) errors.push(e.message); });
   // The cookie banner (shown where analytics can load) sits over the dialog's buttons on a phone: answer it first.
   await page.addInitScript(() => { try { localStorage.setItem('us_analytics_consent', 'no'); } catch (e) { /* storage off */ } });
   await page.goto('studyhq.html?demo=1#/courses');
-  await expect(page.locator('#demoBar a[href="join.html?from=preview"]')).toBeVisible();
   await page.locator('[data-act="add-course"]').first().evaluate((el: HTMLElement) => el.click());
   await page.fill('#fCourseNew', 'ECON 220');
   await page.click('#dlgSave');
