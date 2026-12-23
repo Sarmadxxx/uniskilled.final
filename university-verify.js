@@ -10,7 +10,7 @@
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   var CSS =
-    '.uv-card{background:#fff;border-radius:14px;border:1px solid var(--border,#e2e8f0);border-left:4px solid #1a6bff;padding:1.2rem 1.4rem;margin-bottom:1.2rem}' +
+    '.uv-card{background:var(--d-card,#fff);border-radius:14px;border:1px solid var(--border,#e2e8f0);border-left:4px solid #1a6bff;padding:1.2rem 1.4rem;margin-bottom:1.2rem}' +
     '.uv-card h3{font-size:1rem;font-weight:800;margin:0 0 .3rem;color:var(--ink,#0f172a)}' +
     '.uv-card p{font-size:.85rem;color:var(--mid,#64748b);line-height:1.55;margin:0}' +
     '.uv-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.9rem}' +
@@ -19,9 +19,9 @@
     '.uv-row input.code{letter-spacing:.35em;font-weight:800;font-size:1.05rem;max-width:190px}' +
     '.uv-btn{font:700 .85rem "Manrope",sans-serif;border:0;border-radius:9px;padding:.7rem 1.15rem;cursor:pointer;background:#1a6bff;color:#fff;min-height:44px}' +
     '.uv-btn[disabled]{opacity:.6;cursor:default}' +
-    '.uv-link{background:none;border:0;padding:.35rem 0;font:600 .8rem "Manrope",sans-serif;color:#1a6bff;cursor:pointer}' +
-    '.uv-msg{font-size:.82rem;margin-top:.6rem;min-height:1em}.uv-msg.err{color:#dc2626}.uv-msg.ok{color:#059669}' +
-    '.uv-done{display:flex;align-items:center;gap:.5rem;font-size:.85rem;font-weight:700;color:#059669;background:#ecfdf5;border-radius:10px;padding:.7rem 1rem;margin-bottom:1.2rem}';
+    '.uv-link{background:none;border:0;padding:.35rem 0;font:600 .8rem "Manrope",sans-serif;color:var(--d-link,#1a6bff);cursor:pointer}' +
+    '.uv-msg{font-size:.82rem;margin-top:.6rem;min-height:1em}.uv-msg.err{color:var(--d-red,#dc2626)}.uv-msg.ok{color:var(--d-grn,#059669)}' +
+    '.uv-done{display:flex;align-items:center;gap:.5rem;font-size:.85rem;font-weight:700;color:var(--d-grn,#059669);background:var(--d-grn-bg,#ecfdf5);border-radius:10px;padding:.7rem 1rem;margin-bottom:1.2rem}';
 
   function call(sb, body) {
     return sb.functions.invoke('verify-university', { body: body }).then(function (r) {
@@ -88,7 +88,7 @@
         '<form class="uv-row" novalidate style="margin-top:.4rem">' +
           '<label for="uvUni" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">' + H('uni-label', 'University name') + '</label>' +
           '<input id="uvUni" type="text" placeholder="' + H('uni-placeholder', "Your university's full name") + '" autocomplete="organization">' +
-          '<button class="uv-btn" type="submit" style="background:#0f172a">' + H('ask-add', 'Ask us to add it') + '</button>' +
+          '<button class="uv-btn" type="submit" style="background:var(--d-btn,#0f172a)">' + H('ask-add', 'Ask us to add it') + '</button>' +
         '</form>';
       box.querySelector('form').addEventListener('submit', function (e) {
         e.preventDefault();

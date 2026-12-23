@@ -57,6 +57,12 @@ window.CampusMenu = (function () {
   /* Messages and the tutor pages */
   function user() { try { return JSON.parse(localStorage.getItem(KEY)).user || null; } catch (e) { return null; } }
   function remember(uid, m) { try { localStorage.setItem(LAST, JSON.stringify({ uid: uid, isTutor: m.isTutor, ready: m.ready, courses: m.courses, files: m.files, due: m.due, pay: m.pay, unread: m.unread, waiting: m.waiting })); } catch (e) { /* storage off */ } }
+  const root = document.documentElement, dark = () => root.getAttribute('data-theme') === 'dark';
+  function paint(on) {                                                                         // the same setting as in Study Campus
+    if (on) root.setAttribute('data-theme', 'dark'); else root.removeAttribute('data-theme');
+    document.querySelectorAll('.quad-bg,.cf-side').forEach(e => e.classList.toggle('night', on));
+    const b = document.querySelector('.cf-dark'); if (b) b.setAttribute('aria-checked', on);
+  }
   function frame() {
     const me = user(), page = location.pathname.split('/').pop().replace(/\.html$/, ''), q = new URLSearchParams(location.search);
     if (!me) return;
@@ -68,7 +74,10 @@ window.CampusMenu = (function () {
     document.body.classList.add('cf');
     // The card from the old side panel (payout method, edit profile, student mode) now opens the Earnings & payouts page.
     if (page === 'tutor-dashboard') document.addEventListener('DOMContentLoaded', () => { const c = document.querySelector('.profile-card'), e = document.getElementById('page-earnings'); if (c && e && matchMedia('(min-width:1001px)').matches) e.prepend(c); });
-    document.getElementById('site-nav').insertAdjacentHTML('afterend', '<div class="quad-bg" aria-hidden="true"><div class="quad-art"></div></div><aside class="quad-side cf-side">' + html(m) + '</aside>');
+    document.getElementById('site-nav').insertAdjacentHTML('afterend', '<div class="quad-bg" aria-hidden="true"><div class="quad-art"></div></div><aside class="quad-side cf-side">' + html(m).replace(/<\/nav>$/, '<button type="button" class="cf-dark" role="switch">' + esc(T('studyhq.js.dark-mode', 'Dark mode')) + '<i></i></button></nav>') + '</aside>');
+    let night = false; try { night = JSON.parse(localStorage.getItem('shq_theme')) === 'dark'; } catch (e) { /* light */ }
+    paint(night);
+    document.querySelector('.cf-dark').onclick = () => { const on = !dark(); paint(on); try { localStorage.setItem('shq_theme', JSON.stringify(on ? 'dark' : 'light')); } catch (e) { /* storage off */ } };
   }
   const me = document.currentScript; if (me && me.hasAttribute('data-frame')) frame();
   return { html: html, remember: remember };

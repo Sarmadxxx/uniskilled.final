@@ -18,7 +18,7 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--blue:#1a6bff;--ink:#0f172a;--ink2:#334155;--mid:#64748b;--light:#94a3b8;--border:#e2e8f0;--white:#fff;--off:#f8fafc;--green:#059669;--green-bg:#ecfdf5;--red:#dc2626;--red-bg:#fef2f2;}
-body{font-family:'Manrope',sans-serif;background:#f1f5f9;color:var(--ink);min-height:100vh;display:flex;flex-direction:column;}
+body{font-family:'Manrope',sans-serif;background:var(--d-soft,#f1f5f9);color:var(--ink);min-height:100vh;display:flex;flex-direction:column;}
 .logo-icon{width:32px;height:32px;background:var(--blue);border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;}
 
 .pg-back{margin-bottom:1.1rem}
@@ -32,33 +32,33 @@ body{font-family:'Manrope',sans-serif;background:#f1f5f9;color:var(--ink);min-he
 .cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;}
 .cal-title{font-size:1.1rem;font-weight:800;}
 .cal-nav{display:flex;align-items:center;gap:0.5rem;}
-.cal-nav-btn{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:#fff;font-size:0.95rem;cursor:pointer;color:var(--ink2);}
+.cal-nav-btn{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:var(--d-card,#fff);font-size:0.95rem;cursor:pointer;color:var(--ink2);}
 .cal-nav-btn:hover{background:var(--off);}
 
-.cal-grid{background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.cal-grid{background:var(--d-card,#fff);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
 .cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid var(--border);}
 .cal-weekday{padding:0.6rem 0;text-align:center;font-size:0.68rem;font-weight:700;color:var(--light);text-transform:uppercase;}
 .cal-days{display:grid;grid-template-columns:repeat(7,1fr);}
 .cal-day{min-height:74px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:0.4rem;cursor:pointer;transition:background .12s;}
 .cal-day:nth-child(7n){border-right:none;}
 .cal-day:hover{background:var(--off);}
-.cal-day.other-month{background:#fafbfc;color:var(--light);cursor:default;}
-.cal-day.other-month:hover{background:#fafbfc;}
-.cal-day.past{color:var(--light);cursor:default;background:#fafbfc;}
-.cal-day.past:hover{background:#fafbfc;}
+.cal-day.other-month{background:var(--d-soft,#fafbfc);color:var(--light);cursor:default;}
+.cal-day.other-month:hover{background:var(--d-soft,#fafbfc);}
+.cal-day.past{color:var(--light);cursor:default;background:var(--d-soft,#fafbfc);}
+.cal-day.past:hover{background:var(--d-soft,#fafbfc);}
 .cal-day.today .day-num{background:var(--blue);color:#fff;}
 .cal-day.blocked-full{background:var(--red-bg);}
-.cal-day.blocked-partial{background:#fffbeb;}
+.cal-day.blocked-partial{background:var(--d-amb-bg,#fffbeb);}
 .day-num{font-size:0.78rem;font-weight:700;width:22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:50%;margin-bottom:0.25rem;}
 .day-tag{font-size:0.6rem;font-weight:700;padding:1px 5px;border-radius:100px;display:inline-block;}
-.day-tag.full{background:#fee2e2;color:#b91c1c;}
-.day-tag.partial{background:#fef3c7;color:#92400e;}
+.day-tag.full{background:var(--d-red-bg,#fee2e2);color:var(--d-red,#b91c1c);}
+.day-tag.partial{background:var(--d-amb-bg,#fef3c7);color:var(--d-amb,#92400e);}
 
 .legend{display:flex;gap:1rem;margin-top:0.9rem;font-size:0.74rem;color:var(--mid);flex-wrap:wrap;}
 .legend-item{display:flex;align-items:center;gap:0.4rem;}
 .legend-dot{width:10px;height:10px;border-radius:3px;}
 
-.side-panel{background:#fff;border:1px solid var(--border);border-radius:14px;padding:1.2rem;}
+.side-panel{background:var(--d-card,#fff);border:1px solid var(--border);border-radius:14px;padding:1.2rem;}
 .side-title{font-size:0.95rem;font-weight:800;margin-bottom:0.9rem;}
 .side-empty{font-size:0.82rem;color:var(--mid);text-align:center;padding:1.5rem 0.5rem;}
 
@@ -68,7 +68,7 @@ body{font-family:'Manrope',sans-serif;background:#f1f5f9;color:var(--ink);min-he
 .radio-row{display:flex;gap:0.6rem;}
 .radio-chip{flex:1;text-align:center;padding:0.5rem;border:1.5px solid var(--border);border-radius:8px;font-size:0.78rem;font-weight:600;cursor:pointer;color:var(--mid);}
 .radio-chip input{display:none;}
-.radio-chip:has(input:checked){border-color:var(--blue);background:rgba(26,107,255,0.06);color:var(--blue);}
+.radio-chip:has(input:checked){border-color:var(--blue);background:rgba(26,107,255,0.06);color:var(--d-link,var(--blue));}
 .time-row{display:none;gap:0.5rem;}
 .time-row.active{display:flex;}
 .time-row input{flex:1;padding:0.5rem;border:1.5px solid var(--border);border-radius:8px;font-family:'Manrope',sans-serif;font-size:0.82rem;}
@@ -81,7 +81,7 @@ body{font-family:'Manrope',sans-serif;background:#f1f5f9;color:var(--ink);min-he
 .blocked-item:last-child{border-bottom:none;}
 .blocked-item-date{font-size:0.8rem;font-weight:700;}
 .blocked-item-detail{font-size:0.74rem;color:var(--mid);margin-top:1px;}
-.blocked-remove{background:none;border:none;color:var(--red);font-size:0.75rem;font-weight:700;cursor:pointer;white-space:nowrap;}
+.blocked-remove{background:none;border:none;color:var(--d-red,var(--red));font-size:0.75rem;font-weight:700;cursor:pointer;white-space:nowrap;}
 
 @media(max-width:800px){
   .layout{grid-template-columns:1fr;}
@@ -89,14 +89,14 @@ body{font-family:'Manrope',sans-serif;background:#f1f5f9;color:var(--ink);min-he
 }
 </style>
 <link rel="stylesheet" href="site.css">
-<link rel="stylesheet" href="quad.css?v=6">
+<link rel="stylesheet" href="quad.css?v=7">
 <script src="ui.js"></script>
 <script src="analytics.js" defer></script>
 </head>
 <body>
 <header id="site-nav" data-nav="app"></header>
 <script src="site-nav.js"></script>
-<script src="campus-menu.js?v=1" data-frame></script>
+<script src="campus-menu.js?v=2" data-frame></script>
 
 <div class="page">
   <a class="us-back pg-back" data-back href="tutor-dashboard"></a>
@@ -116,8 +116,8 @@ body{font-family:'Manrope',sans-serif;background:#f1f5f9;color:var(--ink);min-he
       </div>
       <div id="calGrid" class="cal-grid"></div>
       <div class="legend">
-        <div data-i18n="manage-availability.fully-blocked" class="legend-item"><span class="legend-dot" style="background:#fee2e2;"></span>Fully blocked</div>
-        <div data-i18n="manage-availability.partially-blocked" class="legend-item"><span class="legend-dot" style="background:#fef3c7;"></span>Partially blocked</div>
+        <div data-i18n="manage-availability.fully-blocked" class="legend-item"><span class="legend-dot" style="background:var(--d-red-bg,#fee2e2);"></span>Fully blocked</div>
+        <div data-i18n="manage-availability.partially-blocked" class="legend-item"><span class="legend-dot" style="background:var(--d-amb-bg,#fef3c7);"></span>Partially blocked</div>
       </div>
     </div>
 

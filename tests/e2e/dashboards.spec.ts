@@ -235,3 +235,75 @@ test('the tutor profile stays a separate page', async ({ page }) => {
   await page.goto('tutor-profile.html');
   await expect(page.locator('.cf-side')).toHaveCount(0);
 });
+
+// Calendar (23 Dec 2026): lessons as blocks in a week, or by name in a month; dark mode on Messages and the tutor pages.
+async function asBusyTutor(page: Page) {
+  await asTutor(page);
+  const now = new Date(), at = (add: number, h: number, m = 0) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + add, h, m);
+  const row = (id: string, start: Date, mins: number, status: string, student: string, subject: string, more = {}) => ({ id, tutor_id: UID, student_id: 's1', student_name: student, tutor_name: 'Test tutor', subject, status, starts_at: start.toISOString(), ends_at: new Date(+start + mins * 6e4).toISOString(), duration_minutes: mins, ...more });
+  const list = [
+    row('a', at(0, 10), 60, 'confirmed', 'Layla Hassan', 'Introduction to Statistics'), row('b', at(0, 10, 30), 60, 'pending', 'Omar <b>K</b>', 'Calculus I'),
+    row('c', at(0, 15), 90, 'awaiting_payment', 'Sara Nasser', 'International Law'), row('d', at(0, 18), 60, 'cancelled', 'Not Shown', 'Physics'),
+    row('e', at(1, 9), 60, 'confirmed', 'Yousef Ali', 'Microeconomics'), row('f', at(-1, 14), 120, 'completed', 'Mona Said', 'Academic Writing'),
+    row('g', at(2, 16), 60, 'confirmed', 'My Tutor', 'German', { tutor_id: 't9', student_id: UID, tutor_name: 'Anna Weber' }),
+  ];
+  const day = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  await page.route(/rest\/v1\/sessions/, (r) => r.request().method() === 'GET' ? r.fulfill({ json: list }) : r.fallback());
+  await page.route(/rest\/v1\/group_sessions/, (r) => r.fulfill({ json: [{ id: 'g1', subject: 'Exam practice', status: 'open', starts_at: at(1, 13).toISOString(), ends_at: at(1, 15).toISOString(), duration_minutes: 120 }] }));
+  await page.route(/rest\/v1\/tutor_blocked_slots/, (r) => r.fulfill({ json: [{ blocked_date: day(at(3, 0)), all_day: true }, { blocked_date: day(at(0, 0)), all_day: false, start_time: '12:00:00', end_time: '14:00:00' }] }));
+}
+
+test('Calendar: lessons are readable in the week, the month and the list', async ({ page }) => {
+  await asBusyTutor(page);
+  await page.goto('calendar.html');
+  const grid = page.locator('#calGrid'), side = page.locator('#calSide'), phone = page.viewportSize()!.width < 761;
+  await expect(side).toContainText('Layla Hassan');
+  await expect(page.locator('#cal')).not.toContainText('Not Shown');                            // cancelled
+  await expect(page.locator('#cal b b')).toHaveCount(0);                                        // names are text, never markup
+  if (!phone) {
+    const [a, b] = await Promise.all(['a', 'b'].map((x) => grid.locator(`[data-ev=s${x}]`).boundingBox()));
+    expect(a!.x + a!.width).toBeLessThanOrEqual(b!.x + 1);                                      // same time: side by side
+    await expect(grid.locator('.off').first()).toContainText('Not available');
+    await grid.locator('[data-ev=sc]').click();
+  } else await side.locator('[data-ev=sc]').click();
+  await expect(side).toContainText('International Law');
+  await expect(side.getByRole('link', { name: /Go to session/ })).toHaveAttribute('href', /tab=sessions/);
+  await page.getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('button', { name: 'Month', exact: true }).click();
+  await expect(grid.locator('.mo-d.today')).toHaveAttribute('aria-label', /Layla Hassan/);
+  await grid.locator('.mo-d.today').click();
+  await expect(side.locator('[data-ev]')).toHaveCount(3);
+  await page.reload();
+  await expect(page.locator('#calGrid .mo')).toBeVisible();                                     // the chosen view is kept
+  const w = await pageWidth(page); expect(w.doc).toBeLessThanOrEqual(w.vw);
+});
+
+test('dark mode follows Study Campus on Messages and the tutor pages, and every text stays readable', async ({ page }) => {
+  test.setTimeout(120_000);
+  await asBusyTutor(page);
+  await page.addInitScript(() => { try { if (!localStorage.getItem('shq_theme')) localStorage.setItem('shq_theme', '"dark"'); localStorage.setItem('us_analytics_consent', 'no'); } catch (e) { /* off */ } });
+  for (const path of ['calendar.html', 'messages.html', 'manage-availability.html', ...['requests', 'sessions', 'groupSessions', 'subjectRequests', 'earnings', 'reviews', 'notifications'].map((t) => 'tutor-dashboard.html?tab=' + t)]) {
+    await page.goto(path);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.waitForTimeout(700);
+    const poor = await page.evaluate(() => {
+      const rgb = (c: string) => (c.match(/[\d.]+/g) || []).map(Number), lum = (c: number[]) => { const f = (v: number) => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
+      const out: string[] = [];
+      document.querySelectorAll('.chat-layout *, .page *, .layout .main *, .layout .sidebar *').forEach((e) => {
+        if (!(e as HTMLElement).offsetParent || ![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()) || e.closest('svg')) return;
+        let p: Element | null = e, bg: number[] | null = null;
+        while (p) { const s = getComputedStyle(p); if (s.backgroundImage !== 'none') return; const c = rgb(s.backgroundColor); if (c.length === 3 || c[3] > .9) { bg = c; break; } p = p.parentElement; }
+        const c = rgb(getComputedStyle(e).color), a = lum(c), b = lum(bg || [255, 255, 255]), r = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+        if (r < 4.2) out.push(`${r.toFixed(1)} ${e.tagName}.${e.className} "${e.textContent!.trim().slice(0, 30)}"`);
+      });
+      return out;
+    });
+    expect.soft(poor, path).toEqual([]);
+  }
+  if (page.viewportSize()!.width > 1000) {
+    await page.locator('.cf-dark').click();
+    await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'dark');
+    await page.reload();
+    await expect(page.locator('.cf-dark')).toHaveAttribute('aria-checked', 'false');
+  }
+});

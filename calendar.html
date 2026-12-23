@@ -17,277 +17,228 @@
 <script src="supabase-config.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--blue:#1a6bff;--ink:#0f172a;--ink2:#334155;--mid:#64748b;--light:#94a3b8;--border:#e2e8f0;--white:#fff;--off:#f8fafc;--green:#059669;--green-bg:#ecfdf5;--red:#dc2626;--yellow:#f59e0b;}
-body{font-family:'Manrope',sans-serif;background:#f1f5f9;color:var(--ink);min-height:100vh;display:flex;flex-direction:column;}
-.logo-icon{width:32px;height:32px;background:var(--blue);border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:0.9rem;}
+:root{--ink:#0f2460;--soft:#52617b;--line:#dfe5ee;--card:#fff;--page:#f5f6f3;--hover:#eef3fa;--act:#0b5fb0;--pend:#8a5200;--pend-l:#c98a1d;--pay-bg:#ffedc9;--pay:#6f4300;--done-bg:#e6ebf3;--done:#43527a;--now:#d92d20;--hatch:rgba(82,97,123,.13)}
+html[data-theme=dark]{--ink:#eef5ff;--soft:#a9bbd6;--line:#24386a;--card:#10224a;--page:#0a1630;--hover:#1a3060;--act:#2573c2;--pend:#ffd27a;--pend-l:#d79a35;--pay-bg:#4a3510;--pay:#ffdf9e;--done-bg:#1d3160;--done:#c3cfe8;--now:#ff6b5e;--hatch:rgba(169,187,214,.13);color-scheme:dark}
+body{font:500 15px/1.4 'Manrope',system-ui,sans-serif;background:var(--page);color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer}
+.pg-back{margin-bottom:16px}
+.page{width:100%;max-width:1400px;margin:0 auto;padding:24px 5% 48px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.cal-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.cal-h h1{flex:1 1 260px;font-size:25px;line-height:1.2;font-weight:800;letter-spacing:-.02em}
+.cal-b{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-weight:700;font-size:14.5px;text-decoration:none}
+.cal-b:hover{background:var(--hover)}
+.cal-g{display:flex}.cal-g .cal-b{border-radius:0;margin-inline-start:-1px}.cal-g .cal-b:first-child{border-start-start-radius:10px;border-end-start-radius:10px;margin:0}.cal-g .cal-b:last-child{border-start-end-radius:10px;border-end-end-radius:10px}
+.cal-g [aria-pressed=true]{background:#0f2460;border-color:#0f2460;color:#fff}html[data-theme=dark] .cal-g [aria-pressed=true]{background:#eef5ff;border-color:#eef5ff;color:#0f2460}
+.cal-g svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}[dir=rtl] .cal-g svg{transform:scaleX(-1)}
+.cal-w{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;align-items:start}
+.cal-c{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 
-.pg-back{margin-bottom:1.1rem}
-.page{max-width:1100px;margin:0 auto;width:100%;padding:1.8rem 5% 3rem;}
-.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.3rem;flex-wrap:wrap;gap:1rem;}
-.cal-title{font-size:1.5rem;font-weight:800;}
-.cal-nav{display:flex;align-items:center;gap:0.6rem;}
-.cal-nav-btn{width:36px;height:36px;border-radius:9px;border:1px solid var(--border);background:#fff;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--ink2);}
-.cal-nav-btn:hover{background:var(--off);}
-.cal-today-btn{font-size:0.8rem;font-weight:700;color:var(--blue);background:var(--off);border:1px solid var(--border);border-radius:8px;padding:0.4rem 0.8rem;cursor:pointer;}
+/* week */
+.wk-h,.wk-b{display:grid;grid-template-columns:52px repeat(7,minmax(0,1fr))}
+.wk-h{border-bottom:1px solid var(--line)}
+.wk-d{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 8px;border:0;border-inline-start:1px solid var(--line);background:none;font-size:13.5px;color:var(--soft);font-weight:650}
+.wk-d b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-size:17px;font-weight:750;color:var(--ink)}
+.wk-d i{display:none}
+.wk-d.today b{background:var(--act);color:#fff}
+.wk-b{position:relative;--hr:44px}
+.wk-t{position:relative}.wk-t span{position:absolute;inset-inline-end:8px;transform:translateY(-50%);font-size:12.5px;color:var(--soft);font-variant-numeric:tabular-nums}
+.wk-c{position:relative;height:calc(var(--n)*var(--hr));border-inline-start:1px solid var(--line);background:repeating-linear-gradient(var(--line) 0 1px,transparent 1px var(--hr))}
+.wk-c.today{background:linear-gradient(color-mix(in srgb,var(--act) 7%,transparent),color-mix(in srgb,var(--act) 7%,transparent)),repeating-linear-gradient(var(--line) 0 1px,transparent 1px var(--hr))}
+.off{position:absolute;inset-inline:0;background:repeating-linear-gradient(135deg,var(--hatch) 0 6px,transparent 6px 12px);font-size:12.5px;font-weight:650;color:var(--soft);padding:5px 7px;overflow:hidden}
+.now{position:absolute;inset-inline:0;height:2px;background:var(--now);z-index:3;pointer-events:none}.now::before{content:"";position:absolute;inset-inline-start:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--now)}
+.ev{position:absolute;z-index:2;display:block;overflow:hidden;padding:4px 7px;border:1.5px solid transparent;border-radius:8px;text-align:start;font-size:13px;line-height:1.25;font-weight:600}
+.ev b{display:block;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ev span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.confirmed{background:#0b5fb0;color:#fff}
+.pending{background:var(--card);border:1.5px dashed var(--pend-l);color:var(--pend)}
+.pay{background:var(--pay-bg);color:var(--pay)}
+.done{background:var(--done-bg);color:var(--done)}
+.ev:hover{filter:brightness(1.06)}.ev[aria-pressed=true]{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--act)}
+:is(.ev,.cal-b,.wk-d,.mo-d,.up button):focus-visible{outline:3px solid #28a9e0;outline-offset:1px}
 
-.cal-legend{display:flex;gap:1.1rem;flex-wrap:wrap;margin-bottom:1.1rem;font-size:0.76rem;color:var(--mid);}
-.legend-item{display:flex;align-items:center;gap:0.4rem;}
-.legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+/* month */
+.mo{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.mo-n{padding:9px 0;text-align:center;font-size:13.5px;font-weight:650;color:var(--soft)}
+.mo-d{display:flex;flex-direction:column;gap:3px;min-height:92px;padding:6px;border:0;border-top:1px solid var(--line);border-inline-start:1px solid var(--line);background:none;text-align:start}
+.mo-d:nth-child(7n+1){border-inline-start:0}.mo-d:hover{background:var(--hover)}
+.mo-d>b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font-size:14px;font-weight:700}
+.mo-d.out>b{color:var(--soft);font-weight:500}.mo-d.today>b{background:var(--act);color:#fff}.mo-d.free{background:repeating-linear-gradient(135deg,var(--hatch) 0 6px,transparent 6px 12px)}
+.mo-d[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--act)}
+.chip{display:block;padding:2px 6px;border-radius:6px;font-size:12.5px;line-height:1.35;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chip.pending{border-width:1px}
+.mo-d small{font-size:12.5px;color:var(--soft);padding-inline-start:6px}
 
-.cal-grid{background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;}
-.cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid var(--border);}
-.cal-weekday{padding:0.7rem 0;text-align:center;font-size:0.72rem;font-weight:700;color:var(--light);text-transform:uppercase;letter-spacing:0.04em;}
-.cal-days{display:grid;grid-template-columns:repeat(7,1fr);}
-.cal-day{min-height:92px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:0.5rem;cursor:pointer;transition:background .12s;position:relative;}
-.cal-day:nth-child(7n){border-right:none;}
-.cal-day:hover{background:var(--off);}
-.cal-day.other-month{background:#fafbfc;color:var(--light);}
-.cal-day.today .day-num{background:var(--blue);color:#fff;}
-.cal-day.selected{background:#eff6ff;box-shadow:inset 0 0 0 2px var(--blue);}
-.day-num{font-size:0.82rem;font-weight:700;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:50%;margin-bottom:0.35rem;}
-.day-dots{display:flex;gap:3px;flex-wrap:wrap;}
-.day-dot{width:6px;height:6px;border-radius:50%;}
-.day-more{font-size:0.66rem;color:var(--mid);font-weight:600;margin-top:2px;}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:13.5px;color:var(--soft)}.key b::first-letter,.tag::first-letter,.up small::first-letter{text-transform:uppercase}.key span{display:flex;align-items:center;gap:7px}.key b{display:block;font-weight:500}.key i{width:16px;height:12px;border-radius:4px}.key i.done{box-shadow:inset 0 0 0 1px var(--soft)}.key i.off{position:static;padding:0;border-color:var(--line)}
 
-.dot-pending{background:#ea580c;}
-.dot-awaiting-payment{background:var(--yellow);}
-.dot-confirmed{background:var(--green);}
-.dot-completed{background:var(--light);}
-.dot-expired{background:var(--red);}
-
-.day-panel{background:#fff;border:1px solid var(--border);border-radius:14px;padding:1.3rem;margin-top:1.3rem;}
-.day-panel-title{font-size:1rem;font-weight:800;margin-bottom:1rem;}
-.session-item{display:flex;align-items:center;gap:0.9rem;padding:0.8rem 0;border-bottom:1px solid var(--off);}
-.session-item:last-child{border-bottom:none;}
-.session-av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#1a6bff,#7c3aed);color:#fff;font-weight:800;font-size:0.85rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
-.session-details{flex:1;min-width:0;}
-.session-name{font-weight:700;font-size:0.9rem;}
-.session-meta{font-size:0.78rem;color:var(--mid);margin-top:2px;}
-.badge{font-size:0.68rem;font-weight:700;padding:3px 9px;border-radius:100px;white-space:nowrap;}
-.badge-pending{background:#fff7ed;color:#ea580c;}
-.badge-confirmed{background:var(--green-bg);color:var(--green);}
-.badge-completed{background:var(--off);color:var(--mid);}
-.badge-awaiting-payment{background:#fef3c7;color:#92400e;}
-.badge-expired{background:#fee2e2;color:#b91c1c;}
-.empty-state{text-align:center;padding:2rem 1rem;color:var(--mid);}
-.empty-icon{font-size:1.8rem;margin-bottom:0.5rem;}
-.spinner{width:28px;height:28px;border:3px solid rgba(26,107,255,0.2);border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite;margin:2rem auto;}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-@media(max-width:640px){
-  .cal-day{min-height:64px;padding:0.35rem;}
-  .day-num{width:20px;height:20px;font-size:0.75rem;}
-  .cal-title{font-size:1.2rem;}
+/* at the side */
+.side{padding:18px}
+.side h2{font-size:17px;font-weight:800;margin-bottom:10px}
+.up{list-style:none}.up h3{margin:14px 0 4px;font-size:13.5px;font-weight:700;color:var(--soft)}.up:first-of-type h3{margin-top:0}
+.up button{display:flex;gap:11px;width:100%;padding:8px;margin-inline:-8px;width:calc(100% + 16px);border:0;border-radius:10px;background:none;text-align:start}.up button:hover{background:var(--hover)}
+.up button>i{flex:none;width:6px;border-radius:4px;border:0}.up button>i.pending{background:var(--pend-l)}.up button>i.pay{background:#e0a93b}
+.up b{display:block;font-weight:750}.up small{display:block;font-size:13.5px;color:var(--soft)}
+.one h2{margin-bottom:2px;font-size:19px}.one p{color:var(--soft);margin-bottom:12px}.one dl{display:grid;gap:9px;margin-bottom:16px}.one dt{font-size:13px;color:var(--soft)}.one dd{font-weight:700}
+.tag{display:inline-block;padding:3px 9px;border-radius:7px;font-size:13px;font-weight:700;border:1.5px solid transparent}
+.go{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;background:#0b5fb0;color:#fff;font-weight:700;text-decoration:none;margin-bottom:8px}.go:hover{background:#094e92}
+.side .cal-b{width:100%}.none{color:var(--soft)}
+@media(max-width:1240px){.cal-w{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+  .page{padding:16px 14px 40px}.cal-h h1{flex-basis:100%;font-size:22px}
+  .wk-h{grid-template-columns:repeat(7,minmax(0,1fr));border:0}.wk-h>span,.wk-b{display:none}
+  .wk-d{border:0;min-height:74px}.wk-d[aria-pressed=true]{background:var(--hover);border-radius:12px}.wk-d i{display:block;width:6px;height:6px;border-radius:50%;background:transparent}.wk-d.has i{background:var(--act)}
+  .mo-d{min-height:54px;align-items:center;padding:4px 0}.chip{width:6px;height:6px;padding:0;border-radius:50%;font-size:0}.chip.pending{border:0;background:var(--pend-l)}.chip.confirmed{background:var(--act)}.chip.pay{background:#e0a93b}.mo-d small{display:none}.mo-d .chip~.chip{display:none}
 }
 </style>
 <link rel="stylesheet" href="site.css">
-<link rel="stylesheet" href="quad.css?v=6">
+<link rel="stylesheet" href="quad.css?v=7">
 <script src="analytics.js" defer></script>
 </head>
 <body>
 <header id="site-nav" data-nav="app"></header>
 <script src="site-nav.js"></script>
-<script src="campus-menu.js?v=1" data-frame></script>
+<script src="campus-menu.js?v=2" data-frame></script>
 
-<div class="page">
+<main class="page" id="cal">
   <a class="us-back pg-back" data-back href="tutor-dashboard"></a>
-  <div class="cal-header">
-    <div class="cal-title" id="monthTitle">—</div>
-    <div data-i18n="calendar.today" class="cal-nav">
-      <button class="cal-nav-btn" onclick="changeMonth(-1)">‹</button>
-      <button class="cal-today-btn" onclick="goToToday()">Today</button>
-      <button class="cal-nav-btn" onclick="changeMonth(1)">›</button>
-    </div>
+  <header class="cal-h" id="calHead"></header>
+  <div class="cal-w">
+    <div><div class="cal-c" id="calGrid" aria-live="polite"></div><div class="key" id="calKey"></div></div>
+    <aside class="cal-c side" id="calSide"></aside>
   </div>
-
-  <div class="cal-legend">
-    <div data-i18n="calendar.pending" class="legend-item"><span class="legend-dot dot-pending"></span>Pending</div>
-    <div data-i18n="calendar.awaiting-payment" class="legend-item"><span class="legend-dot dot-awaiting-payment"></span>Awaiting payment</div>
-    <div data-i18n="calendar.confirmed" class="legend-item"><span class="legend-dot dot-confirmed"></span>Confirmed</div>
-    <div data-i18n="calendar.completed" class="legend-item"><span class="legend-dot dot-completed"></span>Completed</div>
-    <div data-i18n="calendar.expired" class="legend-item"><span class="legend-dot dot-expired"></span>Expired</div>
-  </div>
-
-  <div id="calGrid" class="cal-grid">
-    <div class="spinner"></div>
-  </div>
-
-  <div class="day-panel" id="dayPanel" style="display:none;">
-    <div class="day-panel-title" id="dayPanelTitle">—</div>
-    <div id="dayPanelBody"></div>
-  </div>
-</div>
+</main>
 
 <script>
-// ── XSS protection (security review Oct 2026) ──
-function __esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/`/g,'&#96;');}
-function __safeUrl(u){u=String(u==null?'':u).trim();if(!u)return '';if(/^(https?:)?\/\//i.test(u)||/^data:image\//i.test(u)||/^(?![a-z][a-z0-9+.-]*:)[^\s]*$/i.test(u))return __esc(u);return '#';}
-function __jsStr(v){return __esc(JSON.stringify(String(v==null?'':v)).slice(1,-1).replace(/'/g,'\\x27'));}
-function __viewerTz(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'Europe/Berlin';}catch(e){return 'Europe/Berlin';}}
-// Text shown by this page's script, in the page's language (English unchanged; locales/*/page.calendar.json).
-function T(k, en, v) { return window.I18N ? I18N.t('calendar.js.' + k, en, v) : en.replace(/\{\{(\w+)\}\}/g, function (m, x) { return v && x in v ? v[x] : m; }); }
-function H(k, en, v) { return window.I18N ? I18N.h('calendar.js.' + k, en, v) : en.replace(/\{\{(\w+)\}\}/g, function (m, x) { return v && x in v ? __esc(v[x]) : m; }); }
-const NON_EN = !!(window.I18N && I18N.lang && I18N.lang !== 'en');
-function __tzNote(tz){if(!(tz&&tz!==__viewerTz()))return '';var city=String(tz).split('/').pop().replace(/_/g,' ');return NON_EN?' ('+T('tz-note','{{city}} time',{city:city})+')':' ('+city+' time)';}
-function __friendlyDbError(err, fallback){var m=(err&&err.message)||'';if(!m||/row-level security|permission denied|Not allowed|violates|JWT|fetch/i.test(m))return fallback;return m;}
+/* Calendar: every lesson this person teaches or takes, group sessions included, in the reader's own time zone.
+   Week with hours or month; the side shows what is coming up, one day or one lesson. */
+(function () {
+  'use strict';
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"'`]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  // Text in the page's language (locales/*/page.calendar.json).
+  function T(k, en, v) { return window.I18N ? I18N.t('calendar.js.' + k, en, v) : en.replace(/\{\{(\w+)\}\}/g, function (m, x) { return v && x in v ? v[x] : m; }); }
+  const lang = window.I18N && I18N.lang && I18N.lang !== 'en' ? I18N.lang + '-u-nu-latn' : /^en/.test(navigator.language) ? navigator.language : 'en-GB';
+  const f = (d, o) => d.toLocaleDateString(lang, o), clock = d => d.toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' });
+  const day0 = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()), plus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n), key = d => d.getFullYear() + '-' + (d.getMonth() + 101 + '').slice(1) + '-' + (d.getDate() + 100 + '').slice(1);
+  let first = 1; try { const l = new Intl.Locale(navigator.language); first = (l.getWeekInfo ? l.getWeekInfo() : l.weekInfo).firstDay % 7; } catch (e) { /* Monday */ }
+  const weekOf = d => plus(d, -((d.getDay() - first + 7) % 7));
+  const $ = id => document.getElementById(id), phone = matchMedia('(max-width:760px)');
+  const sb = window.supabase.createClient(USK_CONFIG.url, USK_CONFIG.anonKey);
+  const KIND = { pending: 'pending', awaiting_payment: 'pay', confirmed: 'confirmed', completed: 'done', disputed: 'done' };   // cancelled, declined, expired and refunded lessons are not shown
+  const LABEL = { pending: () => T('st-pending', 'pending'), awaiting_payment: () => T('st-awaiting-payment', 'awaiting payment'), confirmed: () => T('st-confirmed', 'confirmed'), completed: () => T('st-completed', 'completed'), disputed: () => T('st-disputed', 'disputed') };
+  const V = { view: 'week', at: day0(new Date()), day: null, one: null, all: [], off: {}, tutor: false, failed: false, ready: false };
+  try { if (localStorage.getItem('usk_cal') === 'month') V.view = 'month'; } catch (e) { /* storage off */ }
 
-const _sb = window.supabase.createClient(
-  USK_CONFIG.url,
-  USK_CONFIG.anonKey
-);
-
-let currentUser = null;
-let userRole = 'student';
-let viewYear, viewMonth; // viewMonth is 0-indexed
-let sessionsByDate = {}; // 'YYYY-MM-DD' -> [session, ...]
-let selectedDateKey = null;
-
-function dateKey(y, m, d) {
-  return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-}
-
-function badgeInfoFor(status) {
-  if (status === 'awaiting_payment') return { cls: 'awaiting-payment', label: T('st-awaiting-payment', 'awaiting payment') };
-  if (status === 'payment_expired') return { cls: 'expired', label: T('st-expired', 'expired') };
-  if (status === 'confirmed') return { cls: 'confirmed', label: T('st-confirmed', 'confirmed') };
-  if (status === 'completed') return { cls: 'completed', label: T('st-completed', 'completed') };
-  // Other statuses keep their stored name in English; known ones are shown in the reader's language.
-  const OTHER = NON_EN ? { pending: T('st-pending', 'pending'), cancelled: T('st-cancelled', 'cancelled'), declined: T('st-declined', 'declined'), disputed: T('st-disputed', 'disputed'), refunded: T('st-refunded', 'refunded') } : {};
-  return { cls: 'pending', label: OTHER[status || 'pending'] || status || 'pending' };
-}
-
-async function init() {
-  const { data: { session } } = await _sb.auth.getSession();
-  if (!session) { window.location.href = 'signin.html?redirect=' + encodeURIComponent(window.location.href); return; }
-  currentUser = session.user;
-  const meta = currentUser.user_metadata || {};
-  userRole = meta.role === 'tutor' ? 'tutor' : 'student';
-
-  const today = new Date();
-  viewYear = today.getFullYear();
-  viewMonth = today.getMonth();
-
-  await loadSessions();
-  render();
-}
-
-async function loadSessions() {
-  const column = userRole === 'tutor' ? 'tutor_id' : 'student_id';
-  const { data, error } = await _sb.from('sessions')
-    .select('*')
-    .eq(column, currentUser.id)
-    .not('scheduled_date', 'is', null);
-
-  sessionsByDate = {};
-  if (error || !data) return;
-
-  data.forEach(s => {
-    if (!s.scheduled_date) return;
-    const key = s.scheduled_date.slice(0, 10); // handles both date and timestamp strings
-    if (!sessionsByDate[key]) sessionsByDate[key] = [];
-    sessionsByDate[key].push(s);
-  });
-}
-
-function changeMonth(delta) {
-  viewMonth += delta;
-  if (viewMonth < 0) { viewMonth = 11; viewYear--; }
-  if (viewMonth > 11) { viewMonth = 0; viewYear++; }
-  render();
-}
-
-function goToToday() {
-  const today = new Date();
-  viewYear = today.getFullYear();
-  viewMonth = today.getMonth();
-  render();
-  const key = dateKey(viewYear, viewMonth, today.getDate());
-  selectDay(key, today.getDate(), true);
-}
-
-function render() {
-  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  document.getElementById('monthTitle').textContent = NON_EN ? I18N.date(new Date(viewYear, viewMonth, 1), { month: 'long', year: 'numeric' }) : `${monthNames[viewMonth]} ${viewYear}`;
-
-  const firstDay = new Date(viewYear, viewMonth, 1).getDay(); // 0=Sun
-  const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-  const daysInPrevMonth = new Date(viewYear, viewMonth, 0).getDate();
-  const todayStr = new Date().toISOString().slice(0, 10);
-
-  let cells = '';
-  // Leading days from previous month
-  for (let i = firstDay - 1; i >= 0; i--) {
-    cells += `<div class="cal-day other-month"><div class="day-num">${__esc(daysInPrevMonth - i)}</div></div>`;
+  function lesson(s, o) {
+    const status = o.group && !KIND[s.status] && s.status !== 'cancelled' ? 'confirmed' : s.status, kind = KIND[status]; if (!kind) return null;
+    const start = s.starts_at ? new Date(s.starts_at) : s.scheduled_date ? new Date(s.scheduled_date.slice(0, 10) + 'T' + (s.scheduled_time || '09:00:00')) : null; if (!start || isNaN(start)) return null;
+    const mins = s.ends_at && s.starts_at ? (new Date(s.ends_at) - start) / 6e4 : s.duration_minutes || 60;
+    return { id: (o.group ? 'g' : 's') + s.id, raw: s.id, start: start, end: new Date(+start + mins * 6e4), mins: Math.round(mins), kind: kind, status: status, teach: o.teach, group: !!o.group, subject: s.subject || '',
+      name: o.group ? T('group', 'Group session') : o.teach ? s.student_name || T('student', 'Student') : s.tutor_name || T('tutor', 'Tutor') };
   }
-  // Days of current month
-  for (let d = 1; d <= daysInMonth; d++) {
-    const key = dateKey(viewYear, viewMonth, d);
-    const isToday = key === todayStr;
-    const daySessions = sessionsByDate[key] || [];
-    const dots = daySessions.slice(0, 4).map(s => `<span class="day-dot dot-${badgeInfoFor(s.status).cls}"></span>`).join('');
-    const more = daySessions.length > 4 ? `<div class="day-more">+${__esc(daySessions.length - 4)}</div>` : '';
-    cells += `<div class="cal-day ${__esc(isToday ? 'today' : '')} ${__esc(key === selectedDateKey ? 'selected' : '')}" onclick="selectDay('${key}', ${d})">
-      <div class="day-num">${__esc(d)}</div>
-      <div class="day-dots">${dots}</div>
-      ${more}
-    </div>`;
+  async function load(uid) {
+    const r = await Promise.all([
+      sb.from('sessions').select('id,tutor_id,student_id,student_name,tutor_name,subject,status,starts_at,ends_at,scheduled_date,scheduled_time,duration_minutes').or('tutor_id.eq.' + uid + ',student_id.eq.' + uid).limit(1000),
+      sb.from('group_sessions').select('id,subject,status,starts_at,ends_at,scheduled_date,scheduled_time,duration_minutes').eq('tutor_id', uid).limit(300),
+      sb.from('group_session_participants').select('status,group_sessions(id,subject,status,starts_at,ends_at,duration_minutes,scheduled_date,scheduled_time)').eq('student_id', uid).limit(300),
+      sb.from('tutor_blocked_slots').select('blocked_date,all_day,start_time,end_time').eq('tutor_id', uid).limit(1000),
+      sb.from('tutor_profiles').select('user_id').eq('user_id', uid).maybeSingle()
+    ]);
+    V.failed = !!r[0].error; V.tutor = !!r[4].data;
+    V.all = (r[0].data || []).map(s => lesson(s, { teach: s.tutor_id === uid })).concat((r[1].data || []).map(s => lesson(s, { teach: true, group: true })),
+      (r[2].data || []).filter(p => p.group_sessions && ['confirmed', 'awaiting_payment', 'pending'].includes(p.status)).map(p => lesson(Object.assign({}, p.group_sessions, p.group_sessions.status === 'cancelled' ? {} : { status: p.group_sessions.status === 'completed' ? 'completed' : p.status }), { group: true }))).filter(Boolean).sort((a, b) => a.start - b.start);
+    V.off = {}; (r[3].data || []).forEach(b => { (V.off[b.blocked_date] = V.off[b.blocked_date] || []).push(b); });
+    V.ready = true;
   }
-  // Trailing days from next month to complete the grid
-  const totalCells = firstDay + daysInMonth;
-  const trailing = (7 - (totalCells % 7)) % 7;
-  for (let d = 1; d <= trailing; d++) {
-    cells += `<div class="cal-day other-month"><div class="day-num">${__esc(d)}</div></div>`;
+  const on = d => V.all.filter(e => key(e.start) === key(d));
+  const words = e => e.name + (e.subject ? ', ' + e.subject : '') + ', ' + clock(e.start) + ', ' + LABEL[e.status]();
+
+  /* ---------------------------------------------------------------- top */
+  function head() {
+    const w = V.view === 'week', a = weekOf(V.at), b = plus(a, 6);
+    const title = !w ? f(V.at, { month: 'long', year: 'numeric' }) : new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', year: 'numeric' }).formatRange(a, b);
+    const arrow = p => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + p + '"/></svg>';
+    $('calHead').innerHTML = '<h1>' + esc(title) + '</h1>' +
+      '<div class="cal-g"><button class="cal-b" data-go="-1" aria-label="' + esc(T('prev', 'Earlier')) + '">' + arrow('M15 5l-7 7 7 7') + '</button><button class="cal-b" data-go="0">' + esc(T('today', 'Today')) + '</button><button class="cal-b" data-go="1" aria-label="' + esc(T('next', 'Later')) + '">' + arrow('M9 5l7 7-7 7') + '</button></div>' +
+      '<div class="cal-g"><button class="cal-b" data-view="week" aria-pressed="' + w + '">' + esc(T('week', 'Week')) + '</button><button class="cal-b" data-view="month" aria-pressed="' + !w + '">' + esc(T('month', 'Month')) + '</button></div>' +
+      (V.tutor ? '<a class="cal-b" href="manage-availability.html">' + esc(T('block', 'Block time')) + '</a>' : '');
   }
-
-  document.getElementById('calGrid').innerHTML = `
-    <div class="cal-weekdays">
-      ${(NON_EN ? [0,1,2,3,4,5,6].map(i => I18N.date(new Date(2026, 10, 15 + i), { weekday: 'short' })) : ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']).map(w => `<div class="cal-weekday">${__esc(w)}</div>`).join('')}
-    </div>
-    <div class="cal-days">${cells}</div>
-  `;
-}
-
-function selectDay(key, dayNum, skipRerender) {
-  selectedDateKey = key;
-  if (!skipRerender) render();
-
-  const daySessions = sessionsByDate[key] || [];
-  const panel = document.getElementById('dayPanel');
-  const dateObj = new Date(key + 'T00:00:00');
-  document.getElementById('dayPanelTitle').textContent = (NON_EN ? I18N.date(dateObj, { weekday: 'long', month: 'long', day: 'numeric' }) : dateObj.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }));
-
-  if (daySessions.length === 0) {
-    document.getElementById('dayPanelBody').innerHTML = `<div class="empty-state"><div class="empty-icon">📅</div>${H('no-sessions', 'No sessions on this day.')}</div>`;
-  } else {
-    document.getElementById('dayPanelBody').innerHTML = daySessions
-      .sort((a, b) => (a.scheduled_time || '').localeCompare(b.scheduled_time || ''))
-      .map(s => {
-        const otherName = userRole === 'tutor' ? (s.student_name || T('student', 'Student')) : (s.tutor_name || T('tutor', 'Tutor'));
-        const initials = otherName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
-        const info = badgeInfoFor(s.status);
-        const time = s.scheduled_time ? s.scheduled_time.slice(0, 5) + __tzNote(s.timezone) : '';
-        let action = '';
-        if (s.status === 'confirmed') {
-          action = `<a href="${__safeUrl(userRole === 'tutor' ? 'tutor-dashboard.html?tab=sessions' : 'studyhq.html#/sessions')}" style="font-size:0.78rem;font-weight:700;color:var(--blue);text-decoration:none;">${H('go', 'Go to session →')}</a>`;
-        } else if (s.status === 'awaiting_payment' && userRole === 'student') {
-          action = `<a href="complete-payment.html?session=${__safeUrl(s.id)}" style="font-size:0.78rem;font-weight:700;color:var(--blue);text-decoration:none;">${H('pay', 'Pay now →')}</a>`;
-        }
-        return `<div class="session-item">
-          <div class="session-av">${__esc(initials)}</div>
-          <div class="session-details">
-            <div class="session-name">${__esc(otherName)}</div>
-            <div class="session-meta">${__esc(s.subject || '')} ${__esc(time ? '· ' + time : '')}</div>
-          </div>
-          <span class="badge badge-${__esc(info.cls)}">${__esc(info.label)}</span>
-          ${action}
-        </div>`;
+  /* ---------------------------------------------------------------- week */
+  // Lessons at the same time stand side by side.
+  function lanes(list) {
+    const out = []; let group = [], end = 0;
+    const close = () => { const n = Math.max(1, ...group.map(g => g.lane + 1)); group.forEach(g => { g.of = n; out.push(g); }); group = []; };
+    list.forEach(e => { if (group.length && +e.start >= end) close(); let l = 0; while (group.some(g => g.lane === l && g.e.end > e.start)) l++; group.push({ e: e, lane: l }); end = Math.max(group.length > 1 ? end : 0, +e.end); });
+    close(); return out;
+  }
+  function week() {
+    const days = [0, 1, 2, 3, 4, 5, 6].map(i => plus(weekOf(V.at), i)), today = key(new Date()), mine = days.map(on), hour = d => d.getHours() + d.getMinutes() / 60;
+    let from = 8, to = 20;
+    mine.flat().forEach(e => { from = Math.min(from, e.start.getHours()); to = Math.max(to, key(e.end) === key(e.start) ? Math.ceil(hour(e.end)) : 24); });
+    const pct = h => ((Math.min(Math.max(h, from), to) - from) * 44).toFixed(1) + 'px';
+    const head = days.map((d, i) => '<button class="wk-d' + (key(d) === today ? ' today' : '') + (mine[i].length ? ' has' : '') + '" data-day="' + key(d) + '" aria-pressed="' + (!!V.day && key(V.day) === key(d)) + '" aria-label="' + esc(f(d, { weekday: 'long', day: 'numeric', month: 'long' })) + '">' + esc(f(d, { weekday: 'short' })) + '<b>' + d.getDate() + '</b><i></i></button>').join('');
+    let hours = ''; for (let h = from + 1; h < to; h++) hours += '<span style="top:' + pct(h) + '">' + esc(new Date(2026, 0, 1, h).toLocaleTimeString(lang, { hour: 'numeric' })) + '</span>';
+    const cols = days.map((d, i) => {
+      const num = t => +t.slice(0, 2) + t.slice(3, 5) / 60;
+      const off = (V.off[key(d)] || []).map(b => { const a = b.all_day ? from : num(b.start_time), z = b.all_day ? to : num(b.end_time); return '<div class="off" style="top:' + pct(a) + ';height:' + (parseFloat(pct(z)) - parseFloat(pct(a))) + 'px">' + esc(T('off', 'Not available')) + '</div>'; }).join('');
+      const evs = lanes(mine[i]).map(g => {
+        const e = g.e, a = hour(e.start), z = key(e.end) === key(e.start) ? hour(e.end) : 24, h = Math.max(24, (z - a) * 44 - 3);
+        return '<button class="ev ' + e.kind + '" data-ev="' + esc(e.id) + '" aria-pressed="' + (V.one === e.id) + '" aria-label="' + esc(words(e)) + '" style="top:' + pct(a) + ';height:' + h + 'px;inset-inline-start:calc(' + g.lane / g.of * 100 + '% + 3px);width:calc(' + 100 / g.of + '% - 6px)"><b>' + esc(e.name) + '</b>' + (h > 36 ? '<span>' + esc(clock(e.start)) + '</span>' : '') + (h > 54 ? '<span>' + esc(e.subject) + '</span>' : '') + '</button>';
       }).join('');
+      const now = new Date(), line = key(d) === today && hour(now) >= from && hour(now) <= to ? '<div class="now" style="top:' + pct(hour(now)) + '"></div>' : '';
+      return '<div class="wk-c' + (key(d) === today ? ' today' : '') + '">' + off + evs + line + '</div>';
+    }).join('');
+    return '<div class="wk-h"><span></span>' + head + '</div><div class="wk-b" style="--n:' + (to - from) + '"><div class="wk-t">' + hours + '</div>' + cols + '</div>';
   }
-
-  panel.style.display = 'block';
-}
-
-document.addEventListener('DOMContentLoaded', init);
+  /* ---------------------------------------------------------------- month */
+  function month() {
+    const one = new Date(V.at.getFullYear(), V.at.getMonth(), 1), a = weekOf(one), last = new Date(V.at.getFullYear(), V.at.getMonth() + 1, 0), n = Math.round((weekOf(last) - a) / 864e5) + 7, today = key(new Date());
+    let out = ''; for (let i = 0; i < 7; i++) out += '<div class="mo-n">' + esc(f(plus(a, i), { weekday: 'short' })) + '</div>';
+    for (let i = 0; i < n; i++) {
+      const d = plus(a, i), l = on(d), off = (V.off[key(d)] || []).some(b => b.all_day);
+      out += '<button class="mo-d' + (d.getMonth() !== V.at.getMonth() ? ' out' : '') + (key(d) === today ? ' today' : '') + (off ? ' free' : '') + '" data-day="' + key(d) + '" aria-pressed="' + (!!V.day && key(V.day) === key(d)) + '" aria-label="' + esc(f(d, { weekday: 'long', day: 'numeric', month: 'long' }) + (l.length ? ': ' + l.map(words).join('; ') : '')) + '"><b>' + d.getDate() + '</b>' +
+        l.slice(0, l.length > 3 ? 2 : 3).map(e => '<span class="chip ' + e.kind + '">' + esc(clock(e.start) + ' ' + e.name) + '</span>').join('') + (l.length > 3 ? '<small>+' + (l.length - 2) + '</small>' : '') + '</button>';
+    }
+    return '<div class="mo">' + out + '</div>';
+  }
+  /* ---------------------------------------------------------------- side */
+  function rows(list) { return list.map(e => '<button data-ev="' + esc(e.id) + '"><i class="' + e.kind + '"></i><span><b>' + esc(e.name) + '</b><small>' + esc(clock(e.start) + (e.subject ? ' · ' + e.subject : '')) + '</small>' + (e.kind === 'confirmed' ? '' : '<small>' + esc(LABEL[e.status]()) + '</small>') + '</span></button>').join(''); }
+  function side() {
+    const e = V.one && V.all.find(x => x.id === V.one), long = d => f(d, { weekday: 'long', day: 'numeric', month: 'long' });
+    if (e) {
+      const go = e.teach ? (e.group ? ['tutor-dashboard.html?tab=groupSessions', T('go', 'Go to session →')] : e.kind === 'pending' ? ['tutor-dashboard.html?tab=requests', T('answer', 'Answer request →')] : ['tutor-dashboard.html?tab=sessions', T('go', 'Go to session →')])
+        : e.kind === 'pay' && !e.group ? ['complete-payment.html?session=' + encodeURIComponent(e.raw), T('pay', 'Pay now →')] : ['studyhq.html#/sessions', T('go', 'Go to session →')];
+      return '<div class="one"><h2>' + esc(e.name) + '</h2><p>' + esc(e.subject) + '</p><dl><div><dt>' + esc(T('when', 'When')) + '</dt><dd>' + esc(long(e.start)) + '<br>' + esc(clock(e.start) + ' – ' + clock(e.end)) + ' (' + esc(T('mins', '{{n}} min', { n: e.mins })) + ')</dd></div><div><dt>' + esc(T('status', 'Status')) + '</dt><dd><span class="tag ' + e.kind + '">' + esc(LABEL[e.status]()) + '</span></dd></div></dl><a class="go" href="' + esc(go[0]) + '">' + esc(go[1]) + '</a><button class="cal-b" data-back-list>' + esc(T('close', 'Close')) + '</button></div>';
+    }
+    if (V.day) { const l = on(V.day), off = (V.off[key(V.day)] || []).some(b => b.all_day); return '<h2>' + esc(long(V.day)) + '</h2><div class="up">' + (l.length ? rows(l) : '<p class="none">' + esc(off ? T('off', 'Not available') : T('no-sessions', 'No sessions on this day.')) + '</p>') + '</div>'; }
+    const next = V.all.filter(x => x.end > new Date() && x.kind !== 'done').slice(0, 7), by = [];
+    next.forEach(x => { const g = by[by.length - 1]; if (g && g.k === key(x.start)) g.l.push(x); else by.push({ k: key(x.start), l: [x] }); });
+    return '<h2>' + esc(T('ahead', 'Coming up')) + '</h2>' + (V.failed ? '<p class="none">' + esc(T('failed', 'Your lessons could not be loaded. Please reload the page.')) + '</p>' : by.length ? by.map(g => '<div class="up"><h3>' + esc(f(g.l[0].start, { weekday: 'short', day: 'numeric', month: 'short' })) + '</h3>' + rows(g.l) + '</div>').join('') : '<p class="none">' + esc(T('none', 'No lessons ahead.')) + '</p>');
+  }
+  function draw() {
+    if (!V.ready) return;
+    if (phone.matches && !V.day && !V.one && V.view === 'week') V.day = V.at;
+    const had = document.activeElement && document.activeElement.closest('#cal button'), sig = had && ['data-go', 'data-view', 'data-day', 'data-ev'].map(a => had.hasAttribute(a) && '[' + a + '="' + had.getAttribute(a) + '"]').find(Boolean);
+    head(); $('calGrid').innerHTML = V.view === 'week' ? week() : month(); $('calSide').innerHTML = side();
+    $('calKey').innerHTML = [['confirmed', 'st-confirmed', 'confirmed'], ['pending', 'st-pending', 'pending'], ['pay', 'st-awaiting-payment', 'awaiting payment'], ['done', 'st-completed', 'completed']].map(k => '<span><i class="' + k[0] + '"></i><b>' + esc(T(k[1], k[2])) + '</b></span>').join('') + (V.tutor ? '<span><i class="off"></i>' + esc(T('off', 'Not available')) + '</span>' : '');
+    const again = sig && document.querySelector('#cal ' + sig); if (again) again.focus({ preventScroll: true });
+  }
+  $('cal').addEventListener('click', ev => {
+    const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
+    if (d.go) { V.one = null; V.day = null; V.at = d.go === '0' ? day0(new Date()) : V.view === 'week' ? plus(V.at, 7 * d.go) : new Date(V.at.getFullYear(), V.at.getMonth() + +d.go, 1); }
+    else if (d.view) { V.view = d.view; V.one = null; V.day = null; try { localStorage.setItem('usk_cal', d.view); } catch (e) { /* storage off */ } }
+    else if (d.day) { const p = d.day.split('-'), x = new Date(p[0], p[1] - 1, p[2]); V.one = null; V.day = V.day && key(V.day) === d.day && !phone.matches ? null : x; if (V.view === 'week') V.at = x; }
+    else if (d.ev) V.one = V.one === d.ev ? null : d.ev;
+    else if ('backList' in d) V.one = null;
+    draw();
+    if (d.ev && V.one && matchMedia('(max-width:1240px)').matches) $('calSide').scrollIntoView({ block: 'nearest' });
+  });
+  phone.addEventListener('change', draw);
+  setInterval(draw, 3e5);      // keeps the line for "now" in place
+  (async function () {
+    const s = (await sb.auth.getSession()).data.session;
+    if (!s) { location.href = 'signin.html?redirect=' + encodeURIComponent(location.href); return; }
+    try { await load(s.user.id); } catch (e) { V.failed = V.ready = true; }
+    draw();
+  })();
+})();
 </script>
 </body>
 </html>
