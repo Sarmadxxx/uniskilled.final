@@ -13,13 +13,13 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="en_GB">
-<title>Get Started — UniSkilled</title>
-<meta name="description" content="Create your free UniSkilled account as a student or tutor.">
+<title data-i18n="onboarding.title">Get Started — UniSkilled</title>
+<meta data-i18n-attr="content:onboarding.meta.description" name="description" content="Create your free UniSkilled account as a student or tutor.">
 <link rel="canonical" href="https://uniskilled.com/onboarding">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="UniSkilled">
-<meta property="og:title" content="Get Started — UniSkilled">
-<meta property="og:description" content="Create your free UniSkilled account as a student or tutor.">
+<meta data-i18n-attr="content:onboarding.meta.og-title" property="og:title" content="Get Started — UniSkilled">
+<meta data-i18n-attr="content:onboarding.meta.og-description" property="og:description" content="Create your free UniSkilled account as a student or tutor.">
 <meta property="og:url" content="https://uniskilled.com/onboarding">
 <meta property="og:image" content="https://uniskilled.com/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -43,7 +43,7 @@ h1:focus{outline:0}
 
 /* the courtyard, centred on its door (53.8% across, 40% down) */
 .scene{position:fixed;inset:0;overflow:hidden;z-index:-1}
-.quad-art{position:absolute;left:50%;top:0;aspect-ratio:2;height:max(100%,56vw);background:url(quad-day.webp) 0 0/100% 100%;transform-origin:53.8% 40%;transform:translateX(-53.8%) scale(var(--walk,1));transition:transform 1.3s cubic-bezier(.3,0,.15,1)}
+.quad-art{position:absolute;/*rtl:ignore*/left:50%;top:0;aspect-ratio:2;height:max(100%,56vw);background:url(quad-day.webp) 0 0/100% 100%;/*rtl:ignore*/transform-origin:53.8% 40%;/*rtl:ignore*/transform:translateX(-53.8%) scale(var(--walk,1));transition:transform 1.3s cubic-bezier(.3,0,.15,1)}
 .quad-art canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s}.quad-art canvas.on{opacity:1}
 [data-step=code]{--walk:1.13}[data-step=last]{--walk:1.27}[data-step=done]{--walk:1.36}
 .scene::after{content:"";position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .6s .45s}
@@ -112,7 +112,7 @@ h1{font-size:clamp(26px,4vw,32px);line-height:1.12;letter-spacing:-.03em;font-we
 .card li{padding:9px 0;border-bottom:1px solid #e1e7f1;font-weight:650;font-size:15px;overflow-wrap:anywhere}
 .card li.e{color:#64718f;font-weight:500}
 .price{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:14px;font-size:14px;color:var(--soft)}
-.price b{font-size:26px;font-weight:800;letter-spacing:-.03em;color:var(--navy)}
+.price b{unicode-bidi:isolate;direction:ltr;font-size:26px;font-weight:800;letter-spacing:-.03em;color:var(--navy)}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 .add{display:flex;gap:8px}.add .inp{flex:1;min-width:0}
 .add button{flex:none;min-width:70px;border:1.5px solid var(--line);border-radius:13px;background:#fff;font-weight:700;cursor:pointer}.add button:hover{border-color:var(--navy)}
@@ -149,87 +149,87 @@ input[type=range]{width:100%;height:44px;accent-color:var(--act);cursor:pointer}
 <div class="scene" aria-hidden="true"><div class="quad-art" id="art"></div></div>
 <div class="page">
   <header class="top">
-    <a href="./" aria-label="UniSkilled home"><img src="uniskilled-logo-sm.png?v=20261101" alt="UniSkilled" width="137" height="34"></a>
-    <a href="signin">Sign in</a>
+    <a data-i18n-attr="aria-label:onboarding.home" href="./" aria-label="UniSkilled home"><img src="uniskilled-logo-sm.png?v=20261101" alt="UniSkilled" width="137" height="34"></a>
+    <a data-i18n="onboarding.sign-in" href="signin">Sign in</a>
   </header>
   <div class="gap"></div>
   <main class="sheet" id="main">
 
     <!-- 1. Email -->
     <form id="fEmail" novalidate>
-      <div class="role" role="radiogroup" aria-label="How you'll use UniSkilled">
-        <label><input type="radio" name="role" value="student" checked>I'm a student</label>
-        <label><input type="radio" name="role" value="tutor">I want to tutor</label>
+      <div data-i18n-attr="aria-label:onboarding.role-label" class="role" role="radiogroup" aria-label="How you'll use UniSkilled">
+        <label><input type="radio" name="role" value="student" checked><span data-i18n="onboarding.role-student">I'm a student</span></label>
+        <label><input type="radio" name="role" value="tutor"><span data-i18n="onboarding.role-tutor">I want to tutor</span></label>
       </div>
-      <h1 id="hEmail">Enter your email to start</h1>
+      <h1 data-i18n="onboarding.email-h" id="hEmail">Enter your email to start</h1>
       <p class="sub" id="subEmail"></p>
       <div style="height:18px"></div>
-      <button class="go two" type="button" id="google" hidden><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.2-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
-      <label class="sr" for="email">Email address</label>
-      <input class="inp" id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="you@university.edu" aria-describedby="know eEmail">
+      <button class="go two" type="button" id="google" hidden><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.2-.1-2.4-.4-3.5z"/></svg><span data-i18n="onboarding.google">Continue with Google</span></button>
+      <label data-i18n="onboarding.email-label" class="sr" for="email">Email address</label>
+      <input data-i18n-attr="placeholder:onboarding.email-ph" class="inp" id="email" dir="ltr" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="you@university.edu" aria-describedby="know eEmail">
       <div class="know" id="know" aria-live="polite"></div>
-      <button class="go" type="submit" id="bEmail">Email me a code</button>
+      <button data-i18n="onboarding.email-go" class="go" type="submit" id="bEmail">Email me a code</button>
       <p class="err" id="eEmail" role="alert"></p>
-      <p class="fine"><span id="promise"></span> By continuing you agree to the <a href="legal#terms">Terms</a> and <a href="legal#privacy">Privacy policy</a>.</p>
+      <p class="fine"><span id="promise"></span> <span data-i18n="onboarding.terms">By continuing you agree to the <a href="legal#terms">Terms</a> and <a href="legal#privacy">Privacy policy</a>.</span></p>
     </form>
 
     <!-- 2. Code -->
     <form id="fCode" novalidate hidden>
-      <h1 tabindex="-1">Enter your code</h1>
-      <p class="sub">We sent it to <b id="sentTo" style="overflow-wrap:anywhere"></b></p>
-      <div class="code">
-        <label class="sr" for="code">6-digit code</label>
+      <h1 data-i18n="onboarding.code-h" tabindex="-1">Enter your code</h1>
+      <p class="sub"><span data-i18n="onboarding.sent-to">We sent it to</span> <b id="sentTo" dir="ltr" style="overflow-wrap:anywhere"></b></p>
+      <div class="code" dir="ltr">
+        <label data-i18n="onboarding.code-label" class="sr" for="code">6-digit code</label>
         <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="12" aria-describedby="eCode">
         <div class="cells" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
       </div>
       <p class="err" id="eCode" role="alert"></p>
       <div class="row">
         <a class="lnk" id="inbox" target="_blank" rel="noopener" style="display:flex;align-items:center" hidden></a>
-        <button class="lnk" type="button" id="resend">Send a new code</button>
-        <button class="lnk" type="button" id="change">Change email</button>
+        <button data-i18n="onboarding.resend" class="lnk" type="button" id="resend">Send a new code</button>
+        <button data-i18n="onboarding.change" class="lnk" type="button" id="change">Change email</button>
       </div>
-      <p class="fine" style="margin-top:4px">University inboxes can take a minute. Check spam if it isn't there.</p>
+      <p data-i18n="onboarding.spam" class="fine" style="margin-top:4px">University inboxes can take a minute. Check spam if it isn't there.</p>
     </form>
 
     <!-- 3a. Student: one question -->
     <form id="fStudent" novalidate hidden>
-      <h1 tabindex="-1">Which course is first?</h1>
-      <p class="sub">We open Study Campus with it and look for its syllabus.</p>
-      <label class="fld" id="courseFld"><b>Course name or code</b><input class="inp" id="course" maxlength="80" placeholder="e.g. Statistics I"></label>
+      <h1 data-i18n="onboarding.course-h" tabindex="-1">Which course is first?</h1>
+      <p data-i18n="onboarding.course-sub" class="sub">We open Study Campus with it and look for its syllabus.</p>
+      <label class="fld" id="courseFld"><b data-i18n="onboarding.course">Course name or code</b><input data-i18n-attr="placeholder:onboarding.course-ph" class="inp" id="course" maxlength="80" placeholder="e.g. Statistics I"></label>
       <div class="know yes" id="sUni" hidden></div>
-      <label class="fld" id="sUniFld"><b>University</b><input class="inp" id="sUniIn" autocomplete="organization" maxlength="150" placeholder="e.g. TU Berlin"></label>
-      <label class="fld"><b>Your name</b><input class="inp" id="sName" autocomplete="name" maxlength="120" placeholder="Tutors see this when you book"></label>
+      <label class="fld" id="sUniFld"><b data-i18n="onboarding.university">University</b><input data-i18n-attr="placeholder:onboarding.uni-ph" class="inp" id="sUniIn" autocomplete="organization" maxlength="150" placeholder="e.g. TU Berlin"></label>
+      <label class="fld"><b data-i18n="onboarding.name">Your name</b><input data-i18n-attr="placeholder:onboarding.name-ph" class="inp" id="sName" autocomplete="name" maxlength="120" placeholder="Tutors see this when you book"></label>
       <p class="err" id="eStudent" role="alert"></p>
-      <button class="go" type="submit" id="bStudent" style="margin-top:18px">Open Study Campus</button>
-      <div style="text-align:center"><button class="lnk" type="button" id="skip">Skip, I'll add it later</button></div>
+      <button data-i18n="onboarding.open-campus" class="go" type="submit" id="bStudent" style="margin-top:18px">Open Study Campus</button>
+      <div style="text-align:center"><button data-i18n="onboarding.skip" class="lnk" type="button" id="skip">Skip, I'll add it later</button></div>
     </form>
 
     <!-- 3b. Tutor: one screen, with the profile being built beside it -->
     <form class="two-up" id="fTutor" novalidate hidden>
       <div class="form">
-        <h1 tabindex="-1" id="hTutor">What can you teach?</h1>
-        <label class="fld" style="margin-bottom:0"><b>A course you passed</b></label>
-        <div id="tCourseRow" class="add"><input class="inp" id="tCourse" maxlength="120" aria-label="A course you passed" placeholder="e.g. Statistics I"><button type="button" id="tAdd">Add</button></div>
+        <h1 data-i18n="onboarding.teach-h" tabindex="-1" id="hTutor">What can you teach?</h1>
+        <label class="fld" style="margin-bottom:0"><b data-i18n="onboarding.passed">A course you passed</b></label>
+        <div id="tCourseRow" class="add"><input data-i18n-attr="aria-label:onboarding.passed.aria;placeholder:onboarding.course-ph" class="inp" id="tCourse" maxlength="120" aria-label="A course you passed" placeholder="e.g. Statistics I"><button data-i18n="onboarding.add" type="button" id="tAdd">Add</button></div>
         <div class="chips" id="tCourses"></div>
-        <div class="fld"><span class="lab" id="rateL">Your price per hour</span>
+        <div class="fld"><span data-i18n="onboarding.rate" class="lab" id="rateL">Your price per hour</span>
           <div class="rate">
-            <div class="money"><select id="cur" aria-label="Currency"><option value="EUR">€</option><option value="USD">$</option></select><input id="rate" type="number" inputmode="numeric" min="15" max="200" step="1" value="20" aria-labelledby="rateL"></div>
-            <input id="slide" type="range" min="15" max="60" value="20" aria-label="Price slider">
+            <div class="money"><select data-i18n-attr="aria-label:onboarding.currency" id="cur" aria-label="Currency"><option value="EUR">€</option><option value="USD">$</option></select><input id="rate" type="number" inputmode="numeric" min="15" max="200" step="1" value="20" aria-labelledby="rateL"></div>
+            <input data-i18n-attr="aria-label:onboarding.slider" id="slide" type="range" min="15" max="60" value="20" aria-label="Price slider">
             <p id="keep" aria-live="polite"></p>
           </div>
         </div>
         <div class="pair">
-          <label class="fld"><b>Your name</b><input class="inp" id="tName" autocomplete="name" maxlength="120"></label>
-          <label class="fld"><b>University</b><input class="inp" id="tUni" autocomplete="organization" maxlength="150"></label>
+          <label class="fld"><b data-i18n="onboarding.name">Your name</b><input class="inp" id="tName" autocomplete="name" maxlength="120"></label>
+          <label class="fld"><b data-i18n="onboarding.university">University</b><input class="inp" id="tUni" autocomplete="organization" maxlength="150"></label>
         </div>
-        <div class="fld"><span class="lab">Languages you teach in</span><div class="chips" id="langs" style="margin-top:0"></div></div>
+        <div class="fld"><span data-i18n="onboarding.langs" class="lab">Languages you teach in</span><div class="chips" id="langs" style="margin-top:0"></div></div>
         <div class="acts">
-          <button class="go" type="submit" id="bTutor">Publish my profile</button>
+          <button data-i18n="onboarding.publish" class="go" type="submit" id="bTutor">Publish my profile</button>
           <p class="err" id="eTutor" role="alert"></p>
-          <p class="fine">Photo, bio, free hours and payout details can wait. You add them from your dashboard.</p>
+          <p data-i18n="onboarding.later" class="fine">Photo, bio, free hours and payout details can wait. You add them from your dashboard.</p>
         </div>
       </div>
-      <aside class="prev"><p>What students will see</p><div class="card" id="card"></div></aside>
+      <aside class="prev"><p data-i18n="onboarding.preview">What students will see</p><div class="card" id="card"></div></aside>
     </form>
 
     <!-- Tutor: live -->
@@ -237,8 +237,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--act);cursor:pointer}
       <div class="form" style="align-self:center">
         <h1 tabindex="-1" id="hLive"></h1>
         <p class="sub" id="subLive"></p>
-        <a class="go" href="tutor-profile" style="margin-top:22px">Add a photo and bio</a>
-        <a class="go two" href="studyhq" data-door style="margin-top:12px">Open my dashboard</a>
+        <a data-i18n="onboarding.add-photo" class="go" href="tutor-profile" style="margin-top:22px">Add a photo and bio</a>
+        <a data-i18n="onboarding.dashboard" class="go two" href="studyhq" data-door style="margin-top:12px">Open my dashboard</a>
       </div>
       <div class="prev" id="livePrev"></div>
     </section>
@@ -276,7 +276,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--act);cursor:pointer}
     document.body.setAttribute('data-leaving', ''); setTimeout(function () { location.assign(url); }, 1050);
   }
   window.addEventListener('pageshow', function (e) { if (e.persisted) document.body.removeAttribute('data-leaving'); });
-  var nx = q.get('redirect'), HOME = nx && /^[\w-]+(\.html)?$/.test(nx) && !/^(signin|onboarding|join|auth-callback)/.test(nx) ? nx : 'studyhq.html';
+  function safe(p) { return /^[\w-]+(\.html)?$/.test(p || '') && !/^(signin|onboarding|join|auth-callback|reset-password)/.test(p); }
+  var HOME = safe(q.get('redirect')) ? q.get('redirect') : 'studyhq.html';
   if (!(navigator.connection && navigator.connection.saveData)) window.addEventListener('load', function () { setTimeout(function () { window.LivingCampus && LivingCampus.show($('art'), 'day', false); }, 300); });
 
   /* ---------- 1. email ---------- */
@@ -363,6 +364,9 @@ input[type=range]{width:100%;height:44px;accent-color:var(--act);cursor:pointer}
   $('resend').addEventListener('click', async function () { this.disabled = true; var m = await send(); $('eCode').textContent = m; if (m) this.disabled = false; else { setCode(''); cooldown(); $('code').focus(); } });
   $('change').addEventListener('click', function () { clearInterval(tick); show('email'); $('email').focus(); });
 
+  // People who sign up here stay signed in on this device: an old "only until the browser closes" choice is dropped.
+  function stay() { try { localStorage.removeItem('usk_session_only'); } catch (e) { /* storage off */ } }
+
   /* ---------- 3. one last screen ---------- */
   function nameFrom(email) {                               // sara.keller2@… → Sara Keller; anything unclear stays empty
     var p = email.split('@')[0].split('+')[0].split(/[._-]+/).map(function (x) { return x.replace(/\d+/g, ''); }).filter(Boolean);
@@ -370,7 +374,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--act);cursor:pointer}
     return p.map(function (x) { return x[0].toUpperCase() + x.slice(1).toLowerCase(); }).join(' ');
   }
   async function signedIn(user) {
-    st.user = user; st.email = user.email || st.email; if (!st.uni) st.uni = await uniOf(domainOf(st.email));
+    stay(); st.user = user; st.email = user.email || st.email; if (!st.uni) st.uni = await uniOf(domainOf(st.email));
     var isNew = Date.now() - Date.parse(user.created_at) < 15 * 60e3, name = (user.user_metadata || {}).full_name || nameFrom(st.email);
     if (st.role === 'tutor') {
       var has = await sb.from('tutor_profiles').select('user_id').eq('user_id', user.id).maybeSingle();
@@ -429,7 +433,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--act);cursor:pointer}
   function draw() {
     var r = +$('rate').value || 0, name = $('tName').value.trim(), uni = $('tUni').value.trim(), typed = $('tCourse').value.trim();
     $('tCourses').innerHTML = st.courses.map(function (c, i) { return '<span class="chip">' + esc(label(c)) + '<button type="button" data-i="' + i + '" aria-label="' + esc(T('remove', 'Remove {{x}}', { x: label(c) })) + '">×</button></span>'; }).join('');
-    $('keep').innerHTML = r < min() ? esc(T('min', 'The lowest price is {{m}} per hour.', { m: cash(min()) })) : T('keep', 'You receive {{m}} per hour. Most student tutors ask {{r}}.', { m: '<b>' + cash(Math.round(r * 80) / 100) + '</b>', r: sign() === '$' ? '$20–35' : '€18–30' });
+    $('keep').innerHTML = r < min() ? esc(T('min', 'The lowest price is {{m}} per hour.', { m: cash(min()) })) : T('keep', 'You receive {{m}} per hour. Most student tutors ask {{r}}.', { m: '<b dir="ltr">' + cash(Math.round(r * 80) / 100) + '</b>', r: '<bdi dir="ltr">' + (sign() === '$' ? '$20–35' : '€18–30') + '</bdi>' });
     var list = st.courses.map(label); if (typed) list.push(typed);
     var ini = name.split(/\s+/).filter(Boolean).map(function (x) { return x[0]; }); ini = (ini.length > 1 ? ini[0] + ini[ini.length - 1] : ini[0] || '?').toUpperCase();
     // The badge is shown only for the university the confirmed address belongs to.
@@ -471,7 +475,9 @@ input[type=range]{width:100%;height:44px;accent-color:var(--act);cursor:pointer}
   setRole(q.get('role') === 'tutor' ? 'tutor' : 'student'); setCode('');
   if (domainOf(q.get('email') || '')) { $('email').value = q.get('email'); hint(); }
   if (q.get('course')) $('course').value = q.get('course').slice(0, 80);
-  if (q.get('setup') === '1') sb.auth.getSession().then(function (r) { var s = r.data && r.data.session; if (s) signedIn(s.user); });   // back from Google or the email's button
+  // Already signed in (back from Google or the email's button, or a returning visitor): no email and no code again.
+  if (q.get('setup') === '1') try { var kept = JSON.parse(localStorage.getItem('usk_join') || '{}'); if (safe(kept.to)) HOME = kept.to; } catch (e) { /* the usual page */ }
+  sb.auth.getSession().then(function (r) { var s = r.data && r.data.session; if (s && s.user && !st.user) signedIn(s.user); }, function () { /* sign up as usual */ });
   if (matchMedia('(hover:hover)').matches) $('email').focus({ preventScroll: true });
 })();
 </script>

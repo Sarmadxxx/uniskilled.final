@@ -148,15 +148,19 @@ test('adding a course suggests the university’s courses, by keyboard too', asy
 });
 
 test('sign-up suggests courses of the university that was typed', async ({ page }) => {
-  await page.route(/supabase\.co/, (r) => r.fulfill({ json: r.request().url().includes('syllabus_suggest') ? (r.request().postDataJSON().p_uni === 'Qatar University' ? MATH.map((label) => ({ label })) : []) : {} }));
-  await page.goto('join.html');
-  await page.locator('#uni').fill('Qatar University');
+  await page.route(/supabase\.co/, (r) => {
+    const u = r.request().url();
+    if (u.includes('/verify')) return r.fulfill({ json: { access_token: 'a.b.c', token_type: 'bearer', expires_in: 3600, refresh_token: 'r', user: { id: 'u1', email: 'mona@gmail.com', created_at: new Date().toISOString(), user_metadata: {} } } });
+    return r.fulfill({ json: u.includes('syllabus_suggest') ? (r.request().postDataJSON().p_uni === 'Qatar University' ? MATH.map((label) => ({ label })) : []) : r.request().method() === 'GET' ? [] : {} });
+  });
+  await page.goto('onboarding.html');
+  await page.locator('#email').fill('mona@gmail.com');
+  await page.locator('#bEmail').click();
+  await page.locator('#code').fill('123456');
+  await page.locator('#sUniIn').fill('Qatar University');
   await page.locator('#course').fill('math');
   await page.getByRole('option', { name: /Calculus II/ }).click();
-  await expect(page.locator('#course')).toHaveValue('Calculus II');
-  await expect(page.locator('#code')).toHaveValue('MATH 102');
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await expect(page.locator('#sub2')).toContainText('MATH 102 Calculus II');
+  await expect(page.locator('#course')).toHaveValue('MATH 102 Calculus II');
 });
 
 test('one switch for light and dark, remembered', async ({ page }) => {

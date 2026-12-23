@@ -60,7 +60,8 @@ body{font-family:'Manrope',sans-serif;background:#fff;color:#111827;min-height:1
 .card .sub{font-size:.9375rem;color:var(--text-2);margin-top:6px}
 .card .sub a,.signup-link a{color:var(--blue);font-weight:800;text-decoration:none}
 .card .sub a:hover,.signup-link a:hover{text-decoration:underline}
-#signinForm{display:flex;flex-direction:column;gap:16px}
+#signinForm,#codeForm{display:flex;flex-direction:column;gap:16px}
+#signinForm[hidden],#codeForm[hidden]{display:none}
 .form-group{display:flex;flex-direction:column;gap:8px}
 .label-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .form-label{font-size:.875rem;font-weight:700;color:#252e42}
@@ -119,6 +120,9 @@ body:has(#alert.error) #signinForm .form-input{border-color:#d92d20}
 @media(max-width:960px){
   .panel::before{background:linear-gradient(180deg,rgba(9,24,66,.55) 0%,rgba(9,24,66,.62) 100%)}
 }
+.btn-code{width:100%;min-height:50px;border:1.5px solid #cfd6e2;border-radius:12px;background:#fff;color:#0f2460;font:800 1rem 'Manrope',sans-serif;cursor:pointer}
+.btn-code:hover{border-color:#0f2460}.btn-code:disabled{opacity:.6;cursor:default}
+.code-input{font-size:1.5rem!important;font-weight:800;letter-spacing:.3em}
 </style>
 <link rel="stylesheet" href="site.css">
 <script src="analytics.js" defer></script>
@@ -183,6 +187,17 @@ body:has(#alert.error) #signinForm .form-input{border-color:#d92d20}
           <span data-i18n="signin.sign-in-2" id="btnText">Sign in</span>
           <div class="spinner" id="spinner"></div>
         </button>
+        <button data-i18n="signin.email-me-a-code" type="button" class="btn-code" id="codeBtn">Email me a code</button>
+      </form>
+
+      <form id="codeForm" novalidate hidden>
+        <p class="help"><span data-i18n="signin.code-sent">We sent a 6-digit code to</span> <b id="codeTo" dir="ltr"></b></p>
+        <div class="form-group">
+          <label data-i18n="signin.code-label" for="code" class="form-label">6-digit code</label>
+          <input id="code" class="form-input code-input" dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="12">
+        </div>
+        <button data-i18n="signin.sign-in-2" type="submit" class="btn-submit" id="codeGo">Sign in</button>
+        <button data-i18n="signin.use-password" type="button" class="btn-code" id="codeBack">Use my password</button>
       </form>
 
       <p data-i18n="signin.trouble-signing-in-email" class="help">Trouble signing in? Email <a href="mailto:info@uniskilled.com">info@uniskilled.com</a></p>
@@ -234,18 +249,7 @@ document.getElementById('signinForm').addEventListener('submit', async (e) => {
   const password = document.getElementById('password').value;
 
   setLoading(true);
-
-  const keepSignedIn = document.getElementById('keepSignedIn').checked;
-  // Not kept signed in: the login ends when the browser is closed (see supabase-config.js).
-  // Only this device is signed out; the login itself is never ended while the person is using it.
-  try {
-    if (!keepSignedIn) {
-      localStorage.setItem('usk_session_only', '1');
-      document.cookie = 'usk_alive=1; path=/; SameSite=Lax; Secure';   // no expiry: gone when the browser closes
-    } else {
-      localStorage.removeItem('usk_session_only');
-    }
-  } catch (e) { /* storage blocked: the login simply stays, as with "keep me signed in" */ }
+  keepOrNot();
 
   const { data, error } = await _supabase.auth.signInWithPassword({ email, password });
 
@@ -257,14 +261,32 @@ document.getElementById('signinForm').addEventListener('submit', async (e) => {
     return;
   }
 
-  window.usTrack&&usTrack('signed_in', { role: (data.user.user_metadata || {}).role || 'student' }, { now: true });
+  finish(data.user);
+});
+
+// Not kept signed in: the login ends when the browser is closed (see supabase-config.js).
+// Only this device is signed out; the login itself is never ended while the person is using it.
+function keepOrNot() {
+  try {
+    if (!document.getElementById('keepSignedIn').checked) {
+      localStorage.setItem('usk_session_only', '1');
+      document.cookie = 'usk_alive=1; path=/; SameSite=Lax; Secure';   // no expiry: gone when the browser closes
+    } else {
+      localStorage.removeItem('usk_session_only');
+    }
+  } catch (e) { /* storage blocked: the login simply stays, as with "keep me signed in" */ }
+}
+
+// After signing in, with a password or a code
+function finish(user) {
+  window.usTrack&&usTrack('signed_in', { role: (user.user_metadata || {}).role || 'student' }, { now: true });
 
   // Return people to the page that sent them here (booking, payment link, ...), same site only
   const back = safeRedirect(new URLSearchParams(location.search).get('redirect'));
   if (back) { window.location.replace(back); return; }
 
   // Get role from auth metadata - no DB query needed
-  const meta = data.user.user_metadata || {};
+  const meta = user.user_metadata || {};
   const role = meta.role || 'student';
   if (role === 'tutor') {
     window.location.replace('studyhq.html');
@@ -276,7 +298,43 @@ document.getElementById('signinForm').addEventListener('submit', async (e) => {
     // Students start in Study Campus (their tutoring dashboard is in its menu).
     // replace(): Back from the app does not return to the sign-in form.
     window.location.replace('studyhq.html');
-  }});
+  }
+}
+
+// Sign in with a code from the email: no password needed. New addresses are sent to the sign-up page.
+(function () {
+  const $ = id => document.getElementById(id), pw = $('signinForm'), form = $('codeForm'), keep = document.querySelector('.keep');
+  let email = '', busy = false;
+  function view(code) {
+    pw.hidden = code; form.hidden = !code; $('alert').className = 'alert';
+    // The choice stays visible; with a code it starts ticked, so nobody needs a new code every day.
+    if (code) { $('keepSignedIn').checked = true; form.insertBefore(keep, $('codeGo')); $('code').value = ''; $('code').focus(); }
+    else { pw.insertBefore(keep, $('submitBtn')); $('password').focus(); }
+  }
+  $('codeBtn').addEventListener('click', async function () {
+    email = $('email').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showAlert(T('email-first', 'Please enter your email address first.'), 'error'); $('email').focus(); return; }
+    this.disabled = true;
+    const { error } = await _supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + '/auth-callback.html' } });
+    this.disabled = false;
+    if (error) {
+      showAlert(error.status === 429 ? T('code-wait', 'A code was sent a moment ago. Wait a minute, then try again.')
+        : /signups not allowed/i.test(error.message) ? T('code-none', 'No account uses this email yet. Choose "Create a free account" above.')
+        : (window.I18N ? I18N.server(error.message) : error.message), 'error');
+      return;
+    }
+    $('codeTo').textContent = email; view(true);
+  });
+  $('codeBack').addEventListener('click', () => view(false));
+  async function verify() {
+    if (busy) return; busy = true; $('codeGo').disabled = true; keepOrNot();
+    const { data, error } = await _supabase.auth.verifyOtp({ email, token: $('code').value, type: 'email' });
+    if (error || !data.user) { busy = false; $('codeGo').disabled = false; showAlert(T('code-wrong', 'That code didn\'t match. Check the digits or ask for a new code.'), 'error'); $('code').value = ''; $('code').focus(); return; }
+    finish(data.user);
+  }
+  $('code').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 6); if (this.value.length === 6) verify(); });
+  form.addEventListener('submit', e => { e.preventDefault(); if ($('code').value.length === 6) verify(); });
+})();
 
 // Forgot password
 document.getElementById('forgotLink').addEventListener('click', async (e) => {

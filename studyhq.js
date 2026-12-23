@@ -1076,10 +1076,28 @@
       '<section class="shq-sec"><h2>' + esc(T('timetable', 'Timetable')) + '</h2><p class="shq-d-fine">' + esc(T('tt-help', 'Import the iCal (.ics) file from your campus system (Stud.IP, TUCaN, campo, ZEuS, Moodle…), or add classes by hand.')) + '</p>' +
       '<div class="shq-row"><button type="button" class="shq-btn primary small" data-act="ical"' + storageOff() + '>' + ic('cal', 14) + esc(T('import-tt', 'Import timetable')) + '</button><button type="button" class="shq-btn ghost small" data-act="class-add"' + storageOff() + '>' + ic('plus', 14) + esc(T('add-class', 'Add a class')) + '</button></div>' + classes + '</section>' +
       '<section class="shq-sec"><h2>' + esc(T('courses-exams', 'Courses and exam dates')) + '</h2><p class="shq-d-fine">' + esc(T('exam-help', 'An exam date moves Quiz me questions forward and switches Today to exam mode six weeks before.')) + '</p><div class="shq-row"><button type="button" class="shq-btn ghost small" data-act="add-course"' + storageOff() + '>' + ic('plus', 14) + esc(T('add-course', 'Add a course')) + '</button></div>' + courses + '</section>' +
+      '<section class="shq-sec" id="password"><h2>' + esc(T('pw-h', 'Password')) + '</h2><p class="shq-d-fine">' + esc(T('pw-help', 'You can always sign in with a code sent to your email. If you prefer a password, set one here. It replaces any password you have now.')) + '</p>' +
+      '<label class="shq-lbl" for="pwNew">' + esc(T('pw-new', 'New password')) + '</label><input class="shq-input" id="pwNew" type="password" autocomplete="new-password" maxlength="72" style="max-width:360px" aria-describedby="pwRule pwErr">' +
+      '<p class="shq-d-fine" id="pwRule">' + esc(T('pw-rule', 'At least 10 characters, with upper and lower case letters, a number and a symbol.')) + '</p><p class="tdlg-err" role="alert" id="pwErr"></p>' +
+      '<div class="shq-row"><button type="button" class="shq-btn primary small" data-act="pw-save">' + esc(T('pw-save', 'Set password')) + '</button><button type="button" class="shq-btn ghost small" data-act="pw-show" aria-pressed="false">' + esc(T('pw-show', 'Show')) + '</button></div></section>' +
       '<section class="shq-sec"><h2>' + esc(T('your-data', 'Your data')) + '</h2><p class="shq-d-fine">' + esc(T('data-help', 'Notes, files, Quiz me questions, timetable and reflections are private to you. Download a copy at any time, or delete everything Study Campus holds about you. Your tutoring account is not affected.')) + '</p>' +
       '<div class="shq-row"><button type="button" class="shq-btn ghost small" data-act="export">' + ic('upload', 14) + esc(T('export', 'Download my data')) + '</button><button type="button" class="shq-btn ghost small danger" data-act="delete-all"' + storageOff() + '>' + ic('trash', 14) + esc(T('delete-all', 'Delete all Study Campus data')) + '</button></div>' +
       '<p class="shq-d-fine">' + esc(T('used-of', '{{u}} of 1 GB used', { u: bytes(usedBytes()) })) + '</p></section>' +
       '<section class="shq-sec"><h2>' + esc(T('ai-h', 'Smart features')) + '</h2><p class="shq-d-fine">' + esc(window.LanguageModel ? T('ai-on', 'This browser can run Chrome’s built-in model on your device. Ask your notes uses it when it is ready; your notes never leave this device for it.') : T('ai-off', 'Question suggestions, quiz scheduling and search work on every device with fixed rules. No AI service receives your notes.')) + '</p></section></div>';
+  }
+  // People who signed up with an email code have no password; anyone can set or change one here.
+  async function savePassword(btn) {
+    var f = document.getElementById('pwNew'), er = document.getElementById('pwErr'), p = f.value;
+    if (p.length < 10 || !/[a-z]/.test(p) || !/[A-Z]/.test(p) || !/[0-9]/.test(p) || !/[^A-Za-z0-9]/.test(p)) { er.textContent = T('pw-weak', 'This password is missing something from the list above.'); f.focus(); return; }
+    er.textContent = '';
+    if (DEMO) { f.value = ''; toast(T('pw-demo', 'This is the sample, so no password was saved.')); return; }
+    btn.disabled = true; var r; try { r = await window._sb.auth.updateUser({ password: p }); } catch (e) { r = { error: { message: 'Failed to fetch' } }; } btn.disabled = false;
+    if (r.error) {
+      var c = r.error.code || '', m = r.error.message || '';
+      er.textContent = c === 'same_password' ? T('pw-same', 'That is already your password.') : /reauth/i.test(c + m) ? T('pw-again', 'You signed in a while ago. Sign out, sign in with an email code, then set the password.') : T('pw-fail', 'The password was not saved. Check your connection and try again.');
+      return;
+    }
+    f.value = ''; toast(T('pw-done', 'Password saved. You can sign in with it or with an email code.')); track('password_set', {});
   }
   function needsOnboarding() { return S.itemsReady && !S.follows.length && !S.timetable.length && !S.items.length && !S.files.length; }
   function onboardingView() {
@@ -1865,6 +1883,8 @@
       else if (act === 'class-add') openClass();
       else if (act === 'class-del') { if (!confirm(T('confirm-class', 'Remove this class from your timetable?'))) return; await store.deleteClass(id); render(); }
       else if (act === 'exam') openExam(id);
+      else if (act === 'pw-show') { var pf = document.getElementById('pwNew'), sh = pf.type === 'password'; pf.type = sh ? 'text' : 'password'; b.textContent = sh ? T('pw-hide', 'Hide') : T('pw-show', 'Show'); b.setAttribute('aria-pressed', String(sh)); }
+      else if (act === 'pw-save') await savePassword(b);
       else if (act === 'export') exportData();
       else if (act === 'delete-all') openDeleteAll();
       else if (act === 'rv-start') startReview();

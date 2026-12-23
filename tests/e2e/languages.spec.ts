@@ -69,26 +69,3 @@ test('Find a Tutor: days, price and search change the list, and Book leads to th
   await expect(details.locator('a.btn.p')).toHaveAttribute('href', /book-session(\.html)?\?tutor=u3/);
 });
 
-test('Sign-up: languages come from a fixed list with levels (tutor sign-up; students now use join.html)', async ({ page }) => {
-  await fakeDatabase(page);
-  await page.goto('/onboarding.html');
-  await page.locator('.role-card[data-role="tutor"]').first().click();
-  await expect(page.locator('#langLabel')).toHaveText('Languages you teach in *');
-  const picker = page.locator('#langPicker');
-  await picker.locator('select.ulp-add').selectOption('ar');
-  await picker.locator('select.ulp-add').selectOption('en');
-  await expect(picker.locator('.ulp-row b')).toHaveText(['Arabic', 'English']);
-  await expect(picker.locator('.ulp-row select').first()).toHaveValue('native');
-  await expect(picker.locator('.ulp-row select').nth(1)).toHaveValue('fluent');
-  await picker.getByRole('button', { name: 'Remove Arabic' }).click();
-  await expect(picker.locator('.ulp-row b')).toHaveText(['English']);
-  // Continuing without any language is refused with a clear message
-  await picker.getByRole('button', { name: 'Remove English' }).click();
-  for (const [id, v] of [['firstName', 'Sara'], ['lastName', 'Test'], ['country', 'Germany'], ['university', 'TU Berlin'], ['degree', 'CS']]) await page.fill('#' + id, v);
-  await page.click('#nextBtn2');
-  await expect(page.getByText('Please add at least one language you teach in.')).toBeVisible();
-  // The student button now opens the quick sign-up
-  await page.goto('/onboarding.html');
-  await page.locator('.role-card[data-role="student"]').first().click();
-  await expect(page).toHaveURL(/\/join(\.html)?$/);
-});
