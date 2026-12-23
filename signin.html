@@ -315,7 +315,7 @@ function finish(user) {
     email = $('email').value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showAlert(T('email-first', 'Please enter your email address first.'), 'error'); $('email').focus(); return; }
     this.disabled = true;
-    const { error } = await _supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + '/auth-callback.html' } });
+    const { error } = await _supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + '/auth-callback.html' + (window.I18N && I18N.lang === 'ar' ? '?lang=ar' : '') } });
     this.disabled = false;
     if (error) {
       showAlert(error.status === 429 ? T('code-wait', 'A code was sent a moment ago. Wait a minute, then try again.')

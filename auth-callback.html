@@ -56,7 +56,7 @@ a{display:inline-block;margin-top:18px;padding:12px 20px;border-radius:12px;back
     // A new account answers the one last question on the sign-up page, unless it already did.
     var as = meta.role || join.role;
     if (isNew && role !== 'admin' && role !== 'business' && !waiting) {
-      location.replace((/^(ar|de|tr|fr|es)$/.test(meta.ui_locale) ? '/' + meta.ui_locale + '/' : '') + 'onboarding.html?setup=1&role=' + (as === 'tutor' ? 'tutor' : 'student')); return;
+      location.replace((params.get('lang') === 'ar' || meta.ui_locale === 'ar' ? '/ar/' : '') + 'onboarding.html?setup=1&role=' + (as === 'tutor' ? 'tutor' : 'student')); return;
     }
     location.replace(role === 'admin' ? 'admin.html' : 'studyhq.html');
   }
