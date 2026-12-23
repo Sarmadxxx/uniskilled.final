@@ -18,7 +18,6 @@ body[data-concept="campus"]{background:#F5F6F3}
 .cp *{box-sizing:border-box;min-width:0}
 .cp a{color:inherit}
 .cp-side{position:sticky;top:var(--cp-navh,64px);align-self:flex-start;height:calc(100vh - var(--cp-navh,64px));flex:none;width:238px;z-index:30}
-.quad-bg{position:fixed;inset:var(--cp-navh,64px) 0 0;overflow:hidden}
 .cp-n{margin-left:auto;font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;background:#E6F2FA;color:var(--cp-act)}
 .cp-n.warn{background:#FDE7E4;color:#B42318}
 .cp-main{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;margin:16px;margin-inline-start:0;border-radius:18px;background:color-mix(in srgb,var(--cp-page) 97%,transparent);box-shadow:0 8px 30px rgba(10,25,60,.2)}

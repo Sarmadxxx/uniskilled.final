@@ -310,6 +310,7 @@ body[data-tab=earnings],body[data-tab=earnings] .main{background:#fff}
 /* the campus is mirrored for right-to-left readers, so the greeting keeps the open sky; clock and labels stay readable */
 </style>
 <link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="quad.css?v=6">
 <script src="ui.js"></script>
 <script src="notifications.js?v=2"></script>
 <script src="auth-guard.js"></script>
@@ -323,6 +324,7 @@ body[data-tab=earnings],body[data-tab=earnings] .main{background:#fff}
 
 <header id="site-nav" data-nav="app"></header>
 <script src="site-nav.js"></script>
+<script src="campus-menu.js?v=1" data-frame></script>
 
 <div class="layout">
   <!-- SIDEBAR -->
@@ -528,7 +530,7 @@ body[data-tab=earnings],body[data-tab=earnings] .main{background:#fff}
       <div class="card">
         <div class="card-head">
           <h2 data-i18n="tutor-dashboard.group-sessions-2" class="card-title">👥 Group Sessions</h2>
-          <button data-i18n="tutor-dashboard.create-group-session" class="edit-btn" onclick="openGroupSessionModal()" style="background:var(--blue);color:#fff;border:none;">+ Create Group Session</button>
+          <button data-i18n="tutor-dashboard.create-group-session" class="edit-btn" onclick="openGroupSessionModal()" style="background:#0f2240;color:#fff;border:0;border-radius:10px;padding:10px 16px;font:700 .875rem Manrope,sans-serif;cursor:pointer">+ Create Group Session</button>
         </div>
         <div class="card-body" id="groupSessionsList">
           <div class="empty-state"><div class="empty-icon">👥</div><div data-i18n="tutor-dashboard.no-group-sessions-yet" class="empty-text">No group sessions yet</div></div>
