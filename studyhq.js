@@ -1094,7 +1094,7 @@
     btn.disabled = true; var r; try { r = await window._sb.auth.updateUser({ password: p }); } catch (e) { r = { error: { message: 'Failed to fetch' } }; } btn.disabled = false;
     if (r.error) {
       var c = r.error.code || '', m = r.error.message || '';
-      er.textContent = c === 'same_password' ? T('pw-same', 'That is already your password.') : /reauth/i.test(c + m) ? T('pw-again', 'You signed in a while ago. Sign out, sign in with an email code, then set the password.') : T('pw-fail', 'The password was not saved. Check your connection and try again.');
+      er.textContent = c === 'weak_password' ? T('pw-leaked', 'This password is too easy to guess or known from a data leak. Choose a different one.') : c === 'same_password' ? T('pw-same', 'That is already your password.') : /reauth/i.test(c + m) ? T('pw-again', 'You signed in a while ago. Sign out, sign in with an email code, then set the password.') : T('pw-fail', 'The password was not saved. Check your connection and try again.');
       return;
     }
     f.value = ''; toast(T('pw-done', 'Password saved. You can sign in with it or with an email code.')); track('password_set', {});
