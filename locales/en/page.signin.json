@@ -29,5 +29,12 @@
   "signin.js.wrong-password": "Incorrect email or password. Please try again.",
   "signin.js.email-first": "Please enter your email address first.",
   "signin.js.reset-sent": "Password reset email sent! Check your inbox.",
-  "signin.js.hide-password": "Hide password"
+  "signin.js.hide-password": "Hide password",
+  "signin.email-me-a-code": "Email me a code",
+  "signin.code-sent": "We sent a 6-digit code to",
+  "signin.code-label": "6-digit code",
+  "signin.use-password": "Use my password",
+  "signin.js.code-wait": "A code was sent a moment ago. Wait a minute, then try again.",
+  "signin.js.code-none": "No account uses this email yet. Choose \"Create a free account\" above.",
+  "signin.js.code-wrong": "That code didn't match. Check the digits or ask for a new code."
 }

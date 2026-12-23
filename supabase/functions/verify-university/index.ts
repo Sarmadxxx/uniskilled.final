@@ -3,6 +3,7 @@
 //   { action: 'status' }                        → current verification state
 //   { action: 'send', email }                   → emails a 6-digit code to a university address
 //   { action: 'confirm', code }                 → checks the code, sets the Verified badge
+//   { action: 'from_login' }                    → the login email is a confirmed university address: badge without a second code
 //   { action: 'request_domain', email, university } → "my university isn't listed" (admin reviews)
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { createClient } from 'jsr:@supabase/supabase-js@2';
@@ -102,6 +103,31 @@ Deno.serve(async (req) => {
 
     if (tp.university_verified_at && action !== 'request_domain') {
       return json({ verified: true, university: tp.verified_university, message: 'You are already verified.' });
+    }
+
+    // ── LOGIN EMAIL IS A UNIVERSITY ADDRESS ────────────────
+    // The address comes from the account itself and must already be confirmed by Supabase, never from the request.
+    if (action === 'from_login') {
+      const email = String(authData.user.email || '').trim().toLowerCase();
+      const m = email.match(EMAIL_RE);
+      if (!authData.user.email_confirmed_at || !m) return json({ verified: false });
+      const { data: match } = await sb.from('university_domains').select('domain, name').in('domain', domainCandidates(m[1]));
+      const best = (match || []).sort((a, b) => b.domain.length - a.domain.length)[0];
+      if (!best) return json({ verified: false });
+      const now = new Date().toISOString();
+      const code_hash = await sha256(`login:${crypto.randomUUID()}`);   // no code was sent; the column may not be empty
+      const { error: vErr } = await sb.from('tutor_university_verifications')
+        .insert({ user_id: userId, email, domain: best.domain, university: best.name, code_hash, expires_at: now, verified_at: now });
+      if (vErr) {
+        if ((vErr as any).code !== '23505') { console.error(vErr); return json({ error: 'Could not complete verification. Please try again.' }, 500); }
+        // Already recorded: fine for this account (an earlier try stopped half-way), refused for any other
+        const { data: own } = await sb.from('tutor_university_verifications').select('id').eq('user_id', userId).eq('email', email).not('verified_at', 'is', null).limit(1);
+        if (!own || !own.length) return json({ verified: false, error: 'This university email has already verified another UniSkilled account.' }, 409);
+      }
+      const { error: tpErr } = await sb.from('tutor_profiles').update({ university_verified_at: now, verified_university: best.name }).eq('user_id', userId);
+      if (tpErr) { console.error(tpErr); return json({ error: 'Could not complete verification. Please try again.' }, 500); }
+      await sb.from('users').update({ university_email_verified: true }).eq('id', userId); // informational; ignore errors
+      return json({ ok: true, verified: true, university: best.name });
     }
 
     // ── SEND CODE ──────────────────────────────────────────

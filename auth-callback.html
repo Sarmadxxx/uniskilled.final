@@ -50,6 +50,14 @@ a{display:inline-block;margin-top:18px;padding:12px 20px;border-radius:12px;back
     var role = meta.role || 'student';
     var isNew = session.user && session.user.created_at && Date.now() - Date.parse(session.user.created_at) < 10 * 60 * 1000;
     try { window.usTrack && window.usTrack(isNew ? 'signup_completed' : 'signed_in', { role: role, via: (session.user.app_metadata || {}).provider || 'email', flow: 'callback' }, { now: true }); } catch (e) { /* analytics off */ }
+    // Signed in from here on, also after the browser is closed.
+    var join = {}, waiting = null;
+    try { localStorage.removeItem('usk_session_only'); join = JSON.parse(localStorage.getItem('usk_join') || '{}') || {}; waiting = localStorage.getItem('usk_first_course'); } catch (e) { /* storage off */ }
+    // A new account answers the one last question on the sign-up page, unless it already did.
+    var as = meta.role || join.role;
+    if (isNew && role !== 'admin' && role !== 'business' && !waiting) {
+      location.replace((/^(ar|de|tr|fr|es)$/.test(meta.ui_locale) ? '/' + meta.ui_locale + '/' : '') + 'onboarding.html?setup=1&role=' + (as === 'tutor' ? 'tutor' : 'student')); return;
+    }
     location.replace(role === 'admin' ? 'admin.html' : 'studyhq.html');
   }
   var done = false;
