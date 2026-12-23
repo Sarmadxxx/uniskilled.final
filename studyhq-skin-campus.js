@@ -192,6 +192,8 @@ body:has(#us-consent) .cp-body{padding-bottom:240px}
   body[data-concept="campus"] #us-consent{bottom:calc(76px + env(safe-area-inset-bottom))}html.cp-lock #us-consent{visibility:hidden}}
 @media (prefers-reduced-motion:reduce){.cp *{transition:none!important}}
 /* Dark mode: the brain's navy, cards one shade lighter */
+html[data-theme="dark"] .cp .shq-d-tag.now{color:#04121F}
+#demoBar{position:relative;z-index:2}
 html[data-theme="dark"] body[data-concept="campus"]{background:#0A1630}
 /* ===== Campus look for the shared pages (Notes & files, Deadlines & exams, Planner, My progress, My lessons,
    Requests, Settings): the same blue, cards, pills and type as Home, Courses and Campus AI. Behaviour is unchanged. ===== */
