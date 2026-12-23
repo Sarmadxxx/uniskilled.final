@@ -393,3 +393,32 @@ for (const theme of ['light', 'dark'])
         expect.soft(poor, at).toEqual([]);
       }
     });
+
+// 23 Dec 2026: on phones a tapped tutor opens into one card; photo, name and price are not shown a second time.
+test('phone: tapping a tutor opens only the facts, directly below', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phones only');
+  const ids = ['t1', 't2'];
+  await page.addInitScript(() => { try { localStorage.setItem('us_analytics_consent', 'no'); } catch (e) { /* off */ } });
+  await page.route(/posthog|sentry\.io/, (r) => r.abort());
+  await page.route(/supabase\.co\//, (r) => {
+    const u = r.request().url();
+    if (u.includes('/tutor_profiles')) return r.fulfill({ json: ids.map((id) => ({ id, user_id: id, subjects: ['European Studies'], university: 'Istanbul Bilgi University', degree_level: 'master', major: 'International Relations', field_of_study: 'International Relations', hourly_rate: 15, currency: 'EUR', availability: ['Tuesday', 'Saturday'], preferred_times: ['flexible'] })) });
+    if (u.includes('/public_tutors')) return r.fulfill({ json: ids.map((id, i) => ({ id, full_name: ['Test Tutor', 'Second Tutor'][i], avatar_url: null, country: 'Turkey' })) });
+    return r.fulfill({ json: [] });
+  });
+  await page.goto('find-tutors.html');
+  const rows = page.locator('#tutorGrid .row'), de = page.locator('#tutorDetail');
+  await expect(rows).toHaveCount(2);
+  await expect(de).toBeHidden();                                                                // nothing opens by itself
+  await rows.first().click();
+  await expect(de).toContainText('Subjects');
+  await expect(de.locator('.hd')).toBeHidden();
+  await expect(de.locator('.price')).toBeHidden();
+  await expect(de.getByRole('link', { name: /Profile/ })).toBeVisible();
+  const a = (await rows.first().boundingBox())!, b = (await de.boundingBox())!;
+  expect(Math.abs(b.y - a.y - a.height)).toBeLessThanOrEqual(1);                                // one card, no gap
+  await rows.nth(1).click();
+  await expect(rows.first()).toHaveAttribute('aria-expanded', 'false');
+  await rows.nth(1).click();
+  await expect(de).toBeHidden();
+});
