@@ -191,7 +191,7 @@
           sb.from('study_activity').select('type,n,right_n,minutes,at').eq('user_id', uid).gte('at', new Date(Date.now() - 120 * 86400000).toISOString()).order('at'),
           sb.from('study_reflections').select('week,went,stuck,aim').eq('user_id', uid),
           sb.from('study_files').select('*').eq('user_id', uid).order('created_at', { ascending: false }),
-          // Read-only: exams and revision plans the student made in the Exam planner (Study Campus never changes them)
+          // Read-only: exams and revision plans the student made in the Exam planner (Study Campus only ticks steps, on Today)
           sb.from('student_exams').select('id,title,course_code,course_key,exam_date,topics').eq('student_id', uid).order('exam_date'),
           sb.from('exam_plan_tasks').select('id,exam_id,day,topic,kind,done_at,unsure,created_at').eq('student_id', uid).order('day'),
           // Library details (shelf, page, highlights): until the column exists they are kept on this device.
@@ -242,8 +242,21 @@
         var row = fail(r); S.items = S.items.map(function (x) { if (x.id !== id) return x; if (!S.libReady) row.library = x.library; return row; });
       },
       deleteItem: async function (id) { fail(await sb.from('study_items').delete().eq('id', id).eq('user_id', S.uid)); S.items = S.items.filter(function (x) { return x.id !== id; }); },
-      // Revision tasks belong to the separate Exam planner; Study Campus does not change them.
-      setTask: async function () { throw new Error('read only'); },
+      // Revision steps belong to the Exam planner. Today ticks them the way the planner itself does; nothing else is changed.
+      tickStep: async function (id, done) {
+        var r = await sb.from('exam_plan_tasks').update({ done_at: done ? new Date().toISOString() : null }).eq('id', id).eq('student_id', S.uid).select('id,done_at').single(), t = findTask(id);
+        r = fail(r); if (t) t.done_at = r.done_at;
+      },
+      // Work ticked on another device: read again when the student comes back to this tab.
+      refresh: async function () {
+        var se = await sb.auth.getSession(); if (!S.libReady || !(se.data && se.data.session)) return false;
+        var rs = await Promise.all([sb.from('study_items').select('*').eq('user_id', S.uid).order('created_at'), sb.from('exam_plan_tasks').select('id,exam_id,day,topic,kind,done_at,unsure,created_at').eq('student_id', S.uid).order('day')]);
+        var items = fail(rs[0]), steps = fail(rs[1]);
+        if (!items.length && S.items.length) return false;                                     // never empty the page on a doubtful answer
+        S.items = items.concat(outbox()); S.tasksByExam = {};
+        steps.forEach(function (t) { (S.tasksByExam[t.exam_id] = S.tasksByExam[t.exam_id] || []).push(t); });
+        return true;
+      },
       // "Exam help": read-only. Tutors who listed one of these courses (same tables and rules as course.html)
       // and the student's own open tutor requests. Nothing is written here.
       loadHelp: async function (keys) {
@@ -361,7 +374,7 @@
       addItem: async function (row) { var x = withDone(Object.assign({ id: nid(), status: 'todo', created_at: new Date().toISOString() }, row)); S.items.push(x); return x; },
       updateItem: async function (id, patch) { S.items = S.items.map(function (x) { return x.id === id ? withDone(Object.assign({}, x, patch)) : x; }); },
       deleteItem: async function (id) { S.items = S.items.filter(function (x) { return x.id !== id; }); },
-      setTask: async function () { throw new Error('read only'); },
+      tickStep: async function (id, done) { var t = findTask(id); if (t) t.done_at = done ? new Date().toISOString() : null; },
       follow: async function (label) { S.follows.push({ id: nid(), course_code: label, course_key: H.courseKey(label), exam_date: null }); },
       unfollow: async function (id) { S.follows = S.follows.filter(function (f) { return f.id !== id; }); examsFromCourses(); },
       setExam: async function (id, date) { S.follows.forEach(function (f) { if (f.id === id) f.exam_date = date || null; }); examsFromCourses(); },
@@ -1133,6 +1146,22 @@
     reviewCards: function (ids) { ui.review = ids.length ? { ids: ids.slice(), i: 0, shown: false, n: 0, right: 0, graded: {}, again: {} } : null; if (location.hash !== '#/learn') location.hash = '#/learn'; else render(); track('studyhq_review_start', { cards: ids.length, from: 'mistakes' }); }
   };
 
+  api.today = {
+    open: function (date) { openTodayAdd(date); },
+    item: async function (id, patch, kind) { await store.updateItem(id, patch); if (kind) { track('studyhq_item_done', { kind: kind }); brainNote('task'); } },
+    step: function (id, done) { return store.tickStep(id, done); },
+    follow: async function (label) { await store.follow(label); track('studyhq_course_added', {}); },
+    queue: function () { return queueNow(allCards()); }
+  };
+  (function () {
+    var away = 0;
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { away = Date.now(); return; }
+      if (!store.refresh || !away || Date.now() - away < 20000 || !route().today || !todayPage() || dlg.open) return;
+      store.refresh().then(function (ok) { if (ok && route().today && !dlg.open) render(); }, function () { /* offline: what is on the page stays */ });
+    });
+  })();
+
   /* ---------------------------------------------------------------- skins */
   // Study Garden is the chosen design (decided by Sarmad, 25 Nov 2026).
   // Campus (the 2026/27 redesign) is the design for everyone (switched on by Sarmad, 12 Dec 2026).
@@ -1213,6 +1242,8 @@
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';      // the page draws late, so a remembered position opened it half way down
   const phoneMQ = window.matchMedia('(max-width:760px)');
   phoneMQ.addEventListener('change', function () { if (S.user) render(); });
+  // Today (studyhq-today.js). Without its file or before the tables exist, the older Today view is shown.
+  function todayPage() { return skin.id === 'campus' && S.itemsReady && !!window.StudyToday; }
   function courtyard() {
     const courses = S.courses.list, suggested = !courses.length && S.courses.suggestions.length > 0;
     const rows = suggested ? S.courses.suggestions : courses;
@@ -1264,6 +1295,7 @@
     else if (r.name === 'sources') html = window.StudySources ? window.StudySources.view(api) : (v.notFound ? v.notFound(api) : '');
     else if (r.name === 'settings') html = settingsView();
     else if (r.name === 'sessions' || r.name === 'requests' || r.name === 'refer' || r.name === 'teach') html = window.StudyTutoring ? window.StudyTutoring.view(r.name, api) : '';
+    else if (r.today && todayPage()) html = window.StudyToday.view(api);
     else if (r.name === 'overview' && needsOnboarding()) html = onboardingView();
     else html = (v[r.name] || v.overview)(api, ({ overview: overviewModel, courses: function () { return { courses: S.courses.list.map(courseModel), suggestions: S.courses.suggestions }; }, planner: plannerModel, assignments: deadlinesModel, exams: examsModel, notes: notesModel, progress: progressModel })[r.name]());
     hq.innerHTML = quad ? html : skin.shell(api, navModel(r)).replace('<!--VIEW-->', function () { return html; });
@@ -1305,7 +1337,7 @@
     fields.innerHTML = html;
     document.getElementById('dlgTitle').textContent = title;
     document.getElementById('dlgDelete').hidden = !canDelete;
-    err.textContent = '';
+    err.textContent = ''; document.getElementById('dlgSave').disabled = false;
     dlg.showModal();
     if (!hist.popping) pushOverlay('shqDlg');
     setTimeout(function () { var t = fields.querySelector('input,select,textarea'); t && t.focus(); }, 30);
@@ -1454,6 +1486,33 @@
       go('#/overview'); toast(T('tt-added', 'Timetable added: {{n}} classes.', { n: rows.length }));
     } catch (ex) { err.textContent = T('e.save', 'That didn’t save. Please try again.'); }
     finally { save.disabled = false; }
+  }
+  // Quick add on Today: one line for a deadline, task or exam; notes, photos and PDFs stay one tap away.
+  function openTodayAdd(date) {
+    editing = { kind: 'today' };
+    openDialog(T('capture-h', 'Quick add'), window.StudyToday.form(api, date), false);
+    window.StudyToday.wire();
+  }
+  async function saveToday() {
+    var o = window.StudyToday.read(), save = document.getElementById('dlgSave'), back = null;
+    if (!o.title || !o.date) return;
+    save.disabled = true;
+    try {
+      if (o.kind === 'exam') {
+        var label = o.course || o.title, key = H.courseKey(label), mine = function () { return S.follows.filter(function (x) { return (x.course_key || H.courseKey(x.course_code)) === key; })[0]; };
+        var f = mine(), old = f ? f.exam_date : null, fresh = !f;
+        if (fresh) { await store.follow(label); f = mine(); }
+        await store.setExam(f.id, o.date);
+        back = function () { return fresh ? store.unfollow(f.id) : store.setExam(f.id, old); };
+      } else {
+        var row = { kind: o.kind, title: o.title.slice(0, 200), course_label: o.course || null };
+        if (o.kind === 'task') row.planned_for = o.date;
+        else { var t = (o.time || '23:59').split(':'), d = H.parseDay(o.date); d.setHours(+t[0], +t[1], 0, 0); row.due_at = d.toISOString(); row.weight_pct = o.weight; }
+        var x = await store.addItem(row); back = function () { return store.deleteItem(x.id); };
+      }
+      track('studyhq_quick_add', { kind: o.kind }); dlg.close(); render();
+      window.StudyToday.say(T('td.added', 'Added: {{t}}', { t: o.kind === 'exam' ? o.course || o.title : o.title }), back);
+    } catch (ex) { err.textContent = T('e.save', 'That didn’t save. Please try again.'); save.disabled = false; }
   }
   function openQuick() {
     editing = { kind: 'quick' };
@@ -1638,6 +1697,7 @@
     if (editing.kind === 'ical') return readIcal();
     if (editing.kind === 'ical-confirm') return saveIcal();
     if (editing.kind === 'quick') return;
+    if (editing.kind === 'today') return saveToday();
     if (editing.kind === 'exam') {
       try { await store.setExam(editing.id, val('fExam') || null); dlg.close(); render(); toast(T('saved', 'Saved')); } catch (ex) { err.textContent = T('e.save', 'That didn’t save. Please try again.'); }
       return;
@@ -1815,7 +1875,8 @@
     var act = b.getAttribute('data-act'), id = b.getAttribute('data-id');
     if (/^tut-/.test(act)) { if (window.StudyTutoring) window.StudyTutoring.act(b, api); return; }
     if (/^cmp-/.test(act)) { if (window.StudyCompanion) window.StudyCompanion.act(b, api); return; }
-    if (/^lib-/.test(act)) { if (window.StudyLibrary) window.StudyLibrary.act(b); return; }
+    if (/^lib-/.test(act)) { if (window.StudyLibrary) { window.StudyLibrary.items(api); window.StudyLibrary.act(b); } return; }
+    if (/^td-/.test(act)) { if (window.StudyToday) window.StudyToday.act(b, api); return; }
     if (/^src-/.test(act)) { if (window.StudySources) window.StudySources.act(b, api); return; }
     try {
       if (act === 'add') openItem(b.getAttribute('data-kind'), null, { course_label: b.getAttribute('data-course') || '', planned_for: b.getAttribute('data-date') || '' });
@@ -1853,7 +1914,7 @@
       else if (act === 'course-tab') { setCourseTab(b.getAttribute('data-v')); }
       else if (act === 'follow') { await store.follow(b.getAttribute('data-label')); render(); toast(T('course-added', 'Course added')); }
       else if (act === 'capture') capture(b.getAttribute('data-course'));
-      else if (act === 'quick-capture') openQuick();
+      else if (act === 'quick-capture') { if (route().today && todayPage()) openTodayAdd(); else openQuick(); }
       else if (act === 'rem-email' || act === 'rem-week' || act === 'rem-cal' || act === 'rem-reset') {
         if (act === 'rem-reset' && !confirm(T('rem-reset-q', 'Reset your calendar link? The old link stops working, and you add the new one to your calendar again.'))) return;
         var patch = act === 'rem-email' ? { email_daily: !S.rem.email_daily } : act === 'rem-week' ? { weekly_email: !S.rem.weekly_email } : { cal_token: newToken() };
