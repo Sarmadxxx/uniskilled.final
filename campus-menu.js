@@ -9,23 +9,34 @@ window.CampusMenu = (function () {
   const T = (k, en) => window.I18N ? window.I18N.t(k, en) : en;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   let open = '', y = 0, away = 0;
+  const ICON = {
+    home: '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
+    today: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    study: '<path d="M12 6.5C10 5 7 4.5 3.5 4.5v13.5c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2V4.5C17 4.5 14 5 12 6.5zM12 6.5V20"/>',
+    tutoring: '<path d="M2.5 9.5L12 5l9.5 4.5L12 14zM6.5 11.5V16c1.5 1.5 3.5 2 5.5 2s4-.5 5.5-2v-4.5M21.5 9.5V15"/>',
+    teaching: '<path d="M3.5 4.5h17v11h-17zM12 15.5V18M8 20.5l4-2.5 4 2.5M7.5 8.5h6M7.5 11.5h9"/>',
+    plan: '<path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5V7M15.5 3.5V7"/>',
+    messages: '<path d="M4 5h16v11.5h-8.5L7 20v-3.5H4z"/>',
+    dark: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
+    settings: '<path d="M4 7.5h9M18 7.5h2M4 16.5h2M11 16.5h9"/><circle cx="15.5" cy="7.5" r="2.5"/><circle cx="8.5" cy="16.5" r="2.5"/>'
+  };
+  const row = (icon, title) => '<span><svg viewBox="0 0 24 24" aria-hidden="true">' + ICON[icon] + '</svg>' + esc(title) + '</span>';
 
   function html(m) {
     const at = '#/' + m.cur, base = m.base || '';
-    const link = (url, title, n, ask) => '<a href="' + esc((url[0] === '#' ? base : '') + url) + '"' + (url === at || url === m.cur ? ' aria-current="page"' : '') + '>' + esc(title) + (n ? '<small' + (ask ? ' class="ask"' : '') + '>' + esc(n) + '</small>' : '') + '</a>';
-    const group = (id, title, about, links, n) => '<details data-quad="' + id + '"' + (open === id ? ' open' : '') + '><summary' + (links.includes('aria-current') ? ' class="on"' : '') + '><span>' + esc(title) + '<em>' + esc(about) + '</em></span>' + (n ? '<small class="ask">' + esc(n) + '</small>' : '') + '</summary><div class="quad-sub" style="top:' + y + 'px"><b>' + esc(title) + '</b>' + links + '</div></details>';
+    const link = (url, title, n, ask, icon) => '<a href="' + esc((url[0] === '#' ? base : '') + url) + '"' + (url === at || url === m.cur ? ' aria-current="page"' : '') + '>' + (icon ? row(icon, title) : esc(title)) + (n ? '<small' + (ask ? ' class="ask"' : '') + '>' + esc(n) + '</small>' : '') + '</a>';
+    const group = (id, title, links, n) => '<details data-quad="' + id + '"' + (open === id ? ' open' : '') + '><summary' + (links.includes('aria-current') ? ' class="on"' : '') + '>' + row(id, title) + (n ? '<small class="ask">' + esc(n) + '</small>' : '') + '</summary><div class="quad-sub" style="top:' + y + 'px">' + links + '</div></details>';
     const tab = 'tutor-dashboard.html?tab=';
     return '<nav class="quad-menu" aria-label="Study Campus">' +
-      link('#/overview', T('studyhq.js.nav.home', 'Home')) + link('#/today', T('studyhq.js.nav.today', 'Today')) + '<hr>' +
-      group('study', T('studyhq.js.grp-study', 'Study'), 'Courses, library, quizzes', link('#/courses', T('studyhq.js.cp.courses', 'My courses'), m.courses) + link('#/library', T('studyhq.js.nav.mylibrary', 'Library'), m.files) + link('#/learn', T('studyhq.js.nav.quiz', 'Quiz me'), m.due) +
+      link('#/overview', T('studyhq.js.nav.home', 'Home'), 0, false, 'home') + link('#/today', T('studyhq.js.nav.today', 'Today'), 0, false, 'today') + '<hr>' +
+      group('study', T('studyhq.js.grp-tools', 'Study Tools'), link('#/courses', T('studyhq.js.cp.courses', 'My courses'), m.courses) + link('#/library', T('studyhq.js.nav.mylibrary', 'Library'), m.files) + link('#/learn', T('studyhq.js.nav.quiz', 'Quiz me'), m.due) +
         link('#/companion', T('studyhq.js.cp.ai', 'Campus AI')) + link('#/sources', T('studyhq.js.nav.sources', 'Find sources'))) +
-      group('plan', 'Plan', 'Week, deadlines, exams', link('#/planner', 'Weekly planner') + link('#/assignments', T('studyhq.js.cp.deadlines', 'Deadlines & exams')) + link('#/progress', T('studyhq.js.nav.progress', 'My progress'))) +
-      group('tutoring', T('studyhq.js.grp-tutoring', 'Tutoring'), 'Tutors, my lessons', link('find-tutors.html', T('studyhq.js.find-a-tutor', 'Find a tutor')) + link('#/sessions', T('studyhq.js.cp.lessons', 'My lessons'), m.pay ? m.pay + ' to pay' : '', true) + link('#/requests', T('studyhq.js.cp.requests', 'Requests')) +
+      group('tutoring', T('studyhq.js.grp-tutoring', 'Tutoring'), link('find-tutors.html', T('studyhq.js.find-a-tutor', 'Find a tutor')) + link('#/sessions', T('studyhq.js.cp.lessons', 'My lessons'), m.pay ? m.pay + ' to pay' : '', true) + link('#/requests', T('studyhq.js.cp.requests', 'Requests')) +
         (m.ready && !m.isTutor ? link('#/teach', T('studyhq.js.cp.become-tutor', 'Become a tutor')) : ''), m.pay) +
-      (m.isTutor ? group('teaching', T('studyhq.js.grp-teaching', 'Teaching'), 'Bookings, calendar', [[tab + 'requests', 'teach.requests', 'Booking requests', m.waiting], [tab + 'sessions', 'teach.sessions', 'Sessions'], ['calendar.html', 'teach.calendar', 'Calendar'], ['manage-availability.html', 'teach.availability', 'Availability'],
-        [tab + 'groupSessions', 'teach.groups', 'Group sessions'], [tab + 'subjectRequests', 'teach.open', 'Open subject requests'], [tab + 'earnings', 'teach.earnings', 'Earnings & payouts'], [tab + 'reviews', 'teach.reviews', 'Reviews'], [tab + 'notifications', 'teach.notifications', 'Notifications'],
-        ['tutor-profile.html', 'teach.profile', 'My tutor profile']].map(l => link(l[0], T('studyhq.js.' + l[1], l[2]), l[3], true)).join(''), m.waiting) : '') +
-      '<hr>' + link('messages.html', T('studyhq.js.nav.messages', 'Messages'), m.unread, true) + link('#/settings', T('studyhq.js.nav.settings', 'Settings')) + '</nav>';
+      (m.isTutor ? group('teaching', T('studyhq.js.grp-teaching', 'Teaching'), [['tutor-profile.html', 'teach.profile', 'My tutor profile'], [tab + 'requests', 'teach.requests', 'Booking requests', m.waiting], [tab + 'sessions', 'teach.sessions', 'Sessions'], ['calendar.html', 'teach.calendar', 'Calendar'], ['manage-availability.html', 'teach.availability', 'Availability'],
+        [tab + 'groupSessions', 'teach.groups', 'Group sessions'], [tab + 'subjectRequests', 'teach.open', 'Open subject requests'], [tab + 'earnings', 'teach.earnings', 'Earnings & payouts'], [tab + 'reviews', 'teach.reviews', 'Reviews'], [tab + 'notifications', 'teach.notifications', 'Notifications']].map(l => link(l[0], T('studyhq.js.' + l[1], l[2]), l[3], true)).join(''), m.waiting) : '') +
+      group('plan', 'Plan', link('#/planner', 'Weekly planner') + link('#/assignments', T('studyhq.js.cp.deadlines', 'Deadlines & exams')) + link('#/progress', T('studyhq.js.nav.progress', 'My progress'))) +
+      '<hr>' + link('messages.html', T('studyhq.js.nav.messages', 'Messages'), m.unread, true, 'messages') + link('#/settings', T('studyhq.js.nav.settings', 'Settings'), 0, false, 'settings') + '</nav>';
   }
 
   /* one group open at a time: with the mouse by pointing at it, else by a tap, click or Enter */
@@ -75,7 +86,7 @@ window.CampusMenu = (function () {
     document.body.classList.add('cf');
     // The card from the old side panel (payout method, edit profile, student mode) now opens the Earnings & payouts page.
     if (page === 'tutor-dashboard') document.addEventListener('DOMContentLoaded', () => { const c = document.querySelector('.profile-card'), e = document.getElementById('page-earnings'); if (c && e && matchMedia('(min-width:1001px)').matches) e.prepend(c); });
-    document.getElementById('site-nav').insertAdjacentHTML('afterend', '<div class="quad-bg" aria-hidden="true"><div class="quad-art"></div></div><aside class="quad-side cf-side">' + html(m).replace(/<\/nav>$/, '<button type="button" class="cf-dark" role="switch">' + esc(T('studyhq.js.dark-mode', 'Dark mode')) + '<i></i></button></nav>') + '</aside>');
+    document.getElementById('site-nav').insertAdjacentHTML('afterend', '<div class="quad-bg" aria-hidden="true"><div class="quad-art"></div></div><aside class="quad-side cf-side">' + html(m).replace(/<\/nav>$/, '<button type="button" class="cf-dark" role="switch">' + row('dark', T('studyhq.js.dark-mode', 'Dark mode')) + '<i></i></button></nav>') + '</aside>');
     let night = false; try { night = JSON.parse(localStorage.getItem('shq_theme')) === 'dark'; } catch (e) { /* light */ }
     paint(night);
     document.querySelector('.cf-dark').onclick = () => { const on = !dark(); paint(on); try { localStorage.setItem('shq_theme', JSON.stringify(on ? 'dark' : 'light')); } catch (e) { /* storage off */ } };
