@@ -187,7 +187,9 @@ html[data-theme="dark"] .cp-ringn{background:conic-gradient(#3FAE46 0 var(--p,70
 }
 /* While the analytics cookie choice is open it sits over the bottom of the screen: leave room to scroll past it. */
 body:has(#us-consent) .cp-body{padding-bottom:240px}
-@media (max-width:760px){body:has(#us-consent) .cp-body{padding-bottom:300px}}
+/* Phones: above the bottom bar, so the bar and the menu stay usable. */
+@media (max-width:760px){body:has(#us-consent) .cp-body{padding-bottom:340px}body:has(#us-consent) .cp-home .quad{padding-bottom:calc(360px + env(safe-area-inset-bottom))!important}
+  body[data-concept="campus"] #us-consent{bottom:calc(76px + env(safe-area-inset-bottom))}html.cp-lock #us-consent{visibility:hidden}}
 @media (prefers-reduced-motion:reduce){.cp *{transition:none!important}}
 /* Dark mode: the brain's navy, cards one shade lighter */
 html[data-theme="dark"] body[data-concept="campus"]{background:#0A1630}

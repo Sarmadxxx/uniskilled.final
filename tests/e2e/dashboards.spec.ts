@@ -346,3 +346,22 @@ test('phone: Home fits the phone, has the bottom bar, and the menu fills the scr
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   }
 });
+
+test('phone: a new student can answer, scroll past or ignore the cookie notice on Home', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phones only');
+  await signIn(page, 'student');
+  await page.route(/posthog-js/, (r) => r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: 'window.posthog={init(k,o){o.loaded(this)},capture(){},opt_out_capturing(){}}' }));   // the notice comes with it
+  for (const [w, h] of [[360, 600], [412, 840]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('studyhq.html'); await page.waitForLoadState('networkidle');
+    const note = page.locator('#us-consent'); await expect(note).toBeVisible();
+    const n = (await note.boundingBox())!, bar = (await page.locator('.cp-tabbar').boundingBox())!;
+    expect(n.y + n.height).toBeLessThanOrEqual(bar.y);                                          // the bottom bar stays free
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    const last = (await page.locator('.quad > :is(.quad-syl,.quad-now) :is(a,button):visible').last().boundingBox())!;
+    expect(last.y + last.height).toBeLessThanOrEqual(n.y);                                      // and nothing is stuck behind the notice
+    await page.locator('.cp-tabbar').getByRole('button', { name: 'Menu' }).click();
+    await expect(note).toBeHidden();
+    await page.locator('.cp-mh button').click();
+  }
+});
