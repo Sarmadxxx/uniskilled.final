@@ -365,3 +365,32 @@ test('phone: a new student can answer, scroll past or ignore the cookie notice o
     await page.locator('.cp-mh button').click();
   }
 });
+
+// 23 Dec 2026: the sample preview kept the light sheet in dark mode, so its white text vanished on phones.
+for (const theme of ['light', 'dark'])
+  for (const who of ['sample', 'signed in'])
+    test(`Study Campus (${who}, ${theme}): every text on the page and in the menu is readable`, async ({ page, isMobile }) => {
+      if (who === 'signed in') await asBusyTutor(page); else await page.route(/posthog|sentry\.io|supabase\.co/, (r) => r.abort());
+      await page.addInitScript((t) => { try { localStorage.setItem('shq_theme', JSON.stringify(t)); localStorage.setItem('us_analytics_consent', 'no'); } catch (e) { /* off */ } }, theme);
+      for (const at of ['overview', 'courses', 'today', 'learn', 'companion', 'library', 'assignments', 'planner', 'progress', 'settings', 'sessions', 'requests']) {
+        await page.goto(`studyhq.html${who === 'sample' ? '?demo=1' : ''}#/${at}`); await page.waitForTimeout(500);
+        if (at === 'overview' && isMobile) await page.locator('.cp-tabbar [data-cp="menu"]').click();
+        await page.waitForTimeout(400);
+        const poor = await page.evaluate(() => {
+          const rgb = (c: string) => (c.match(/[\d.]+/g) || []).map(Number), lum = (c: number[]) => { const f = (v: number) => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
+          const out: string[] = [];
+          document.querySelectorAll('#hq *').forEach((e) => {
+            const s = getComputedStyle(e), r = e.getBoundingClientRect();
+            if (!r.width || s.visibility === 'hidden' || +s.opacity < 1 || e.matches('option,.sr') || e.closest('svg,.sr,[disabled],.sl-tabs') || ![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim())) return;
+            let p: Element | null = e, bg: number[] | null = null;
+            while (p) { const q = getComputedStyle(p); if (q.backgroundImage !== 'none') return; if (/color-mix|color\(/.test(q.backgroundColor)) return; const c = rgb(q.backgroundColor); if (c.length === 3 || c[3] > .9) { bg = c; break; } if (p.matches('.quad>*') && !p.matches('.quad-now,.quad-syl')) return; p = p.parentElement; }
+            if (!bg) return;
+            const a = lum(rgb(s.color)), b = lum(bg), k = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+            if (k < 2.85) out.push(`${k.toFixed(1)} ${e.tagName}.${String(e.className)} "${e.textContent!.trim().slice(0, 30)}"`);
+          });
+          return out;
+        });
+        expect.soft(poor, at).toEqual([]);
+        if (who === 'sample') expect.soft(await page.evaluate(() => { scrollTo(0, 0); const b = document.getElementById('demoBar')!.getBoundingClientRect(), m = document.querySelector('.cp.open'); return !!m || !!document.elementFromPoint(b.x + b.width / 2, b.y + 4)?.closest('#demoBar'); }), at + ': sample bar visible').toBe(true);
+      }
+    });

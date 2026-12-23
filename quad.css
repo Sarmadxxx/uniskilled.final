@@ -85,7 +85,8 @@ html[data-theme=dark] .syl-d{--i:#eef5ff;--s:#b7c6dd;--l:#2a3f6d;--f:#0c1b3b;--c
 /* phones: the picture on top, then one sheet with what matters; the menu is the full-screen one (studyhq-skin-campus.js) */
 .quad-tiles,.quad-now>h2{display:none}
 @media(max-width:760px){
-.quad,#demoBar:not([hidden])~#hq .quad{--sheet:#f5f6f3;--card:#fff;height:auto;min-height:calc(100svh - 58px);padding-bottom:calc(84px + env(safe-area-inset-bottom));overflow:visible;background:var(--sheet)}
+.quad{--sheet:#f5f6f3;--card:#fff}
+.quad,#demoBar:not([hidden])~#hq .quad{height:auto;min-height:calc(100svh - 58px);padding-bottom:calc(84px + env(safe-area-inset-bottom));overflow:visible;background:var(--sheet)}
 .quad.night{--sheet:#0a1630;--card:#14244a}
 .quad-view{position:relative;height:clamp(150px,27svh,230px);overflow:hidden}
 .quad-art{height:135%;top:-18%}
