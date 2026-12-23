@@ -1,27 +1,148 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="clean-url.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex">
-<title>Study Campus — UniSkilled</title>
-<link rel="canonical" href="https://uniskilled.com/">
-<link rel="stylesheet" href="fonts/fonts.css">
-<!--
-  The Study Campus landing page is gone (23 Dec 2026): the homepage explains Study Campus.
-  Old links open Study Campus itself: a signed-in member's own workspace, sample data for everyone else.
--->
 <script>
-(function () {
-  var signedIn = false;
-  try { signedIn = !!localStorage.getItem('sb-orghkbbohnabcietidiv-auth-token'); } catch (e) {}
-  location.replace(signedIn ? 'studyhq.html' : 'studyhq.html?demo=1');
-})();
+// Members go straight to their own workspace.
+try { if (localStorage.getItem('sb-orghkbbohnabcietidiv-auth-token')) location.replace('studyhq.html'); } catch (e) {}
 </script>
-<noscript><meta http-equiv="refresh" content="0; url=studyhq.html?demo=1"></noscript>
+<script src="clean-url.js"></script>
+<script src="sentry.js"></script>
+<script src="i18n.js"></script>
+<title>Study Campus: your syllabus as a semester plan | UniSkilled</title>
+<meta name="description" content="Add your lecturer's syllabus and Study Campus shows your weeks, exams and hand-ins. Free for university students.">
+<link rel="canonical" href="https://uniskilled.com/study-campus">
+<link rel="icon" href="favicon.ico?v=20261101" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261101">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261101">
+<meta name="theme-color" content="#0f2460">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* One idea: the lecturer's sheet of paper, lying in the campus, and the week you are in marked on it. */
+:root{--navy:#0f2460;--blue:#1a6bff;--sky:#28a9e0;--pale:#eaf1ff;--soft:#44547f;--line:#cbd8f4;--gutter:clamp(20px,5vw,80px)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Manrope',sans-serif;color:var(--navy);background:#fff;line-height:1.6}
+main a:focus-visible,.wk input:focus-visible+span,footer a:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.in{max-width:1240px;margin:0 auto}
+h1,h2{font-weight:800;letter-spacing:-.032em;line-height:1.08;text-wrap:balance}
+h2{font-size:clamp(1.9rem,3.4vw,2.9rem)}
+
+.top{position:relative;isolation:isolate;padding:calc(64px + clamp(36px,6vh,72px)) var(--gutter) clamp(48px,7vh,80px);background:var(--navy);color:#fff;min-height:100vh;min-height:100svh;display:flex;align-items:center}
+.top>img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
+.top::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(8,18,52,.88),rgba(8,18,52,.74) 42%,rgba(8,18,52,.2) 80%)}
+.top .in{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,500px);gap:clamp(36px,6vw,96px);align-items:center}
+h1{font-size:clamp(2.2rem,4.3vw,3.7rem)}
+.top p.say{margin-top:20px;font-size:1.125rem;max-width:31em;color:#e6edfc}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:10px;font-weight:700;text-decoration:none;background:var(--blue);color:#fff}
+.b:hover{background:#1558e0}
+.b.two{background:rgba(8,18,52,.4);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}.b.two:hover{background:rgba(255,255,255,.16)}
+
+.paper{background:#fff;color:var(--navy);border-radius:3px;box-shadow:0 30px 70px rgba(4,9,28,.45);padding:28px 30px 24px}
+.paper legend{display:block;width:100%;font-size:1.25rem;font-weight:800;letter-spacing:-.02em;padding-bottom:12px;border-bottom:2px solid var(--navy)}
+.paper fieldset{border:0;min-width:0}
+.wk{display:block;position:relative;cursor:pointer}
+.wk input{position:absolute;opacity:0;width:100%;height:100%;cursor:pointer}
+.wk>span{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:6px 8px;border-bottom:1px solid #dde6f8;font-size:.95rem}
+.wk b{font-variant-numeric:tabular-nums}.wk em{font-style:normal;font-weight:700;font-size:.85rem;color:#0b55dc}
+.wk:hover>span{background:#f4f7ff}
+.wk input:checked+span{background:var(--navy);color:#fff;border-color:var(--navy)}.wk input:checked+span em{color:#a9dcf7}
+#now{margin-top:16px;min-height:6.4em}
+#now b{display:block;font-size:1.1rem;line-height:1.35}#now p{font-size:.95rem;color:var(--soft);margin-top:4px}
+.eg{font-size:.85rem;color:var(--soft)}
+
+.can{padding:clamp(64px,8vw,112px) var(--gutter)}
+.two-up{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);margin-top:44px}
+.two-up>div{padding-inline-end:clamp(28px,5vw,72px)}.two-up>div+div{padding-inline:clamp(28px,5vw,72px) 0;border-inline-start:1px solid var(--line)}
+.two-up h3{font-size:1.45rem;letter-spacing:-.02em}
+.two-up ul{list-style:none;margin:14px 0 22px}.two-up li{padding:14px 0;border-top:1px solid var(--line)}.two-up li:first-child{border-top:0}
+.two-up li b{display:block}.two-up li span{color:var(--soft)}
+.two-up a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:#0b55dc;text-underline-offset:4px}
+
+.who{background:var(--pale);padding:clamp(56px,7vw,96px) var(--gutter)}
+.who .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,72px)}
+.who dl>div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:20px;padding:16px 0;border-top:1px solid #b9cdf5}
+.who dt{font-weight:800}.who dd{color:#33446f}
+.last{padding:clamp(56px,7vw,96px) var(--gutter);background:var(--navy);color:#fff}
+.last p{margin-top:12px;color:#d3dff8;max-width:36em}
+footer{background:var(--navy);color:#c5d1ec;padding:24px var(--gutter) 32px;font-size:.86rem}
+footer .in{border-top:1px solid rgba(255,255,255,.2);padding-top:22px;display:flex;flex-wrap:wrap;gap:10px 24px}
+footer a{color:#fff}footer p{flex-basis:100%}
+@media (max-width:900px){
+  .top::before{background:rgba(8,18,52,.76)}
+  .top .in,.two-up,.who .in{grid-template-columns:minmax(0,1fr)}
+  .two-up>div,.two-up>div+div{padding-inline:0;border:0}.two-up>div+div{margin-top:36px;padding-top:32px;border-top:3px solid var(--navy)}
+}
+@media (max-width:520px){.paper{padding:22px 16px 18px}.go .b{flex:1 1 100%}.who dl>div{grid-template-columns:minmax(0,1fr);gap:2px}}
+</style>
+<link rel="stylesheet" href="site.css">
+<script src="analytics.js" defer></script>
 </head>
-<body style="font-family:Manrope,system-ui,sans-serif;padding:40px;color:#14243b">
-<p><a href="studyhq?demo=1">Open Study Campus with sample data</a></p>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header id="site-nav" data-overlay></header>
+<script src="site-nav.js"></script>
+<main id="main">
+<section class="top" aria-labelledby="t">
+  <img src="quad-day.webp" alt="" width="1774" height="887" fetchpriority="high">
+  <div class="in">
+    <div>
+      <h1 id="t">Your lecturer's syllabus becomes your semester plan</h1>
+      <p class="say">Add the PDF or Word file. Study Campus finds the weeks, exams and hand-ins, and you check them before anything is saved. It's free for university students.</p>
+      <div class="go"><a class="b" href="join">Start free</a><a class="b two" href="studyhq?demo=1">Open the sample campus</a></div>
+    </div>
+    <div class="paper">
+      <fieldset><legend>Statistics II</legend><div id="weeks"></div></fieldset>
+      <div id="now" aria-live="polite"></div>
+      <p class="eg">An example course. Choose a week.</p>
+    </div>
+  </div>
+</section>
+<section class="can" aria-labelledby="c"><div class="in">
+  <h2 id="c">What you can do on UniSkilled</h2>
+  <div class="two-up">
+    <div><h3>As a student</h3><ul>
+      <li><b>Know what this week is about</b><span>Each course shows its current week, the next exam and the next hand-in.</span></li>
+      <li><b>Study from your own material</b><span>Keep books, slides and notes in your library and turn them into practice questions.</span></li>
+      <li><b>Get help from someone who passed</b><span>Request an online lesson for free. You pay after the tutor accepts, from €15.</span></li>
+    </ul><a href="join">Start free</a></div>
+    <div><h3>As a tutor</h3><ul>
+      <li><b>Teach courses you passed</b><span>You set your hourly rate and the times you are free.</span></li>
+      <li><b>Choose your requests</b><span>Accept or decline each one. Lessons run in your browser.</span></li>
+      <li><b>Keep 80% of each one-to-one booking</b><span>You are paid 48 hours after the lesson.</span></li>
+    </ul><a href="onboarding?role=tutor">Become a tutor</a></div>
+  </div>
+</div></section>
+<section class="who" aria-labelledby="w"><div class="in">
+  <h2 id="w">Who can see what you add</h2>
+  <dl>
+    <div><dt>Your files</dt><dd>Only you. Tutors and other students can't open your library.</dd></div>
+    <div><dt>Your syllabus file</dt><dd>It is read on your device and never uploaded.</dd></div>
+    <div><dt>Week topics and dates</dt><dd>Only you, unless you choose to share them with students of the same course. Your name is not shown.</dd></div>
+    <div><dt>A tutor you contact</dt><dd>Sees your name and what you write in the request or in messages.</dd></div>
+  </dl>
+</div></section>
+<section class="last" aria-labelledby="l"><div class="in">
+  <h2 id="l">Start with one course</h2>
+  <p>You can add its syllabus now and the other courses later.</p>
+  <div class="go"><a class="b" href="join">Start free</a></div>
+</div></section>
+</main>
+<footer><div class="in">
+  <a href="find-tutors">Find a tutor</a><a href="about">About</a><a href="legal">Terms</a><a href="legal#privacy">Privacy</a><a href="legal#impressum">Impressum</a><a href="mailto:info@uniskilled.com">info@uniskilled.com</a>
+  <p>© 2026 UNISKILLED LTD, registered in England and Wales, company number 17574736. Registered office: 65 London Wall, London EC2M 5TU, United Kingdom.</p>
+</div></footer>
+<script>
+// week, topic, what is due, share of the grade
+const W = [['Describing data'], ['Probability refresher'], ['Random variables'], ['The normal distribution', 'Problem set 1', 10], ['Sampling distributions'], ['The central limit theorem'], ['Confidence intervals', 'Problem set 2', 10], ['Hypothesis tests'], ['Midterm review', 'Midterm', 30], ['Regression']];
+const now = document.getElementById('now'), box = document.getElementById('weeks');
+box.innerHTML = W.map((w, i) => `<label class="wk"><input type="radio" name="week" value="${i}"${i === 6 ? ' checked' : ''}><span><b>${i + 1}</b>${w[0]}<em>${w[1] || ''}</em></span></label>`).join('');
+const show = (i) => {
+  const next = W.findIndex((w, n) => n >= i && w[1]), n = next - i;
+  now.innerHTML = `<b>Week ${i + 1} of ${W.length}: ${W[i][0]}</b><p>${next < 0 ? 'No more exams or hand-ins in this course.' : `Next: ${W[next][1]}, ${n === 0 ? 'this week' : n === 1 ? 'next week' : `in ${n} weeks`}. It counts for ${W[next][2]}% of the grade.`}</p>`;
+};
+box.addEventListener('change', (e) => show(+e.target.value)); show(6);
+</script>
 </body>
 </html>

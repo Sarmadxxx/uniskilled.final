@@ -12,7 +12,8 @@ test('homepage: menu, pictures and screens', async ({ page }) => {
   await expect(page.locator('#site-nav a[href="onboarding.html?role=tutor"]').first()).toBeAttached();
   await expect(page.locator('#site-nav a[href="studyhq.html?demo=1"]').first()).toBeAttached();
   await expect(page.locator('#site-nav .snav-find')).toHaveCount(0);
-  await expect(page.locator('a[href^="group-sessions"], a[href^="study-campus"]')).toHaveCount(0);
+  await expect(page.locator('a[href^="group-sessions"]')).toHaveCount(0);
+  await expect(page.locator('main a[href="study-campus"], footer a[href="study-campus"]')).toHaveCount(3);
   for (const s of await page.locator('.st').all()) {
     await s.locator('img').evaluate((e) => window.scrollTo({ top: e.getBoundingClientRect().bottom + scrollY - innerHeight * 0.55, behavior: 'instant' as ScrollBehavior }));
     await expect.poll(() => s.locator('.sc').evaluate((e) => +(e as HTMLElement).style.getPropertyValue('--p'))).toBe(1);
@@ -24,9 +25,39 @@ test('homepage: menu, pictures and screens', async ({ page }) => {
   expect(bad).toEqual([]);
 });
 
-test('the old Study Campus page opens Study Campus with sample data', async ({ page }) => {
+test('Study Campus landing page: pick a week, open the sample, start an account', async ({ page }) => {
+  const bad: string[] = [];
+  page.on('pageerror', (e) => bad.push(e.message));
   await page.goto('/study-campus.html');
+  await expect(page.locator('#now')).toContainText('Confidence intervals');
+  await page.locator('.wk').filter({ hasText: 'Sampling distributions' }).click();
+  await expect(page.locator('#now')).toContainText('Sampling distributions');
+  await expect(page.locator('main a[href="join"]').first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await page.locator('main a[href="studyhq?demo=1"]').first().click();
   await page.waitForURL(/studyhq(\.html)?\?demo=1/);
+  expect(bad).toEqual([]);
+});
+
+test('signed out: the sample campus takes no files', async ({ page }) => {
+  const sent: string[] = [];
+  page.on('request', (r) => { if (/supabase\.co/.test(r.url()) && r.method() !== 'GET') sent.push(r.url()); });
+  let windows = 0; page.on('filechooser', () => { windows++; });
+  const invite = page.locator('#shqInvite'), stop = async () => { await expect(invite).toContainText('You need an account to add files'); await invite.getByRole('button').click(); await expect(invite).toHaveCount(0); };
+  await page.goto('/studyhq.html?demo=1');
+  await page.locator('.quad-syl [data-syl-pick]').selectOption({ index: 1 }).catch(() => {});
+  // whichever course is open, a file dropped anywhere on the page is refused
+  await page.evaluate(() => { const d = new DataTransfer(); d.items.add(new File(['Week 1: Test'], 's.txt')); document.querySelector('.quad-syl')!.dispatchEvent(new DragEvent('drop', { dataTransfer: d, bubbles: true, cancelable: true })); });
+  await stop();
+  // a file button and the paste link, put on the page the way the syllabus card draws them
+  await page.evaluate(() => { document.querySelector('.quad-syl')!.insertAdjacentHTML('beforeend', '<label class="syl-up" id="tUp"><input type="file" data-syl-file>Add syllabus file</label><button data-syl="add" id="tPaste">Paste text instead</button>'); });
+  await page.evaluate(() => document.getElementById('tUp')!.click()); await stop();
+  await page.evaluate(() => document.getElementById('tPaste')!.click()); await stop();
+  await page.goto('/studyhq.html?demo=1#/library');
+  await page.locator('#sl-fi').waitFor({ state: 'attached', timeout: 3000 }).catch(() => {});
+  await page.evaluate(() => { const i = document.createElement('input'); i.type = 'file'; document.body.append(i); i.click(); }); await stop();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  expect(windows).toBe(0); expect(sent).toEqual([]);
 });
 
 test('the courses page is off: old links open Find a Tutor, and nothing links to it', async ({ page }) => {
