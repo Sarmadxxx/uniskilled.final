@@ -65,6 +65,7 @@ test('Find a Tutor: days, price and search change the list, and Book leads to th
   await page.locator('#clearFilters').click();
   await page.locator('#searchInput').fill('microeco');
   await expect(rows).toHaveCount(1);
+  if (isMobile) await rows.first().click();                    // phones: details open on a tap
   await expect(details.locator('h3')).toHaveText('Elif Y');
   await expect(details.locator('a.btn.p')).toHaveAttribute('href', /book-session(\.html)?\?tutor=u3/);
 });
