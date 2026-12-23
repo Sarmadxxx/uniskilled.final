@@ -33,7 +33,6 @@ const STATIC_PAGES = [
   { path: '/',                    file: 'index.html',          changefreq: 'weekly',  priority: '1.0' },
   { path: '/find-tutors',         file: 'find-tutors.html',    changefreq: 'daily',   priority: '0.9' },
   { path: '/group-sessions',      file: 'group-sessions.html', changefreq: 'daily',   priority: '0.8' },
-  { path: '/courses',             file: 'courses.html',        changefreq: 'daily',   priority: '0.8' },
   { path: '/about',               file: 'about.html',          changefreq: 'monthly', priority: '0.7' },
   { path: '/onboarding',          file: 'onboarding.html',     changefreq: 'monthly', priority: '0.6' },
   { path: '/legal',               file: 'legal.html',          changefreq: 'yearly',  priority: '0.3' },

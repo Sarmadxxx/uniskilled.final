@@ -139,8 +139,8 @@
   if (mode === 'app' && user) {
     items = isTutor
       ? [['studyhq.html', L('nav.studyWorkspace', 'Study Campus')], ['messages.html', L('nav.messages', 'Messages')], ['calendar.html', L('nav.calendar', 'Calendar')], ['manage-availability.html', L('nav.availability', 'Availability')]]
-      : isStudent ? [['studyhq.html', L('nav.studyWorkspace', 'Study Campus')], [dash, L('nav.tutoring', 'Tutoring')], ['find-tutors.html', L('nav.findTutors', 'Find Tutors')], ['courses.html', L('nav.courses', 'Courses')], ['messages.html', L('nav.messages', 'Messages')], ['calendar.html', L('nav.calendar', 'Calendar')]]
-      : [[dash, L('nav.dashboard', 'Dashboard')], ['find-tutors.html', L('nav.findTutors', 'Find Tutors')], ['courses.html', L('nav.courses', 'Courses')], ['messages.html', L('nav.messages', 'Messages')], ['calendar.html', L('nav.calendar', 'Calendar')]];
+      : isStudent ? [['studyhq.html', L('nav.studyWorkspace', 'Study Campus')], [dash, L('nav.tutoring', 'Tutoring')], ['find-tutors.html', L('nav.findTutors', 'Find Tutors')], ['messages.html', L('nav.messages', 'Messages')], ['calendar.html', L('nav.calendar', 'Calendar')]]
+      : [[dash, L('nav.dashboard', 'Dashboard')], ['find-tutors.html', L('nav.findTutors', 'Find Tutors')], ['messages.html', L('nav.messages', 'Messages')], ['calendar.html', L('nav.calendar', 'Calendar')]];
   } else {
     // Public menu (Dec 2026): Study Campus first (signed-out visitors see it with sample data); teaching for everyone who isn't a tutor yet.
     items = [[user ? 'studyhq.html' : 'studyhq.html?demo=1', L('nav.studyWorkspace', 'Study Campus')], ['find-tutors.html', L('nav.findTutors', 'Find a tutor')], ['about.html', L('nav.about', 'About')]];
@@ -174,7 +174,7 @@
     document.body.classList.add('signed-in');
   } else {
     end = '<a href="signin.html" class="snav-text">' + L('nav.signIn', 'Sign in') + '</a>' + (mode === 'public' ? '' : '<a href="onboarding.html" class="snav-cta">' + L('nav.getStarted', 'Get started') + '</a>');
-    mEnd = (mode === 'public' ? '<a href="courses.html">' + L('nav.findCourse', 'Find your course') + '</a>' : '') + '<a href="signin.html">' + L('nav.signIn', 'Sign in') + '</a><a href="onboarding.html" class="snav-cta">' + L('nav.getStarted', 'Get started') + '</a>';
+    mEnd = '<a href="signin.html">' + L('nav.signIn', 'Sign in') + '</a><a href="onboarding.html" class="snav-cta">' + L('nav.getStarted', 'Get started') + '</a>';
   }
 
   // ── Website language (NOT the languages a tutor teaches in) ──────────────────────────────

@@ -90,7 +90,7 @@ body{font-family:'Manrope',sans-serif;background:var(--off);color:var(--ink);min
 <script src="site-nav.js"></script>
 
 <main class="page" id="main">
-  <div data-i18n="course.all-courses" class="crumb"><a href="courses">← All courses</a></div>
+  <div data-i18n="course.all-courses" class="crumb"><a href="find-tutors">← Find a tutor</a></div>
   <div id="content"><div data-i18n-attr="aria-label:course.loading-course.arialabel" class="spinner" role="status" aria-label="Loading course"></div></div>
 </main>
 
@@ -148,7 +148,7 @@ async function whoAmI() {
 
 async function load() {
   const box = document.getElementById('content');
-  if (!KEY) { noindex(); box.innerHTML = '<div class="empty">' + H('incomplete', 'This course link is incomplete.') + ' <a href="courses.html" style="color:var(--blue);font-weight:700;text-decoration:none">' + H('browse', 'Browse all courses') + '</a></div>'; return; }
+  if (!KEY) { noindex(); box.innerHTML = '<div class="empty">' + H('incomplete', 'This course link is incomplete.') + ' <a href="find-tutors.html" style="color:var(--blue);font-weight:700;text-decoration:none">' + H('browse', 'Find a tutor') + '</a></div>'; return; }
 
   const [, tcRes, statsRes, postsRes] = await Promise.all([
     whoAmI(),
