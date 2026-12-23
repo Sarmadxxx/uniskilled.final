@@ -1,1 +1,1 @@
-{{ if eq (printf "%v" .Data.ui_locale) "ar" }}{{ .Token }} هو رمزك في UniSkilled{{ else }}{{ .Token }} is your UniSkilled code{{ end }}
+{{ if eq .RedirectTo "https://uniskilled.com/auth-callback.html?lang=ar" }}{{ .Token }} هو رمزك في UniSkilled{{ else }}{{ .Token }} is your UniSkilled code{{ end }}

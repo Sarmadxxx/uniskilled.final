@@ -256,7 +256,7 @@ body #us-consent{position:absolute;top:76px;bottom:auto}
   function T(k, en, v) { return window.I18N ? I18N.t('onboarding.js.' + k, en, v) : en.replace(/\{\{(\w+)\}\}/g, function (m, x) { return v && x in v ? v[x] : m; }); }
   var $ = function (id) { return document.getElementById(id); };
   var sb = window.supabase.createClient(USK_CONFIG.url, USK_CONFIG.anonKey);
-  var q = new URLSearchParams(location.search), CALLBACK = location.origin + '/auth-callback.html';
+  var q = new URLSearchParams(location.search), CALLBACK = location.origin + '/auth-callback.html' + (window.I18N && I18N.lang === 'ar' ? '?lang=ar' : '');   // the email is written in the language of this page
   var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8 12.3l2.8 2.8L16.2 9.5"/></svg>';
   var st = { role: 'student', email: '', uni: '', user: null, courses: [], langs: [], saved: {}, verified: false };
   function track(ev, p) { try { window.usTrack && window.usTrack(ev, p || {}); } catch (e) { /* analytics off */ } }

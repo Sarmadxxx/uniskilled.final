@@ -14,7 +14,7 @@ const USER = (over = {}) => ({ id: 'u-new', aud: 'authenticated', role: 'authent
 
 // Sign-up by email code, with every answer of Supabase replaced. `log` is what the page sent.
 async function stubCode(page, o: { user?: object; tutor?: object | null; failCourses?: number; verified?: boolean } = {}) {
-  const log: { path: string; method: string; body: any }[] = [];
+  const log: { path: string; method: string; body: any; redirect: string | null }[] = [];
   let fail = o.failCourses ?? 0;
   await page.route(SUPA, async (route) => {
     const req = route.request(), u = new URL(req.url()), m = req.method();
@@ -22,7 +22,7 @@ async function stubCode(page, o: { user?: object; tutor?: object | null; failCou
     if (m === 'OPTIONS') return route.fulfill({ status: 200, headers: H });
     const send = (body: unknown, status = 200) => route.fulfill({ status, headers: H, body: JSON.stringify(body) });
     let body: any = null; try { body = req.postDataJSON(); } catch (e) { /* none */ }
-    log.push({ path: u.pathname, method: m, body });
+    log.push({ path: u.pathname, method: m, body, redirect: u.searchParams.get('redirect_to') });
     if (u.pathname.endsWith('/settings')) return send({ external: { google: false, email: true } });
     if (u.pathname.endsWith('/otp')) return send({});
     if (u.pathname.endsWith('/verify')) {
@@ -57,6 +57,7 @@ test('sign-up, student: email, code, first course, and still signed in afterward
   await expect(page.locator('#know')).toHaveText('Technische Universität Berlin');
   await page.click('#bEmail');
   await expect(page.locator('#fCode')).toBeVisible();
+  expect(sent('/otp')[0].redirect).toMatch(/\/auth-callback\.html$/);          // an English page asks for the English email
   expect(sent('/otp')[0].body).toMatchObject({ email: 'sara.keller@campus.tu-berlin.de', create_user: true, data: { role: 'student' } });
   await page.fill('#code', '111111');
   await expect(page.locator('#eCode')).toContainText('didn\'t match');

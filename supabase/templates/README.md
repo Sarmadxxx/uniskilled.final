@@ -21,6 +21,10 @@ sign-up (`user_metadata.ui_locale`, only on non-English pages), and the template
 The English branch is the template that was live before Arabic was added, with only the footer year
 updated from © 2025 to © 2026.
 
+`confirm-signup` and `magic-link` are built by `scripts/build-email-templates.py` (change the design there). Their
+language follows the page the code was asked for on, not the saved account language: Arabic pages use the return
+address `auth-callback.html?lang=ar`, which must be on the allowed redirect list. The picture is `email-campus.jpg`.
+
 Sign-up and sign-in use a 6-digit code (`{{ .Token }}`): new addresses get "Confirm sign up", existing
 accounts get "Magic link". Authentication → Emails must keep the code length at 6.
 
