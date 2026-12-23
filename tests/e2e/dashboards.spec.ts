@@ -46,6 +46,13 @@ async function signIn(page: Page, role: 'student' | 'tutor') {
   });
 }
 
+/** On phones the Study Campus menu opens with the button in the bottom bar. */
+async function openMenu(page: Page) {
+  if (page.viewportSize()!.width > 760) return;
+  await page.waitForLoadState('networkidle');
+  await page.locator('.cp-tabbar [data-cp="menu"]').click();
+}
+
 async function pageWidth(page: Page) {
   return page.evaluate(() => ({ doc: document.documentElement.scrollWidth, vw: window.innerWidth, screen: window.screen.width }));
 }
@@ -85,8 +92,8 @@ for (const role of ['student', 'tutor'] as const) {
       await page.goto(`${file}?tab=requests`);
       await page.locator(isMobile ? '.sidebar-nav a.nav-item[href^="messages"]' : '.cf-side a[href^="messages"]').first().click();
     } else {
-      // The courtyard menu exposes the inbox directly on both screen sizes.
       await page.goto('studyhq.html');
+      await openMenu(page);
       const campus = page.getByRole('navigation', { name: 'Study Campus', exact: true });
       await expect(campus).toBeVisible();
       await campus.getByRole('link', { name: /^Messages/ }).click();
@@ -137,6 +144,7 @@ test('tutor: the old home address opens Study Campus', async ({ page }) => {
   await asTutor(page);
   await page.goto('tutor-dashboard.html');
   await page.waitForURL(/\/studyhq/);
+  await openMenu(page);
   await expect(page.locator('.quad-menu')).toBeVisible();
 });
 
@@ -146,12 +154,14 @@ test('tutor: Study Campus shows the next lesson, open requests and every tutor p
   await expect(page.locator('.quad-now')).toContainText('with Student0');
   await expect(page.locator('.quad-go')).toHaveText('Answer 2 booking requests');
   const teaching = page.locator('[data-quad=teaching]');
+  await openMenu(page);
   await teaching.locator('summary').click();
   for (const name of ['Booking requests', 'Sessions', 'Calendar', 'Availability', 'Group sessions', 'Open subject requests', 'Earnings & payouts', 'Reviews', 'Notifications', 'My tutor profile'])
     await expect(teaching.getByRole('link', { name: new RegExp(`^${name}`) })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(teaching.getByRole('link', { name: 'Reviews' })).toBeHidden();
   await expect(teaching.locator('summary')).toContainText('2');
+  await openMenu(page);                                                                         // Escape closed it on phones
   await teaching.locator('summary').click();
   await teaching.getByRole('link', { name: 'Earnings & payouts' }).click();
   await expect(page.locator('#page-earnings')).toBeVisible();
@@ -182,6 +192,7 @@ test('tutor: every tutor page has a way back to Study Campus', async ({ page, is
 test('student: the menu has no tutor tools', async ({ page }) => {
   await signIn(page, 'student');
   await page.goto('studyhq.html');
+  await openMenu(page);
   await expect(page.locator('.quad-menu')).toBeVisible();
   await expect(page.locator('[data-quad=teaching]')).toHaveCount(0);
 });
@@ -255,6 +266,7 @@ async function asBusyTutor(page: Page) {
 
 test('Calendar: lessons are readable in the week, the month and the list', async ({ page }) => {
   await asBusyTutor(page);
+  await page.clock.setFixedTime(new Date(new Date().setHours(8, 0, 0, 0)));                     // before today's lessons, whenever this runs
   await page.goto('calendar.html');
   const grid = page.locator('#calGrid'), side = page.locator('#calSide'), phone = page.viewportSize()!.width < 761;
   await expect(side).toContainText('Layla Hassan');
@@ -305,5 +317,51 @@ test('dark mode follows Study Campus on Messages and the tutor pages, and every 
     await expect(page.locator('html')).not.toHaveAttribute('data-theme', 'dark');
     await page.reload();
     await expect(page.locator('.cf-dark')).toHaveAttribute('aria-checked', 'false');
+  }
+});
+
+// 23 Dec 2026: on phones Home was the one page without the bottom bar, with its menu far below a tall picture.
+test('phone: Home fits the phone, has the bottom bar, and the menu fills the screen', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phones only');
+  await asTutor(page, [{ m: 600, status: 'pending' }]);
+  await page.addInitScript(() => { try { localStorage.setItem('us_analytics_consent', 'no'); } catch (e) { /* off */ } });
+  for (const [w, h] of [[360, 600], [390, 664], [430, 800]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('studyhq.html');
+    const bar = page.locator('.cp-tabbar'), last = page.locator('.quad-tiles a').last();
+    await expect(page.locator('.quad-tiles')).toContainText('1 waiting');
+    await page.waitForLoadState('networkidle');
+    const b = (await bar.boundingBox())!, l = (await last.boundingBox())!;
+    expect(b.y + b.height).toBeGreaterThan(h - 2);
+    expect(l.y + l.height, `${w}x${h}: tiles visible without scrolling`).toBeLessThanOrEqual(b.y);
+    await bar.getByRole('button', { name: 'Menu' }).click();
+    const menu = page.locator('.cp-side');
+    await expect.poll(async () => { const m = (await menu.boundingBox())!; return [Math.round(m.x), Math.round(m.y), Math.round(m.width), Math.round(m.height)]; }).toEqual([0, 0, w, h]);
+    await menu.locator('[data-quad=teaching] summary').click();
+    await expect(menu.getByRole('link', { name: 'My tutor profile' })).toBeVisible();
+    await menu.getByRole('link', { name: 'My tutor profile' }).scrollIntoViewIfNeeded();
+    await expect(menu.getByRole('link', { name: 'My tutor profile' })).toBeInViewport();
+    await menu.getByRole('button', { name: 'Close' }).click();
+    await expect(menu).toBeHidden();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
+});
+
+test('phone: a new student can answer, scroll past or ignore the cookie notice on Home', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phones only');
+  await signIn(page, 'student');
+  await page.route(/posthog-js/, (r) => r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: 'window.posthog={init(k,o){o.loaded(this)},capture(){},opt_out_capturing(){}}' }));   // the notice comes with it
+  for (const [w, h] of [[360, 600], [412, 840]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto('studyhq.html'); await page.waitForLoadState('networkidle');
+    const note = page.locator('#us-consent'); await expect(note).toBeVisible();
+    const n = (await note.boundingBox())!, bar = (await page.locator('.cp-tabbar').boundingBox())!;
+    expect(n.y + n.height).toBeLessThanOrEqual(bar.y);                                          // the bottom bar stays free
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    const last = (await page.locator('.quad > :is(.quad-syl,.quad-now) :is(a,button):visible').last().boundingBox())!;
+    expect(last.y + last.height).toBeLessThanOrEqual(n.y);                                      // and nothing is stuck behind the notice
+    await page.locator('.cp-tabbar').getByRole('button', { name: 'Menu' }).click();
+    await expect(note).toBeHidden();
+    await page.locator('.cp-mh button').click();
   }
 });

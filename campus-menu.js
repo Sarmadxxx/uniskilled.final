@@ -32,7 +32,8 @@ window.CampusMenu = (function () {
   function show(id) {
     clearTimeout(away); open = id;
     document.querySelectorAll('.quad-menu [data-quad]').forEach(d => {
-      const on = d.dataset.quad === id; d.open = on; if (!on || !wide.matches) return;
+      const on = d.dataset.quad === id; d.open = on; if (!on) return;
+      if (!wide.matches) { requestAnimationFrame(() => d.scrollIntoView({ block: d.offsetHeight > innerHeight - 90 ? 'start' : 'nearest' })); return; }      // phones: what just opened is in view
       const sub = d.lastElementChild, menu = d.parentNode, top = menu.getBoundingClientRect().top;      // beside its row, but never below the window
       y = Math.max(0, Math.min(d.offsetTop - 8, innerHeight - top - sub.offsetHeight - 16)); sub.style.top = y + 'px';
     });

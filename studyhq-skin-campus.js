@@ -31,7 +31,7 @@ body[data-concept="campus"]{background:#F5F6F3}
 .cp-body{flex:1;padding:0 24px 40px;max-width:1440px;width:100%}
 .cp-body .gd{background:transparent}
 .cp-tabbar{display:none}
-.cp-scrim{display:none}
+.cp-mh{display:none}
 
 /* course universe */
 .cp-uni{position:relative;height:clamp(420px,58vh,600px);border-radius:26px;overflow:hidden;background:radial-gradient(120% 100% at 50% 50%,#0d1b38 0%,#070e1f 60%,#04080f 100%);color:#E7EEF8;margin-top:6px}
@@ -165,13 +165,17 @@ html[data-theme="dark"] .cp-ringn{background:conic-gradient(#3FAE46 0 var(--p,70
 .cp-muted{color:var(--cp-mu);font-size:13.5px}
 @media (max-width:1100px){.cp-cols{grid-template-columns:1fr}}
 @media (max-width:760px){
-  .cp-side{position:fixed;top:0;bottom:0;left:0;height:100vh;overflow:auto;z-index:1100;width:min(300px,86vw);padding:12px 0;background:#fff;transform:translateX(-105%);visibility:hidden;transition:transform .3s ease,visibility .3s;box-shadow:20px 0 50px rgba(14,31,61,.2)}
+  html.cp-lock{overflow:hidden}
+  .cp-side{position:fixed;inset:0;align-self:stretch;height:100vh;height:100dvh;width:auto;overflow:auto;overscroll-behavior:contain;z-index:1100;padding:0 0 calc(24px + env(safe-area-inset-bottom));background:#fff;transform:translateY(100%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility .28s}
+  .cp-mh{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 12px 8px 24px;background:inherit}
+  .cp-mh b{font-size:22px;font-weight:800;letter-spacing:-.02em}.quad-side .cp-mh button{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--mh,#eef2f7)}.night .cp-mh button{--mh:#223560}
   .cp-side.night{background:#14244a}
   .cp.open .cp-side{visibility:visible}
   .cp-main{margin:10px 8px 84px}
   .quad-bg{top:56px}
   .cp.open .cp-side{transform:none}
-  .cp.open .cp-scrim{display:block;position:fixed;inset:0;background:rgba(14,22,40,.35);z-index:1050}
+  .cp-home{display:block;min-height:0}
+  .shq-toast{bottom:calc(84px + env(safe-area-inset-bottom))!important}
   .cp-top{padding:0 14px;height:58px}.cp-top h1{font-size:16.5px}
   .cp-top .cp-hide-ph{display:none}
   .cp-body{padding:0 12px 24px}
@@ -183,7 +187,9 @@ html[data-theme="dark"] .cp-ringn{background:conic-gradient(#3FAE46 0 var(--p,70
 }
 /* While the analytics cookie choice is open it sits over the bottom of the screen: leave room to scroll past it. */
 body:has(#us-consent) .cp-body{padding-bottom:240px}
-@media (max-width:760px){body:has(#us-consent) .cp-body{padding-bottom:300px}}
+/* Phones: above the bottom bar, so the bar and the menu stay usable. */
+@media (max-width:760px){body:has(#us-consent) .cp-body{padding-bottom:340px}body:has(#us-consent) .cp-home .quad{padding-bottom:calc(360px + env(safe-area-inset-bottom))!important}
+  body[data-concept="campus"] #us-consent{bottom:calc(76px + env(safe-area-inset-bottom))}html.cp-lock #us-consent{visibility:hidden}}
 @media (prefers-reduced-motion:reduce){.cp *{transition:none!important}}
 /* Dark mode: the brain's navy, cards one shade lighter */
 html[data-theme="dark"] body[data-concept="campus"]{background:#0A1630}
@@ -251,40 +257,52 @@ html[data-theme="dark"] body[data-concept="campus"]{--d-ink:#EEF5FF;--d-ink2:#C9
 
   function cls() { return 'cp' + (st.open ? ' open' : ''); }
   function root() { return document.querySelector('.cp'); }
+  function put() { var r = root(); if (r) r.classList.toggle('open', st.open); document.documentElement.classList.toggle('cp-lock', st.open); }
   if (!window.__cpBound) {
     window.__cpBound = true;
     document.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-cp]');
-      if (!b) { if (st.open && e.target.closest && e.target.closest('.cp-side a')) { st.open = false; var r0 = root(); if (r0) r0.className = cls(); } return; }
+      if (!b) { if (st.open && e.target.closest && e.target.closest('.cp-side a')) { st.open = false; put(); } return; }
       var k = b.getAttribute('data-cp');
       if (k === 'menu') st.open = true;
       else if (k === 'close') st.open = false;
-      var r = root(); if (r) r.className = cls();
+      put();
+      var f = root() && root().querySelector(k === 'menu' ? '.cp-mh button' : '.cp-tabbar [data-cp]'); if (f) f.focus({ preventScroll: true });
     });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st.open) { st.open = false; var r = root(); if (r) r.className = cls(); } });
-    window.addEventListener('hashchange', function () { st.open = false; });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && st.open) { st.open = false; put(); } });
+    window.addEventListener('hashchange', function () { st.open = false; put(); });
   }
 
+  /* Phones: the menu fills the screen, and the bar at the bottom is the same on every page, Home included. */
+  function drawer(a, nav, dark) {
+    return '<aside class="cp-side quad-side' + (dark ? ' night' : '') + '"><div class="cp-mh"><b>' + a.esc(a.T('menu', 'Menu')) + '</b><button type="button" data-cp="close" aria-label="' + a.esc(a.T('close', 'Close')) + '"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>' + nav.menu + '</aside>';
+  }
+  function tabs(a, nav) {
+    var r = nav.route.name, learn = nav.items.filter(function (n) { return n.id === 'learn'; })[0];
+    var tab = function (href, icon, label, on, n) { return '<a href="' + href + '"' + (on ? ' aria-current="page"' : '') + '>' + a.ic(icon, 22) + '<span>' + a.esc(label) + '</span>' + (n ? '<span class="cp-n">' + n + '</span>' : '') + '</a>'; };
+    return '<nav class="cp-tabbar" aria-label="Main pages">' + tab('#/overview', 'home', a.T('nav.home', 'Home'), r === 'overview' && !nav.route.today) + tab('#/courses', 'book', a.T('courses', 'Courses'), r === 'courses' || r === 'course') +
+      tab('#/learn', 'brain', a.T('nav.quiz', 'Quiz me'), r === 'learn', learn && learn.count) + tab('#/companion', 'spark', a.T('cp.ai', 'Campus AI'), r === 'companion') +
+      '<button type="button" data-cp="menu" aria-haspopup="true">' + a.ic('more', 22) + '<span>' + a.esc(a.T('menu', 'Menu')) + '</span></button></nav>';
+  }
+  function phone(a, nav) {
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    return { open: '<div class="' + cls() + ' cp-home">' + drawer(a, nav, dark), close: tabs(a, nav) + '</div>' };
+  }
   function shell(a, nav) {
     var byId = function (id) { return nav.items.filter(function (n) { return n.id === id; })[0]; };
     var cur = nav.items.filter(function (n) { return n.current; })[0];
     var title = nav.route.today ? a.T('nav.today', 'Today') : nav.route.name === 'overview' ? a.T('nav.home', 'Home') : nav.route.name === 'course' ? a.T('cp.courses', 'My courses') : cur ? ({ companion: a.T('cp.ai', 'Campus AI'), assignments: a.T('cp.deadlines', 'Deadlines & exams'), sessions: a.T('cp.lessons', 'My lessons'), courses: a.T('cp.courses', 'My courses') }[cur.id] || cur.label) : 'Study Campus';
     var dark = document.documentElement.getAttribute('data-theme') === 'dark';
-    var learn = byId('learn'), r = nav.route.name;
-    var tab = function (href, icon, label, on, n) { return '<a href="' + href + '"' + (on ? ' aria-current="page"' : '') + '>' + a.ic(icon, 22) + '<span>' + a.esc(label) + '</span>' + (n ? '<span class="cp-n">' + n + '</span>' : '') + '</a>'; };
-    var tabbar = tab('#/overview', 'home', a.T('nav.home', 'Home'), r === 'overview') + tab('#/courses', 'book', a.T('courses', 'Courses'), r === 'courses' || r === 'course') +
-      tab('#/learn', 'brain', a.T('nav.quiz', 'Quiz me'), r === 'learn', learn && learn.count) + tab('#/companion', 'spark', a.T('cp.ai', 'Campus AI'), r === 'companion') +
-      '<button type="button" data-cp="menu" aria-label="' + a.esc(a.T('cp.more', 'More')) + '">' + a.ic('more', 22) + '<span>' + a.esc(a.T('cp.more', 'More')) + '</span></button>';
     return '<div class="' + cls() + '">' +
       '<div class="quad-bg' + (dark ? ' night' : '') + '" aria-hidden="true"><div class="quad-art"></div></div>' +
-      '<aside class="cp-side quad-side' + (dark ? ' night' : '') + '">' + nav.menu + '</aside><div class="cp-scrim" data-cp="close"></div>' +
+      drawer(a, nav, dark) +
       '<div class="cp-main"><header class="cp-top">' +
       '<h1>' + a.esc(title) + '</h1><span class="cp-sp"></span>' +
       '<button type="button" class="cp-btn cp-sq" data-act="theme" role="switch" aria-checked="' + dark + '" aria-label="' + a.esc(a.T('dark-mode', 'Dark mode')) + '" title="' + a.esc(dark ? a.T('br.light', 'Light mode') : a.T('br.dark', 'Dark mode')) + '">' + a.ic(dark ? 'sun' : 'moon', 18) + '</button>' +
       '<button type="button" class="cp-btn pri" data-act="quick-capture">' + a.ic('plus', 16) + '<span class="cp-hide-ph">' + a.esc(a.T('capture-h', 'Quick add')) + '</span></button>' +
       '</header>' +
       '<main id="main" tabindex="-1" class="cp-body"><div class="gd"><!--VIEW--></div></main></div>' +
-      '<nav class="cp-tabbar" aria-label="Study Campus">' + tabbar + '</nav></div>';
+      tabs(a, nav) + '</div>';
   }
 
   /* Home: the brain first, My courses right under it, then today's plan and what is coming up. */
@@ -517,7 +535,7 @@ html[data-theme="dark"] body[data-concept="campus"]{--d-ink:#EEF5FF;--d-ink2:#C9
   views.courses = courses;
   views.learn = learn;
 
-  window.StudyHQSkins.campus = { id: 'campus', name: 'Campus', palette: ['#0B6FAF', '#B45309', '#7A3E9D', '#2F7D32', '#C2185B', '#00838F', '#5D4037', '#3949AB'], css: css, shell: shell, views: views, after: after,
+  window.StudyHQSkins.campus = { id: 'campus', name: 'Campus', palette: ['#0B6FAF', '#B45309', '#7A3E9D', '#2F7D32', '#C2185B', '#00838F', '#5D4037', '#3949AB'], css: css, shell: shell, phone: phone, views: views, after: after,
     // Names of the brain's six destinations, matching this skin's menu.
     brainNames: { learning: 'My courses', ai: 'Campus AI', practice: 'Quiz me', exams: 'Deadlines & exams', journey: 'My journey', together: 'Tutors' },
     // Where the six destinations sit on Home: left column Campus AI, My courses, Tutors; right column Quiz me, Deadlines, My journey.
