@@ -10,7 +10,7 @@ test('homepage: menu, pictures and screens', async ({ page }) => {
   page.on('response', (r) => { if (r.url().includes('127.0.0.1') && r.status() >= 400) bad.push(r.url()); });
   await page.goto('/index.html');
   await expect(page.locator('#site-nav a[href="onboarding.html?role=tutor"]').first()).toBeAttached();
-  await expect(page.locator('#site-nav a[href="studyhq.html?demo=1"]').first()).toBeAttached();
+  await expect(page.locator('#site-nav a[href="study-campus.html"]').first()).toBeAttached();
   await expect(page.locator('#site-nav .snav-find')).toHaveCount(0);
   await expect(page.locator('a[href^="group-sessions"]')).toHaveCount(0);
   await expect(page.locator('main a[href="study-campus"], footer a[href="study-campus"]')).toHaveCount(3);
@@ -29,6 +29,7 @@ test('Study Campus landing page: pictures of the real pages, tabs, weeks, and in
   const bad: string[] = [];
   page.on('pageerror', (e) => bad.push(e.message));
   await page.goto('/study-campus.html');
+  await expect(page.locator('#site-nav a[href="study-campus.html"][aria-current="page"]').first()).toBeAttached();
   for (const n of ['Quiz me', 'Today', 'My courses']) { await page.getByRole('tab', { name: n }).click(); const i = page.locator('.pane:visible img'); await i.scrollIntoViewIfNeeded(); await expect.poll(() => i.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBeGreaterThan(400); }
   for (const id of ['#sources', '#library', '#sky']) { const i = page.locator(id + ' img'); await i.scrollIntoViewIfNeeded(); await expect.poll(() => i.evaluate((e: HTMLImageElement) => e.naturalWidth)).toBeGreaterThan(400); }
   await page.locator('#line input').nth(8).check({ force: true }); await expect(page.locator('#now')).toContainText('Midterm, this week');
