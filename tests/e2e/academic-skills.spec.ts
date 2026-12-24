@@ -31,10 +31,11 @@ test('Every page opens, fits the screen and has a back button', async ({ page })
 
 test('Shelf and list, a lesson, its quiz, and back to the same place', async ({ page }) => {
   await open(page, '#/tech');
+  await expect(page.locator('.blist li')).toHaveCount(22);                   // the list is the default
+  await page.locator('[data-v=shelf]').click();
   await page.locator('[data-do=next]').click();
   await expect(page.locator('#cnt3')).toHaveText('2 of 22');
   await page.locator('[data-v=list]').click();
-  await expect(page.locator('.blist li')).toHaveCount(22);
   await page.locator('.blist .bt a', { hasText: 'AI for Beginners' }).first().click();
   await page.locator('[data-do=enroll]').click();
   await expect(page.locator('#txt p').nth(2)).toBeVisible();
@@ -139,6 +140,7 @@ test('The window sits exactly where Library has it, on the campus picture', asyn
 test('Every shelf has its still pictures, and one shows before the 3D library has even arrived', async ({ page }) => {
   await page.route(/three\.module/, () => { /* never answers */ });
   await page.goto('academic-skills.html?demo=1#/tech', { waitUntil: 'domcontentloaded' });
+  await page.locator('[data-v=shelf]').click();
   await expect.poll(() => page.locator('.s3-still').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(700);
   const missing = await page.evaluate(async () => {
     const D = (window as any).SkillsData, S = (window as any).Shelf, out: string[] = [];
