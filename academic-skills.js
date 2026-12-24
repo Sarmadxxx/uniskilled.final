@@ -38,7 +38,10 @@ const toast=t=>{const l=$('#live');l.innerHTML=`<div class="toast">${esc(t)}</di
 
 /* ---- small pieces ---- */
 const cov=c=>`<div class="cov" style="--ar:${(1/(Shelf.dim(c).h/Shelf.dim(c).w)).toFixed(3)}" role="img" aria-label="Cover of ${esc(c.t)}"><canvas data-cov="${c.id}"></canvas></div>`;
-const paintCovers=()=>$$('canvas[data-cov]').forEach(k=>{if(!k.dataset.ok){k.dataset.ok=1;Shelf.paint(k,by(k.dataset.cov),k.parentNode.clientWidth)}});
+/* covers are drawn one at a time, and only when they are about to be seen */
+const todo=[];let drawing=false,eye=null;
+async function drawCovers(){if(drawing)return;drawing=true;for(let k;(k=todo.shift());){if(!k.isConnected)continue;await Shelf.paint(k,by(k.dataset.cov),k.parentNode.clientWidth);await new Promise(ok=>setTimeout(ok))}drawing=false}
+const paintCovers=()=>{if(eye)eye.disconnect();eye=new IntersectionObserver(l=>{for(const e of l)if(e.isIntersecting){eye.unobserve(e.target);todo.push(e.target)}drawCovers()},{rootMargin:'250px'});$$('canvas[data-cov]').forEach(k=>eye.observe(k))};
 const tag=c=>`<span class="tag ${c.here?'full':'link'}">${c.here?'Lessons here':'External'}</span>`;
 const size=c=>c.n?`${c.n} ${c.cat==='lang'||['skl','mlcc','nvdl','nvllm'].includes(c.id)?'modules':'lessons'}`:'Set by provider';
 const hrs=c=>c.h?`about ${c.h<2?c.h.toFixed(1):Math.round(c.h)} h of reading`:'';
