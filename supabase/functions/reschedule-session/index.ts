@@ -55,7 +55,7 @@ function prettyWhen(dateStr: string, timeStr: string, tz: string | null) {
 }
 
 // Checks shared by request and accept: is the proposed time still possible for this session?
-async function checkNewTime(supabase: any, session: any, newDate: string, newTime: string): Promise<{ ok: true; start: Date } | { ok: false; error: string }> {
+async function checkNewTime(supabase: any, session: any, newDate: string, newTime: string, checkHours: boolean): Promise<{ ok: true; start: Date } | { ok: false; error: string }> {
   const { data: startIso, error: tzErr } = await supabase.rpc('local_to_utc', { p_date: newDate, p_time: newTime, p_tz: session.timezone || 'Europe/Berlin' });
   if (tzErr || !startIso) return { ok: false, error: 'Please choose a valid date and time.' };
   const start = new Date(startIso);
@@ -72,25 +72,13 @@ async function checkNewTime(supabase: any, session: any, newDate: string, newTim
     return { ok: false, error: 'That is the current time of this session. Please choose a different time.' };
   }
 
-  const { data: blocks } = await supabase.from('tutor_blocked_slots').select('*').eq('tutor_id', session.tutor_id).eq('blocked_date', newDate);
-  if ((blocks || []).find((b: any) => b.all_day)) return { ok: false, error: 'The tutor is unavailable on that date. Please choose a different day.' };
-  // A partial-day block overlaps if the session starts before the block ends and ends after it starts
-  // (compared as wall-clock times in the session's time zone, as blocks are stored).
-  const newEndStr = (() => {
-    const [h, m] = String(newTime).slice(0, 5).split(':').map(Number);
-    const mins = Math.min(h * 60 + m + (session.duration_minutes || 60), 24 * 60); // a block can't extend past midnight
-    return `${String(Math.floor(mins / 60)).padStart(2, '0')}:${String(mins % 60).padStart(2, '0')}`;
-  })();
-  if ((blocks || []).find((b: any) => !b.all_day && String(newTime).slice(0, 5) < String(b.end_time).slice(0, 5) && newEndStr > String(b.start_time).slice(0, 5))) {
-    return { ok: false, error: 'The tutor is unavailable at that time. Please choose a different time.' };
-  }
-
-  const { data: clashes } = await supabase.from('sessions').select('id')
-    .eq('tutor_id', session.tutor_id).neq('id', session.id)
-    .in('status', ['awaiting_payment', 'confirmed'])
-    .lt('starts_at', end.toISOString()).gt('ends_at', start.toISOString())
-    .limit(1);
-  if (clashes && clashes.length > 0) return { ok: false, error: 'The tutor already has a session at that time. Please choose another time.' };
+  // One rule for everyone, kept in the database: lessons, requests, group lessons and blocked times, in the tutor's own time zone.
+  const { data: problem, error: probErr } = await supabase.rpc('tutor_time_problem', {
+    p_tutor: session.tutor_id, p_start: start.toISOString(), p_end: end.toISOString(), p_ignore: session.id, p_check_hours: checkHours,
+  });
+  if (probErr) { console.error('tutor_time_problem failed:', probErr.message); return { ok: false, error: 'Could not check that time. Please try again.' }; }
+  if (problem === 'busy') return { ok: false, error: 'The tutor already has a session at that time. Please choose another time.' };
+  if (problem) return { ok: false, error: 'The tutor is unavailable at that time. Please choose a different time.' };
 
   return { ok: true, start };
 }
@@ -144,7 +132,7 @@ Deno.serve(async (req: Request) => {
       }
       if (open) await supabase.from('reschedule_requests').update({ status: 'cancelled', responded_at: new Date().toISOString() }).eq('id', open.id).eq('status', 'pending');
 
-      const check = await checkNewTime(supabase, session, String(new_date), String(new_time));
+      const check = await checkNewTime(supabase, session, String(new_date), String(new_time), userId === session.student_id); // a tutor may offer a time outside their usual hours
       if (check.ok === false) return json({ error: check.error }, 400);
 
       const isTutor = userId === session.tutor_id;
@@ -254,7 +242,7 @@ Deno.serve(async (req: Request) => {
       return json({ error: `This session has already been moved ${MAX_RESCHEDULES} times, which is the limit.` }, 400);
     }
     // Re-check the time: the tutor's calendar may have changed since the request was made.
-    const check = await checkNewTime(supabase, session, String(rr.new_date), String(rr.new_time));
+    const check = await checkNewTime(supabase, session, String(rr.new_date), String(rr.new_time), false);
     if (check.ok === false) {
       await close('cancelled');
       return json({ error: `${check.error} The session stays at its current time.` }, 400);

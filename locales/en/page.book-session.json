@@ -98,5 +98,7 @@
   "book-session.js.your-session": "Your session",
   "book-session.js.paid": "Paid",
   "book-session.js.not-charged": "Not charged yet",
-  "book-session.js.request-title": "Your request"
+  "book-session.js.request-title": "Your request",
+  "book-session.js.no-calendar": "We couldn't load {{name}}'s free times. Please refresh the page.",
+  "book-session.js.just-taken": "This time was just taken. Please choose another one."
 }
