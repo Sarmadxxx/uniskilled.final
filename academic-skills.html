@@ -17,22 +17,25 @@
 <script src="supabase-config.js"></script>
 <script>/* the Study Campus light or dark setting, before the page draws */try{if(JSON.parse(localStorage.getItem('shq_theme')||'null')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <script src="analytics.js" defer></script>
+<link rel="modulepreload" href="vendor/three/0.170.0/three.module.min.js">
+<link rel="preload" as="font" type="font/woff2" href="fonts/source-serif-4-latin-opsz-normal.woff2" crossorigin>
 <link rel="stylesheet" href="quad.css?v=11">
-<link rel="stylesheet" href="academic-skills.css?v=2">
+<link rel="stylesheet" href="academic-skills.css?v=3">
 </head>
 <body class="ask">
 <a class="skip" href="#sheet">Skip to content</a>
 <header id="site-nav" data-nav="app"></header>
 <script src="site-nav.js"></script>
-<div class="bg" id="bg" aria-hidden="true"></div>
+<div class="quad-bg" aria-hidden="true"><div class="quad-art"></div></div>
 <aside class="quad-side cf-side" id="campusMenu"></aside>
 <!-- ph-no-capture: analytics session replay never records a student's notes. -->
 <div class="frame ph-no-capture"><main class="sheet" id="sheet" tabindex="-1"><div style="padding:60px 24px">Opening the library</div></main></div>
+<nav class="tabbar" id="tabbar" aria-label="Main pages"></nav>
 <dialog id="dlg" class="ph-no-capture" aria-labelledby="dlgh"></dialog>
 <div id="live" aria-live="polite"></div>
 <script src="campus-menu.js?v=6"></script>
 <script src="academic-skills-data.js?v=2"></script>
-<script src="academic-skills-shelf.js?v=1"></script>
-<script src="academic-skills.js?v=2"></script>
+<script src="academic-skills-shelf.js?v=2"></script>
+<script src="academic-skills.js?v=3"></script>
 </body>
 </html>

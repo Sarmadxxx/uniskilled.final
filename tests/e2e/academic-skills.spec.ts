@@ -124,3 +124,43 @@ test('The Study Campus menu leads here', async ({ page, isMobile }) => {
   await page.locator('.bbk').click();
   await expect(page).toHaveURL(/studyhq/);
 });
+
+test('The window sits exactly where Library has it, on the campus picture', async ({ page }) => {
+  const box = (sel: string) => page.locator(sel).evaluate((e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return [r.x, r.y, r.width, c.borderRadius].map(String); });
+  const art = () => page.locator('.quad-bg .quad-art').evaluate((e) => getComputedStyle(e).backgroundImage.split('/').pop());
+  await page.goto('studyhq.html?demo=1#/library');
+  await expect(page.locator('.cp-main')).toBeVisible({ timeout: 20000 });
+  const library = await box('.cp-main'), picture = await art();
+  await open(page, '#/tech');
+  expect(await box('#sheet')).toEqual(library);
+  expect(await art()).toEqual(picture);
+});
+
+test('Every shelf has its still pictures, and one shows before the 3D library has even arrived', async ({ page }) => {
+  await page.route(/three\.module/, () => { /* never answers */ });
+  await page.goto('academic-skills.html?demo=1#/tech', { waitUntil: 'domcontentloaded' });
+  await expect.poll(() => page.locator('.s3-still').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(700);
+  const missing = await page.evaluate(async () => {
+    const D = (window as any).SkillsData, S = (window as any).Shelf, out: string[] = [];
+    const lists: any = { home: D.C.filter((c: any) => c.cat === 'ai'), tech: D.C.filter((c: any) => c.cat === 'ai' || c.cat === 'code'), lang: D.C.filter((c: any) => c.cat === 'lang'), skills: D.C.filter((c: any) => c.cat === 'skill' || c.id === 'eap') };
+    for (const p of D.P) lists['path-' + p.id] = [...new Set(p.steps.filter((s: any) => s.c).map((s: any) => s.c))].map((id) => D.C.find((c: any) => c.id === id));
+    for (const [n, l] of Object.entries(lists)) for (const t of ['day', 'night']) {
+      const keys = new Set(['phone']); for (let w = 2.1; w < S.WIDE; w += .05) { const q = S.start(S.length(l, 1000), w); keys.add(q === null ? 'mid' : 'w' + Math.round(q * 10)); }
+      for (const k of keys) if (!(await fetch(`skills/img/shelf/${n}-${t}-${k}.webp`, { method: 'HEAD' })).ok) out.push(`${n}-${t}-${k}`);
+    }
+    return out;
+  });
+  expect(missing).toEqual([]);
+});
+
+test('Phones have the bottom bar and the full menu', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'phones only');
+  await open(page, '#/home');
+  await page.locator('#tabbar [data-do=menu]').click();
+  await page.locator('#campusMenu summary', { hasText: 'Study Tools' }).click();
+  await expect(page.locator('#campusMenu a', { hasText: 'Find sources' })).toBeVisible();
+  await page.locator('.mh button').click();
+  await expect(page.locator('#campusMenu .quad-menu')).toBeHidden();
+  await page.locator('#tabbar a', { hasText: 'Courses' }).click();
+  await expect(page).toHaveURL(/studyhq.*#\/courses/);
+});
