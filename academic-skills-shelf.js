@@ -1,4 +1,6 @@
-/* The course shelf of design B: hardback books drawn with three.js, only while something moves.
+/* The course shelf: hardback books drawn with three.js, only while something moves.
+   A ready-made still of the same view (skills/img/shelf, made by scripts/build-shelf-stills.py) shows at once;
+   the live shelf is prepared behind it and takes over. The camera and every position are the same in both.
    Shelf.paint(canvas, course, width)  a flat cover, also used where 3D is not needed
    Shelf.mount(host, courses, options) the shelf itself; returns {go, step, stop} */
 window.Shelf=(()=>{
@@ -63,16 +65,17 @@ const dim=c=>{const r=seed('d'+c.id),h=.9+r()*.13,t=.074+Math.min(c.h||(c.n||8)/
 async function paint(cv,c,w){await ready();const d=dim(c),p=Math.min(devicePixelRatio||1,2),[k]=face(c,Math.max(420,w*p),Math.max(420,w*p)*d.h/d.w);cv.width=k.width;cv.height=k.height;cv.getContext('2d').drawImage(k,0,0)}
 
 /* ================= 3D ================= */
-let T,gl,scene,cam,vcam,rt,sun,fill,counter,back,group,weave,pages,band,state='new',ray,pool=new Map(),covers=new Map(),live=null;
+let warm=false,T,gl,scene,cam,vcam,rt,sun,fill,counter,back,group,weave,pages,band,state='new',ray,pool=new Map(),covers=new Map(),live=null;
 const U=[],D2R=Math.PI/180,cl=(x,a,b)=>Math.min(b,Math.max(a,x));
 const tex=(k,srgb=true)=>{const t=new T.CanvasTexture(k);if(srgb)t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
-async function init(){
- if(state!=='new')return state==='on';state='loading';
+let starting;const init=()=>starting??=begin();
+async function begin(){
+ state='loading';
  try{const probe=mk(1,1);if(!probe.getContext('webgl2'))throw 0;T=await import(new URL('vendor/three/0.170.0/three.module.min.js',document.baseURI).href);await ready();
-  gl=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});gl.toneMapping=T.NeutralToneMapping;gl.toneMappingExposure=1;gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;gl.shadowMap.autoUpdate=false;
+  gl=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});gl.debug.checkShaderErrors=false;gl.toneMapping=T.NeutralToneMapping;gl.toneMappingExposure=1;gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFSoftShadowMap;gl.shadowMap.autoUpdate=false;
   gl.domElement.setAttribute('aria-hidden','true');gl.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();state='off';live?.lost()});
   scene=new T.Scene();cam=new T.PerspectiveCamera(19,1,.5,40);vcam=cam.clone();group=new T.Group();scene.add(group);ray=new T.Raycaster();
-  sun=new T.DirectionalLight('#fff1dc',2.6);sun.position.set(-2.3,3.6,3.3);sun.castShadow=true;const s=innerWidth<760?1024:2048;sun.shadow.mapSize.set(s,s);sun.shadow.radius=5;sun.shadow.bias=-.0004;sun.shadow.normalBias=.008;scene.add(sun,sun.target);
+  sun=new T.DirectionalLight('#fff1dc',2.6);sun.position.set(-2.3,3.6,3.3);sun.castShadow=true;const s=innerWidth<760?1024:1536;sun.shadow.mapSize.set(s,s);sun.shadow.radius=5;sun.shadow.bias=-.0004;sun.shadow.normalBias=.008;scene.add(sun,sun.target);
   fill=new T.DirectionalLight('#cfe0ff',.55);fill.position.set(2.2,1.3,4);scene.add(fill);
   /* cloth weave as a normal map */
   {const n=256,k=mk(n,n),g=k.getContext('2d'),d=g.createImageData(n,n),r=seed('weave'),N=32,wob=Array.from({length:N*2},()=>.7+r()*.6),H=(x,y)=>{x=(x+n)%n;y=(y+n)%n;const p=n/N,i=Math.floor(x/p),j=Math.floor(y/p),u=Math.sin((x/p-i)*Math.PI),v=Math.sin((y/p-j)*Math.PI);return(i+j)%2?u*.9*wob[i]*(.55+.45*v):v*.9*wob[N+j]*(.55+.45*u)};for(let y=0;y<n;y++)for(let x=0;x<n;x++){const a=(H(x-1,y)-H(x+1,y))*1.1,b=(H(x,y+1)-H(x,y-1))*1.1,l=Math.hypot(a,b,1),q=(y*n+x)*4;d.data[q]=127.5+127.5*a/l;d.data[q+1]=127.5-127.5*b/l;d.data[q+2]=127.5+127.5/l;d.data[q+3]=255}g.putImageData(d,0,0);weave=tex(k,false);weave.wrapS=weave.wrapT=T.RepeatWrapping}
@@ -89,7 +92,7 @@ async function init(){
 }
 const rooms={};
 async function room(name,night){
- if(!rooms[name])rooms[name]=new Promise(ok=>new T.TextureLoader().load(`skills/img/${name}-soft.webp`,t=>{t.colorSpace=T.SRGBColorSpace;const k=mk(256,128),g=k.getContext('2d');g.drawImage(t.image,0,0,256,128);const e=tex(k);
+ if(!rooms[name])rooms[name]=new Promise(ok=>new T.TextureLoader().load(`skills/img/campus-${name}-soft.webp`,t=>{t.colorSpace=T.SRGBColorSpace;const k=mk(256,128),g=k.getContext('2d');g.drawImage(t.image,0,0,256,128);const e=tex(k);
   /* the room itself lights the books, with a tall window on the left and a lamp above */
   const es=new T.Scene(),sp=new T.Mesh(new T.SphereGeometry(10,24,16),new T.MeshBasicMaterial({map:e,side:1}));sp.material.color.setScalar(night?1.5:1.05);es.add(sp);
   for(const [c,I,w,h,x,y,z] of night?[['#ffdcae',9,3,1.6,-2.5,6,4],['#9dbcff',3.2,2,6,-7,2,2],['#ffd9a8',2.4,1.5,3,6,2,4]]:[['#fff6e8',7,3.4,5,-6,3.4,4.5],['#ffffff',3.2,6,2,0,7.5,2],['#dbe9ff',2,1.6,5,6.5,2,3]]){const p=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(I),side:2}));p.position.set(x,y,z);p.lookAt(0,.4,0);es.add(p)}
@@ -101,7 +104,7 @@ function geo(V,UV,X){const g=new T.BufferGeometry();g.setAttribute('position',ne
 function board(h,w,t){const r=.006,b=.0026,s=new T.Shape(),x=w-2*b,y=h-2*b;s.moveTo(r,0);s.lineTo(x-r,0);s.quadraticCurveTo(x,0,x,r);s.lineTo(x,y-r);s.quadraticCurveTo(x,y,x-r,y);s.lineTo(r,y);s.quadraticCurveTo(0,y,0,y-r);s.lineTo(0,r);s.quadraticCurveTo(0,0,r,0);const g=new T.ExtrudeGeometry(s,{depth:t-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:2,curveSegments:3});g.translate(b,b-h/2,b-t/2);const p=g.attributes.position,u=g.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,p.getX(i)/w,p.getY(i)/h+.5);return g}
 function book(c){
  const d=dim(c),[bind,col,two]=lookOf(c),{h,w,t}=d,cloth=bind!=='jacket',bt=.0115,sq=.0085,J=.03,B=new T.Group(),add=(p,g,m)=>{const x=new T.Mesh(g,m);x.castShadow=x.receiveShadow=true;p.add(x);return x};
- const skin=(o,rx,ry)=>{const n=weave.clone();n.repeat.set(rx,ry);n.needsUpdate=true;return new T.MeshPhysicalMaterial({roughness:cloth?.88:.5,metalness:0,normalMap:cloth?n:null,normalScale:new T.Vector2(.3,.3),sheen:cloth?.35:0,sheenRoughness:.6,sheenColor:new T.Color(col).lerp(new T.Color('#fff'),.5),clearcoat:cloth?0:.18,clearcoatRoughness:.45,...o})};
+ const skin=(o,rx,ry)=>{const n=weave.clone();n.repeat.set(rx,ry);n.needsUpdate=true;return new T.MeshStandardMaterial({roughness:cloth?.88:.44,metalness:0,normalMap:n,normalScale:new T.Vector2(cloth?.3:0,cloth?.3:0),...o})};
  /* spine with its two grooves */
  const z0=w/2,bulge=Math.min(.03,t*.24),P=[],R=t/2+.0022,n=18;P.push([-t/2,z0-J-.002]);P.push([-t/2+.0008,z0-J+.004]);P.push([-t/2+.0062,z0-J*.62]);P.push([-t/2+.0055,z0-J*.4]);
  for(let i=0;i<=n;i++){const a=-Math.PI/2+Math.PI*i/n;P.push([Math.sin(a)*R,z0-.008+Math.pow(Math.max(0,Math.cos(a)),.72)*bulge])}
@@ -127,19 +130,28 @@ function ribbon(B){const {h,t,w}=B.userData.d,m=new T.MeshStandardMaterial({colo
 function dress(B){const c=B.userData.c;let e=covers.get(c.id);if(!e){const {w,h}=B.userData.d,[k,o]=face(c,660,660*h/(w-.03));e=[tex(k),tex(o,false)];covers.set(c.id,e)}else covers.delete(c.id);covers.set(c.id,e);const m=B.userData.frontM;if(!m.map){m.color.set('#fff');m.map=e[0];m.roughnessMap=m.metalnessMap=e[1];m.roughness=m.metalness=1;m.needsUpdate=true;gl.initTexture?.(e[0]);gl.initTexture?.(e[1])}
  if(covers.size>11){const [id,x]=covers.entries().next().value,b=pool.get(id);covers.delete(id);if(b){const q=b.userData.frontM;q.map=q.roughnessMap=q.metalnessMap=null;q.color.set(lookOf(b.userData.c)[1]);q.roughness=.88;q.metalness=0;q.needsUpdate=true}x.forEach(t=>t.dispose())}}
 
+/* ---- where the books stand ---- */
+const VH=1.42, WIDE=6.2, gap=W=>W<760?.075:.09;
+/* a long shelf starts at the left edge of the window; the window is counted in steps, so a few stills cover every width */
+const start=(tot,stage)=>{const q=Math.max(2,Math.floor(stage/.4)*.4);return tot<q-.4?null:q};
+const length=(list,W)=>list.reduce((a,c)=>a+dim(c).t+gap(W),0)+dim(list[0]).w*.98-dim(list[0]).t*.38+.16;
+const still=(list,W,H)=>{if(W<760)return'phone';const q=start(length(list,W),VH*W/H);return q===null?'mid':'w'+Math.round(q*10)};
+
 /* ---- the shelf in the page ---- */
 function mount(host,list,o){
- let dead=false,raf=0,last=0,idx=Math.max(0,list.findIndex(c=>c.id===o.at)),goal=idx,s=idx,vs=0,W=1,H=1,stage=2,mx=0,my=0,inside=false,hov=-1,tx=0,ty=0,drag=null,opening=0,open=0,items=[],shown=-1,sel=idx;
- host.innerHTML='<div class="s3-stage"></div><div class="s3-tip" hidden></div>';const st=host.firstChild,tip=host.lastChild;
- const wake=()=>{if(!raf&&!dead&&state==='on')raf=requestAnimationFrame(frame)};
+ let dead=false,set=false,raf=0,last=0,idx=Math.max(0,list.findIndex(c=>c.id===o.at)),goal=idx,s=idx,vs=0,W=1,H=1,stage=2,mx=0,my=0,inside=false,hov=-1,tx=0,ty=0,drag=null,opening=0,open=0,items=[],shown=-1,sel=idx;
+ const night0=document.documentElement.dataset.theme==='dark',W0=host.clientWidth,H0=host.clientHeight;
+ host.innerHTML=(o.still&&idx===0&&state!=='on'&&state!=='off'?`<img class="s3-still" alt="" fetchpriority="high" src="skills/img/shelf/${o.still}-${night0?'night':'day'}-${still(list,W0,H0)}.webp" onerror="this.remove()">`:'')+'<div class="s3-stage"></div><div class="s3-tip" hidden></div>';const tip=host.lastChild,st=tip.previousSibling;
+ /* nothing is drawn until every book stands in place; a choice made before that is kept in goal */
+ const wake=()=>{if(!raf&&!dead&&set&&state==='on')raf=requestAnimationFrame(frame)};
  const flat=()=>{host.classList.add('flat','on');st.innerHTML=list.map((c,i)=>`<button type="button" class="s3-flat" data-i="${i}" tabindex="-1"><canvas></canvas></button>`).join('');st.querySelectorAll('canvas').forEach((k,i)=>paint(k,list[i],190));st.onclick=e=>{const b=e.target.closest('[data-i]');if(b)go(+b.dataset.i)};mark()};
  const mark=()=>{if(state!=='on')st.querySelectorAll('.s3-flat').forEach((b,i)=>{b.classList.toggle('on',i===goal);if(i===goal)st.scrollTo({left:b.offsetLeft-st.clientWidth/2+b.offsetWidth/2,behavior:RM.matches?'auto':'smooth'})})};
  const tell=()=>{if(sel!==goal){const d=Math.sign(goal-sel);sel=goal;o.change(list[goal],d)}mark()};
  const go=i=>{goal=cl(i,0,list.length-1);tell();wake()}, step=d=>go(goal+d);
  function size(){if(state!=='on'||!st.clientWidth)return;W=st.clientWidth;H=st.clientHeight;const p=Math.min(devicePixelRatio||1,W<760?2:1.75);gl.setPixelRatio(p);gl.setSize(W,H,false);rt.setSize(Math.max(2,W*p*.5|0),Math.max(2,H*p*.5|0));U.res.value.set(W*p,H*p);cam.aspect=vcam.aspect=W/H;
-  const vh=1.42,D=vh/2/Math.tan(9.5*D2R),el=9*D2R,cy=.47;cam.position.set(0,cy+D*Math.sin(el),D*Math.cos(el));cam.lookAt(0,cy,0);cam.updateProjectionMatrix();vcam.position.set(0,-cam.position.y,cam.position.z);vcam.lookAt(0,-cy,0);vcam.updateProjectionMatrix();stage=vh*W/H;
-  const bh=vh*(D+3.3)/D*1.25,a=back.userData.a||2,bw=Math.max(bh*a,stage*(D+3.3)/D*1.12);back.scale.set(bw,Math.max(bh,bw/a),1);back.position.y=.62;back.lookAt(cam.position);
-  const c=sun.shadow.camera,x=Math.min(stage/2+.7,2.9);c.left=-x;c.right=x;c.top=1.7;c.bottom=-1.1;c.near=1;c.far=9;c.updateProjectionMatrix();wake()}
+  const vh=VH,D=vh/2/Math.tan(9.5*D2R),el=9*D2R,cy=.47;cam.position.set(0,cy+D*Math.sin(el),D*Math.cos(el));cam.lookAt(0,cy,0);cam.updateProjectionMatrix();vcam.position.set(0,-cam.position.y,cam.position.z);vcam.lookAt(0,-cy,0);vcam.updateProjectionMatrix();stage=vh*W/H;
+  const a=back.userData.a||2,bw=WIDE*(D+3.3)/D*1.04;back.scale.set(bw,bw/a,1);back.position.y=-.25;back.lookAt(cam.position);
+  const c=sun.shadow.camera,x=stage>4.4?3.4:stage/2+.7;c.left=-x;c.right=x;c.top=1.7;c.bottom=-1.1;c.near=1;c.far=9;c.updateProjectionMatrix();wake()}
  const hit=(x,y)=>{const r=gl.domElement.getBoundingClientRect();ray.setFromCamera(new T.Vector2((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2),cam);const h=ray.intersectObjects(items.filter(b=>b.g.visible).map(b=>b.g),true)[0];return h?items.findIndex(b=>b.g===h.object.userData.b):-1};
  const ss=x=>x*x*x*(x*(6*x-15)+10);
  function frame(now){raf=0;if(dead||state!=='on')return;if(!host.isConnected)return stop();if(document.hidden)return;
@@ -152,12 +164,12 @@ function mount(host,list,o){
   const on=hov===ai&&Math.abs(goal-s)<.2;let gx=0,gy=0;if(on){const r=st.getBoundingClientRect();gx=cl((mx-r.left-r.width/2)/(r.width*.16),-1,1)*6;gy=cl((my-r.top-r.height/2)/(r.height*.4),-1,1)*2.2}tx+=(gx-tx)*ez(6);ty+=(gy-ty)*ez(6);if(Math.abs(gx-tx)+Math.abs(gy-ty)>.02)busy=true;
   open+=(opening-open)*ez(opening?5.5:9);if(Math.abs(opening-open)>.004)busy=true;
   /* lay out: the chosen book needs room to turn */
-  let x=0;const GAP=W<760?.075:.09;items.forEach((b,i)=>{b.o=ss(Math.max(0,1-Math.abs(i-s)));const full=b.d.w*.98+b.d.t*.62+.16;b.x=x+(b.d.t+(full-b.d.t)*b.o)/2;x+=b.d.t+(full-b.d.t)*b.o+GAP});
-  const f=Math.floor(s),A=items[f].x,N=items[Math.min(f+1,L-1)].x;let c0=A+(N-A)*ss(s-f);const tot=x;if(tot<stage-.5)c0=tot/2;else c0=cl(c0,Math.min(stage/2-.28,tot/2),Math.max(tot-stage/2+.28,tot/2));if(W<760)c0=A+(N-A)*ss(s-f);
+  let x=0;const GAP=gap(W);items.forEach((b,i)=>{b.o=ss(Math.max(0,1-Math.abs(i-s)));const full=b.d.w*.98+b.d.t*.62+.16;b.x=x+(b.d.t+(full-b.d.t)*b.o)/2;x+=b.d.t+(full-b.d.t)*b.o+GAP});
+  const f=Math.floor(s),A=items[f].x,N=items[Math.min(f+1,L-1)].x;let c0=A+(N-A)*ss(s-f);const tot=x,q=o.as===undefined?start(tot,stage):o.as;if(W>=760)c0=q===null?tot/2:cl(c0,Math.min(q/2-.2,tot/2),Math.max(tot-q/2+.2,tot/2));
   items.forEach((b,i)=>{const X=b.x-c0,o=b.o,g=b.g,to=hov===i&&i!==ai&&!drag?1:0;b.l+=(to-b.l)*ez(11);if(Math.abs(to-b.l)>.004)busy=true;g.visible=Math.abs(X)<stage/2+.75;if(!g.visible)return;if(Math.abs(i-goal)<2||o>.01)dress(g);
    const back0=-b.d.w/2+b.j;g.position.set(X,b.d.h/2+.0012,back0*(1-o)+(.13+open*.1)*o+b.l*.055);g.rotation.set(ty*o*D2R*.4,(b.y*(1-o)+(-66+tx-open*6)*o)*D2R,0);g.userData.pv.rotation.y=-open*62*o*D2R;g.userData.title.visible=open>.01&&o>.5});
   gl.shadowMap.needsUpdate=true;counter.visible=back.visible=false;gl.setClearColor(0,0);gl.setRenderTarget(rt);gl.clear();group.scale.y=1;gl.render(scene,vcam);gl.setRenderTarget(null);counter.visible=back.visible=true;gl.render(scene,cam);
-  if(!host.classList.contains('on'))requestAnimationFrame(()=>host.classList.add('on'));if(busy||drag)wake()}
+  if(!host.classList.contains('on'))requestAnimationFrame(()=>{host.classList.add('on');const p=host.querySelector('.s3-still');if(p)setTimeout(()=>p.remove(),400)});if(busy||drag)wake()}
  function openBook(){if(opening)return;const c=list[goal];tip.hidden=true;if(RM.matches||state!=='on')return o.open(c);opening=1;wake();setTimeout(()=>{if(!dead)o.open(c)},620)}
  const dn=e=>{if(e.button)return;drag={x:e.clientX,y:e.clientY,s,to:s,on:false,id:e.pointerId,t:e.timeStamp,v:0,lx:e.clientX}},
  mv=e=>{mx=e.clientX;my=e.clientY;inside=e.pointerType==='mouse';if(drag){const d=e.clientX-drag.x;if(!drag.on&&Math.abs(d)>7){drag.on=true;try{st.setPointerCapture(drag.id)}catch{}st.classList.add('drag')}if(drag.on){const q=Math.max(1,e.timeStamp-drag.t);drag.v=.7*drag.v+.3*(e.clientX-drag.lx)/q;drag.lx=e.clientX;drag.t=e.timeStamp;const n=drag.s-d/(W<760?120:135);drag.to=n<0?n*.25:n>items.length-1?items.length-1+(n-items.length+1)*.25:n}}wake()},
@@ -167,11 +179,13 @@ function mount(host,list,o){
  const ro=new ResizeObserver(size),vis=()=>wake(),th=new MutationObserver(()=>dressRoom());
  async function dressRoom(){const n=document.documentElement.dataset.theme==='dark';await room(o.room(n),n);if(!dead){size();wake()}}
  function stop(){if(dead)return;dead=true;cancelAnimationFrame(raf);ro.disconnect();th.disconnect();document.removeEventListener('visibilitychange',vis);if(live===me)live=null}
- const me={go,step,stop,open:openBook,lost:flat,get at(){return goal}};live?.stop();live=me;
- (async()=>{if(!await init()){if(!dead)flat();return}if(dead)return;
+ const me={go,step,stop,open:openBook,lost:flat,shot:()=>{frame(performance.now());return gl.domElement.toDataURL('image/webp',.82)},get at(){return goal}};live?.stop();live=me;
+ (async()=>{if(!await init()){if(!dead){host.querySelector('.s3-still')?.remove();flat()}return}if(dead)return;
+  /* new books are bound a few at a time, so the page never stops answering */
+  let t0=performance.now();for(const c of list){if(pool.has(c.id))continue;pool.set(c.id,book(c));if(performance.now()-t0>12){await new Promise(ok=>setTimeout(ok));if(dead)return;t0=performance.now()}}
   group.clear();items=list.map((c,i)=>{let g=pool.get(c.id);if(!g){g=book(c);pool.set(c.id,g)}g.userData.title.visible=false;if(o.marked(c)&&!g.userData.rib)ribbon(g);if(g.userData.rib)g.userData.rib.visible=o.marked(c);const r=seed('j'+c.id);group.add(g);return{g,d:g.userData.d,j:-r()*.012,y:(r()-.5)*1.6,l:0,o:0,x:0}});
-  await dressRoom();if(dead)return;st.append(gl.domElement);ro.observe(st);th.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});document.addEventListener('visibilitychange',vis);
+  await dressRoom();if(dead)return;if(items[idx])dress(items[idx].g);if(!warm){warm=true;try{await gl.compileAsync(scene,cam)}catch{}if(dead)return}set=true;st.append(gl.domElement);ro.observe(st);th.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});document.addEventListener('visibilitychange',vis);
   st.addEventListener('pointerdown',dn);st.addEventListener('pointermove',mv);st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);st.addEventListener('pointerleave',lv);st.addEventListener('wheel',wh,{passive:false});size()})();
  return me}
-return{paint,mount,dim}
+return{paint,mount,dim,length,start,WIDE,VH,prepare:()=>init()}
 })();

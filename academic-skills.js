@@ -1,5 +1,5 @@
 /* Academic Skills Center: free courses inside Study Campus (academic-skills.html).
- * Courses, paths and the German set: academic-skills-data.js. Lesson text: skills/lessons/<course>.json, cleaned when it was
+ * Courses, paths and the German set: academic-skills-data.js. Lesson text: skills/lessons/<course>/<number>.json, cleaned when it was
  * imported (no scripts, no raw HTML). Bookshelf: academic-skills-shelf.js (three.js, with a flat fallback).
  * Progress, notes and saved courses stay in this browser, one set per account. The database is only written when a student
  * presses "Add to planner" or "Save to my Library": one row of their own in study_items, the table Study Campus uses.
@@ -16,10 +16,10 @@ const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>
 
 const LV=['Beginner','Intermediate','Advanced'], CAT={ai:['AI and data'],code:['Programming and security'],lang:['Languages'],skill:['Academic and career skills']};
 const host=u=>{try{return new URL(u).host.replace(/^www\./,'')}catch(e){return ''}};
-const mode=c=>!c.here?'On the provider\'s site':c.here>=c.L.length?'All lessons here':`First ${c.here===1?'lesson':c.here+' lessons'} here, the rest on the provider's site`;
+const mode=c=>!c.here?'On the provider\'s site':c.here>=c.L.length?'All lessons here':`${c.here} of ${c.L.length} lessons here, the others on the provider's site`;
 
 /* ---- student state ---- */
-const KEY='us_skills_'+(me?me.id:'demo'), seed=()=>({enr:{},saved:[],notes:{},missed:[],cards:{},path:'engineer',view:'shelf'});
+const KEY='us_skills_'+(me?me.id:'demo'), seed=()=>({enr:{},saved:[],notes:{},missed:[],cards:{},path:'engineer',look:'list'});
 let S=seed();if(!DEMO)try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){/* storage off: this visit only */}
 const keep=()=>{if(!DEMO)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){/* storage off */}};
 const pct=c=>{const e=S.enr[c.id];if(!e)return 0;return c.here?Math.round(e.d.length/c.L.length*100):e.man||0}, isDone=c=>pct(c)>=100;
@@ -38,7 +38,10 @@ const toast=t=>{const l=$('#live');l.innerHTML=`<div class="toast">${esc(t)}</di
 
 /* ---- small pieces ---- */
 const cov=c=>`<div class="cov" style="--ar:${(1/(Shelf.dim(c).h/Shelf.dim(c).w)).toFixed(3)}" role="img" aria-label="Cover of ${esc(c.t)}"><canvas data-cov="${c.id}"></canvas></div>`;
-const paintCovers=()=>$$('canvas[data-cov]').forEach(k=>{if(!k.dataset.ok){k.dataset.ok=1;Shelf.paint(k,by(k.dataset.cov),k.parentNode.clientWidth)}});
+/* covers are drawn one at a time, and only when they are about to be seen */
+const todo=[];let drawing=false,eye=null;
+async function drawCovers(){if(drawing)return;drawing=true;for(let k;(k=todo.shift());){if(!k.isConnected)continue;await Shelf.paint(k,by(k.dataset.cov),k.parentNode.clientWidth);await new Promise(ok=>setTimeout(ok))}drawing=false}
+const paintCovers=()=>{if(eye)eye.disconnect();eye=new IntersectionObserver(l=>{for(const e of l)if(e.isIntersecting){eye.unobserve(e.target);todo.push(e.target)}drawCovers()},{rootMargin:'250px'});$$('canvas[data-cov]').forEach(k=>eye.observe(k))};
 const tag=c=>`<span class="tag ${c.here?'full':'link'}">${c.here?'Lessons here':'External'}</span>`;
 const size=c=>c.n?`${c.n} ${c.cat==='lang'||['skl','mlcc','nvdl','nvllm'].includes(c.id)?'modules':'lessons'}`:'Set by provider';
 const hrs=c=>c.h?`about ${c.h<2?c.h.toFixed(1):Math.round(c.h)} h of reading`:'';
@@ -57,23 +60,25 @@ const nxt=c=>c.L[S.enr[c.id]?.at]?.t||'';
 let SH=null,shList=[];
 function shelf(list,label){ if(!list.length)return `<div class="gls"><h2>No course matches</h2><p>Remove a filter, or search for a broader word.</p></div>`;
   const c=list.find(x=>x.id===pick)||list[0]; pick=c.id; shList=list;
-  const sw=`<div class="vsw"><span>${list.length} ${list.length===1?'course':'courses'}</span><div role="group" aria-label="Show courses as">${[['shelf','Shelf','<path d="M5 4v16M9.500 4v16M14 5l4.500 14.500M3 20h18"/>'],['list','List','<path d="M4 6h16M4 12h16M4 18h16"/>']].map(([v,t,d])=>`<button data-do="view" data-v="${v}" aria-pressed="${S.view===v}"><svg viewBox="0 0 24 24" class="i" aria-hidden="true">${d}</svg>${t}</button>`).join('')}</div></div>`;
-  if(S.view==='list')return `<div class="case" id="case">${sw}<ul class="blist" aria-label="${esc(label)}">${list.map((b,i)=>`<li>${V==='path'?`<span class="bn">${i+1}</span>`:''}<a class="bc" href="${go('course',b.id)}" tabindex="-1" aria-hidden="true">${cov(b)}</a><div class="bt"><a href="${go('course',b.id)}">${esc(b.t)}</a><p>${esc(b.d)}</p><small>${esc(b.p)}, ${LV[b.lv].toLowerCase()}, ${size(b).toLowerCase()}. ${mode(b)}.</small>${S.enr[b.id]?`<span class="bp">${bar(pct(b))}<b>${pct(b)}% done</b></span>`:''}</div><div class="ba"><a class="btn${S.enr[b.id]?'':' two'}" href="${S.enr[b.id]?nextUrl(b):go('course',b.id)}" aria-label="${S.enr[b.id]?'Continue':'Open'} ${esc(b.t)}">${S.enr[b.id]?'Continue':'Open'}</a>${sv(b)}</div></li>`).join('')}</ul></div>`;
-  return `<div class="case" id="case">${sw}<div class="s3box" id="s3box" role="listbox" tabindex="0" aria-label="${esc(label)}. Use the left and right arrow keys, Enter opens the course." aria-activedescendant="o-${c.id}">${list.map(b=>`<span class="sr" role="option" id="o-${b.id}" aria-selected="${b===c}">${esc(b.t)}, ${esc(b.p)}</span>`).join('')}<div class="s3" id="s3" aria-hidden="true"></div></div>
+  if(S.look==='list')return `<div class="case" id="case"><ul class="blist" aria-label="${esc(label)}">${list.map((b,i)=>`<li>${V==='path'?`<span class="bn">${i+1}</span>`:''}<a class="bc" href="${go('course',b.id)}" tabindex="-1" aria-hidden="true">${cov(b)}</a><div class="bt"><a href="${go('course',b.id)}">${esc(b.t)}</a><p>${esc(b.d)}</p><small>${esc(b.p)}, ${LV[b.lv].toLowerCase()}, ${size(b).toLowerCase()}. ${mode(b)}.</small>${S.enr[b.id]?`<span class="bp">${bar(pct(b))}<b>${pct(b)}% done</b></span>`:''}</div><div class="ba"><a class="btn${S.enr[b.id]?'':' two'}" href="${S.enr[b.id]?nextUrl(b):go('course',b.id)}" aria-label="${S.enr[b.id]?'Continue':'Open'} ${esc(b.t)}">${S.enr[b.id]?'Continue':'Open'}</a>${sv(b)}</div></li>`).join('')}</ul></div>`;
+  return `<div class="case" id="case"><div class="s3box" id="s3box" role="listbox" tabindex="0" aria-label="${esc(label)}. Use the left and right arrow keys, Enter opens the course." aria-activedescendant="o-${c.id}">${list.map(b=>`<span class="sr" role="option" id="o-${b.id}" aria-selected="${b===c}">${esc(b.t)}, ${esc(b.p)}</span>`).join('')}<div class="s3" id="s3" aria-hidden="true"></div></div>
   <div class="plate"><div class="nav3"><button class="ar" data-do="prev" aria-label="Previous book"><svg viewBox="0 0 24 24" class="i"><path d="M15 5l-7 7 7 7"/></svg></button><span id="cnt3"></span><button class="ar" data-do="next" aria-label="Next book"><svg viewBox="0 0 24 24" class="i"><path d="M9 5l7 7-7 7"/></svg></button></div><div id="plate" class="pin">${plate(c)}</div></div></div>`}
 const count=()=>{const i=shList.findIndex(c=>c.id===pick);$('#cnt3').textContent=`${i+1} of ${shList.length}`;$('[data-do=prev]').disabled=i<1;$('[data-do=next]').disabled=i>=shList.length-1};
-function mountShelf(){SH?.stop();SH=null;const h=$('#s3');if(!h)return;const base=V==='lang'?'arch':V==='skills'?'read':'hall';count();
-  SH=Shelf.mount(h,shList,{at:pick,marked:c=>!!S.enr[c.id],room:n=>base==='arch'?(n?'night-hall':'arch'):base==='read'?(n?'read-night':'read-day'):n?'night-hall':'day-hall',
+function mountShelf(){SH?.stop();SH=null;const h=$('#s3');if(!h)return;count();
+  SH=Shelf.mount(h,shList,{at:pick,marked:c=>!!S.enr[c.id],room:n=>n?'night':'day',still:V==='path'?'path-'+(P.find(x=>x.id===A1)||P[0]).id:V==='mine'?'':V,
    change(c,d){pick=c.id;const b=$('#s3box');b.setAttribute('aria-activedescendant','o-'+c.id);$$('#s3box [role=option]').forEach(o=>o.setAttribute('aria-selected',o.id==='o-'+c.id));const p=$('#plate');p.innerHTML=plate(c);count();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)p.animate([{opacity:0,transform:`translateX(${d*14}px)`},{opacity:1,transform:'none'}],{duration:340,easing:'cubic-bezier(.2,.8,.2,1)'})},
    open(c){location.hash=(S.enr[c.id]?nextUrl(c):go('course',c.id)).slice(1)}})}
 const plate=c=>`<div><h2>${esc(c.t)}</h2><p>${esc(c.d)}</p><p class="fx">${esc(c.p)}, ${LV[c.lv].toLowerCase()}, ${size(c).toLowerCase()}. ${mode(c)}.</p></div><div class="row"><a class="btn" href="${S.enr[c.id]?nextUrl(c):go('course',c.id)}">${S.enr[c.id]?'Continue':'Open course'}</a><button class="btn two" data-do="save" data-id="${c.id}" data-t="1">${S.saved.includes(c.id)?'Saved':'Save'}</button></div>`;
+const views=()=>`<div class="vsw"><div role="group" aria-label="Show courses as">${[['list','List','<path d="M4 6h16M4 12h16M4 18h16"/>'],['shelf','Shelf','<path d="M5 4v16M9.500 4v16M14 5l4.500 14.500M3 20h18"/>']].map(([v,t,d])=>`<button data-do="view" data-v="${v}" aria-pressed="${S.look===v}"><svg viewBox="0 0 24 24" class="i" aria-hidden="true">${d}</svg>${t}</button>`).join('')}</div></div>`;
 const TABS=[['home','Explore'],['tech','AI and technology'],['lang','Languages'],['skills','Academic skills'],['paths','Learning paths'],['mine','My learning']];
 const tabs=v=>`<nav class="tabs" aria-label="Academic Skills Center">${TABS.map(([k,t])=>`<a href="${go(k)}"${(k===v||(k==='paths'&&V==='path'))?' aria-current="page"':''}>${t}</a>`).join('')}</nav>`;
 
 /* ---- pages ---- */
-const hall=(v,t,d,l,below)=>`<div class="hallh"><div><h1 tabindex="-1">${t}</h1><p>${d}</p></div><a class="btn two" href="${go('find')}">${ic('search')}Search all courses</a></div><div class="row" style="margin-bottom:12px">${tabs(v)}</div>${shelf(l,t)}${below}`;
+const head=(t,d)=>`<div class="hh"><h1 tabindex="-1">${t}</h1>${d?`<p>${d}</p>`:''}</div>`;
+const bar2=(v,n)=>`<div class="tv">${tabs(v)}${n?views():''}</div>`;
+const hall=(v,t,d,l,below)=>head(t,d)+bar2(v,l.length)+shelf(l,t)+below;
 const R={
-home(){return hall('home','The library is open.','Pull a course off the shelf. Every one is free, and your notes and progress are kept for you.',C.filter(c=>c.cat==='ai'),`<div class="g2"><section class="gls"><h2>Continue</h2><ul class="list">${cont().slice(0,2).map(c=>`<li><div><b>${esc(c.t)}</b><br><span class="mu">${esc(c.here?nxt(c):'On the provider\'s site')}</span></div><a class="btn two" href="${nextUrl(c)}">Continue</a></li>`).join('')||'<li>Nothing started yet. Pick a book above.</li>'}</ul></section><section class="gls"><h2>Reading lists for a goal</h2><ul class="list">${P.slice(0,3).map(p=>`<li><div><b>${esc(p.t)}</b><br><span class="mu">${p.steps.length} steps</span></div><a class="btn two" href="${go('path',p.id)}">See the list</a></li>`).join('')}</ul></section></div>`)},
+home(){return hall('home','The library is open.','Pick a course. Every one is free, and your notes and progress are kept for you.',C.filter(c=>c.cat==='ai'),`<div class="g2"><section class="gls"><h2>Continue</h2><ul class="list">${cont().slice(0,2).map(c=>`<li><div><b>${esc(c.t)}</b><br><span class="mu">${esc(c.here?nxt(c):'On the provider\'s site')}</span></div><a class="btn two" href="${nextUrl(c)}">Continue</a></li>`).join('')||'<li>Nothing started yet. Pick a course above.</li>'}</ul></section><section class="gls"><h2>Reading lists for a goal</h2><ul class="list">${P.slice(0,3).map(p=>`<li><div><b>${esc(p.t)}</b><br><span class="mu">${p.steps.length} steps</span></div><a class="btn two" href="${go('path',p.id)}">See the list</a></li>`).join('')}</ul></section></div>`)},
 tech(){const l=C.filter(c=>c.cat==='ai'||c.cat==='code');return hall('tech','AI and technology',`${l.length} courses, from a first Python script to running agents safely.`,l,'')},
 lang(){return hall('lang','Languages','Five university courses, plus a German practice set that remembers what you forget.',C.filter(c=>c.cat==='lang'),`<section class="gls"><h2>German practice, first set</h2><p>Flashcards, gap filling, word order, listening and reading. ${due()} of ${W.length} words are due today.</p><div class="row" style="margin-top:14px"><a class="btn" href="${go('practice')}">Practise for 10 minutes</a><a class="btn two" href="find-tutors.html?q=German">Speak with a tutor</a></div></section><div class="gls"><p class="mu" style="max-width:46em">We show a CEFR level only when the course's own authors state one. We found none for these five, so they carry the author's wording instead.</p></div>`)},
 skills(){return hall('skills','Academic skills','For the thesis, the statistics exam and the group project.',C.filter(c=>c.cat==='skill'||c.id==='eap'),'')},
@@ -93,18 +98,18 @@ lesson(){const c=by(A1),n=+A2||0,l=c&&c.L[n];if(!l||!l.full){location.replace(go
  const toc=`<nav class="toc" aria-label="Lessons"><h3 style="padding:8px"><a style="display:inline;padding:0" href="${go('course',c.id)}">${esc(c.t)}</a></h3>${near.map(([x,i])=>`<a class="${e.d.includes(i)?'dn':''}" ${x.full?`href="${go('lesson',c.id,i)}"`:`href="${esc(x.u)}" target="_blank" rel="noopener"`}${i===n?' aria-current="page"':''}><i></i><span>${esc(x.t)}</span></a>`).join('')}</nav>`;
  return `<div class="pg"><div class="ls">${toc}<main><p class="mu">${esc(c.t)}, lesson ${n+1} of ${c.L.length}${l.w?`. About ${l.w} minutes to read`:''}</p><h1 tabindex="-1">${esc(l.t)}</h1><article class="txt" id="txt"><p class="mu">Loading the lesson</p></article><section id="quiz"></section>
  <div class="foot">${n?`<a class="btn two" href="${go('lesson',c.id,n-1)}">Previous</a>`:''}<button class="btn" data-do="finish" data-id="${c.id}" data-n="${n}">${e.d.includes(n)?'Finished. Go on':'Mark as finished'}</button></div>
- <div class="src"><h3>Source</h3><p>"${esc(l.t)}" from ${esc(c.t)} by ${esc(c.p)}, <a href="${esc(l.u)}" target="_blank" rel="noopener">original lesson</a>. Licence: ${esc(c.lic)}. Version ${esc(c.commit)}, ${esc(c.date)}.</p><p><a href="skills/notices.txt">Licence notices</a>. Changes: layout adapted to UniSkilled, videos linked instead of copied${l.fix?', two code errors corrected':''}.</p></div></main>
+ <div class="src"><h3>Source</h3><p>"${esc(l.t)}" from ${esc(c.t)} by ${esc(c.p)}, <a href="${esc(l.u)}" target="_blank" rel="noopener">original lesson</a>. Licence: ${esc(c.lic)}. Version ${esc(c.commit)}, ${esc(c.date)}.</p><p><a href="skills/notices.txt">Licence notices</a>. Changes: layout adapted to UniSkilled, videos and some pictures linked instead of copied${l.fix?', two code errors corrected':''}.</p></div></main>
  <aside class="side"><h3>My notes</h3><textarea id="note" data-k="${c.id}-${n}" maxlength="15000" aria-label="My notes for this lesson" placeholder="Notes for this lesson">${esc(S.notes[c.id+'-'+n]||'')}</textarea><p class="mu" id="nst" style="font-size:14px">${DEMO?'Sample campus: notes are not kept':'Kept in this browser as you type'}</p><button class="btn two" data-do="tolib" data-id="${c.id}" data-n="${n}">Save to my Library</button><button class="btn two" data-do="planner" data-id="${c.id}">Plan the next session</button><a class="btn two" href="find-tutors.html?q=${encodeURIComponent(c.topic)}">Stuck? Find a tutor</a></aside></div></div>`},
 practice(){return `<div class="pg"><div class="pr" id="pr"></div></div>`},
-paths(){return tabs('paths')+`<div class="pg"><h1 class="h2" style="font-size:clamp(32px,4.4vw,50px);margin:6px 0 8px" tabindex="-1">Learning paths</h1><p style="font-size:17px;max-width:44em;margin-bottom:22px">What to learn, in which order, and why. A path is study advice. It is not a qualification and does not promise a job.</p><div class="pths">${P.map(p=>`<a href="${go('path',p.id)}"><b>${esc(p.t)}</b><span class="mu">${p.steps.length} steps</span><small>${esc(p.d)}</small></a>`).join('')}</div></div>`},
+paths(){return head('Learning paths','What to learn, in which order, and why. A path is study advice. It is not a qualification and does not promise a job.')+bar2('paths',0)+`<div class="pg"><div class="pths">${P.map(p=>`<a href="${go('path',p.id)}"><b>${esc(p.t)}</b><span class="mu">${p.steps.length} steps</span><small>${esc(p.d)}</small></a>`).join('')}</div></div>`},
 path(){const p=P.find(x=>x.id===A1)||P[0];if(S.path!==p.id){S.path=p.id;keep()}if(!p.steps.some(s=>s.c&&s.c===pick))pick=(p.steps.find(s=>s.c)||{}).c;
  const at=p.steps.findIndex(s=>!(s.c&&isDone(by(s.c)))),steps=`<ol class="steps">${p.steps.map((s,i)=>{const c=s.c&&by(s.c),dn=c&&isDone(c);return `<li class="${dn?'dn':i===at?'at':''}"><span class="no">${i+1}</span><div><h3>${esc(s.t)}</h3><p style="margin:4px 0 8px">${esc(s.why)}</p><p>${c?`<a class="lnk" style="min-height:32px" href="${go('course',c.id)}">${esc(c.t)}</a> ${tag(c)}`:`<a class="lnk" style="min-height:32px" href="${esc(s.url)}" target="_blank" rel="noopener">Open the provider's site</a> <span class="tag link">External</span>`}</p>${s.les?`<p class="mu">Use: ${esc(s.les)}</p>`:''}${s.proj?`<p class="pj">Milestone: ${esc(s.proj)}</p>`:''}</div></li>`}).join('')}</ol><p class="mu">Study advice, not a qualification.</p>`;
- return `<div class="hallh"><div><h1 tabindex="-1">${esc(p.t)}</h1><p>${esc(p.d)} Read the books from left to right.</p></div></div>${tabs('paths')}<div style="height:14px"></div>${shelf([...new Set(p.steps.filter(s=>s.c).map(s=>s.c))].map(by),p.t)}<div class="gls"><h2 style="margin-bottom:20px">Why this order</h2>${steps}</div>`},
+ return `${head(esc(p.t),esc(p.d)+' Take the courses in this order.')}${bar2('paths',1)}${shelf([...new Set(p.steps.filter(s=>s.c).map(s=>s.c))].map(by),p.t)}<div class="gls"><h2 style="margin-bottom:20px">Why this order</h2>${steps}</div>`},
 mine(){const l=C.filter(c=>S.enr[c.id]),sa=S.saved.map(by).filter(Boolean);
  const body=`<h2 class="h2">In progress</h2><ul class="list">${l.map(c=>`<li><div style="flex:0 0 52px">${cov(c)}</div><div><b>${esc(c.t)}</b><p class="mu" style="margin:2px 0 8px">${isDone(c)?'Finished':c.here?`Next: ${esc(nxt(c)||'first lesson')}`:'Tracked by hand'}</p>${bar(pct(c))}</div><span style="width:46px;text-align:end;font-weight:750">${pct(c)}%</span><a class="btn two" href="${nextUrl(c)}">${isDone(c)?'Review':'Continue'}</a></li>`).join('')||'<li>You have not started a course. Open one and choose Start for free.</li>'}</ul>
  <div class="cam" style="margin-top:14px"><section><h2 class="h2">Saved for later</h2><ul class="list">${sa.map(c=>`<li><div><b>${esc(c.t)}</b><br><span class="mu">${esc(c.p)}</span></div><a class="btn two" href="${go('course',c.id)}">Open</a></li>`).join('')||'<li>Nothing saved.</li>'}</ul></section><section><h2 class="h2">My notes</h2><ul class="list">${Object.entries(S.notes).filter(x=>x[1]&&by(x[0].split('-')[0])).map(([k,t])=>{const[a,b]=k.split('-');return `<li><div><a href="${go('lesson',a,b)}"><b>${esc((by(a).L[b]||{}).t)}</b></a><p>${esc(t.slice(0,140))}</p></div></li>`}).join('')||'<li>Notes you write in a lesson appear here.</li>'}</ul></section></div>
  ${S.missed.length?`<h2 class="h2">Questions to look at again</h2><ul class="list">${S.missed.map((m,i)=>`<li><div><b>${esc(m.q)}</b><br><span class="mu">${esc(m.s)}</span></div>${m.k?`<a class="btn two" href="${go('lesson',...m.k.split('-'))}">Open the lesson</a>`:''}</li>`).join('')}</ul>`:''}<p class="mu" style="margin-top:22px">Progress and notes are kept in this browser. To have a note on every device, save it to your Library.</p>`;
- return `<div class="hallh"><h1 tabindex="-1">My learning</h1></div>${tabs('mine')}<div style="height:14px"></div>${l.length?shelf(l,'Courses in progress'):''}<div class="gls">${body}</div>`}};
+ return `${head('My learning','')}${bar2('mine',l.length)}${l.length?shelf(l,'Courses in progress'):''}<div class="gls">${body}</div>`}};
 const stamp=d=>{const x=new Date();x.setDate(x.getDate()+d);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
 const due=()=>W.filter(w=>{const s=S.cards[w[0]];return !s||s.due<=stamp(0)}).length;
 
@@ -112,7 +117,7 @@ const due=()=>W.filter(w=>{const s=S.cards[w[0]];return !s||s.due<=stamp(0)}).le
 function results(){const l=C.filter(hit),r=$('#res');if(!r)return;$('#cnt').textContent=`${l.length} of ${C.length} courses`;r.innerHTML=l.length?`<section class="idx">${l.map(line).join('')}</section>`:`<div class="src"><h3>No course matches</h3><p>Try a broader word, or clear the filters.</p><button class="btn two" data-do="clear" style="margin-top:12px">Clear filters</button></div>`}
 const cache={};
 async function body(){const id=A1,n=+A2||0,k=id+'-'+n,c=by(id);
- try{if(!cache[k]){const r=await fetch(`skills/lessons/${id}.json`);if(!r.ok)throw 0;const j=await r.json();for(const x in j)cache[id+'-'+x]=j[x]}if(!cache[k])throw 0}catch(e){const t=$('#txt');if(t&&V==='lesson'&&A1===id)t.innerHTML='<p>This lesson could not be loaded. Check your connection and open it again.</p>';return}
+ try{if(!cache[k]){const r=await fetch(`skills/lessons/${id}/${n}.json`);if(!r.ok)throw 0;cache[k]=await r.json()}}catch(e){const t=$('#txt');if(t&&V==='lesson'&&A1===id)t.innerHTML='<p>This lesson could not be loaded. Check your connection and open it again.</p>';return}
  if(V!=='lesson'||id!==A1||n!==(+A2||0))return;const j=cache[k],l=c.L[n];$('#txt').innerHTML=(l.fix?`<div class="ed"><b>Editor's note.</b> ${esc(l.fix)}</div>`:'')+j.h;
  $$('#txt pre').forEach(p=>p.tabIndex=0);
  if(j.q.length)$('#quiz').innerHTML=`<div class="quiz"><h2>Check yourself</h2><p class="mu">${j.q.length} questions from the original course.</p>${j.q.map((q,i)=>`<div class="qq" id="qq${i}"><p>${esc(q.q)}</p>${q.a.map((a,x)=>`<button class="opt" data-do="ans" data-q="${i}" data-n="${x}">${esc(a.t)}</button>`).join('')}<p class="fb" role="status"></p></div>`).join('')}</div>`}
@@ -144,13 +149,12 @@ function backTo(){
  if(V==='course'){const c=by(A1)||C[0],f=from||(c.cat==='lang'?'lang':c.cat==='skill'?'skills':'tech'),[v,a]=f.split('/');return ['#/'+f,v==='path'?(P.find(p=>p.id===a)||{t:LBL.paths}).t:LBL[v]]}
  if(V==='find'&&from&&from!=='find'&&LBL[from])return [go(from),LBL[from]];
  return [go('home'),LBL.home]}
-const backBar=()=>{const [h,t]=backTo();return `<div class="bb"><a class="bbk" data-do="back" href="${esc(h)}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5.500L4.500 12l6.500 6.500"/></svg><span>Back to ${esc(t)}</span></a></div>`};
+const backBar=()=>{const [h,t]=backTo();return `<div class="bb"><a class="bbk" data-do="back" href="${esc(h)}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5.500L4.500 12l6.500 6.500"/></svg><span>Back to ${esc(t)}</span></a>${V==='find'?'':`<a class="btn two bbs" href="${go('find')}" aria-label="Search all courses">${ic('search')}<span>Search all courses</span></a>`}</div>`};
 
 /* ---- draw ---- */
 const isDark=()=>document.documentElement.getAttribute('data-theme')==='dark';
 function draw(focus){[V,A1='',A2='']=parse(location.hash);
- $('#bg').dataset.r=V==='lang'?'lang':V==='skills'?'skill':'';
- const s=$('#sheet');s.className='sheet'+(['home','tech','lang','skills','mine','path'].includes(V)?' hall':'');s.innerHTML=backBar()+R[V]();if(!s.children[1])return;mountShelf();paintCovers();
+ const s=$('#sheet');s.innerHTML=backBar()+R[V]();if(!s.children[1])return;mountShelf();paintCovers();
  const h1=s.querySelector('h1');document.title=(V==='home'?'':(h1?h1.textContent:LBL[V]||'German practice').replace(/\.$/,'')+' — ')+'Academic Skills — UniSkilled';
  if(V==='find')results();if(V==='lesson')body();if(V==='practice')prac();
  $$('.tabs [aria-current]').forEach(a=>{const t=a.parentNode;t.scrollLeft=a.offsetLeft-t.offsetLeft-40});
@@ -158,14 +162,17 @@ function draw(focus){[V,A1='',A2='']=parse(location.hash);
 
 /* ---- the Study Campus menu at the left (wide screens), with the numbers Study Campus showed last ---- */
 function menu(){let last={};try{last=JSON.parse(localStorage.getItem('shq_menu_last'))||{}}catch(e){/* none */}if(!me||last.uid!==me.id)last={};
- const a=$('#campusMenu');a.innerHTML=window.CampusMenu.html({...last,cur:'/academic-skills'+(DEMO?'?demo=1':''),base:'studyhq.html'+(DEMO?'?demo=1':''),isTutor:last.isTutor||(!!me&&(me.user_metadata||{}).role==='tutor')}).replace(/<\/nav>$/,'<button type="button" class="cf-dark" role="switch" data-do="theme"><span>Dark mode</span><i></i></button></nav>');theme()}
-const theme=()=>{const d=isDark();$('#campusMenu').classList.toggle('night',d);const b=$('.cf-dark');if(b)b.setAttribute('aria-checked',d)};
+ const a=$('#campusMenu'),q=DEMO?'?demo=1':'',tab=(h,d,t)=>`<a href="studyhq.html${q}${h}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg><span>${t}</span></a>`;
+ $('#tabbar').innerHTML=tab('#/overview','<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4.500v-6h-5v6H5a1 1 0 0 1-1-1z"/>','Home')+tab('#/courses','<path d="M6 4h13v16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM4 18a2 2 0 0 1 2-2h13"/>','Courses')+tab('#/learn','<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.3-1 .8-1 1.700M12 16.500h.01"/>','Quiz me')+tab('#/companion','<path d="M12 3v5M12 16v5M3 12h5M16 12h5M5.600 5.600l3.500 3.500M14.900 14.900l3.500 3.500M18.400 5.600l-3.500 3.500M9.100 14.900l-3.500 3.500"/>','Campus AI')+'<button type="button" data-do="menu" aria-haspopup="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span>Menu</span></button>';
+ a.innerHTML='<div class="mh"><b>Menu</b><button type="button" data-do="menu" aria-label="Close"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>'+window.CampusMenu.html({...last,cur:'/academic-skills'+(DEMO?'?demo=1':''),base:'studyhq.html'+(DEMO?'?demo=1':''),isTutor:last.isTutor||(!!me&&(me.user_metadata||{}).role==='tutor')}).replace(/<\/nav>$/,'<button type="button" class="cf-dark" role="switch" data-do="theme"><span>Dark mode</span><i></i></button></nav>');theme()}
+const theme=()=>{const d=isDark();$('#campusMenu').classList.toggle('night',d);$('.quad-bg').classList.toggle('night',d);const b=$('.cf-dark');if(b)b.setAttribute('aria-checked',d)};
 
 /* ---- actions ---- */
 const box=h=>{const d=$('#dlg');d.innerHTML=h;d.showModal()};
 const ACT={
+ menu(){const o=document.body.classList.toggle('mopen');$(o?'.mh button':'#tabbar button').focus({preventScroll:true})},
  theme(){const d=!isDark();if(d)document.documentElement.setAttribute('data-theme','dark');else document.documentElement.removeAttribute('data-theme');try{localStorage.setItem('shq_theme',JSON.stringify(d?'dark':'light'))}catch(e){/* storage off */}theme()},
- view(e){if(S.view===e.dataset.v)return;const y=scrollY;S.view=e.dataset.v;keep();draw();scrollTo(0,y);const b=$(`[data-do=view][data-v=${S.view}]`);if(b)b.focus({preventScroll:true})},
+ view(e){if(S.look===e.dataset.v)return;const y=scrollY;S.look=e.dataset.v;keep();draw();scrollTo(0,y);const b=$(`[data-do=view][data-v=${S.look}]`);if(b)b.focus({preventScroll:true})},
  back(e,ev){if(urls[at-1]&&urls[at-1]===e.getAttribute('href')){ev.preventDefault();history.back()}},
  save(e){const i=e.dataset.id,on=S.saved.includes(i);S.saved=on?S.saved.filter(x=>x!==i):[...S.saved,i];keep();if(e.dataset.t)e.textContent=on?'Save for later':'Saved';else e.setAttribute('aria-pressed',!on);toast(on?'Removed from saved':'Saved for later')},
  enroll(e){const c=by(e.dataset.id);S.enr[c.id]={d:[],at:0};keep();if(c.here)location.hash=go('lesson',c.id,0);else{toast('Added. Set your progress by hand.');draw()}},
@@ -198,11 +205,14 @@ document.addEventListener('keydown',e=>{if(e.target.id!=='s3box'||!SH)return;con
 /* ---- history: each entry carries its number, so Back can use the browser's own history and return to the same place ---- */
 let last=parse(location.hash).join('/'),lastHash=location.hash,at=0,y0=0;const kept={},urls=[location.hash],ys=[];
 const num=n=>{try{history.replaceState({n},'')}catch(e){/* not allowed */}};try{history.scrollRestoration='manual'}catch(e){/* old browser */}num(0);
-addEventListener('scroll',()=>{if(location.hash===lastHash)y0=scrollY;const b=$('.bb');if(b)b.classList.toggle('up',scrollY>8&&b.getBoundingClientRect().top<=65)},{passive:true});
-addEventListener('hashchange',()=>{const h=location.hash,to=parse(h),now=to.join('/'),was=last.split('/');if($('#dlg').open)$('#dlg').close();if(V==='practice'&&to[0]!=='practice')ex={i:0};ys[at]=y0;
+addEventListener('scroll',()=>{if(location.hash===lastHash)y0=scrollY;const b=$('.bb');if(b)b.classList.toggle('up',scrollY>16)},{passive:true});
+addEventListener('hashchange',()=>{document.body.classList.remove('mopen');const h=location.hash,to=parse(h),now=to.join('/'),was=last.split('/');if($('#dlg').open)$('#dlg').close();if(V==='practice'&&to[0]!=='practice')ex={i:0};ys[at]=y0;
  const n=history.state&&history.state.n,known=n!=null&&urls[n]===h;if(known)at=n;else{at++;urls.length=at;ys.length=at;urls[at]=h;num(at)}
  if(now!==last){if(HUB.includes(was[0])&&['course','lesson','practice','find'].includes(to[0]))from=last;
   kept[last]=to[0]==='course'&&shList.some(c=>c.id===to[1])?to[1]:pick;pick=kept[now]||null}
  last=now;lastHash=h;y0=known?ys[at]||0:0;draw({y:y0})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('mopen'))ACT.menu()});
 menu();draw();
+/* for students who chose the shelf, 3D gets ready in the background, so it is there when a shelf opens */
+if(S.look==='shelf'&&!$('#s3'))(window.requestIdleCallback||(f=>setTimeout(f,1200)))(()=>Shelf.prepare());
 })();
