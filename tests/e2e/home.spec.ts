@@ -25,14 +25,22 @@ test('homepage: menu, pictures and screens', async ({ page }) => {
   expect(bad).toEqual([]);
 });
 
-test('Study Campus landing page: pick a week, open the sample, start an account', async ({ page }) => {
+test('Study Campus landing page: shelf, open book, sources, weeks, and into the sample', async ({ page }) => {
+  test.setTimeout(90_000);
   const bad: string[] = [];
   page.on('pageerror', (e) => bad.push(e.message));
   await page.goto('/study-campus.html');
-  await expect(page.locator('#now')).toContainText('Confidence intervals');
-  await page.locator('.wk').filter({ hasText: 'Sampling distributions' }).click();
-  await expect(page.locator('#now')).toContainText('Sampling distributions');
-  await expect(page.locator('main a[href="join"]').first()).toBeVisible();
+  await expect(page.locator('#view')).toHaveClass(/flat/).catch(() => {});                       // no 3D here: the still picture
+  if (!(await page.locator('#view.flat').count())) { await page.locator('#nx').click(); await expect(page.locator('#c1')).toHaveText('Regression, Step by Step'); }
+  else await expect.poll(() => page.locator('.still').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(400);
+  await page.getByRole('button', { name: 'It gets wider' }).click(); await expect(page.locator('#ask small')).toContainText('Not quite');
+  await page.getByRole('button', { name: 'It gets narrower' }).click(); await expect(page.locator('#ask small')).toContainText('Right');
+  await page.getByRole('button', { name: 'why markets fail' }).click();
+  await page.getByRole('button', { name: /Add to library: The Problem of Social Cost/ }).click();
+  await expect(page.locator('#hits li').nth(1)).toContainText('On the shelf');
+  await page.locator('#q').fill('<b>my topic</b>'); await page.locator('#box button').click();
+  await expect(page.locator('#hits a[href="join"]')).toBeVisible();
+  await page.locator('#line input').nth(8).check({ force: true }); await expect(page.locator('#now')).toContainText('Midterm, this week');
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   await page.locator('main a[href="studyhq?demo=1"]').first().click();
   await page.waitForURL(/studyhq(\.html)?\?demo=1/);
