@@ -21,7 +21,7 @@ test('Signed out: sent to sign in, and back to the same page afterwards', async 
 
 test('Every page opens, fits the screen and has a back button', async ({ page }) => {
   await open(page);
-  for (const at of ['home', 'tech', 'lang', 'skills', 'find', 'paths', 'path/cyber', 'mine', 'practice', 'course/ai', 'course/cs50', 'course/hfllm', 'course/de', 'lesson/ai/2', 'lesson/web/0', 'nonsense']) {
+  for (const at of ['home', 'tech', 'lang', 'skills', 'find', 'paths', 'path/cyber', 'mine', 'practice', 'course/ai', 'course/cs50', 'course/hfllm', 'course/de', 'lesson/ai/2', 'lesson/web/0', 'lesson/hfllm/95', 'lesson/ai/19', 'lesson/sec/6', 'lesson/git/6', 'nonsense']) {
     await page.goto('academic-skills.html?demo=1#/' + at);
     await expect(page.locator('#sheet h1')).toBeVisible();
     await expect(page.locator('.bbk')).toContainText('Back to');
@@ -44,10 +44,16 @@ test('Shelf and list, a lesson, its quiz, and back to the same place', async ({ 
   await expect(page).toHaveURL(/#\/lesson\/ai\/1$/);
   await page.locator('.bbk').click();
   await expect(page.locator('.out li.dn')).toHaveCount(1);
-  await page.locator('.mk[data-n="5"]').click();                             // a lesson on the provider's site, ticked by hand
-  await expect(page.locator('.out li.dn')).toHaveCount(2);
-  await page.locator('.bbk').click();
+    await page.locator('.bbk').click();
   await expect(page.locator('.blist')).toBeVisible();
+});
+
+test('A lesson on the provider\'s site is ticked by hand', async ({ page }) => {
+  await open(page, '#/course/hfagents');
+  await page.locator('[data-do=enroll]').click();
+  await page.locator('.bbk').click();
+  await page.locator('.mk').first().click();
+  await expect(page.locator('.out li.dn')).toHaveCount(1);
 });
 
 test('Search and filters', async ({ page }) => {
@@ -61,15 +67,22 @@ test('Search and filters', async ({ page }) => {
   await expect(page.locator('#res .ix')).toHaveCount(30);
 });
 
-test('Every lesson that says it is here loads', async ({ page }) => {
+test('Every lesson that says it is here loads, is safe, and its pictures and links work', async ({ page }) => {
+  test.setTimeout(120_000);
   await open(page);
   const bad = await page.evaluate(async () => {
     const out: string[] = [];
     for (const c of (window as any).SkillsData.C) {
       if (!c.here) continue;
-      const j = await (await fetch(`skills/lessons/${c.id}.json`)).json();
-      c.L.forEach((l: any, i: number) => { if (l.full && !(j[i] && j[i].h.length > 200)) out.push(c.id + i); if (!/^https:\/\//.test(l.u)) out.push('link ' + c.id + i); });
-      if (/<script|onerror=|javascript:/i.test(JSON.stringify(Object.values(j).map((x: any) => x.h)).replace(/&lt;script/g, ''))) out.push('unsafe ' + c.id);
+      await Promise.all(c.L.map(async (l: any, i: number) => {
+        if (!/^https:\/\//.test(l.u)) out.push('link ' + c.id + i);
+        if (!l.full) return;
+        const j = await (await fetch(`skills/lessons/${c.id}/${i}.json`)).json(), d = new DOMParser().parseFromString(j.h, 'text/html');
+        if (d.body.textContent!.trim().length < 150 && !j.q.length) out.push('empty ' + c.id + i);
+        if (d.querySelector('script,iframe,object,embed,form,style,svg,[href^="javascript"],[src^="http"],[src^="data"]') || [...d.querySelectorAll('*')].some((e) => [...e.attributes].some((a) => /^on/i.test(a.name)))) out.push('unsafe ' + c.id + i);
+        d.querySelectorAll('a[href^="#/lesson/"]').forEach((e) => { const p = e.getAttribute('href')!.split('/'); const k = (window as any).SkillsData.C.find((x: any) => x.id === p[2]); if (!k?.L[+p[3]]?.full) out.push('dead link ' + c.id + i); });
+        for (const e of d.querySelectorAll('img')) if (!(await fetch(e.getAttribute('src')!, { method: 'HEAD' })).ok) out.push('picture ' + c.id + i);
+      }));
     }
     return out;
   });

@@ -1,5 +1,5 @@
 /* Academic Skills Center: free courses inside Study Campus (academic-skills.html).
- * Courses, paths and the German set: academic-skills-data.js. Lesson text: skills/lessons/<course>.json, cleaned when it was
+ * Courses, paths and the German set: academic-skills-data.js. Lesson text: skills/lessons/<course>/<number>.json, cleaned when it was
  * imported (no scripts, no raw HTML). Bookshelf: academic-skills-shelf.js (three.js, with a flat fallback).
  * Progress, notes and saved courses stay in this browser, one set per account. The database is only written when a student
  * presses "Add to planner" or "Save to my Library": one row of their own in study_items, the table Study Campus uses.
@@ -16,7 +16,7 @@ const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>
 
 const LV=['Beginner','Intermediate','Advanced'], CAT={ai:['AI and data'],code:['Programming and security'],lang:['Languages'],skill:['Academic and career skills']};
 const host=u=>{try{return new URL(u).host.replace(/^www\./,'')}catch(e){return ''}};
-const mode=c=>!c.here?'On the provider\'s site':c.here>=c.L.length?'All lessons here':`First ${c.here===1?'lesson':c.here+' lessons'} here, the rest on the provider's site`;
+const mode=c=>!c.here?'On the provider\'s site':c.here>=c.L.length?'All lessons here':`${c.here} of ${c.L.length} lessons here, the others on the provider's site`;
 
 /* ---- student state ---- */
 const KEY='us_skills_'+(me?me.id:'demo'), seed=()=>({enr:{},saved:[],notes:{},missed:[],cards:{},path:'engineer',view:'shelf'});
@@ -93,7 +93,7 @@ lesson(){const c=by(A1),n=+A2||0,l=c&&c.L[n];if(!l||!l.full){location.replace(go
  const toc=`<nav class="toc" aria-label="Lessons"><h3 style="padding:8px"><a style="display:inline;padding:0" href="${go('course',c.id)}">${esc(c.t)}</a></h3>${near.map(([x,i])=>`<a class="${e.d.includes(i)?'dn':''}" ${x.full?`href="${go('lesson',c.id,i)}"`:`href="${esc(x.u)}" target="_blank" rel="noopener"`}${i===n?' aria-current="page"':''}><i></i><span>${esc(x.t)}</span></a>`).join('')}</nav>`;
  return `<div class="pg"><div class="ls">${toc}<main><p class="mu">${esc(c.t)}, lesson ${n+1} of ${c.L.length}${l.w?`. About ${l.w} minutes to read`:''}</p><h1 tabindex="-1">${esc(l.t)}</h1><article class="txt" id="txt"><p class="mu">Loading the lesson</p></article><section id="quiz"></section>
  <div class="foot">${n?`<a class="btn two" href="${go('lesson',c.id,n-1)}">Previous</a>`:''}<button class="btn" data-do="finish" data-id="${c.id}" data-n="${n}">${e.d.includes(n)?'Finished. Go on':'Mark as finished'}</button></div>
- <div class="src"><h3>Source</h3><p>"${esc(l.t)}" from ${esc(c.t)} by ${esc(c.p)}, <a href="${esc(l.u)}" target="_blank" rel="noopener">original lesson</a>. Licence: ${esc(c.lic)}. Version ${esc(c.commit)}, ${esc(c.date)}.</p><p><a href="skills/notices.txt">Licence notices</a>. Changes: layout adapted to UniSkilled, videos linked instead of copied${l.fix?', two code errors corrected':''}.</p></div></main>
+ <div class="src"><h3>Source</h3><p>"${esc(l.t)}" from ${esc(c.t)} by ${esc(c.p)}, <a href="${esc(l.u)}" target="_blank" rel="noopener">original lesson</a>. Licence: ${esc(c.lic)}. Version ${esc(c.commit)}, ${esc(c.date)}.</p><p><a href="skills/notices.txt">Licence notices</a>. Changes: layout adapted to UniSkilled, videos and some pictures linked instead of copied${l.fix?', two code errors corrected':''}.</p></div></main>
  <aside class="side"><h3>My notes</h3><textarea id="note" data-k="${c.id}-${n}" maxlength="15000" aria-label="My notes for this lesson" placeholder="Notes for this lesson">${esc(S.notes[c.id+'-'+n]||'')}</textarea><p class="mu" id="nst" style="font-size:14px">${DEMO?'Sample campus: notes are not kept':'Kept in this browser as you type'}</p><button class="btn two" data-do="tolib" data-id="${c.id}" data-n="${n}">Save to my Library</button><button class="btn two" data-do="planner" data-id="${c.id}">Plan the next session</button><a class="btn two" href="find-tutors.html?q=${encodeURIComponent(c.topic)}">Stuck? Find a tutor</a></aside></div></div>`},
 practice(){return `<div class="pg"><div class="pr" id="pr"></div></div>`},
 paths(){return tabs('paths')+`<div class="pg"><h1 class="h2" style="font-size:clamp(32px,4.4vw,50px);margin:6px 0 8px" tabindex="-1">Learning paths</h1><p style="font-size:17px;max-width:44em;margin-bottom:22px">What to learn, in which order, and why. A path is study advice. It is not a qualification and does not promise a job.</p><div class="pths">${P.map(p=>`<a href="${go('path',p.id)}"><b>${esc(p.t)}</b><span class="mu">${p.steps.length} steps</span><small>${esc(p.d)}</small></a>`).join('')}</div></div>`},
@@ -112,7 +112,7 @@ const due=()=>W.filter(w=>{const s=S.cards[w[0]];return !s||s.due<=stamp(0)}).le
 function results(){const l=C.filter(hit),r=$('#res');if(!r)return;$('#cnt').textContent=`${l.length} of ${C.length} courses`;r.innerHTML=l.length?`<section class="idx">${l.map(line).join('')}</section>`:`<div class="src"><h3>No course matches</h3><p>Try a broader word, or clear the filters.</p><button class="btn two" data-do="clear" style="margin-top:12px">Clear filters</button></div>`}
 const cache={};
 async function body(){const id=A1,n=+A2||0,k=id+'-'+n,c=by(id);
- try{if(!cache[k]){const r=await fetch(`skills/lessons/${id}.json`);if(!r.ok)throw 0;const j=await r.json();for(const x in j)cache[id+'-'+x]=j[x]}if(!cache[k])throw 0}catch(e){const t=$('#txt');if(t&&V==='lesson'&&A1===id)t.innerHTML='<p>This lesson could not be loaded. Check your connection and open it again.</p>';return}
+ try{if(!cache[k]){const r=await fetch(`skills/lessons/${id}/${n}.json`);if(!r.ok)throw 0;cache[k]=await r.json()}}catch(e){const t=$('#txt');if(t&&V==='lesson'&&A1===id)t.innerHTML='<p>This lesson could not be loaded. Check your connection and open it again.</p>';return}
  if(V!=='lesson'||id!==A1||n!==(+A2||0))return;const j=cache[k],l=c.L[n];$('#txt').innerHTML=(l.fix?`<div class="ed"><b>Editor's note.</b> ${esc(l.fix)}</div>`:'')+j.h;
  $$('#txt pre').forEach(p=>p.tabIndex=0);
  if(j.q.length)$('#quiz').innerHTML=`<div class="quiz"><h2>Check yourself</h2><p class="mu">${j.q.length} questions from the original course.</p>${j.q.map((q,i)=>`<div class="qq" id="qq${i}"><p>${esc(q.q)}</p>${q.a.map((a,x)=>`<button class="opt" data-do="ans" data-q="${i}" data-n="${x}">${esc(a.t)}</button>`).join('')}<p class="fb" role="status"></p></div>`).join('')}</div>`}

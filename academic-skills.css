@@ -331,3 +331,10 @@ html{scroll-padding-top:150px}
 .skip{position:absolute;left:-999px;top:70px;z-index:999;padding:12px 18px;background:#fff;color:#0f2460;font-weight:700}.skip:focus{left:12px}
 .out .x{display:flex;align-items:center;gap:10px}.out .x>a{flex:1}.mk{flex:none;min-height:40px;padding:0 12px;border:1px solid var(--ln);border-radius:9px;color:var(--ink);font-weight:650;font-size:13.5px}.mk:hover{background:var(--soft)}.mk[aria-pressed=true]{background:var(--act);border-color:var(--act);color:var(--on)}
 #dlg input{width:100%;min-height:46px;padding:0 12px;border:1px solid var(--ln);border-radius:10px;background:var(--card);font-size:16px}
+/* inside lessons */
+a.held{display:block;color:var(--act);font-weight:650;text-decoration:none;overflow-wrap:anywhere}a.held:hover{border-color:var(--act);text-decoration:underline}
+.txt img{max-width:100%;height:auto}
+.txt details{margin:16px 0;padding:0 16px;border:1px solid var(--ln);border-radius:12px;background:var(--card)}.txt summary{min-height:48px;padding:12px 0;color:var(--act);font:700 16px/1.5 Manrope,system-ui,sans-serif;cursor:pointer}.txt details[open]{padding-bottom:12px}
+.txt math[display=block]{display:block math;overflow-x:auto;overflow-y:hidden;margin:18px 0;padding:4px 0}
+.txt :is(p,li,td,h2,h3){overflow-wrap:break-word}.txt :is(p,li) code{overflow-wrap:anywhere}
+.txt kbd{padding:1px 6px;border:1px solid var(--ln);border-radius:6px;background:var(--soft);font-size:.88em}
