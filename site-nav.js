@@ -142,8 +142,8 @@
       : isStudent ? [['studyhq.html', L('nav.studyWorkspace', 'Study Campus')], [dash, L('nav.tutoring', 'Tutoring')], ['find-tutors.html', L('nav.findTutors', 'Find Tutors')], ['messages.html', L('nav.messages', 'Messages')], ['calendar.html', L('nav.calendar', 'Calendar')]]
       : [[dash, L('nav.dashboard', 'Dashboard')], ['find-tutors.html', L('nav.findTutors', 'Find Tutors')], ['messages.html', L('nav.messages', 'Messages')], ['calendar.html', L('nav.calendar', 'Calendar')]];
   } else {
-    // Public menu (Dec 2026): Study Campus first (signed-out visitors see it with sample data); teaching for everyone who isn't a tutor yet.
-    items = [[user ? 'studyhq.html' : 'studyhq.html?demo=1', L('nav.studyWorkspace', 'Study Campus')], ['find-tutors.html', L('nav.findTutors', 'Find a tutor')], ['about.html', L('nav.about', 'About')]];
+    // Public menu (Dec 2026): Study Campus first (signed-out visitors get its landing page, which leads on to the sample campus); teaching for everyone who isn't a tutor yet.
+    items = [[user ? 'studyhq.html' : 'study-campus.html', L('nav.studyWorkspace', 'Study Campus')], ['find-tutors.html', L('nav.findTutors', 'Find a tutor')], ['about.html', L('nav.about', 'About')]];
     if (!user || isStudent) items.splice(2, 0, [user ? 'studyhq.html#/teach' : 'onboarding.html?role=tutor', L('nav.becomeTutor', 'Become a tutor')]);
   }
   var main = items.map(function (i) { return link(i[0], i[1]); }).join('');
