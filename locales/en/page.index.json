@@ -166,10 +166,21 @@
   "index.qa.4": "What if I have to cancel?",
   "index.qa.4a": "You get a full refund if you cancel more than 24 hours before the lesson, or within 30 minutes of paying. Later than that, you can propose a new time.",
   "index.qa.5": "Where do lessons happen?",
-  "index.qa.5a": "Online, in the UniSkilled classroom in your browser.",
+  "index.qa.5a": "Online, in the UniSkilled classroom in your browser. You and your tutor share a whiteboard, PDFs and code pages next to the video.",
   "index.jr.start-alt": "Study Campus home page with a university courtyard, the menu and a course syllabus",
   "index.jr.library-alt": "Study Campus library with course books on a shelf",
   "index.jr.courses-alt": "My courses page with four courses shown as planets",
   "index.jr.sources-alt": "Find sources page with a search box for papers, books and theses",
-  "index.jr.tutor-alt": "A student with headphones in an online lesson with her tutor on a laptop"
+  "index.jr.tutor-alt": "A student with headphones in an online lesson with her tutor on a laptop",
+  "index.room.title": "Inside a UniSkilled lesson",
+  "index.room.p1": "You talk by video and write on the same paper. Bring your lecture slides, the exercise you are stuck on or your code.",
+  "index.room.p2": "It opens in your browser, with nothing to install. Afterwards you can download every page you wrote together.",
+  "index.room.tabs": "Examples from a lesson",
+  "index.room.board": "On paper",
+  "index.room.pdf": "On your PDF",
+  "index.room.code": "In your code",
+  "index.room.alt1": "UniSkilled classroom: tutor and student on video beside a shared whiteboard with a physics problem",
+  "index.room.alt2": "The same classroom with a problem sheet that both have written on",
+  "index.room.alt3": "The same classroom with a shared code page and the tutor's note on it",
+  "index.room.note": "Example lesson with sample content."
 }
