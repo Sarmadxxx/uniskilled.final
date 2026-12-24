@@ -30,6 +30,7 @@ window.CampusMenu = (function () {
     return '<nav class="quad-menu" aria-label="Study Campus">' +
       link('#/overview', T('studyhq.js.nav.home', 'Home'), 0, false, 'home') + link('#/today', T('studyhq.js.nav.today', 'Today'), 0, false, 'today') + '<hr>' +
       group('study', T('studyhq.js.grp-tools', 'Study Tools'), link('#/courses', T('studyhq.js.cp.courses', 'My courses'), m.courses) + link('#/library', T('studyhq.js.nav.mylibrary', 'Library'), m.files) + link('#/learn', T('studyhq.js.nav.quiz', 'Quiz me'), m.due) +
+        link('/academic-skills' + (/[?&]demo=1/.test(location.search) ? '?demo=1' : ''), 'Academic Skills') +
         link('#/companion', T('studyhq.js.cp.ai', 'Campus AI')) + link('#/sources', T('studyhq.js.nav.sources', 'Find sources'))) +
       group('tutoring', T('studyhq.js.grp-tutoring', 'Tutoring'), link('find-tutors.html', T('studyhq.js.find-a-tutor', 'Find a tutor')) + link('#/sessions', T('studyhq.js.cp.lessons', 'My lessons'), m.pay ? m.pay + ' to pay' : '', true) + link('#/requests', T('studyhq.js.cp.requests', 'Requests')) +
         (m.ready && !m.isTutor ? link('#/teach', T('studyhq.js.cp.become-tutor', 'Become a tutor')) : ''), m.pay) +

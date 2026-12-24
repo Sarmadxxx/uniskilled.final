@@ -1,0 +1,113 @@
+// Study Campus: Academic Skills (academic-skills.html), on the sample campus (?demo=1), signed out, and once with a
+// pretend login whose database calls are answered here. Nothing reaches the real database.
+import { test, expect, type Page } from '@playwright/test';
+
+let errors: string[] = [];
+test.beforeEach(async ({ page }) => {
+  errors = [];
+  page.on('pageerror', (e) => { if (!/ResizeObserver loop/i.test(e.message)) errors.push(e.message); });
+  await page.addInitScript(() => { try { localStorage.setItem('us_analytics_consent', 'no'); } catch (e) { /* storage off */ } });
+  await page.route(/posthog\.com|sentry\.io/, (route) => route.abort());
+});
+test.afterEach(() => { expect(errors).toEqual([]); });
+const open = async (page: Page, at = '#/home') => { await page.goto('academic-skills.html?demo=1' + at); await expect(page.locator('#sheet h1')).toBeVisible(); };
+const noOverflow = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
+
+test('Signed out: sent to sign in, and back to the same page afterwards', async ({ page }) => {
+  await page.goto('academic-skills.html#/course/ai');
+  await page.waitForURL(/signin/);
+  expect(decodeURIComponent(page.url())).toContain('redirect=academic-skills#/course/ai');
+});
+
+test('Every page opens, fits the screen and has a back button', async ({ page }) => {
+  await open(page);
+  for (const at of ['home', 'tech', 'lang', 'skills', 'find', 'paths', 'path/cyber', 'mine', 'practice', 'course/ai', 'course/cs50', 'course/hfllm', 'course/de', 'lesson/ai/2', 'lesson/web/0', 'nonsense']) {
+    await page.goto('academic-skills.html?demo=1#/' + at);
+    await expect(page.locator('#sheet h1')).toBeVisible();
+    await expect(page.locator('.bbk')).toContainText('Back to');
+    await noOverflow(page);
+  }
+});
+
+test('Shelf and list, a lesson, its quiz, and back to the same place', async ({ page }) => {
+  await open(page, '#/tech');
+  await page.locator('[data-do=next]').click();
+  await expect(page.locator('#cnt3')).toHaveText('2 of 22');
+  await page.locator('[data-v=list]').click();
+  await expect(page.locator('.blist li')).toHaveCount(22);
+  await page.locator('.blist .bt a', { hasText: 'AI for Beginners' }).first().click();
+  await page.locator('[data-do=enroll]').click();
+  await expect(page.locator('#txt p').nth(2)).toBeVisible();
+  await page.locator('#qq0 .opt').first().click();
+  await expect(page.locator('#qq0 .fb')).not.toBeEmpty();
+  await page.locator('[data-do=finish]').click();
+  await expect(page).toHaveURL(/#\/lesson\/ai\/1$/);
+  await page.locator('.bbk').click();
+  await expect(page.locator('.out li.dn')).toHaveCount(1);
+  await page.locator('.mk[data-n="5"]').click();                             // a lesson on the provider's site, ticked by hand
+  await expect(page.locator('.out li.dn')).toHaveCount(2);
+  await page.locator('.bbk').click();
+  await expect(page.locator('.blist')).toBeVisible();
+});
+
+test('Search and filters', async ({ page }) => {
+  await open(page, '#/find');
+  await page.locator('#q').fill('agents');
+  const all = await page.locator('#res .ix').count();
+  await page.locator('#f-p').selectOption('Hugging Face');
+  expect(await page.locator('#res .ix').count()).toBeLessThan(all);
+  await page.locator('#q').fill('zzzz');
+  await page.locator('[data-do=clear]').click();
+  await expect(page.locator('#res .ix')).toHaveCount(30);
+});
+
+test('Every lesson that says it is here loads', async ({ page }) => {
+  await open(page);
+  const bad = await page.evaluate(async () => {
+    const out: string[] = [];
+    for (const c of (window as any).SkillsData.C) {
+      if (!c.here) continue;
+      const j = await (await fetch(`skills/lessons/${c.id}.json`)).json();
+      c.L.forEach((l: any, i: number) => { if (l.full && !(j[i] && j[i].h.length > 200)) out.push(c.id + i); if (!/^https:\/\//.test(l.u)) out.push('link ' + c.id + i); });
+      if (/<script|onerror=|javascript:/i.test(JSON.stringify(Object.values(j).map((x: any) => x.h)).replace(/&lt;script/g, ''))) out.push('unsafe ' + c.id);
+    }
+    return out;
+  });
+  expect(bad).toEqual([]);
+});
+
+test('Signed in: progress stays per account; planner and Library get one row of the student\'s own', async ({ page }) => {
+  const uid = '11111111-1111-4111-8111-111111111111', rows: any[] = [];
+  await page.addInitScript((id) => {
+    const exp = Math.floor(Date.now() / 1000) + 3600, b = (o: any) => btoa(JSON.stringify(o)).replace(/=+$/, '');
+    localStorage.setItem('sb-orghkbbohnabcietidiv-auth-token', JSON.stringify({ access_token: [b({ alg: 'HS256' }), b({ sub: id, exp, role: 'authenticated' }), 'x'].join('.'), refresh_token: 'x', token_type: 'bearer', expires_in: 3600, expires_at: exp, user: { id, email: 's@example.com', user_metadata: { role: 'student', full_name: 'Test Student' } } }));
+  }, uid);
+  await page.route(/supabase\.co/, async (route) => {
+    const r = route.request();
+    if (r.method() === 'POST' && r.url().includes('/rest/v1/study_items')) { rows.push(r.postDataJSON()); return route.fulfill({ status: 201, body: '' }); }
+    return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+  });
+  await page.goto('academic-skills.html#/course/ai');
+  await page.locator('[data-do=enroll]').click();
+  await page.locator('#note').fill('Rules written by people');
+  await page.locator('[data-do=tolib]').click();
+  await expect(page.locator('[data-do=tolib]')).toHaveText('Saved to your Library');
+  await page.locator('[data-do=planner]').click();
+  await page.locator('#dlg .btn').first().click();
+  await expect(page.locator('.toast')).toHaveText('Added to your weekly planner');
+  expect(rows.map((r) => [r.user_id, r.kind])).toEqual([[uid, 'note'], [uid, 'task']]);
+  expect(rows[1].planned_for).toMatch(/^\d{4}-\d\d-\d\d$/);
+  await page.reload();
+  await expect(page.locator('#note')).toHaveValue('Rules written by people');
+});
+
+test('The Study Campus menu leads here', async ({ page, isMobile }) => {
+  test.skip(!!isMobile, 'on phones the menu opens from the bottom bar');
+  await page.goto('studyhq.html?demo=1#/courses');
+  await page.locator('.quad-menu summary', { hasText: 'Study Tools' }).first().click();
+  await page.locator('.quad-menu a', { hasText: 'Academic Skills' }).first().click();
+  await expect(page.locator('#sheet h1')).toHaveText('The library is open.');
+  await expect(page.locator('#campusMenu .quad-menu')).toBeVisible();
+  await page.locator('.bbk').click();
+  await expect(page).toHaveURL(/studyhq/);
+});
