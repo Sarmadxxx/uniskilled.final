@@ -1066,9 +1066,9 @@ async function loadProfile() {
   renderCertificates(highlights);
 
   // Availability: the tutor's teaching days over the next three weeks, without the days they blocked
-  const { data: blocks } = await _supabase.from('tutor_blocked_slots').select('blocked_date,all_day').eq('tutor_id', tutorId);
+  const { data: blocks } = await _supabase.rpc('tutor_blocked_days', { p_tutor: tutorId }); // dates only; times and reasons stay private
   const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  const blocked = new Set((blocks || []).filter(b => b.all_day).map(b => b.blocked_date));
+  const blocked = new Set(Array.isArray(blocks) ? blocks : []);
   const days = ['mon','tue','wed','thu','fri','sat','sun'];
   const fmt = (d, o) => window.I18N && I18N.lang !== 'en' ? I18N.date(d, o) : d.toLocaleDateString('en-GB', o);
   const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());

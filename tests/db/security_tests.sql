@@ -102,6 +102,8 @@ cases(test, who, role, sql_tpl, expect) AS (VALUES
   ('Non-admin cannot change the platform fee',                    'stu','authenticated', 'UPDATE public.platform_settings SET value = ''0'' WHERE key = ''platform_fee_rate''', 'blocked_or_zero'),
   ('Anonymous visitor cannot check the cron secret',              'none','anon',         'SELECT public.verify_cron_secret(''guess'')', 'blocked'),
   ('Anonymous visitor cannot read disputes',                      'none','anon',         'SELECT 1 FROM public.disputes', 'blocked_or_zero'),
+  ('Signed-in user cannot read another tutor''s blocked times',  'str','authenticated', 'SELECT 1 FROM public.tutor_blocked_slots WHERE tutor_id <> auth.uid()', 'zero_rows'),
+  ('Anonymous visitor cannot read blocked times',                 'none','anon',         'SELECT 1 FROM public.tutor_blocked_slots', 'blocked'),
   -- ── Exam planner (private to each student) and file storage ──
   ('Planner: stranger cannot read another student''s exams',     'str','authenticated', 'SELECT 1 FROM public.student_exams WHERE student_id <> %L::uuid', 'zero_rows'),
   ('Planner: anonymous visitor cannot read exams',               'none','anon',         'SELECT 1 FROM public.student_exams', 'blocked_or_zero'),
