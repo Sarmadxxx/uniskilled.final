@@ -42,6 +42,7 @@ h1{font-size:clamp(2.4rem,4.5vw,4.1rem);max-width:11.5em}
 .first p{margin-top:14px;font-size:1.125rem;max-width:31em;color:#e4ebfb}
 .go{display:flex;flex-wrap:wrap;align-items:center;gap:8px 26px;margin-top:22px}
 .down{position:absolute;left:50%;bottom:24px;margin-left:-24px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(5,11,34,.6);box-shadow:0 0 0 1.5px rgba(255,255,255,.6)}.down:hover{background:#fff;color:var(--navy)}
+body:has(#us-consent) .down{bottom:124px}@media (max-width:640px){body:has(#us-consent) .down{bottom:232px}}@media (max-height:680px){body:has(#us-consent) .down{display:none}} /* above the cookie banner */
 @media (prefers-reduced-motion:no-preference){.down svg{animation:nod 2.2s ease-in-out infinite}@keyframes nod{0%,60%,100%{transform:none}30%{transform:translateY(5px)}}}
 .show{max-width:calc(1320px + 2*var(--gutter));margin:0 auto;padding:clamp(70px,11vh,130px) var(--gutter)}
 .say{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:14px 60px;align-items:end;margin-bottom:clamp(26px,4vh,46px)}

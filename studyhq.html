@@ -45,6 +45,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 #shqInvite .shq-inv-go:hover{background:#1559D6}
 #shqInvite .shq-inv-x{min-height:44px;padding:0 12px;border:0;background:none;color:#B4C4DA;font:700 14px Manrope,system-ui,sans-serif;cursor:pointer}
 @media (max-width:760px){#shqInvite{right:16px;left:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:auto}}
+body:has(#us-consent) #shqInvite{z-index:10000} /* the notice the visitor just asked for lies above the cookie banner until it is closed */
 @media (prefers-reduced-motion:reduce){#shqInvite{animation:none}}
 .shq-concepts{display:inline-flex;gap:4px;background:#fff;border:1px solid #efd9a3;border-radius:999px;padding:3px;flex-wrap:wrap}
 .shq-concepts button{border:0;background:none;border-radius:999px;padding:5px 12px;font-size:.78rem;font-weight:700;color:#6b4500;cursor:pointer;min-height:30px}

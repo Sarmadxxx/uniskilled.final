@@ -47,9 +47,8 @@ test('a signed-in member who opens a sample link gets their own Study Campus, on
 });
 
 test('signed out: the sample campus takes no files', async ({ page }) => {
-  test.setTimeout(90_000);
-  // The moving campus and the 3D shelf are not what is tested here, and CI draws them without a graphics card.
-  await page.addInitScript(() => { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, k: string, ...r: any[]) { return /webgl/.test(k) ? null : (get as any).call(this, k, ...r); } as any; });
+  // First visit: the cookie banner is open too. It must not lie on top of the notice.
+  await page.addInitScript(() => addEventListener('DOMContentLoaded', () => { if (document.getElementById('us-consent')) return; const b = document.createElement('div'); b.id = 'us-consent'; b.style.cssText = 'position:fixed;z-index:9999;left:16px;right:16px;bottom:16px;height:300px;background:#0f1f3d'; document.body.append(b); }));
   const sent: string[] = [];
   page.on('request', (r) => { if (/supabase\.co/.test(r.url()) && r.method() !== 'GET') sent.push(r.url()); });
   let windows = 0; page.on('filechooser', () => { windows++; });
