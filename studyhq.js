@@ -16,6 +16,8 @@
   var H = window.StudyHQ;
   var params = new URLSearchParams(location.search);
   var DEMO = params.get('demo') === '1';
+  // The sample is for visitors. A signed-in member who opens a sample link gets their own Study Campus, on the same page.
+  if (DEMO) { var member = null; try { member = localStorage.getItem('sb-orghkbbohnabcietidiv-auth-token'); } catch (e) { /* storage off */ } if (member) { location.replace('studyhq.html' + location.hash); return; } }
   var hq = document.getElementById('hq');
 
   function T(k, en, v) {

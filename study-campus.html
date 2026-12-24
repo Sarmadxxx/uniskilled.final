@@ -11,65 +11,46 @@ try { if (localStorage.getItem('sb-orghkbbohnabcietidiv-auth-token')) location.r
 <script src="sentry.js"></script>
 <script src="i18n.js"></script>
 <title>Study Campus: library, sources and semester plan | UniSkilled</title>
-<meta name="description" content="Keep your books, articles and notes on one shelf, search papers and books for your essays, and plan the semester. Free for university students.">
+<meta name="description" content="Search more than 250 million academic works, keep your books and notes in one library, and plan the semester. Free for university students.">
 <link rel="canonical" href="https://uniskilled.com/study-campus">
 <link rel="icon" href="favicon.ico?v=20261101" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261101">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261101">
 <meta name="theme-color" content="#050b1c">
-<link rel="preload" as="image" href="media/profile/hall-2304.webp" media="(min-width:761px)">
+<link rel="preload" as="image" href="media/campus/stars.webp" media="(min-width:761px)">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
-/* One place, the library hall at night. The books stand on its polished floor and stay with the visitor:
-   first the shelf, then one open book, then a source that lands beside them. Headings use the books' own lettering. */
-:root{--night:#050b1c;--navy:#0f2460;--blue:#1a6bff;--sky:#28a9e0;--lamp:#ffd9a0;--text:#0f2460;--soft:#44547f;--gutter:clamp(20px,5vw,80px);--max:1240px}
+/* The night campus stays still while large pictures of the real pages pass over it: Find sources first, then the library. */
+:root{--night:#050b22;--navy:#0f2460;--blue:#1a6bff;--sky:#28a9e0;--soft:#44547f;--gutter:clamp(20px,5vw,80px);--max:1240px}
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Manrope',sans-serif;color:var(--navy);background:var(--night);line-height:1.6;overflow-x:clip}
-h1,h2{font-family:'Source Serif 4',Georgia,serif;font-weight:600;letter-spacing:-.022em;line-height:1.04;text-wrap:balance}
-h2{font-size:clamp(2.3rem,4.6vw,4.1rem)}
+h1,h2{font-weight:800;letter-spacing:-.035em;line-height:1.06;text-wrap:balance}
+h2{font-size:clamp(2.1rem,4.4vw,3.9rem)}
 a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
 button{font:inherit;color:inherit;cursor:pointer}
 .b{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 26px;border-radius:10px;border:0;font-weight:700;text-decoration:none;background:var(--blue);color:#fff}.b:hover{background:#1558e0}
 .t{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:inherit;text-underline-offset:5px;text-decoration-thickness:1.5px}
 
-/* ── the hall ── */
-.hall{position:relative;color:#fff}
-.view{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--night);touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.view img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 50%;transform:scale(calc(1.02 + var(--q,0)*.07));transform-origin:46% 52%}
-.view::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(5,11,28,.82),rgba(5,11,28,.5) 45%,rgba(5,11,28,.12) 75%),linear-gradient(0deg,rgba(5,11,28,.88),rgba(5,11,28,0) 42%)}
-.view::after{content:"";position:absolute;inset:0;z-index:1;background:rgba(5,11,28,.72);opacity:var(--dim,0)}
-.view canvas{position:absolute;inset:0;z-index:2;width:100%;height:100%;opacity:0;transition:opacity .35s}.view canvas.on{opacity:var(--vis,1)}
-@media (min-width:861px){.view canvas{-webkit-mask-image:linear-gradient(90deg,transparent var(--edge,37%),#000 calc(var(--edge,37%) + 6%));mask-image:linear-gradient(90deg,transparent var(--edge,37%),#000 calc(var(--edge,37%) + 6%))}}
-.view .still{z-index:2;inset:auto 0 0 auto;width:auto;height:75%;max-width:none;object-fit:contain;transform:none;display:none}.flat .still{display:block;opacity:var(--first,1);transition:opacity .3s}
-.acts{position:relative;z-index:3;margin-top:-100vh;margin-top:-100svh;pointer-events:none}
-.act{max-width:calc(var(--max) + 2*var(--gutter));margin:0 auto;padding:calc(64px + 24px) var(--gutter) 40px;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
-.act>*{pointer-events:auto}
-.act p.say{font-size:1.125rem;line-height:1.65;color:#d9e3f8;max-width:29em;margin-top:22px}
-h1{font-size:clamp(2.9rem,6.6vw,6.1rem);max-width:7.6em}
-.a1 h1{max-width:5.6em}.a1 p.say{max-width:25em}
-.go{display:flex;flex-wrap:wrap;align-items:center;gap:10px 26px;margin-top:30px}
-.cap{position:absolute;z-index:3;inset-inline-end:max(var(--gutter),calc((100% - var(--max))/2));bottom:26px;display:flex;align-items:center;gap:14px;text-align:end;transition:opacity .3s}
-.cap div{max-width:19em}.cap b{display:block;font-family:'Source Serif 4',serif;font-weight:600;font-size:1.2rem;line-height:1.25}.cap small{font-size:.9rem;color:#c3d0ec}
-.cap button{width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(255,255,255,.5);background:rgba(5,11,28,.5);display:grid;place-items:center;flex:none}.cap button:hover{background:#fff;color:var(--navy)}
-.cap[hidden]{display:none}.cap.off{opacity:0;visibility:hidden}
-
-.a2{min-height:190vh;justify-content:flex-start}.a2 .pin{position:sticky;top:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;max-width:min(470px,37vw)}
-.ask{margin-top:34px;padding-top:22px;border-top:1.5px solid rgba(255,217,160,.65);width:100%}
-.ask p{font-weight:700;font-size:1.1rem;line-height:1.45}
-.ask div{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.ask button{min-height:46px;padding:0 18px;border-radius:9px;border:1.5px solid rgba(255,255,255,.55);background:rgba(5,11,28,.4);font-weight:700}.ask button:hover{background:rgba(255,255,255,.14)}
-.ask button.yes{background:#ffe27a;border-color:#ffe27a;color:#1d2740}.ask button.no{opacity:.55;text-decoration:line-through}
-.ask small{display:block;min-height:3.2em;margin-top:12px;font-size:.98rem;color:var(--lamp)}
-
-.a3{justify-content:center}.a3 .find{width:min(640px,55vw)}
-.box{display:flex;margin-top:28px;background:#fff;border-radius:12px;padding:6px}
-.box input{flex:1;min-width:0;border:0;background:none;font:500 1.1rem 'Manrope',sans-serif;color:var(--navy);padding:0 16px;height:52px}.box input::placeholder{color:#5b6478}.box .b{min-height:52px}
-.try{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:10px}.try button{background:none;border:0;min-height:44px;font-weight:600;color:#d9e3f8;text-decoration:underline;text-underline-offset:5px;text-decoration-color:rgba(255,255,255,.4)}.try button[aria-pressed=true]{color:var(--lamp);text-decoration-color:var(--lamp)}
-.hits{list-style:none;margin-top:12px;min-height:236px}
-.hits li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 22px;align-items:center;padding:16px 0;border-top:1px solid rgba(255,255,255,.28)}
-.hits b{font-family:'Source Serif 4',serif;font-weight:600;font-size:1.22rem;line-height:1.28}.hits span{display:block;margin-top:4px;font-size:.93rem;color:#c3d0ec}
-.hits button{min-height:46px;padding:0 18px;border-radius:9px;border:0;background:#fff;color:var(--navy);font-weight:700}.hits button:hover{background:#dfe9ff}.hits button[disabled]{background:none;color:var(--lamp);cursor:default;padding-inline-end:0}
-.note{font-size:.9rem;color:#c3d0ec}
+/* ── the campus and the pictures ── */
+.night{position:relative;color:#fff}
+.sky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--night)}
+.sky img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.sky::after{content:"";position:absolute;inset:0;background:#050b22;opacity:var(--dim,0)}
+.over{position:relative;margin-top:-100vh;margin-top:-100svh}
+.first{min-height:100vh;min-height:100svh;padding:calc(64px + clamp(24px,5.5vh,56px)) var(--gutter) 0;max-width:calc(var(--max) + 2*var(--gutter));margin:0 auto}
+h1{font-size:clamp(2.4rem,4.5vw,4.1rem);max-width:11.5em}
+.first p{margin-top:14px;font-size:1.125rem;max-width:31em;color:#e4ebfb}
+.go{display:flex;flex-wrap:wrap;align-items:center;gap:8px 26px;margin-top:22px}
+.show{max-width:calc(1320px + 2*var(--gutter));margin:0 auto;padding:clamp(70px,11vh,130px) var(--gutter)}
+.say{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:14px 60px;align-items:end;margin-bottom:clamp(26px,4vh,46px)}
+.say p{font-size:1.125rem;color:#dbe5fa}.say .t{margin-top:4px}
+.win{display:block;border-radius:16px;overflow:hidden;background:#0b1530;box-shadow:0 0 0 1px rgba(160,195,255,.32),0 40px 110px rgba(0,3,16,.75)}
+.win img{display:block;width:100%;height:auto}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){.win{animation:rise linear both;animation-timeline:view();animation-range:entry 0% cover 34%}@keyframes rise{from{transform:perspective(1600px) translateY(70px) rotateX(9deg) scale(.93)}to{transform:none}}}}
+.pick{display:flex;flex-wrap:wrap;gap:6px 34px;margin-bottom:20px}
+.pick button{background:none;border:0;border-bottom:3px solid transparent;min-height:48px;font-weight:700;font-size:1.2rem;color:#c3d2f2}.pick button:hover{color:#fff}.pick button[aria-selected=true]{color:#fff;border-color:var(--sky)}
+.pane[hidden]{display:none}.pane>p{font-size:1.0625rem;color:#dbe5fa;max-width:44em;margin-bottom:24px}
+.note{margin-top:26px;font-size:.92rem;color:#c3d2f2}
 
 /* ── one semester ── */
 .sem{background:#fff;padding:clamp(80px,10vw,150px) 0 clamp(64px,8vw,120px)}
@@ -83,7 +64,7 @@ h1{font-size:clamp(2.9rem,6.6vw,6.1rem);max-width:7.6em}
 .line em{font-style:normal;font-weight:700;font-size:.86rem;line-height:1.25;padding:0 5% 8px;color:var(--navy)}
 .nums{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));font-weight:700;color:var(--soft);padding-top:8px}.nums span{padding-inline-start:.4em}
 #now{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:8px 60px;margin-top:34px;align-items:baseline;min-height:4.6em}
-#now b{font-family:'Source Serif 4',serif;font-weight:600;font-size:clamp(1.5rem,2.4vw,2.1rem);line-height:1.2}#now p{color:var(--soft);font-size:1.0625rem}
+#now b{font-weight:800;letter-spacing:-.025em;font-size:clamp(1.5rem,2.4vw,2.1rem);line-height:1.2}#now p{color:var(--soft);font-size:1.0625rem}
 
 /* ── a person ── */
 .help{position:relative;color:#fff;background:var(--navy);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -95,7 +76,6 @@ h1{font-size:clamp(2.9rem,6.6vw,6.1rem);max-width:7.6em}
 .mine{background:#eaf1ff;padding:clamp(72px,8vw,120px) 0}
 .mine .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px 80px}
 .mine p{font-size:clamp(1.15rem,1.6vw,1.35rem);line-height:1.6;color:#33446f}.mine p+p{margin-top:18px}.mine p b{color:var(--navy)}
-.desk h2{font-family:'Source Serif 4',serif;font-weight:600}
 .ft{display:grid}.ft6{grid-template-columns:1.6fr repeat(5,minmax(0,1fr));gap:2.5rem}.fl{display:flex;align-items:center;gap:9px;font-weight:800;color:#fff;margin-bottom:.7rem}.fcol a{display:block;text-decoration:none}.fb{border-top:1px solid;padding-top:1.8rem;display:flex;flex-wrap:wrap;gap:1rem}.fb p.fco{flex-basis:100%}
 @media (max-width:980px){.ft6{grid-template-columns:repeat(3,minmax(0,1fr))}.ft6 .ft-brand{grid-column:1/-1}}
 @media (max-width:720px){.ft6{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -133,19 +113,11 @@ footer.desk{position:relative;isolation:isolate;overflow:hidden;background:#0f24
 [dir=rtl] .desk .fb p a{color:#c5d1ec!important}
 @media (max-width:380px){.dk-btn{font-size:.9375rem;padding:0 4px}}
 @media (max-width:860px){
-  .view::before{background:linear-gradient(180deg,rgba(5,11,28,.8),rgba(5,11,28,.62) 55%,rgba(5,11,28,.2) 78%,rgba(5,11,28,.8))}
-  .view .still{height:46%;inset-inline-end:-24%}
-  .act{justify-content:flex-start;padding-top:92px}
-  h1{font-size:clamp(2.6rem,12.4vw,4rem)}.act p.say{font-size:1.02rem;margin-top:14px;line-height:1.55}.go{margin-top:18px}
-  .cap{inset-inline:20px;bottom:14px;justify-content:space-between;text-align:center}.cap div{flex:1}.cap b{font-size:1.05rem}
-  .a2{min-height:200vh}.a2 .pin{max-width:none;justify-content:flex-start;padding-top:0;top:92px;min-height:calc(100svh - 92px)}.a2 h2{font-size:2rem}
-  .ask{margin-top:16px;padding-top:12px}.ask p{font-size:1rem}.ask small{min-height:2.6em;margin-top:8px;font-size:.92rem}.ask div{margin-top:8px}
-  .a3{padding-bottom:58svh}.a3 .find{width:100%}.a3 h2{font-size:2.1rem}.box{margin-top:18px}.hits li{padding:12px 0}.hits b{font-size:1.06rem}
+  .first{padding-top:88px}h1{font-size:clamp(2.1rem,9.6vw,3.2rem)}.first p{font-size:1.03rem}.go{margin-top:16px}
+  .say{grid-template-columns:minmax(0,1fr)}.win{max-width:460px;margin:0 auto}.pick{gap:4px 24px}.pick button{font-size:1.08rem}
   .sem .top,#now,.mine .wrap,.help{grid-template-columns:minmax(0,1fr)}
   .line{height:170px;margin-top:44px}.line em{display:none}.help img{min-height:0;aspect-ratio:4/3}.help>div{padding:44px var(--gutter) 60px}
 }
-@media (max-width:480px){.hits li{grid-template-columns:minmax(0,1fr)}.hits button{justify-self:start;margin-top:6px}.hits button[disabled]{padding-inline:0}}
-@media (max-height:720px) and (min-width:861px){h1{font-size:clamp(2.6rem,5.4vw,4.4rem)}h2{font-size:clamp(2rem,3.6vw,3rem)}}
 </style>
 <link rel="stylesheet" href="site.css">
 <script src="analytics.js" defer></script>
@@ -155,52 +127,50 @@ footer.desk{position:relative;isolation:isolate;overflow:hidden;background:#0f24
 <header id="site-nav" data-overlay></header>
 <script src="site-nav.js"></script>
 <main id="main">
-<div class="hall" id="hall">
-  <div class="view" id="view">
-    <picture><source media="(max-width:760px)" srcset="media/profile/hall-1100.webp"><img src="media/profile/hall-2304.webp" alt="" width="2304" height="990" fetchpriority="high" draggable="false"></picture>
-    <canvas id="shelf" aria-hidden="true"></canvas>
-    <img class="still" src="media/home/shelf-still.webp" alt="A row of course books, one of them turned to show its cover" loading="lazy" draggable="false">
-    <div class="cap" id="cap"><button type="button" id="pv" aria-label="Previous book"><svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 1 1 6l5 5M1 6h16"/></svg></button><div aria-live="polite"><b id="c1"></b><small id="c2"></small></div><button type="button" id="nx" aria-label="Next book"><svg width="18" height="12" viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m12 1 5 5-5 5M17 6H1"/></svg></button></div>
-  </div>
-  <div class="acts">
-    <section class="act a1" aria-labelledby="t1">
-      <h1 id="t1">Everything you study, on one shelf</h1>
-      <p class="say">Your books, articles and notes, sorted by course. Find new sources, keep your page and plan for the exam. Free for university students.</p>
+<div class="night" id="night">
+  <div class="sky" id="sky"><picture><source media="(max-width:760px)" srcset="media/campus/stars-phone.webp"><img src="media/campus/stars.webp" alt="" width="2400" height="1650" fetchpriority="high"></picture></div>
+  <div class="over">
+    <section class="first" aria-labelledby="t1">
+      <h1 id="t1">Your courses, library and sources on one campus</h1>
+      <p>Study Campus is free for university students, with or without a tutor.</p>
       <div class="go"><a class="b" href="join">Start free</a><a class="t" href="studyhq?demo=1">Walk through a sample campus</a></div>
     </section>
-    <section class="act a2" id="library" aria-labelledby="t2"><div class="pin">
-      <h2 id="t2">Your library opens where you stopped</h2>
-      <p class="say">Add PDFs, slides and notes. Read them here, highlight what matters and turn it into practice questions.</p>
-      <div class="ask" id="ask"><p>From this page: what happens to a confidence interval when the sample gets larger?</p><div><button type="button">It gets wider</button><button type="button" data-ok>It gets narrower</button></div><small aria-live="polite"></small></div>
-    </div></section>
-    <section class="act a3" id="sources" aria-labelledby="t3"><div class="find">
-      <h2 id="t3">Find sources worth citing</h2>
-      <p class="say">Search papers, books and theses by topic or by your essay question. Citations come ready in APA, MLA, Chicago or Harvard.</p>
-      <form class="box" id="box" role="search"><input id="q" type="search" aria-label="Search for sources" autocomplete="off" maxlength="120"><button class="b">Search</button></form>
-      <div class="try" id="try"></div>
-      <ul class="hits" id="hits" aria-live="polite"></ul>
-      <p class="note">Three example searches with real papers. With a free account you can search for anything.</p>
-    </div></section>
+    <section class="show" id="sources" aria-labelledby="t2">
+      <div class="say"><h2 id="t2">Search more than 250 million academic works</h2><div><p>Type a topic or your whole essay question. Filter for books, papers or free full text, copy the citation and add the source to your library.</p></div></div>
+      <a class="win" href="join" aria-label="Start free and search for sources"><picture><source media="(max-width:860px)" srcset="media/campus/sources-phone.webp" width="824" height="1452"><img src="media/campus/sources.webp" alt="Find sources in Study Campus: a search for History of Europe with books and papers in the results, each with an Add to library button" width="2160" height="1215" loading="lazy" decoding="async"></picture></a>
+    </section>
+    <section class="show" id="library" aria-labelledby="t3">
+      <div class="say"><h2 id="t3">Every book opens where you stopped</h2><div><p>Your PDFs, articles, slides and notes stand on one shelf, sorted by course. Read and highlight them here, and only you can open them.</p></div></div>
+      <a class="win" href="studyhq?demo=1#/library" aria-label="Open the sample library"><picture><source media="(max-width:860px)" srcset="media/campus/library-phone.webp" width="824" height="1452"><img src="media/campus/library.webp" alt="The library in Study Campus: course books on a 3D shelf, one of them turned to show its cover, last read at page 186" width="2160" height="1215" loading="lazy" decoding="async"></picture></a>
+    </section>
+    <section class="show" id="more" aria-labelledby="t4">
+      <div class="say"><h2 id="t4">Know what to study next</h2><div><p>Your courses, your practice questions and your day each have a page of their own.</p></div></div>
+      <div class="pick" role="tablist" aria-label="Pages of Study Campus"><button type="button" role="tab" id="b1" aria-controls="p1" aria-selected="true">My courses</button><button type="button" role="tab" id="b2" aria-controls="p2" aria-selected="false" tabindex="-1">Quiz me</button><button type="button" role="tab" id="b3" aria-controls="p3" aria-selected="false" tabindex="-1">Today</button></div>
+      <div class="pane" id="p1" role="tabpanel" aria-labelledby="b1"><p>Every course is a planet. Its ring shows how much you have finished, and its moons are deadlines that move closer.</p><a class="win" href="studyhq?demo=1#/courses" aria-label="Open My courses in the sample"><picture><source media="(max-width:860px)" srcset="media/campus/courses-phone.webp" width="824" height="1452"><img src="media/campus/courses.webp" alt="My courses: four courses shown as planets around a bright centre" width="2160" height="1215" loading="lazy" decoding="async"></picture></a></div>
+      <div class="pane" id="p2" role="tabpanel" aria-labelledby="b2" hidden><p>Practice questions from your own books and notes, with the source shown after each answer.</p><a class="win" href="studyhq?demo=1#/learn" aria-label="Open Quiz me in the sample"><picture><source media="(max-width:860px)" srcset="media/campus/learn-phone.webp" width="824" height="1452"><img src="media/campus/learn.webp" alt="Quiz me: a practice question with four answers and the material it comes from" width="2160" height="1215" loading="lazy" decoding="async"></picture></a></div>
+      <div class="pane" id="p3" role="tabpanel" aria-labelledby="b3" hidden><p>What is due, what is late and how long it should take, next to your timetable.</p><a class="win" href="studyhq?demo=1#/today" aria-label="Open Today in the sample"><picture><source media="(max-width:860px)" srcset="media/campus/today-phone.webp" width="824" height="1452"><img src="media/campus/today.webp" alt="Today: the next hand-in, overdue tasks and the timetable beside a picture of a library" width="2160" height="1215" loading="lazy" decoding="async"></picture></a></div>
+      <p class="note">These are pictures of the real pages. The student, courses and books in them are examples.</p>
+    </section>
   </div>
 </div>
 
-<section class="sem" aria-labelledby="t4"><div class="wrap">
-  <div class="top"><h2 id="t4">See the heavy weeks before they arrive</h2><p>Add your lecturer's syllabus as a PDF or Word file. Study Campus picks out the weeks, exams and hand-ins, and you check them before they are saved. The planner points out your busiest week.</p></div>
+<section class="sem" aria-labelledby="t5"><div class="wrap">
+  <div class="top"><h2 id="t5">See the heavy weeks before they arrive</h2><p>Add your lecturer's syllabus as a PDF or Word file. Study Campus picks out the weeks, exams and hand-ins, and you check them before they are saved. The planner points out your busiest week.</p></div>
   <div class="line" id="line" role="radiogroup" aria-label="Weeks of an example course"></div><div class="nums" id="nums" aria-hidden="true"></div>
   <div id="now" aria-live="polite"></div>
 </div></section>
 
-<section class="help" aria-labelledby="t5">
+<section class="help" aria-labelledby="t6">
   <img src="media/home/lesson.webp" alt="A student with headphones in an online lesson with her tutor on a laptop" width="1400" height="788" loading="lazy">
-  <div><h2 id="t5">Still stuck? Ask someone who passed the course</h2>
+  <div><h2 id="t6">Still stuck? Ask someone who passed the course</h2>
     <p>Send a request for free. When a tutor accepts, you pay and meet online in your browser. Lessons start at €15.</p>
     <a class="t" href="find-tutors">Find a tutor</a>
     <p class="teach"><b>Passed it already?</b> Set your own hourly rate, choose which requests you accept and keep 80% of every one-to-one booking.</p>
     <a class="t" href="onboarding?role=tutor">Become a tutor</a></div>
 </section>
 
-<section class="mine" aria-labelledby="t6"><div class="wrap">
-  <h2 id="t6">Your shelf is private</h2>
+<section class="mine" aria-labelledby="t7"><div class="wrap">
+  <h2 id="t7">Your library is private</h2>
   <div><p><b>Only you can open your library.</b> Tutors and other students can't, even after you book a lesson. A tutor sees your name and what you write to them.</p>
   <p><b>Your syllabus file stays on your device.</b> Only its topics and dates are saved. You decide whether to share them with your course.</p></div>
 </div></section>
@@ -228,57 +198,14 @@ footer.desk{position:relative;isolation:isolate;overflow:hidden;background:#0f24
     <p class="fco">UniSkilled is operated by UNISKILLED LTD, registered in England and Wales, company number 17574736. Registered office: <span dir="ltr">65 London Wall, London EC2M 5TU, United Kingdom</span>.</p>
   </div>
 </footer>
-<script src="campus-shelf.js"></script>
 <script>
-const $ = (id) => document.getElementById(id), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const book = (n, title, course, pages, at, type = 'book', more) => ({ key: 'k' + n, n, title, course, pages, at, type, kind: 'file', mime: 'application/pdf', row: {}, ...more });
-const items = [book(2, 'Markets and Choice', 'ECON 110', 520, 211), book(15, 'Rent caps and housing supply in six cities', 'ECON 110', 31, 12, 'article'), book(11, 'Probability Workbook', 'STAT 201', 220, 0),
-  book(0, 'Inference from Samples', 'STAT 201', 412, 186, 'book', { open: true }), book(6, 'Regression, Step by Step', 'STAT 201', 305, 61), book(7, 'Python from Zero', 'CS 102', 348, 92), book(9, 'Algorithms in Pictures', 'CS 102', 268, 40), book(4, 'Teaching Loops with Drawings', 'CS 102', 88, 0, 'thesis'), book(8, 'Reading Primary Sources', 'HIST 230', 164, 164), book(12, 'The Modern Middle East: A Reader', 'HIST 230', 610, 148), book(1, 'Letters from 1916', 'HIST 230', 220, 22), book(3, 'Games and Strategy', 'ECON 110', 190, 0), book(10, 'Writing a Seminar Paper', 'HIST 230', 180, 30)];
-
-/* the shelf: follows the scroll. Act 1 the row of books, act 2 one open book, act 3 the row again, for new sources */
-let shelf = null, act = 0;
-const phone = matchMedia('(max-width:860px)'), sm = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
-function place() {
-  const vh = innerHeight, lib = $('library').getBoundingClientRect(), top = $('hall').getBoundingClientRect().top, p = phone.matches;
-  const open = sm(1 - lib.top / (vh * .72)) * sm((lib.bottom - vh * .3) / (vh * .5)), late = lib.bottom < vh * .6;
-  $('view').style.setProperty('--q', Math.max(0, -top / vh / 3).toFixed(3)); $('view').style.setProperty('--first', open > .15 || late ? 0 : 1); $('view').style.setProperty('--dim', (open * .62).toFixed(3));
-  $('cap').classList.toggle('off', open > .15 || (late && p));
-  $('view').style.setProperty('--edge', late ? '51%' : 37 - 45 * Math.min(1, open * 4) + '%');
-  // phones: the results need the whole width, so the shelf waits until they have scrolled up
-  $('view').style.setProperty('--vis', p && late && document.querySelector('.find').getBoundingClientRect().bottom > vh * .66 ? 0 : 1);
-  if (!shelf) return;
-  const row = p ? { x: 0, y: .16, size: .26 } : { x: late ? .27 : .2, y: .19, size: late ? .4 : .46 }, one = p ? { x: .25, y: .07, size: .3 } : { x: .272, y: .14, size: .565 }, mix = (k) => row[k] + (one[k] - row[k]) * open;
-  if (open > .02 && open < .98 && !act) { act = 1; shelf.front('k0'); } if (open <= .02) act = 0;
-  shelf.scroll({ open, x: mix('x'), y: mix('y'), size: mix('size') });
-}
-let due = 0; const ask = () => { if (!due) due = requestAnimationFrame(() => { due = 0; place(); }); };
-addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); place();
-const caption = (it, i, n) => { $('c1').textContent = it.title; $('c2').textContent = it.by ? it.by + ', ' + it.year : it.course + (it.at >= it.pages ? ', finished' : it.at ? ', page ' + it.at + ' of ' + it.pages : ', not started'); $('pv').disabled = i === 0; $('nx').disabled = i === n - 1; };
-caption(items[3], 3, items.length);
-$('pv').onclick = () => shelf && shelf.go(-1); $('nx').onclick = () => shelf && shelf.go(1);
-const flat = () => { $('view').classList.add('flat'); $('cap').hidden = true; };
-CampusShelf.start({ canvas: $('shelf'), hall: $('view'), items, first: 3, onPick: caption, live: () => true }).then((s) => { shelf = s; if (s) place(); else flat(); }, flat);
-
-/* the question about the open page */
-$('ask').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const ok = 'ok' in b.dataset; b.className = ok ? 'yes' : 'no'; $('ask').querySelector('small').textContent = ok ? 'Right. It is the highlighted sentence on page 186.' : 'Not quite. Read the highlighted sentence and try again.'; };
-
-/* three example searches; every paper is real (checked against Crossref, Dec 2026) */
-const S = [['confidence intervals', [['Statistical tests, P values, confidence intervals, and power: a guide to misinterpretations', 'Greenland et al.', 2016, 'European Journal of Epidemiology'], ['Inference by Eye: Confidence Intervals and How to Read Pictures of Data', 'Cumming & Finch', 2005, 'American Psychologist']]],
-  ['how to study effectively', [['The Critical Importance of Retrieval for Learning', 'Karpicke & Roediger', 2008, 'Science'], ["Improving Students' Learning With Effective Learning Techniques", 'Dunlosky et al.', 2013, 'Psychological Science in the Public Interest']]],
-  ['why markets fail', [['The Market for "Lemons": Quality Uncertainty and the Market Mechanism', 'Akerlof', 1970, 'The Quarterly Journal of Economics'], ['The Problem of Social Cost', 'Coase', 1960, 'The Journal of Law and Economics']]]];
-const kept = new Set(); let n = 20;
-function search(i) {
-  $('q').value = S[i][0]; $('try').querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
-  $('hits').replaceChildren(...S[i][1].map((r) => { const li = document.createElement('li'), d = document.createElement('div'), t = document.createElement('b'), m = document.createElement('span'), b = document.createElement('button'), done = () => { b.textContent = 'On the shelf'; b.disabled = true; };
-    t.textContent = r[0]; m.textContent = r[1] + ', ' + r[2] + '. ' + r[3]; b.type = 'button'; b.textContent = 'Add to library'; b.setAttribute('aria-label', 'Add to library: ' + r[0]);
-    if (kept.has(r[0])) done(); b.onclick = () => { kept.add(r[0]); done(); if (!shelf) return; const put = () => shelf.add(book(n++, r[0], '', 0, 0, 'article', { by: r[1], year: r[2] }));
-      if (!phone.matches) return put(); const a = $('sources').getBoundingClientRect(); scrollBy({ top: a.bottom - innerHeight, behavior: still ? 'instant' : 'smooth' }); setTimeout(put, still ? 0 : 650); };
-    d.append(t, m); li.append(d, b); return li; }));
-}
-$('try').append(...S.map((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = s[0]; b.onclick = () => search(i); return b; }));
-$('box').onsubmit = (e) => { e.preventDefault(); const q = $('q').value.trim().toLowerCase(), i = S.findIndex((s) => s[0] === q); if (i >= 0) return search(i); if (!q) return $('q').focus();
-  $('try').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', false)); const li = document.createElement('li'); li.innerHTML = '<div><b>Your own search needs a free account</b><span>Or try one of the examples above.</span></div><a class="b" href="join">Start free</a>'; $('hits').replaceChildren(li); };
-search(0);
+const $ = (id) => document.getElementById(id);
+/* the campus darkens a little once the pictures arrive, so they and the text stay easy to read */
+let due = 0; const dim = () => { due = 0; $('sky').style.setProperty('--dim', Math.max(0, Math.min(.6, scrollY / innerHeight * .8)).toFixed(3)); };
+addEventListener('scroll', () => { if (!due) due = requestAnimationFrame(dim); }, { passive: true }); dim();
+/* the three smaller pages */
+const tabs = [...document.querySelectorAll('.pick button')], open = (i, focus) => tabs.forEach((b, k) => { const on = k === i; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $(b.getAttribute('aria-controls')).hidden = !on; if (on && focus) b.focus(); });
+tabs.forEach((b, i) => { b.onclick = () => open(i); b.onkeydown = (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); open((i + d + tabs.length) % tabs.length, true); } }; });
 
 /* week, topic, work that week (% of the tallest bar), what is due, share of the grade */
 const W = [['Describing data', 18], ['Probability refresher', 24], ['Random variables', 30], ['The normal distribution', 52, 'Problem set 1', 10], ['Sampling distributions', 34], ['The central limit theorem', 38], ['Confidence intervals', 60, 'Problem set 2', 10], ['Hypothesis tests', 58], ['Midterm review', 82, 'Midterm', 30], ['Regression', 36]];
