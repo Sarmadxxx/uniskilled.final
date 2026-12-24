@@ -139,10 +139,11 @@ const still=(list,W,H)=>{if(W<760)return'phone';const q=start(length(list,W),VH*
 
 /* ---- the shelf in the page ---- */
 function mount(host,list,o){
- let dead=false,raf=0,last=0,idx=Math.max(0,list.findIndex(c=>c.id===o.at)),goal=idx,s=idx,vs=0,W=1,H=1,stage=2,mx=0,my=0,inside=false,hov=-1,tx=0,ty=0,drag=null,opening=0,open=0,items=[],shown=-1,sel=idx;
+ let dead=false,set=false,raf=0,last=0,idx=Math.max(0,list.findIndex(c=>c.id===o.at)),goal=idx,s=idx,vs=0,W=1,H=1,stage=2,mx=0,my=0,inside=false,hov=-1,tx=0,ty=0,drag=null,opening=0,open=0,items=[],shown=-1,sel=idx;
  const night0=document.documentElement.dataset.theme==='dark',W0=host.clientWidth,H0=host.clientHeight;
  host.innerHTML=(o.still&&idx===0&&state!=='on'&&state!=='off'?`<img class="s3-still" alt="" fetchpriority="high" src="skills/img/shelf/${o.still}-${night0?'night':'day'}-${still(list,W0,H0)}.webp" onerror="this.remove()">`:'')+'<div class="s3-stage"></div><div class="s3-tip" hidden></div>';const tip=host.lastChild,st=tip.previousSibling;
- const wake=()=>{if(!raf&&!dead&&state==='on')raf=requestAnimationFrame(frame)};
+ /* nothing is drawn until every book stands in place; a choice made before that is kept in goal */
+ const wake=()=>{if(!raf&&!dead&&set&&state==='on')raf=requestAnimationFrame(frame)};
  const flat=()=>{host.classList.add('flat','on');st.innerHTML=list.map((c,i)=>`<button type="button" class="s3-flat" data-i="${i}" tabindex="-1"><canvas></canvas></button>`).join('');st.querySelectorAll('canvas').forEach((k,i)=>paint(k,list[i],190));st.onclick=e=>{const b=e.target.closest('[data-i]');if(b)go(+b.dataset.i)};mark()};
  const mark=()=>{if(state!=='on')st.querySelectorAll('.s3-flat').forEach((b,i)=>{b.classList.toggle('on',i===goal);if(i===goal)st.scrollTo({left:b.offsetLeft-st.clientWidth/2+b.offsetWidth/2,behavior:RM.matches?'auto':'smooth'})})};
  const tell=()=>{if(sel!==goal){const d=Math.sign(goal-sel);sel=goal;o.change(list[goal],d)}mark()};
@@ -183,7 +184,7 @@ function mount(host,list,o){
   /* new books are bound a few at a time, so the page never stops answering */
   let t0=performance.now();for(const c of list){if(pool.has(c.id))continue;pool.set(c.id,book(c));if(performance.now()-t0>12){await new Promise(ok=>setTimeout(ok));if(dead)return;t0=performance.now()}}
   group.clear();items=list.map((c,i)=>{let g=pool.get(c.id);if(!g){g=book(c);pool.set(c.id,g)}g.userData.title.visible=false;if(o.marked(c)&&!g.userData.rib)ribbon(g);if(g.userData.rib)g.userData.rib.visible=o.marked(c);const r=seed('j'+c.id);group.add(g);return{g,d:g.userData.d,j:-r()*.012,y:(r()-.5)*1.6,l:0,o:0,x:0}});
-  await dressRoom();if(dead)return;if(items[idx])dress(items[idx].g);if(!warm){warm=true;try{await gl.compileAsync(scene,cam)}catch{}if(dead)return}st.append(gl.domElement);ro.observe(st);th.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});document.addEventListener('visibilitychange',vis);
+  await dressRoom();if(dead)return;if(items[idx])dress(items[idx].g);if(!warm){warm=true;try{await gl.compileAsync(scene,cam)}catch{}if(dead)return}set=true;st.append(gl.domElement);ro.observe(st);th.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});document.addEventListener('visibilitychange',vis);
   st.addEventListener('pointerdown',dn);st.addEventListener('pointermove',mv);st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);st.addEventListener('pointerleave',lv);st.addEventListener('wheel',wh,{passive:false});size()})();
  return me}
 return{paint,mount,dim,length,start,WIDE,VH,prepare:()=>init()}
