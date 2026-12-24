@@ -388,10 +388,9 @@ footer.desk{position:relative;isolation:isolate;overflow:hidden;background:#0f24
 .jr .tx h3{font-size:clamp(1.65rem,2.5vw,2.25rem);line-height:1.1;letter-spacing:-.03em;font-weight:800;text-wrap:balance}.jr .tx p{margin-top:14px;font-size:1.0625rem;color:#33446f}.jr .tx a{margin-top:8px}.jr .tx .sum{margin-top:18px;font-weight:700}
 .sc{position:relative}.sc img{display:block;width:100%;height:auto;border-radius:4px 4px 0 0;clip-path:inset(0 0 calc((1 - var(--p,1))*100%) 0)}
 .sc::before,.sc::after{content:"";position:absolute;z-index:1;left:-8px;right:-8px;height:10px;border-radius:5px;background:var(--navy)}.sc::before{top:-6px}.sc::after{top:calc(var(--p,1)*100% - 4px)}
-.st.big{display:block;margin-top:130px}.st.big .kn{display:block;position:absolute;left:calc(50% - 11px);top:-52px}
-.st.big .tx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px clamp(32px,6vw,96px);align-items:start;position:relative;background:#eaf1ff;z-index:1}.st.big .tx h3{font-size:clamp(2rem,3.7vw,3.25rem);line-height:1.06}.st.big .tx p:first-child{margin-top:4px}
-.rt{display:flex;width:max-content;max-width:100%;margin:34px auto 26px;padding:5px;border-radius:14px;background:var(--navy);position:relative;z-index:1}.rt[hidden],.sc picture[hidden]{display:none}.rt button{min-height:46px;padding:0 clamp(16px,2.4vw,30px);border:0;border-radius:10px;background:none;color:#dbe6ff;font:700 1rem Manrope,sans-serif;cursor:pointer}.rt button[aria-pressed=true]{background:#fff;color:var(--navy)}.rt button:focus-visible{outline:3px solid #28a9e0;outline-offset:2px}
-.st.big .sc{margin-top:40px;z-index:1}.rt:not([hidden])+.sc{margin-top:0}.st.big .after{margin-top:26px}.st.big .after a{margin:0 0 0 6px}
+.room{background:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px clamp(32px,6vw,96px);align-items:start}.rx{padding-top:8px}.rx p{font-size:1.0625rem;color:#33446f;max-width:34em}.rx p+p{margin-top:12px}
+.rt{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:26px;border-bottom:1px solid #cdd9f2}.rt[hidden],.rp picture[hidden]{display:none}.rt button{min-height:52px;padding:0 2px;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;background:none;color:#52638f;font:700 1.0625rem Manrope,sans-serif;cursor:pointer}.rt button:hover{color:var(--navy)}.rt button[aria-pressed=true]{color:var(--navy);border-color:#1a6bff}.rt button:focus-visible{outline:3px solid #28a9e0;outline-offset:2px}
+.rp{grid-column:1/-1}.rp img{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 24px 60px #0f246040}.rn{grid-column:1/-1;font-size:.92rem;color:#44547f}
 .jr .note{margin-top:64px;font-size:.92rem;color:#44547f}
 .pay{background:var(--navy);color:#fff}.pay .in,.pay li p{color:#d3dff8}
 .pay ol{list-style:none;margin-top:52px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.pay li{position:relative;border-top:4px solid #1a6bff;padding:24px 28px 0 0}.pay li:last-child{border-color:transparent}
@@ -401,7 +400,7 @@ footer.desk{position:relative;isolation:isolate;overflow:hidden;background:#0f24
 .qa summary{cursor:pointer;font-weight:700;font-size:1.12rem;padding:20px 0}.qa details p{padding:0 0 22px;padding-inline-start:18px;color:#44547f;max-width:38em}
 @media (max-width:860px){
   .board{grid-template-columns:minmax(0,1fr)}.board>div,.board>div:first-child{padding:22px 0 12px}.board>div+div{border-left:0;border-top:1px solid #cbd8f4}
-  .jr{padding-left:52px;padding-right:20px}.st,.st.r{display:block;margin-top:72px}.st.big{margin-top:84px}.st.big .kn{left:-43px;top:6px}.st.big .tx{grid-template-columns:1fr;background:none}.st.big .rt{margin:24px 0 22px}.kn{position:absolute;left:-43px;top:6px}.sc{margin-top:26px}.sc::before,.sc::after{left:-4px;right:-4px}
+  .jr{padding-left:52px;padding-right:20px}.st,.st.r{display:block;margin-top:72px}.room{grid-template-columns:minmax(0,1fr)}.kn{position:absolute;left:-43px;top:6px}.sc{margin-top:26px}.sc::before,.sc::after{left:-4px;right:-4px}
   .pay ol{grid-template-columns:minmax(0,1fr);margin-left:9px}.pay li{border-top:0;border-left:4px solid #1a6bff;padding:0 0 30px 26px}.pay li::before{top:3px;left:-12px}
   .qa{grid-template-columns:minmax(0,1fr);gap:24px}
 }
@@ -499,19 +498,22 @@ footer.desk{position:relative;isolation:isolate;overflow:hidden;background:#0f24
     <div class="tx"><h3 data-i18n="index.jr.sources-h">The essay needs better sources</h3><p data-i18n="index.jr.sources-p">Search papers, books and theses by topic or by your essay question. Add what you find to your library.</p></div><i class="kn"></i>
     <div class="sc"><picture><source media="(max-width:860px)" srcset="media/home/sources-phone.webp"><img data-i18n-attr="alt:index.jr.sources-alt" src="media/home/sources.webp" alt="Find sources page with a search box for papers, books and theses" width="1700" height="980" loading="lazy" decoding="async"></picture></div>
   </div>
-  <div class="st big">
-    <i class="kn"></i>
-    <div class="tx"><h3 data-i18n="index.jr.room-h">Work on the same page as your tutor</h3>
-      <div><p data-i18n="index.jr.room-p">Open your lecture PDF and both write on it. Draw, plot a graph or type code together while you talk by video. It runs in your browser, so there is nothing to install.</p><p data-i18n="index.jr.room-p2">Send a free request to a student who passed your exact course. You pay when they accept.</p><a data-i18n="index.find-a-tutor" href="find-tutors">Find a tutor</a></div></div>
-    <div class="rt" role="group" data-i18n-attr="aria-label:index.jr.room-tabs" aria-label="See the classroom" hidden><button type="button" aria-pressed="true" data-i18n="index.jr.room-board">Whiteboard</button><button type="button" aria-pressed="false" data-i18n="index.jr.room-pdf">PDF</button><button type="button" aria-pressed="false" data-i18n="index.jr.room-code">Code</button></div>
-    <div class="sc">
-      <picture><source media="(max-width:600px)" srcset="media/home/room-board-phone.webp" width="858" height="1540"><img data-i18n-attr="alt:index.jr.room-alt1" src="media/home/room-board.webp" alt="UniSkilled classroom: tutor and student on video beside a shared whiteboard with a physics problem" width="2000" height="1153" loading="lazy" decoding="async"></picture>
-      <picture hidden><source media="(max-width:600px)" srcset="media/home/room-pdf-phone.webp" width="858" height="1540"><img data-i18n-attr="alt:index.jr.room-alt2" src="media/home/room-pdf.webp" alt="The same classroom with a problem sheet that both have written on" width="2000" height="1153" loading="lazy" decoding="async"></picture>
-      <picture hidden><source media="(max-width:600px)" srcset="media/home/room-code-phone.webp" width="858" height="1540"><img data-i18n-attr="alt:index.jr.room-alt3" src="media/home/room-code.webp" alt="The same classroom with a shared code page and the tutor's note on it" width="2000" height="1153" loading="lazy" decoding="async"></picture>
-    </div>
-    <div class="tx after"><p data-i18n="index.jr.room-home">After the lesson, download every page as a PDF with everything you both wrote.</p><p><span data-i18n="index.jr.teach" class="sum">Passed it already? Teach it and keep 80% of every one-to-one booking.</span> <a data-i18n="index.start-tutoring" href="onboarding?role=tutor">Start tutoring</a></p></div>
+  <div class="st">
+    <div class="tx"><h3 data-i18n="index.jr.tutor-h">Meet your tutor online</h3><p data-i18n="index.jr.tutor-p">Send a free request to a student who passed your exact course. When they accept, you pay and meet by video in the UniSkilled classroom.</p><a data-i18n="index.find-a-tutor" href="find-tutors">Find a tutor</a><p data-i18n="index.jr.teach" class="sum">Passed it already? Teach it and keep 80% of every one-to-one booking.</p><a data-i18n="index.start-tutoring" href="onboarding?role=tutor">Start tutoring</a></div><i class="kn"></i>
+    <div class="sc"><picture><img data-i18n-attr="alt:index.jr.tutor-alt" src="media/home/lesson.webp" alt="A student with headphones in an online lesson with her tutor on a laptop" width="1400" height="788" loading="lazy" decoding="async"></picture></div>
   </div>
   <p data-i18n="index.jr.note" class="note">Screens show sample data. The student, courses and tutors are examples.</p>
+</section>
+<section class="hs room" aria-labelledby="room-title">
+  <h2 data-i18n="index.room.title" id="room-title">Inside a UniSkilled lesson</h2>
+  <div class="rx"><p data-i18n="index.room.p1">You talk by video and write on the same paper. Bring your lecture slides, the exercise you are stuck on or your code.</p><p data-i18n="index.room.p2">It opens in your browser, with nothing to install. Afterwards you can download every page you wrote together.</p></div>
+  <div class="rt" role="group" data-i18n-attr="aria-label:index.room.tabs" aria-label="Examples from a lesson" hidden><button type="button" aria-pressed="true" data-i18n="index.room.board">On paper</button><button type="button" aria-pressed="false" data-i18n="index.room.pdf">On your PDF</button><button type="button" aria-pressed="false" data-i18n="index.room.code">In your code</button></div>
+  <div class="rp">
+    <picture><source media="(max-width:600px)" srcset="media/home/room-board-phone.webp" width="858" height="1540"><img data-i18n-attr="alt:index.room.alt1" src="media/home/room-board.webp" alt="UniSkilled classroom: tutor and student on video beside a shared whiteboard with a physics problem" width="2000" height="1153" loading="lazy" decoding="async"></picture>
+    <picture hidden><source media="(max-width:600px)" srcset="media/home/room-pdf-phone.webp" width="858" height="1540"><img data-i18n-attr="alt:index.room.alt2" src="media/home/room-pdf.webp" alt="The same classroom with a problem sheet that both have written on" width="2000" height="1153" loading="lazy" decoding="async"></picture>
+    <picture hidden><source media="(max-width:600px)" srcset="media/home/room-code-phone.webp" width="858" height="1540"><img data-i18n-attr="alt:index.room.alt3" src="media/home/room-code.webp" alt="The same classroom with a shared code page and the tutor's note on it" width="2000" height="1153" loading="lazy" decoding="async"></picture>
+  </div>
+  <p class="rn" data-i18n="index.room.note">Example lesson with sample content.</p>
 </section>
 <section class="hs pay" aria-labelledby="pay-title">
   <h2 data-i18n="index.pay.title" id="pay-title">Where your money is, at every step</h2>
@@ -573,9 +575,11 @@ const build=()=>{const j=jr.getBoundingClientRect(),p=stops.map(s=>{const k=s.qu
  let d=`M${p[0]}`;for(let i=1;i<p.length;i++){const[a,b]=p[i-1],[x,y]=p[i],h=(y-b)/2;d+=`C${a},${b+h} ${x},${y-h} ${x},${y}`}track.setAttribute('d',d);cord.setAttribute('d',d);len=cord.getTotalLength();paint()};
 addEventListener('scroll',()=>{if(!busy){busy=true;requestAnimationFrame(paint)}},{passive:true});addEventListener('resize',build);
 if('ResizeObserver'in window)new ResizeObserver(build).observe(jr);else build();
-// The classroom step: three buttons show the whiteboard, a PDF and a code page.
-const rt=jr.querySelector('.rt'),pics=[...jr.querySelectorAll('.big picture')],bs=[...rt.children];rt.hidden=false;
-bs.forEach((b,i)=>b.onclick=()=>{pics.forEach((p,k)=>p.hidden=k!==i);bs.forEach((x,k)=>x.setAttribute('aria-pressed',k===i));paint()});
+}
+// Inside a lesson: three buttons show the whiteboard, a PDF and a code page.
+{
+const rt=document.querySelector('.rt'),pics=[...document.querySelectorAll('.rp picture')],bs=[...rt.children];rt.hidden=false;
+bs.forEach((b,i)=>b.onclick=()=>{pics.forEach((p,k)=>p.hidden=k!==i);bs.forEach((x,k)=>x.setAttribute('aria-pressed',k===i))});
 }
 </script>
 <script src="vendor/supabase-js/2.39.3/supabase.js"></script>
