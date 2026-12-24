@@ -20,6 +20,7 @@ test('Signed out: sent to sign in, and back to the same page afterwards', async 
 });
 
 test('Every page opens, fits the screen and has a back button', async ({ page }) => {
+  test.setTimeout(120_000);   // 17 page loads: about 41 s on GitHub's machine, too close to the usual 45 s
   await open(page);
   for (const at of ['home', 'tech', 'lang', 'skills', 'find', 'paths', 'path/cyber', 'mine', 'practice', 'course/ai', 'course/cs50', 'course/hfllm', 'course/de', 'lesson/ai/2', 'lesson/web/0', 'nonsense']) {
     await page.goto('academic-skills.html?demo=1#/' + at);
