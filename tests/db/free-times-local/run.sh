@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"; DB=free_times_test
 dropdb --if-exists $DB; createdb $DB
-psql -qd $DB -v ON_ERROR_STOP=1 -f setup.sql -f ../../../supabase/migrations/20261224170000_real_free_times.sql
+psql -qd $DB -v ON_ERROR_STOP=1 -f setup.sql -f ../../../supabase/migrations/20261224164011_real_free_times.sql
 psql -qd $DB -f tests.sql
 psql -qd $DB -c "delete from public.sessions"
 for i in $(seq 20); do
