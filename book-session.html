@@ -17,111 +17,186 @@
 <script src="vendor/supabase-js/2.39.3/supabase.js"></script>
 <script src="supabase-config.js"></script>
 <style>
+/* Booking page, Dec 2026: the student taps answers, the navy panel shows the session they are asking for. */
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--blue:#1a6bff;--ink:#111827;--mid:#6b7280;--light:#9ca3af;--border:#e5e7eb;--white:#fff;--off:#f9fafb;--green:#059669;--green-bg:#ecfdf5;--red:#dc2626;--red-bg:#fef2f2;}
-body{font-family:'Manrope',sans-serif;background:var(--off);color:var(--ink);min-height:100vh;}
-nav{position:sticky;top:0;z-index:100;height:60px;background:rgba(255,255,255,0.96);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 5%;}
-.nav-logo{display:flex;align-items:center;gap:8px;text-decoration:none;font-weight:800;font-size:1.1rem;color:var(--ink);}
-.logo-icon{width:30px;height:30px;background:var(--blue);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;}
-.page{max-width:560px;margin:2rem auto;padding:0 5%;}
-.card{background:var(--white);border-radius:16px;border:1px solid var(--border);padding:2rem;margin-bottom:1.2rem;}
-.card-title{font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--light);margin-bottom:1.2rem;padding-bottom:0.7rem;border-bottom:1px solid var(--border);}
-.tutor-info{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;}
-.tutor-av{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#1a6bff,#7c3aed);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.3rem;font-weight:800;overflow:hidden;flex-shrink:0;}
-.tutor-av img{width:100%;height:100%;object-fit:cover;}
-.form-group{margin-bottom:1rem;}
-.form-label{display:block;font-size:0.8rem;font-weight:700;color:var(--ink);margin-bottom:0.4rem;}
-.form-input,.form-select,.form-textarea{width:100%;padding:0.78rem 0.95rem;border:1.5px solid var(--border);border-radius:9px;font-family:'Manrope',sans-serif;font-size:0.88rem;color:var(--ink);background:var(--white);outline:none;transition:border-color .18s,box-shadow .18s;}
-.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,107,255,0.1);}
-.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
-.form-textarea{resize:vertical;min-height:80px;}
-.btn-submit{width:100%;padding:0.95rem;background:var(--blue);color:#fff;border:none;border-radius:10px;font-family:'Manrope',sans-serif;font-size:0.95rem;font-weight:700;cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:center;gap:8px;}
-.btn-submit:hover{background:#1558e0;box-shadow:0 6px 20px rgba(26,107,255,0.3);}
-.btn-submit:disabled{opacity:0.6;cursor:not-allowed;}
-.alert{padding:0.82rem 1rem;border-radius:9px;font-size:0.83rem;font-weight:500;margin-bottom:1rem;display:none;}
-.alert.error{background:var(--red-bg);color:var(--red);border:1px solid #fecaca;display:block;}
-.alert.success{background:var(--green-bg);color:var(--green);border:1px solid #a7f3d0;display:block;}
-.spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none;}
-.price-breakdown{background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:0.9rem 1rem;margin-bottom:1rem;font-size:0.82rem;}
-.price-row{display:flex;justify-content:space-between;margin-bottom:0.3rem;color:#374151;}
-.price-row.total{font-weight:800;font-size:0.95rem;color:#111827;border-top:1px solid #bae6fd;padding-top:0.5rem;margin-top:0.3rem;}
-.no-charge-note{display:flex;align-items:flex-start;gap:8px;font-size:0.78rem;color:#0369a1;background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:0.7rem 0.9rem;margin-bottom:1rem;line-height:1.4;}
-@keyframes spin{to{transform:rotate(360deg)}}
-.free-badge{background:var(--green-bg);color:var(--green);font-size:0.78rem;font-weight:700;padding:4px 12px;border-radius:100px;display:inline-block;margin-bottom:1rem;}
-</style>
-<style>
-@media(max-width:768px){
-  .nav-links{display:none!important;}
-  .nav-burger{display:block!important;}
-  .nav-brand{display:none;}
+:root{--navy:#0f2460;--blue:#1a6bff;--sky:#8fd0f2;--ink:#0f172a;--mid:#4d5870;--line:#c9d2e3;--wash:#eef4ff;--red:#b91c1c}
+body{font-family:'Manrope',sans-serif;background:#fff;color:var(--ink);min-height:100vh;line-height:1.5}
+[hidden]{display:none!important}
+a{color:#1550d4}
+button{font-family:inherit;cursor:pointer}
+.bk{max-width:1140px;margin:0 auto;padding:0 24px 72px}
+.hero{position:relative;color:#fff;padding:20px 420px 44px 0;min-height:320px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:20px}
+/* the library hall from the tutor's profile, edge to edge */
+.hero::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:100vw;margin-left:-50vw;background:linear-gradient(rgba(9,18,45,.5),rgba(9,18,45,.5)),#0c1220 url(media/profile/reading.webp) 50% 60%/cover}
+body{overflow-x:clip}#main{isolation:isolate}
+.hero :focus-visible{outline-color:#fff}
+.bk-back{font-size:.9375rem;font-weight:700;text-decoration:none;color:#fff;display:inline-block;padding:10px 0}
+.bk h1{font-size:2.5rem;line-height:1.12;font-weight:800;letter-spacing:-.025em;text-wrap:balance}
+.bk-lead{font-size:1.0625rem;color:var(--mid);margin-top:10px}
+.facts{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:10px;font-weight:600;color:#e6edfb}
+.next{background:#fff;color:var(--navy);border:0;border-radius:12px;min-height:52px;padding:10px 20px;font-weight:800;font-size:1.0625rem;text-align:start}
+.next:hover{background:#e6eeff}
+.next small{display:block;font-size:.875rem;font-weight:600;color:var(--mid)}
+.bk-grid{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:64px;align-items:start;margin-top:40px}
+.q{border:0;min-width:0;margin-bottom:36px;scroll-margin-top:88px}
+.q legend,.q-title{font-size:1.1875rem;font-weight:800;letter-spacing:-.01em;margin-bottom:12px;padding:0}
+.q-need{color:var(--red);font-weight:700;font-size:.9375rem;margin:-4px 0 12px}
+.opts{display:grid;gap:10px}
+.opts.subjects{display:flex;flex-wrap:wrap}
+.opts.lengths{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opts.days{grid-template-columns:repeat(6,minmax(0,1fr))}
+.opts.times{grid-template-columns:repeat(6,minmax(0,1fr))}
+.opt{position:relative;display:block;min-width:0}
+.opt input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+.opt span{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;font-weight:700;font-size:1rem;line-height:1.3;background:#fff;overflow-wrap:anywhere}
+.subjects .opt span{padding:8px 18px}
+.opt small{font-size:.875rem;font-weight:500;color:var(--mid)}
+.opt b{font-size:1.375rem;font-weight:800;line-height:1.2}
+.opt input:hover+span{border-color:var(--blue);background:var(--wash)}
+.opt input:checked+span{background:var(--blue);border-color:var(--blue);color:#fff}
+.opt input:checked+span small{color:#fff}
+.opt input:focus-visible+span{outline:3px solid var(--sky);outline-offset:2px}
+.opt input:disabled{cursor:not-allowed}
+.opt input:disabled+span{background:#f3f5f9;border-color:#f3f5f9;color:#6b7488;text-decoration:line-through}
+.part{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:start;margin-bottom:12px}
+.part>div:first-child{font-size:.9375rem;color:var(--mid);padding-top:12px}
+.more{background:none;border:0;color:#1550d4;font-weight:700;font-size:.9375rem;min-height:44px;padding:0;text-decoration:underline;text-underline-offset:3px}
+.links{display:flex;flex-wrap:wrap;gap:0 24px;align-items:center;margin-top:4px}
+.links a{font-weight:700;font-size:.9375rem;display:inline-flex;align-items:center;min-height:44px;text-underline-offset:3px}
+.note{font-size:.9375rem;color:var(--mid)}
+.fld{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid #8792a2;border-radius:10px;font:500 1rem/1.5 'Manrope',sans-serif;color:var(--ink);background:#fff}
+.fld:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(26,107,255,.25)}
+textarea.fld{resize:vertical;min-height:104px;display:block}
+.fld-short{max-width:220px}
+.lbl{display:block;font-weight:700;font-size:.9375rem;margin:14px 0 6px}
+.parts,.q-head{display:none}
+#qNotes{margin-bottom:0}
+/* the session */
+.pass{position:sticky;top:88px;margin-top:-250px}
+.pass-card{background:var(--navy);color:#fff;border-radius:18px;padding:26px}
+.who{display:flex;gap:22px;align-items:center}
+.tutor-av{width:112px;height:112px;border:3px solid #fff;flex:none;border-radius:50%;background:#dbe7ff;color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:2rem;overflow:hidden}
+.tutor-av img{width:100%;height:100%;object-fit:cover}
+.when{margin:0 0 20px}
+.when div{font-weight:800;letter-spacing:-.02em;font-size:1.75rem;line-height:1.25}
+.when .empty{color:#8ea3d4}
+.when p{color:#c8d6f5;font-size:.9375rem;margin-top:8px}
+.price{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid rgba(255,255,255,.2);padding-top:16px;margin-bottom:16px}
+.price span{color:#c8d6f5;font-size:.9375rem}
+.price b{font-size:1.75rem;font-weight:800}
+.go{width:100%;min-height:54px;border:0;border-radius:12px;background:#fff;color:var(--navy);font-weight:800;font-size:1.0625rem;padding:8px 16px}
+.go:hover{background:#e6eeff}
+.go:disabled{opacity:.65;cursor:progress}
+.pass-card .calm{font-size:.9375rem;color:#dbe5fb;margin-top:14px}
+.pass-card :focus-visible{outline-color:#fff}
+.alert{display:none;border-radius:10px;font-size:.9375rem;font-weight:600;padding:12px 14px;margin-bottom:14px;background:#fef2f2;color:var(--red)}
+.alert.error{display:block}
+.safe{margin-top:14px;font-size:.9375rem}
+.safe summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;color:#1550d4}
+.safe summary::before{content:"+";font-size:1.25rem;font-weight:700;width:14px}
+.safe[open] summary::before{content:"\2212"}
+.safe .trust-item{display:flex;gap:10px;margin:4px 0 12px;color:#334155}
+.ico{flex:none;width:20px;height:20px;fill:none;stroke:#047857;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:2px}
+.terms{font-size:.875rem;color:var(--mid);margin-top:8px}
+/* phone: the answer so far and the button stay in reach */
+.bar{display:none}
+/* sent: the request, followed live */
+.sent:focus{outline:none}
+.sent .hero{justify-content:center;gap:22px}
+.sent .who{align-items:center}
+.sent .hero p{font-size:1.0625rem;color:#e6edfb;margin-top:10px;max-width:46ch}
+.sent-h{font-size:1.375rem;font-weight:800;letter-spacing:-.015em;margin-bottom:20px}
+.track{list-style:none}
+.track li{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:4px 16px;padding-bottom:30px}
+.track li:not(:last-child)::before{content:"";position:absolute;left:15px;top:32px;bottom:0;width:2px;background:var(--line)}
+.track li.done:not(:last-child)::before{background:var(--blue)}
+.track i{grid-row:span 2;width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center}
+.track svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.track .done i{background:var(--blue);border-color:var(--blue)}
+.track .stop i{background:var(--red);border-color:var(--red)}
+.track .now i{border:3px solid var(--blue)}
+.track .now i::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--blue);animation:wait 2.4s ease-in-out infinite}
+@keyframes wait{50%{opacity:.25}}
+.track b{font-size:1.0625rem;padding-top:3px}
+.track time{font-weight:700;color:var(--mid);font-size:.9375rem;padding-top:5px;text-align:end}
+.track .now time{color:#1550d4}
+.track span{grid-column:2/-1;color:var(--mid)}
+.prep{border-top:1px solid var(--line);padding-top:28px;margin-top:2px}
+.prep .sent-h{margin-bottom:4px}
+.prep .note{margin-bottom:14px}
+.prep button{margin-top:12px;min-height:48px;padding:0 22px;border:1.5px solid var(--blue);border-radius:12px;background:#fff;color:#1550d4;font-weight:800;font-size:1rem}
+.prep button:hover{background:var(--wash)}
+.prep button:disabled{opacity:.6;cursor:progress}
+.prep [role=status]{font-weight:700;margin-top:12px}
+.sent a.go{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
+.sent .also{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:8px;color:#fff;font-weight:700}
+@media(max-width:960px){
+  .bk{padding-bottom:160px}
+  .hero{padding-right:0;min-height:280px}
+  .bk-grid{grid-template-columns:minmax(0,1fr);gap:8px;margin-top:28px}
+  .pass{position:static;margin-top:28px}
+  .bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--navy);color:#fff;gap:14px;align-items:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+  .bar{flex-wrap:wrap}
+  .bar p{width:100%;font-size:.8125rem;line-height:1.4;color:#dbe5fb}
+  .bar a{color:#fff}
+  .bar>div{flex:1;min-width:0;font-weight:700;line-height:1.3;font-size:.9375rem}
+  .bar b{display:block;font-size:1.125rem}
+  .bar .go{width:auto;min-width:148px;min-height:48px;font-size:1rem}
+  #booking .pass-card .go{display:none}
+  .sent .bk-grid{display:flex;flex-direction:column;align-items:stretch}
+  .sent .pass{order:-1;margin:0 0 32px}
 }
-</style>
-<style>
-/* ===== Redesign 11 Oct 2026 — matches the profiles and dashboards. Top navbar unchanged. ===== */
-body{background:#f4f6f9;color:#0f172a}
-.mobile-nav{display:none;position:fixed;top:60px;left:0;right:0;background:#fff;border-bottom:1px solid #e3e8ef;z-index:199;padding:12px 16px 16px;flex-direction:column;gap:4px;box-shadow:0 12px 32px rgba(15,23,42,.16);font-family:'Manrope',sans-serif}
-.mobile-nav a{display:flex;align-items:center;min-height:48px;padding:0 12px;font-weight:600;color:#0f172a;text-decoration:none;border-radius:10px}
-.mobile-nav a:hover{background:#eef4ff}
-.bk-wrap{max-width:1040px;margin:0 auto;padding:28px 24px 56px}
-.bk-head{margin-bottom:20px}
-.bk-head a{font-size:0.875rem;font-weight:700;color:#1550d4;text-decoration:none}
-.bk-head h1{font-size:1.75rem;line-height:2.25rem;font-weight:800;letter-spacing:-.02em;margin-top:6px}
-.bk-head p{font-size:0.9375rem;color:#334155;margin-top:4px}
-.bk-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
-.bk-card{background:#fff;border:1px solid #e3e8ef;border-radius:14px}
-.bk-section{padding:20px 24px;border-bottom:1px solid #eef1f5}
-.bk-section:last-child{border-bottom:0}
-.bk-step{display:flex;align-items:center;gap:10px;font-size:1.0625rem;font-weight:700;margin-bottom:16px}
-.bk-step span{width:26px;height:26px;border-radius:50%;background:#eef4ff;color:#01367c;font-size:0.8125rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
-.form-group{margin-bottom:16px}
-.bk-section .form-group:last-child{margin-bottom:0}
-.form-label{font-size:0.875rem;font-weight:700;color:#0f172a;margin-bottom:6px}
-.form-input,.form-select,.form-textarea{border:1px solid #8792a2;border-radius:10px;font-size:0.9375rem;padding:0 12px;height:44px;background:#fff}
-.form-textarea{height:auto;min-height:96px;padding:10px 12px;line-height:1.55}
-.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:#1a6bff;box-shadow:0 0 0 3px rgba(26,107,255,.25)}
-.form-row{gap:16px}
-.offer-row{display:flex;align-items:center;gap:8px}
-.offer-row .form-input{max-width:160px;font-size:1.125rem;font-weight:700}
-#currencySymbolLabel{font-size:1.125rem!important}
-.hint{font-size:0.8125rem;line-height:1.5;color:#5b6474}
-.price-breakdown{background:none;border:0;padding:0;margin:0;font-size:0.9375rem}
-.blocked{display:none;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:10px;padding:10px 12px;font-size:0.875rem;margin-top:12px}
-/* summary */
-.bk-aside{position:sticky;top:84px;display:flex;flex-direction:column;gap:16px}
-.tutor-info{display:flex;align-items:center;gap:14px;padding:20px 24px;margin:0;border-bottom:1px solid #eef1f5}
-.tutor-av{width:52px;height:52px;flex:none;border-radius:50%;background:#dbe7ff;color:#01367c;display:flex;align-items:center;justify-content:center;font-size:1.0625rem;font-weight:800;overflow:hidden}
-#tutorName{font-size:1.0625rem!important}
-#tutorSubjects{font-size:0.8125rem!important;color:#5b6474!important}
-#tutorRate{color:#0f172a!important;font-size:0.875rem!important}
-.sum{padding:16px 24px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid #eef1f5}
-.sum-row{display:flex;justify-content:space-between;gap:12px;font-size:0.875rem}
-.sum-row span:first-child{color:#5b6474}
-.sum-row span:last-child{font-weight:700;text-align:right}
-.sum-row.muted span{color:#5b6474;font-weight:500}
-.sum-row.total{font-size:1.0625rem;border-top:1px solid #eef1f5;padding-top:12px;margin-top:2px}
-.sum-row.total span:first-child{color:#0f172a;font-weight:700}
-.sum-row.total span:last-child{font-weight:800}
-.sum-act{padding:16px 24px 20px;display:flex;flex-direction:column;gap:12px}
-.btn-submit{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border-radius:10px;font-size:0.9375rem}
-.btn-submit:hover{background:#1550d4;box-shadow:none}
-.no-charge{display:flex;gap:10px;align-items:flex-start;background:#eef4ff;color:#01367c;border-radius:10px;padding:12px;font-size:0.8125rem;line-height:1.5}
-.terms{font-size:0.8125rem;color:#5b6474;text-align:center;line-height:1.5}
-.terms a{color:#1550d4}
-.trust{padding:18px 20px;display:flex;flex-direction:column;gap:12px}
-.trust-item{display:flex;gap:10px;align-items:flex-start;font-size:0.8125rem;line-height:1.5;color:#334155}
-.trust-item strong{color:#0f172a}
-.ico{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
-.trust-item .ico{color:#047857}
-.alert{border-radius:10px;font-size:0.875rem;margin:0}
-.alert.error{color:#b91c1c}
-.alert.success{color:#047857}
-@media(max-width:900px){.bk-grid{grid-template-columns:1fr}.bk-aside{position:static}}
 @media(max-width:600px){
-  .bk-wrap{padding:20px 16px 40px}
-  .bk-head h1{font-size:1.375rem;line-height:1.875rem}
-  .bk-section,.tutor-info,.sum,.sum-act{padding-left:16px;padding-right:16px}
-  .form-row{grid-template-columns:1fr;gap:0}
-  .form-input,.form-select,.form-textarea{font-size:16px}
+  .bk{padding:0 16px 150px}
+  .hero{min-height:0;padding:4px 0 18px;gap:12px}
+  .hero::before{background-position:50%,72% 50%}
+  .bk h1{font-size:1.5rem}
+  .who{gap:14px}
+  .tutor-av{width:72px;height:72px;font-size:1.375rem}
+  .facts{font-size:.9375rem;gap:0 14px;margin-top:4px}
+  .next{width:100%}
+  .bk-grid{margin-top:6px}
+  /* One question open at a time; the others are a single line with their answer */
+  .q,#qNotes{margin:0;border-bottom:1px solid var(--line);scroll-margin:72px 0 130px}
+  .q legend,.q-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+  .q-head{display:flex;width:100%;min-height:60px;align-items:center;gap:12px;padding:8px 0;border:0;background:none;color:var(--ink);text-align:start;font-size:1.0625rem;font-weight:800;line-height:1.3}
+  .q-head span{flex:1;min-width:0}
+  .q-head b{max-width:52%;font-size:1rem;font-weight:700;color:#1550d4;text-align:end;overflow-wrap:anywhere}
+  .q-head.todo b{color:var(--mid);font-weight:600}
+  .q-head svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--mid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+  .q.open .q-head svg{transform:rotate(180deg)}
+  .q.open .q-head b{visibility:hidden}
+  .q:not(.open)>:not(.q-head):not(legend):not(.q-title){display:none!important}
+  .q.open{padding-bottom:18px}
+  .opts.days{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .opts.times{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .opt span{padding-left:4px;padding-right:4px}
+  .part{grid-template-columns:minmax(0,1fr);margin-bottom:0}
+  .part.off,.part>div:first-child{display:none}
+  .parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#e9eef8;border-radius:12px;padding:4px;margin-bottom:12px}
+  .parts .opt span{min-height:44px;border:0;background:none;font-size:.9375rem}
+  .parts .opt input:checked+span{background:#fff;color:var(--navy)}
+  .links{margin-top:6px}
+  /* The bar at the bottom already shows the session and the price */
+  .pass{margin-top:18px}
+  .pass-card{background:none;padding:0;border-radius:0}
+  .pass-card .when,.pass-card .price,.pass>.terms{display:none}
+  .pass-card .calm{color:var(--mid);margin:0}
+  .safe{margin-top:6px}
+  .sent .hero{padding:20px 0 74px}
+  .sent .bk-grid{margin-top:0}
+  .sent .pass{margin:-54px 0 28px;position:relative;top:auto}
+  .sent .pass-card{background:var(--navy);padding:22px;border-radius:18px}
+  .sent .pass-card .when{display:block}.sent .pass-card .price{display:flex}
+  .track li{grid-template-columns:32px minmax(0,1fr);gap:2px 14px;padding-bottom:24px}
+  .track i{grid-row:span 3}
+  .track b,.track time,.track span{grid-column:2}
+  .track time{text-align:start;padding:0}
+  .prep button{width:100%}
+}
+@media(max-width:350px){
+  .opts.times{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .bar .go{min-width:0}
 }
 </style>
 <link rel="stylesheet" href="site.css">
@@ -130,115 +205,88 @@ body{background:#f4f6f9;color:#0f172a}
 <body>
 <header id="site-nav" data-nav="app"></header>
 <script src="site-nav.js"></script>
-<main class="bk-wrap" id="main">
-  <div class="bk-head">
-    <a data-i18n="book-session.back" href="javascript:history.back()">← Back</a>
-    <h1 data-i18n="book-session.request-a-session">Request a session</h1>
-    <p data-i18n="book-session.choose-a-time-and">Choose a time and your price. The tutor accepts or declines — you only pay after they accept.</p>
-  </div>
-  <div class="bk-grid">
-    <div class="bk-card">
-      <section class="bk-section" aria-labelledby="stepWhat">
-        <h2 data-i18n="book-session.1what-and-when" class="bk-step" id="stepWhat"><span>1</span>What and when</h2>
-        <div class="form-group">
-          <label data-i18n="book-session.subject" for="subject" class="form-label">Subject *</label>
-          <input data-i18n-attr="placeholder:book-session.eg-linear-algebra-python.placeholder" type="text" id="subject" class="form-input" placeholder="e.g. Linear Algebra, Python basics...">
+<main class="bk" id="main">
+  <div id="booking">
+    <header class="hero">
+      <a data-i18n="book-session.back" class="bk-back" href="javascript:history.back()">← Back</a>
+      <div class="who">
+        <div class="tutor-av" id="tutorAv" aria-hidden="true"></div>
+        <div>
+          <h1 id="pageTitle" data-i18n="book-session.request-a-session">Request a session</h1>
+          <p class="facts" id="facts"></p>
         </div>
-        <div class="form-row">
-          <div data-i18n="book-session.date" class="form-group">
-            <label for="date" class="form-label">Date *</label>
-            <input type="date" id="date" class="form-input">
+      </div>
+      <button type="button" class="next" id="nextFree" hidden></button>
+    </header>
+    <div class="bk-grid">
+      <form id="form" novalidate>
+        <fieldset class="q" id="qSubject">
+          <legend data-i18n="book-session.q-subject">What do you need help with?</legend>
+          <p class="q-need" hidden></p>
+          <div class="opts subjects" id="subjectOpts"></div>
+          <input data-i18n-attr="placeholder:book-session.eg-linear-algebra-python.placeholder;aria-label:book-session.subject.arialabel" type="text" id="subject" class="fld" maxlength="120" aria-label="Subject" placeholder="e.g. Linear Algebra, Python basics...">
+        </fieldset>
+        <fieldset class="q" id="qLength">
+          <legend data-i18n="book-session.q-length">How long?</legend>
+          <div class="opts lengths" id="lengthOpts"></div>
+        </fieldset>
+        <fieldset class="q" id="qDay">
+          <legend data-i18n="book-session.q-day">Which day?</legend>
+          <p class="q-need" hidden></p>
+          <div class="opts days" id="dayOpts"></div>
+          <div class="links">
+            <button data-i18n="book-session.more-days" type="button" class="more" id="moreDays" hidden>Show more days</button>
+            <a id="askTutor" href="messages.html" hidden></a>
           </div>
-          <div data-i18n="book-session.time" class="form-group">
-            <label for="time" class="form-label">Time *</label>
-            <input type="time" id="time" class="form-input">
+        </fieldset>
+        <fieldset class="q" id="qTime">
+          <legend data-i18n="book-session.q-time">What time?</legend>
+          <p class="q-need" hidden></p>
+          <p class="note" id="timeFirst" data-i18n="book-session.time-first">Pick a day first and the times appear here.</p>
+          <div class="parts" id="partTabs" hidden></div>
+          <div id="timeOpts"></div>
+          <div class="links" id="timeLinks" hidden>
+            <button data-i18n="book-session.other-time" type="button" class="more" id="otherTime" aria-expanded="false">Enter another time</button>
+            <span class="note" id="zoneNote"></span>
+          </div>
+          <input data-i18n-attr="aria-label:book-session.other-time.arialabel" type="time" id="timeInput" class="fld fld-short" aria-label="Another time" hidden>
+        </fieldset>
+        <div class="q" id="qNotes">
+          <label data-i18n="book-session.q-notes" class="q-title" for="notes" style="display:block">Anything your tutor should know? (optional)</label>
+          <textarea data-i18n-attr="placeholder:book-session.what-do-you-want.placeholder" id="notes" class="fld" placeholder="What do you want to cover? Any specific topics or questions?"></textarea>
+          <button data-i18n="book-session.add-exam" type="button" class="more" id="addExam" aria-expanded="false">Add my exam date</button>
+          <div id="examBox" hidden>
+            <label data-i18n="book-session.exam-date-optional" for="examDate" class="lbl" style="margin-top:4px">Exam date (optional)</label>
+            <input type="date" id="examDate" class="fld fld-short">
           </div>
         </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label data-i18n="book-session.duration" for="duration" class="form-label">Duration</label>
-            <select id="duration" class="form-select">
-              <option data-i18n="book-session.60-minutes" value="60">60 minutes</option>
-              <option data-i18n="book-session.90-minutes" value="90">90 minutes</option>
-              <option data-i18n="book-session.120-minutes" value="120">120 minutes</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <span data-i18n="book-session.format" class="form-label">Format</span>
-            <div data-i18n="book-session.online-video-call" class="form-input" style="display:flex;align-items:center;background:var(--off,#f8fafc);color:var(--ink2,#334155);">💻 Online (video call)</div>
-          </div>
-        </div>
-        <div id="blockedWarning" class="blocked" role="alert"></div>
-      </section>
+        <input type="hidden" id="date"><input type="hidden" id="time"><input type="hidden" id="duration" value="60">
+      </form>
 
-      <section class="bk-section" aria-labelledby="stepPrice">
-        <h2 data-i18n="book-session.2your-price" class="bk-step" id="stepPrice"><span>2</span>Your price</h2>
-        <div id="priceDisplay" style="display:none;" class="price-breakdown">
-          <div class="form-group">
-            <label data-i18n="book-session.your-offer-for-this" for="offerPrice" class="form-label" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
-              <span>Your offer for this session</span>
-              <span style="font-weight:500;color:#5b6474;font-size:0.8125rem;">Listed rate: <span id="listedRateHint"></span></span>
-            </label>
-            <div class="offer-row">
-              <span id="currencySymbolLabel" style="font-weight:700;color:#0f172a;">€</span>
-              <input type="number" id="offerPrice" class="form-input" step="0.5" aria-describedby="priceHint">
-            </div>
-            <div class="hint" id="priceHint" style="margin-top:8px;"></div>
+      <aside data-i18n-attr="aria-label:book-session.booking-summary.arialabel" class="pass" aria-label="Booking summary">
+        <div class="pass-card">
+          <div class="when" aria-live="polite">
+            <div id="sumDay" class="empty"></div>
+            <div id="sumTime" class="empty"></div>
+            <p id="sumSubject"></p>
           </div>
-        </div>
-      </section>
-
-      <section class="bk-section" aria-labelledby="stepNotes">
-        <h2 data-i18n="book-session.3anything-the-tutor-should" class="bk-step" id="stepNotes"><span>3</span>Anything the tutor should know?</h2>
-        <div class="form-group">
-          <label data-i18n="book-session.exam-date-optional" for="examDate" class="form-label">Exam date (optional)</label>
-          <input type="date" id="examDate" class="form-input" aria-describedby="examDateHint">
-          <div data-i18n="book-session.preparing-for-an-exam" class="hint" id="examDateHint" style="margin-top:6px;">Preparing for an exam? Add the date so your tutor can plan the lessons around it.</div>
-        </div>
-        <div class="form-group">
-          <label data-i18n="book-session.notes-for-tutor-optional" for="notes" class="form-label">Notes for tutor (optional)</label>
-          <textarea data-i18n-attr="placeholder:book-session.what-do-you-want.placeholder" id="notes" class="form-textarea" placeholder="What do you want to cover? Any specific topics or questions?"></textarea>
-        </div>
-      </section>
-    </div>
-
-    <aside data-i18n-attr="aria-label:book-session.booking-summary.arialabel" class="bk-aside" aria-label="Booking summary">
-      <div class="bk-card">
-        <div class="tutor-info" id="tutorInfo">
-          <div class="tutor-av" id="tutorAv">?</div>
-          <div style="min-width:0">
-            <div data-i18n="book-session.loading" style="font-weight:800;" id="tutorName">Loading...</div>
-            <div id="tutorSubjects"></div>
-            <div style="font-weight:700;margin-top:2px;" id="tutorRate"></div>
-          </div>
-        </div>
-        <div class="sum" id="bookingSummary">
-          <div data-i18n="book-session.subject-2" class="sum-row"><span>Subject</span><span id="sumSubject">—</span></div>
-          <div data-i18n="book-session.when" class="sum-row"><span>When</span><span id="sumWhen">—</span></div>
-          <div data-i18n="book-session.length60-min-online" class="sum-row"><span>Length</span><span id="sumLength">60 min · Online</span></div>
-          <div id="sumPrice" style="display:none;flex-direction:column;gap:10px;">
-            <div data-i18n="book-session.platform-fee-included" class="sum-row muted"><span>Platform fee (included)</span><span id="priceFee">—</span></div>
-            <div data-i18n="book-session.tutor-receives" class="sum-row muted"><span>Tutor receives</span><span id="priceTutor">—</span></div>
-            <div data-i18n="book-session.total-if-accepted" class="sum-row total"><span>Total if accepted</span><span id="priceCharge">—</span></div>
-          </div>
-        </div>
-        <div class="sum-act">
+          <div class="price" id="sumPrice" hidden><span data-i18n="book-session.total">Total, all fees included</span><b id="priceCharge"></b></div>
           <div id="alert" class="alert" role="alert"></div>
-          <button type="button" class="btn-submit" id="submitBtn" onclick="submitBooking()">
-            <span data-i18n="book-session.send-request" id="btnText">Send request</span>
-            <div class="spinner" id="spinner"></div>
-          </button>
-          <div data-i18n="book-session.you-wont-be-charged" class="no-charge"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/><path d="M12 16v-4M12 8h.01"/></svg><span><strong>You won't be charged yet.</strong> This sends a request to the tutor. If they accept, you'll have up to 24 hours to pay and lock in the session (or until 1 hour before it starts, if that's sooner).</span></div>
-          <p data-i18n="book-session.by-requesting-a-session" class="terms">By requesting a session you agree to our <a href="legal" target="_blank">Terms of Service</a> and <a href="legal#refund" target="_blank">Refund Policy</a>.</p>
+          <button type="button" class="go" id="submitBtn" disabled></button>
+          <p data-i18n="book-session.calm" class="calm" id="calm">Nothing to pay now. Once your tutor accepts, you have up to 24 hours to pay (or until 1 hour before the start, if that's sooner).</p>
         </div>
-      </div>
-      <div class="bk-card trust">
-        <div data-i18n="book-session.payment-protected-once-you" class="trust-item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg><span><strong>Payment protected.</strong> Once you pay, your money is held for 48 hours after the session — full refund if something goes wrong.</span></div>
-        <div data-i18n="book-session.never-lose-money-to" class="trust-item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span><strong>Never lose money to a no-show.</strong> If your tutor cancels, you're refunded automatically. If they don't show up, report it from your dashboard within 48 hours for a full refund.</span></div>
-      </div>
-    </aside>
+        <details class="safe">
+          <summary data-i18n="book-session.safe">What if something goes wrong?</summary>
+          <div data-i18n="book-session.payment-protected-once-you" class="trust-item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg><span><strong>Payment protected.</strong> Once you pay, your money is held for 48 hours after the session — full refund if something goes wrong.</span></div>
+          <div data-i18n="book-session.never-lose-money-to" class="trust-item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span><strong>Never lose money to a no-show.</strong> If your tutor cancels, you're refunded automatically. If they don't show up, report it from your dashboard within 48 hours for a full refund.</span></div>
+        </details>
+        <p data-i18n="book-session.by-requesting-a-session" class="terms">By requesting a session you agree to our <a href="legal" target="_blank">Terms of Service</a> and <a href="legal#refund" target="_blank">Refund Policy</a>.</p>
+      </aside>
+    </div>
   </div>
+  <section class="sent" id="sent" tabindex="-1" hidden></section>
 </main>
+<div class="bar" id="bar"><p id="barTerms" hidden></p><div><b id="barPrice"></b><span id="barWhen"></span></div><button type="button" class="go" id="barBtn" disabled></button></div>
 
 <script>
 // ── XSS protection (security review Oct 2026) ──
@@ -271,22 +319,20 @@ const tutorNameParam=decodeURIComponent(params.get('name')||'Tutor');
 let currentUser=null;
 let tutorData=null;
 
-// Set min date to today
-document.getElementById('date').min=__localISO(new Date());
-// Exam date: today up to ~13 months ahead (same limits the database checks)
+const $=id=>document.getElementById(id);
 function __localISO(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-document.getElementById('examDate').min=__localISO(new Date());
-document.getElementById('examDate').max=__localISO(new Date(Date.now()+399*864e5));
+// Exam date: today up to ~13 months ahead (same limits the database checks)
+$('examDate').min=__localISO(new Date());
+$('examDate').max=__localISO(new Date(Date.now()+399*864e5));
 
-let sessionPayload = null; // holds the booking details while submitting
-let step = 'details'; // kept for structural clarity, always resolves in one step now
 let blockedByDate = {}; // 'YYYY-MM-DD' -> [block, ...], fetched from tutor_blocked_slots
 
 let published = null;
-async function offeredAppointment(){
+// The tutor's own next appointment, checked by the database against their lessons and blocked times
+async function offeredAppointment(want){
   try {
     const {data,error} = await _sb.rpc('profile_highlights',{p_tutor:tutorId});
-    if (error || !data?.slot || Date.parse(data.slot)!==Number(params.get('slot'))) return null;
+    if (error || !data?.slot || (want && Date.parse(data.slot)!==want)) return null;
     const instant = new Date(data.slot), date = __localISO(instant);
     const time = String(instant.getHours()).padStart(2,'0')+':'+String(instant.getMinutes()).padStart(2,'0');
     // A repeated local hour is ambiguous in the date/time form.
@@ -295,7 +341,7 @@ async function offeredAppointment(){
       const later=new Date(+wall+n*60000);
       return later.getHours()===wall.getHours() && later.getMinutes()===wall.getMinutes();
     })) return null;
-    return {date,time,duration:String(data.minutes)};
+    return {date,time,duration:String(data.minutes),at:+instant};
   } catch (_) { return null; }
 }
 function usingAppointment(){
@@ -322,133 +368,268 @@ async function init(){
   tutorData={...tp,...u};
 
   const name=u?.full_name||(params.get('name')?tutorNameParam:T('tutor','Tutor'));
+  tutorData.name=name; tutorData.first=name.split(' ')[0];
   const initials=name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
-  const av=document.getElementById('tutorAv');
   const avatarUrl=tp?.avatar_url||u?.avatar_url;
-  if(avatarUrl)av.innerHTML=`<img src="${__safeUrl(avatarUrl)}" alt="${__esc(name)}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
-  else av.textContent=initials;
+  if(avatarUrl)$('tutorAv').innerHTML=`<img src="${__safeUrl(avatarUrl)}" alt="">`;
+  else $('tutorAv').textContent=initials;
+  $('pageTitle').textContent=T('title','Request a session with {{name}}',{name:tutorData.first});
 
-  document.getElementById('tutorName').textContent=name;
-  const subjects=Array.isArray(tp?.subjects)?tp.subjects:[];
-  document.getElementById('tutorSubjects').textContent=(window.I18N?I18N.join(subjects):subjects.join(', '))||'';
+  if (params.get('sent') && await reopenSent(params.get('sent'))) return;
 
   const currency = tp?.currency || 'EUR';
-  const sym = currSymbol(currency);
-  const rate = tp?.hourly_rate || 0;
+  const rate = Number(tp?.hourly_rate) || 0;
   const minPrice = currency === 'USD' ? 17 : 15;
-  document.getElementById('tutorRate').textContent = rate ? T('per-hour', '{{price}}/hr', { price: sym + rate }) : T('no-rate', 'Rate not set');
-
-  if (params.has('slot')) {
-    published = await offeredAppointment();
-    if (published) {
-      for (const k of ['date','time','duration']) document.getElementById(k).value=published[k];
-      const note=document.createElement('small');
-      note.textContent=T('local-time','Your time zone')+' · '+__viewerTz();
-      document.getElementById('time').after(note);
-    } else showAlert(T('changed','This time is unavailable. Please choose another time.'),'error');
-  }
-  // Editable price / negotiation
-  if (rate >= minPrice) {
-    document.getElementById('currencySymbolLabel').textContent = sym;
-    document.getElementById('listedRateHint').textContent = T('per-hour', '{{price}}/hr', { price: sym + rate });
-    const offerInput = document.getElementById('offerPrice');
-    offerInput.min = minPrice;
-    document.getElementById('priceHint').textContent = T('price-hint', 'Minimum {{min}}. Agreed on a different price in chat? Enter it here — the tutor will see your offer and can accept or decline.', { min: sym + minPrice });
-    applyDurationScaledPrice(); // sets the initial price based on the default 60-min duration
-    updatePriceBreakdown();
-    offerInput.addEventListener('input', updatePriceBreakdown);
-    document.getElementById('duration').addEventListener('change', () => { applyDurationScaledPrice(); updatePriceBreakdown(); });
-    document.getElementById('priceDisplay').style.display = 'block';
-    document.getElementById('sumPrice').style.display = 'flex';
-  } else {
-    // Without a valid rate there's no price to offer, so a request could never be sent
-    showAlert(T('no-rate-alert', "{{name}} hasn't set an hourly rate yet, so this session can't be booked. Send them a message to ask when they'll be available.", { name }), 'error');
-    document.getElementById('submitBtn').style.display = 'none';
+  if (rate < minPrice) {
+    // Without a valid rate there's no price, so a request could never be sent
+    showAlert(T('no-rate-alert', "{{name}} hasn't set an hourly rate yet, so this session can't be booked. Send them a message to ask when they'll be available.", { name }));
+    $('form').hidden = $('submitBtn').hidden = document.querySelector('.when').hidden = $('bar').hidden = $('calm').hidden = true;
+    return;
   }
 
-  // Pre-fill subject if only one
-  const prefilledSubject = params.get('subject');
-  if (prefilledSubject) document.getElementById('subject').value = decodeURIComponent(prefilledSubject);
-  else if(subjects.length===1)document.getElementById('subject').value=subjects[0];
+  const { data: courses } = await _sb.from('tutor_courses').select('course_name,course_code').eq('tutor_id', tutorId);
+  tutorData.courses = (courses || []).map(c => c.course_name || c.course_code).filter(Boolean);
 
-  // Load the tutor's blocked availability so students can't pick a blocked slot
+  // The tutor's blocked times, so students can't pick one
   const { data: blocks } = await _sb.from('tutor_blocked_slots').select('*').eq('tutor_id', tutorId);
-  blockedByDate = {};
-  (blocks || []).forEach(b => {
-    if (!blockedByDate[b.blocked_date]) blockedByDate[b.blocked_date] = [];
-    blockedByDate[b.blocked_date].push(b);
-  });
+  (blocks || []).forEach(b => (blockedByDate[b.blocked_date] = blockedByDate[b.blocked_date] || []).push(b));
 
-  document.getElementById('date').addEventListener('change', checkBlockedSlot);
-  document.getElementById('time').addEventListener('change', checkBlockedSlot);
-  ['subject','date','time','duration'].forEach(id => {
-    const el = document.getElementById(id);
-    el.addEventListener('input', updateSummary); el.addEventListener('change', updateSummary);
-  });
-  updateSummary();
-}
-
-// Live summary on the right (display only)
-function updateSummary() {
-  const subj = document.getElementById('subject').value.trim();
-  const d = document.getElementById('date').value, t = document.getElementById('time').value;
-  const dur = document.getElementById('duration').value;
-  document.getElementById('sumSubject').textContent = subj || '—';
-  let when = '—';
-  if (d) {
-    const dt = new Date(d + 'T' + (t || '12:00'));
-    when = (window.I18N && I18N.lang !== 'en' ? I18N.date(dt, { weekday: 'short', day: 'numeric', month: 'short' }) : dt.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' })) + (t ? (window.I18N && I18N.lang === 'ar' ? '، ' : ', ') + t : '');
+  if (['90','120'].includes(String(tp?.session_length))) $('duration').value = String(tp.session_length);
+  published = await offeredAppointment();
+  if (params.has('slot')) {
+    if (published && published.at === Number(params.get('slot'))) for (const k of ['date','time','duration']) $(k).value = published[k];
+    else showAlert(T('changed','This time is unavailable. Please choose another time.'));
   }
-  document.getElementById('sumWhen').textContent = when;
-  document.getElementById('sumLength').textContent = T('length', '{{n}} min · Online', { n: dur });
+
+  // Subjects: the tutor's own list, plus the one the student came from
+  const subjects = (Array.isArray(tp?.subjects) ? tp.subjects : []).filter(Boolean);
+  const wanted = (params.get('subject') || '').trim();
+  if (wanted && !subjects.includes(wanted)) subjects.unshift(wanted);
+  $('subject').value = wanted || (subjects.length === 1 ? subjects[0] : '');
+  if (subjects.length) {
+    $('subjectOpts').innerHTML = subjects.map(x => radio('subj', x, __esc(x), x === $('subject').value)).join('') + radio('subj', '', __esc(T('other-subject', 'Something else')), false);
+    $('subject').hidden = true;
+  } else $('subjectOpts').hidden = true;
+
+  $('askTutor').href = 'messages.html?with=' + encodeURIComponent(tutorId);
+  $('askTutor').textContent = T('ask', 'No day that works? Message {{name}}', { name: tutorData.first });
+  $('askTutor').hidden = false;
+  $('zoneNote').textContent = T('your-zone', 'Times are in your time zone ({{zone}}).', { zone: __viewerTz().split('/').pop().replace(/_/g, ' ') });
+
+  $('barTerms').innerHTML = document.querySelector('.terms').innerHTML; // phones: the terms sit next to the button too
+  part = PARTS.some(x => x[0] === tp?.preferred_time) ? tp.preferred_time : 'afternoon';
+  drawNext(); drawLengths(); drawDays(); drawTimes(); update(); openNext();
+  $('submitBtn').disabled = $('barBtn').disabled = false;
 }
 
-function applyDurationScaledPrice() {
-  const rate = Number(tutorData?.hourly_rate) || 0;
-  const durationMinutes = parseInt(document.getElementById('duration').value) || 60;
-  const scaled = (rate * durationMinutes / 60);
-  document.getElementById('offerPrice').value = scaled % 1 === 0 ? scaled.toFixed(0) : scaled.toFixed(2);
-}
+// ── The answers ──
+const LENGTHS = ['60','90','120'];
+const PARTS = [['morning', 8, 12], ['afternoon', 12, 18], ['evening', 18, 22]];
+const WEEK = ['sun','mon','tue','wed','thu','fri','sat'];
+let daysShown = 6, part = 'afternoon';
 
-function updatePriceBreakdown() {
-  const currency = tutorData?.currency || 'EUR';
-  const sym = currSymbol(currency);
-  const offer = parseFloat(document.getElementById('offerPrice').value) || 0;
-  const fee = parseFloat((offer * 0.20).toFixed(2));
-  const tutorReceives = parseFloat((offer * 0.80).toFixed(2));
-  document.getElementById('priceFee').textContent = sym + fee + ' (20%)';
-  document.getElementById('priceTutor').textContent = sym + tutorReceives;
-  document.getElementById('priceCharge').textContent = sym + offer;
-}
+const money = n => currSymbol(tutorData?.currency || 'EUR') + (n % 1 ? n.toFixed(2) : n);
+// The price is always the tutor's own rate for the chosen length
+const sessionPrice = (min = $('duration').value) => Math.round(Number(tutorData.hourly_rate) * min / 60 * 100) / 100;
+const mins = t => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+const clock = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+const fmtDate = (d, o) => window.I18N && I18N.lang !== 'en' ? I18N.date(d, o) : d.toLocaleDateString('en-GB', o);
+const radio = (name, value, html, on, off) => `<label class="opt"><input type="radio" name="${name}" value="${__esc(value)}"${on ? ' checked' : ''}${off ? ' disabled' : ''}><span>${html}</span></label>`;
 
-function checkBlockedSlot() {
-  const date = document.getElementById('date').value;
-  const time = document.getElementById('time').value;
-  const warningBox = document.getElementById('blockedWarning');
+const tooSoon = (date, time) => new Date(date + 'T' + time) < new Date(Date.now() + 2 * 60 * 60 * 1000);
+// Is any part of this session inside a time the tutor blocked?
+function isBlocked(date, time) {
   // The published instant is checked against blocks in the tutor's zone by profile_highlights.
-  if (!date || usingAppointment()) { warningBox.style.display = 'none'; return; }
-
-  const blocks = blockedByDate[date] || [];
-  const fullBlock = blocks.find(b => b.all_day);
-
-  if (fullBlock) {
-    warningBox.textContent = T('blocked-day', 'This tutor is fully unavailable on this date. Please pick a different day.');
-    warningBox.style.display = 'block';
-    return true;
-  }
-
-  if (time) {
-    const partialBlock = blocks.find(b => !b.all_day && time >= b.start_time && time < b.end_time);
-    if (partialBlock) {
-      warningBox.textContent = T('blocked-time', 'This tutor is unavailable between {{from}}–{{to}} on this date. Please pick a different time.', { from: partialBlock.start_time.slice(0,5), to: partialBlock.end_time.slice(0,5) });
-      warningBox.style.display = 'block';
-      return true;
-    }
-  }
-
-  warningBox.style.display = 'none';
-  return false;
+  if (published && published.date === date && published.time === time && published.duration === $('duration').value) return false;
+  const from = mins(time), to = from + Number($('duration').value);
+  return (blockedByDate[date] || []).some(b => b.all_day || (from < mins(b.end_time) && to > mins(b.start_time)));
 }
+const hours = PARTS.flatMap(([, a, b]) => Array.from({ length: b - a }, (_, i) => clock((a + i) * 60)));
+const hasTime = date => hours.some(t => !tooSoon(date, t) && !isBlocked(date, t));
+
+// Only days this tutor teaches and still has free; a tutor who set no teaching days can be asked for any day
+function openDays() {
+  const teach = Array.isArray(tutorData.availability) ? tutorData.availability : [], now = new Date(), out = [];
+  for (let i = 0; i < 120; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 12), iso = __localISO(d);
+    if ((published && published.date === iso) || ((!teach.length || teach.includes(WEEK[d.getDay()])) && hasTime(iso))) out.push(iso);
+  }
+  return out;
+}
+
+// Only what is on record: nothing is shown for a tutor who has no verification, course or review yet
+function drawFacts() {
+  const t = tutorData, subj = $('subject').value.trim().toLowerCase();
+  const course = t.courses.find(c => c.toLowerCase() === subj) || t.courses[0];
+  $('facts').innerHTML = [
+    t.university_verified_at ? (t.verified_university ? T('verified-at', 'Verified at {{university}}', { university: t.verified_university }) : T('verified', 'University verified')) : '',
+    course ? T('passed', 'Passed {{course}}', { course }) : '',
+    t.review_count > 0 && t.rating_avg ? T('rating', 'Rated {{n}} out of 5 ({{count}})', { n: Number(t.rating_avg).toFixed(1), count: t.review_count }) : '',
+    t.sessions_count > 0 ? T('taught', 'Sessions taught: {{count}}', { count: t.sessions_count }) : ''
+  ].filter(Boolean).map(x => `<span>${__esc(x)}</span>`).join('');
+}
+// One tap: the tutor's next checked appointment, or at least their first open day
+function drawNext() {
+  const first = published ? published.date : openDays()[0];
+  if (!first) return;
+  const day = fmtDate(new Date(first + 'T12:00'), { weekday: 'short', day: 'numeric', month: 'short' });
+  $('nextFree').innerHTML = published
+    ? `<small>${__esc(T('next-free', 'Take the next free time'))}</small>${__esc(day)}, ${published.time}`
+    : `<small>${__esc(T('first-day', 'Start with the first open day'))}</small>${__esc(day)}`;
+  $('nextFree').hidden = false;
+}
+function takeNext() {
+  if (published) for (const k of ['date','time','duration']) $(k).value = published[k];
+  else $('date').value = openDays()[0];
+  drawLengths(); drawDays(); drawTimes(); update();
+  if (phone.matches) openNext(true);
+  else if (!published) $('qTime').scrollIntoView({ block: 'start' });
+}
+
+function drawLengths() {
+  $('lengthOpts').innerHTML = LENGTHS.map(n => radio('len', n, __esc(T('minutes', '{{n}} min', { n })) + `<small>${__esc(money(sessionPrice(n)))}</small>`, n === $('duration').value)).join('');
+}
+function drawDays() {
+  const all = openDays(), picked = $('date').value, today = __localISO(new Date());
+  const t = new Date(), tomorrow = __localISO(new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1));
+  if (picked && !all.includes(picked)) $('date').value = '';
+  if ($('date').value) daysShown = Math.max(daysShown, Math.ceil((all.indexOf($('date').value) + 1) / 6) * 6);
+  $('dayOpts').innerHTML = all.slice(0, daysShown).map(iso => {
+    const d = new Date(iso + 'T12:00');
+    const top = iso === today ? T('today', 'Today') : iso === tomorrow ? T('tomorrow', 'Tomorrow') : fmtDate(d, { weekday: 'short' });
+    return radio('day', iso, `<small>${__esc(top)}</small><b>${d.getDate()}</b><small>${__esc(fmtDate(d, { month: 'short' }))}</small>`, iso === $('date').value);
+  }).join('') || `<p class="note" style="grid-column:1/-1">${__esc(T('no-days', '{{name}} has no free days in the next four months.', { name: tutorData.first }))}</p>`;
+  $('moreDays').hidden = all.length <= daysShown;
+}
+function drawTimes() {
+  const date = $('date').value, time = $('time').value;
+  $('timeFirst').hidden = !!date; $('timeLinks').hidden = $('partTabs').hidden = !date;
+  if (!date) { $('timeOpts').innerHTML = ''; $('timeInput').hidden = true; return; }
+  if (time && (tooSoon(date, time) || isBlocked(date, time))) $('time').value = '';
+  const now = $('time').value;
+  const of = t => PARTS.find(([, , b], i) => i === 2 || mins(t) < b * 60)[0];
+  if (now) part = of(now);
+  const names = { morning: T('morning', 'Morning'), afternoon: T('afternoon', 'Afternoon'), evening: T('evening', 'Evening') };
+  // Phones show one part of the day at a time
+  const left = PARTS.filter(([, , b]) => !tooSoon(date, clock((b - 1) * 60))).map(x => x[0]);
+  if (left.length && !left.includes(part)) part = left[0];
+  $('partTabs').innerHTML = PARTS.map(([id]) => radio('part', id, __esc(names[id]), id === part, !left.includes(id))).join('');
+  $('timeOpts').innerHTML = PARTS.map(([id, a, b]) => {
+    const list = Array.from({ length: b - a }, (_, i) => clock((a + i) * 60));
+    // A time typed by hand, or one published by the tutor, joins the row it belongs to
+    if (now && !hours.includes(now) && of(now) === id) list.push(now), list.sort();
+    const open = list.filter(x => !tooSoon(date, x));
+    return open.length ? `<div class="part${id === part ? '' : ' off'}"><div>${__esc(names[id])}</div><div class="opts times">${open.map(x => radio('hour', x, x, x === now, isBlocked(date, x))).join('')}</div></div>` : '';
+  }).join('');
+}
+
+function whenText() {
+  const d = $('date').value, t = $('time').value;
+  return {
+    day: d ? fmtDate(new Date(d + 'T12:00'), { weekday: 'short', day: 'numeric', month: 'long' }) : '',
+    time: t ? T('from-to', '{{from}} to {{to}}', { from: t, to: clock(mins(t) + Number($('duration').value)) }) : ''
+  };
+}
+// What is still missing, in page order: [question, button text, reason]
+function missing() {
+  if (!$('subject').value.trim()) return ['qSubject', T('need-subject-btn', 'Choose a subject'), T('need-subject', 'Please enter a subject.')];
+  if (!$('date').value) return ['qDay', T('need-date-btn', 'Choose a day'), T('need-date', 'Please select a date.')];
+  if (!$('time').value) return ['qTime', T('need-time-btn', 'Choose a time'), T('need-time', 'Please select a time.')];
+  return null;
+}
+function update() {
+  drawFacts(); drawHeads();
+  const w = whenText(), gap = missing(), price = money(sessionPrice());
+  $('sumDay').textContent = w.day || T('no-day', 'Your day'); $('sumDay').className = w.day ? '' : 'empty';
+  $('sumTime').textContent = w.time || T('no-time', 'Your time'); $('sumTime').className = w.time ? '' : 'empty';
+  $('sumSubject').textContent = [$('subject').value.trim(), T('length', '{{n}} min online video call', { n: $('duration').value })].filter(Boolean).join(window.I18N && I18N.lang === 'ar' ? '، ' : ', ');
+  $('sumPrice').hidden = false;
+  $('priceCharge').textContent = $('barPrice').textContent = price;
+  $('barWhen').textContent = [$('date').value && fmtDate(new Date($('date').value + 'T12:00'), { weekday: 'short', day: 'numeric', month: 'short' }), $('time').value].filter(Boolean).join(' ') || T('minutes', '{{n}} min', { n: $('duration').value });
+  $('barTerms').hidden = !!gap;
+  $('submitBtn').textContent = $('barBtn').textContent = gap ? gap[1] : T('send', 'Send request');
+}
+// ── Phones: one question open at a time ──
+const phone = matchMedia('(max-width:600px)');
+const QS = ['qSubject', 'qLength', 'qDay', 'qTime', 'qNotes'];
+for (const id of QS) {
+  const title = $(id).querySelector('legend,.q-title');
+  title.insertAdjacentHTML('afterend', `<button type="button" class="q-head" aria-expanded="false"><span>${__esc(title.textContent)}</span><b></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`);
+  $(id).querySelector('.q-head').addEventListener('click', () => openQ($(id).classList.contains('open') ? null : id));
+}
+function openQ(id, focus) {
+  for (const q of QS) {
+    $(q).classList.toggle('open', q === id);
+    $(q).querySelector('.q-head').setAttribute('aria-expanded', q === id);
+  }
+  if (!phone.matches) return;
+  if (id && !$('barBtn').disabled) $(id).scrollIntoView({ block: 'nearest' }); // not while the page is still loading
+  if (focus) (id ? $(id).querySelector('.q-head') : $('barBtn')).focus({ preventScroll: true });
+}
+const openNext = focus => openQ((missing() || [])[0], focus);
+function drawHeads() {
+  const d = $('date').value, n = $('duration').value, noted = $('notes').value.trim() || $('examDate').value;
+  const answers = { qSubject: $('subject').value.trim(), qLength: T('minutes', '{{n}} min', { n }),
+    qDay: d && fmtDate(new Date(d + 'T12:00'), { weekday: 'short', day: 'numeric', month: 'short' }), qTime: $('time').value, qNotes: noted && T('added', 'Added') };
+  for (const id of QS) {
+    const h = $(id).querySelector('.q-head');
+    h.querySelector('b').textContent = answers[id] || (id === 'qNotes' ? T('add', 'Add') : T('choose', 'Choose'));
+    h.classList.toggle('todo', !answers[id]);
+  }
+}
+// A tap on an answer moves on; the arrow keys only change the choice
+let byKey = false;
+addEventListener('keydown', e => { byKey = /^Arrow/.test(e.key); }, true);
+addEventListener('pointerdown', () => { byKey = false; }, true);
+$('form').addEventListener('click', e => {
+  const { name, value, type } = e.target;
+  if (!phone.matches || byKey || type !== 'radio' || name === 'part' || (name === 'subj' && !value)) return;
+  setTimeout(() => openNext(true), 180); // long enough to see the answer turn blue
+});
+
+function need(id, msg) {
+  if (phone.matches) openQ(id);
+  document.querySelectorAll('.q-need').forEach(p => p.hidden = true);
+  const q = $(id), p = q.querySelector('.q-need');
+  p.textContent = msg; p.hidden = false;
+  q.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  (q.querySelector('input:checked:not(:disabled),input[type=text]:not([hidden]),input[type=radio]:not(:disabled)') || q).focus({ preventScroll: true });
+}
+
+$('form').addEventListener('submit', e => e.preventDefault());
+$('form').addEventListener('change', e => {
+  const { name, value } = e.target;
+  if (name === 'subj') { $('subject').value = value; $('subject').hidden = !!value; if (!value) $('subject').focus(); }
+  if (name === 'len') { $('duration').value = value; drawDays(); drawTimes(); }
+  if (name === 'day') { $('date').value = value; drawTimes(); }
+  if (name === 'part') { part = value; $('time').value = ''; drawTimes(); $('partTabs').querySelector('input:checked').focus(); }
+  if (name === 'hour') $('time').value = value;
+  if (e.target.id === 'timeInput' && value) {
+    const why = tooSoon($('date').value, value) ? T('too-soon', 'Please choose a time at least 2 hours from now.') : isBlocked($('date').value, value) ? T('blocked', 'This tutor is not available at the selected date/time. Please choose a different slot.') : '';
+    if (why) { $('time').value = ''; drawTimes(); update(); need('qTime', why); return; }
+    $('time').value = value; drawTimes();
+    if (phone.matches) setTimeout(openNext, 0);
+  }
+  const q = e.target.closest('.q'), p = q && q.querySelector('.q-need'); if (p) p.hidden = true;
+  $('alert').className = 'alert';
+  update();
+});
+$('subject').addEventListener('input', update);
+$('nextFree').addEventListener('click', takeNext);
+$('moreDays').addEventListener('click', () => {
+  const at = daysShown; daysShown += 12; drawDays();
+  $('dayOpts').querySelectorAll('input')[at]?.focus();
+});
+for (const [btn, box] of [['otherTime', 'timeInput'], ['addExam', 'examBox']]) $(btn).addEventListener('click', () => {
+  $(box).hidden = !$(box).hidden; $(btn).setAttribute('aria-expanded', !$(box).hidden);
+  if (!$(box).hidden) ($(box).querySelector('input') || $(box)).focus();
+});
+for (const id of ['submitBtn', 'barBtn']) $(id).addEventListener('click', () => { const gap = missing(); 
+  if (!gap) return submitBooking();
+  // On phones the button first opens the next question, and only complains if it is already open
+  if (phone.matches && !$(gap[0]).classList.contains('open')) return openQ(gap[0], true);
+  need(gap[0], gap[2]);
+ });
 
 async function submitBooking(){
   const subject=document.getElementById('subject').value.trim();
@@ -459,36 +640,22 @@ async function submitBooking(){
   const notes=document.getElementById('notes').value.trim();
   const examDate=document.getElementById('examDate').value||null;
 
-  if(!subject){showAlert(T('need-subject','Please enter a subject.'),'error');return;}
   if(examDate){
     const ex=document.getElementById('examDate');
-    if(examDate<ex.min||examDate>ex.max){showAlert(T('exam-date','Please check the exam date. It can be today or any date in the next year.'),'error');return;}
+    if(examDate<ex.min||examDate>ex.max){showAlert(T('exam-date','Please check the exam date. It can be today or any date in the next year.'));return;}
   }
-  if(!date){showAlert(T('need-date','Please select a date.'),'error');return;}
-  if(!time){showAlert(T('need-time','Please select a time.'),'error');return;}
-
-  const sessionDate=new Date(date+'T'+time);
-  if(sessionDate<new Date(Date.now()+2*60*60*1000)){showAlert(T('too-soon','Please choose a time at least 2 hours from now.'),'error');return;}
-
-  if (checkBlockedSlot()) {
-    showAlert(T('blocked','This tutor is not available at the selected date/time. Please choose a different slot.'),'error');
-    return;
-  }
+  if(tooSoon(date,time)){need('qTime',T('too-soon','Please choose a time at least 2 hours from now.'));return;}
+  if(isBlocked(date,time)){need('qTime',T('blocked','This tutor is not available at the selected date/time. Please choose a different slot.'));return;}
 
   const currency = tutorData?.currency || 'EUR';
-  const minPrice = currency === 'USD' ? 17 : 15;
-  const offerPrice = parseFloat(document.getElementById('offerPrice').value);
-  if (!offerPrice || offerPrice < minPrice) {
-    showAlert(T('min-price','The minimum session price is {{min}}.',{ min: currSymbol(currency) + minPrice }),'error');
-    return;
-  }
+  const price = sessionPrice();
 
   setLoading(true);
   if (usingAppointment()) {
-    const fresh = await offeredAppointment();
+    const fresh = await offeredAppointment(published.at);
     if (!fresh || fresh.duration !== duration) {
       setLoading(false);
-      showAlert(T('changed','This time is unavailable. Please choose another time.'),'error');
+      showAlert(T('changed','This time is unavailable. Please choose another time.'));
       return;
     }
   }
@@ -497,15 +664,16 @@ async function submitBooking(){
   const studentName=sp?.full_name||'Student';
   const tutorName=tutorData?.full_name||tutorNameParam;
 
-  const {data:sess,error:sessError}=await _sb.from('sessions').insert({
+  const row={
     tutor_id:tutorId, student_id:currentUser.id, tutor_name:tutorName, student_name:studentName,
     subject, scheduled_date:date, scheduled_time:time, duration_minutes:parseInt(duration),
-    format, notes:notes||null, status:'pending', price:offerPrice, currency,
+    format, notes:notes||null, status:'pending', price, currency,
     payment_status:'unpaid', timezone:__viewerTz(), exam_date:examDate
-  }).select().single();
+  };
+  const {data:sess,error:sessError}=await _sb.from('sessions').insert(row).select().single();
 
-  if(sessError){showAlert(__friendlyDbError(sessError,T('send-failed','Could not send your request. Please try again.')),'error');setLoading(false);return;}
-  window.usTrack&&usTrack('booking_requested',{subject,price:offerPrice,currency,duration_minutes:parseInt(duration),format});
+  if(sessError){showAlert(__friendlyDbError(sessError,T('send-failed','Could not send your request. Please try again.')));setLoading(false);return;}
+  window.usTrack&&usTrack('booking_requested',{subject,price,currency,duration_minutes:parseInt(duration),format});
 
   // Message to tutor
   const p1=currentUser.id<tutorId?currentUser.id:tutorId;
@@ -521,53 +689,123 @@ async function submitBooking(){
     }).select().single();
     convId=newConv?.id;
   }
+  chat={id:convId,studentName};
   if(convId){
     const sym = currency === 'USD' ? '$' : '€';
-    await _sb.from('messages').insert({conversation_id:convId,sender_id:currentUser.id,receiver_id:tutorId,sender_name:studentName,content:'Hi! I\'d like to book a '+subject+' session on '+new Date(date).toLocaleDateString()+' at '+time+' for '+sym+offerPrice.toFixed(2)+(examDate?'. My exam is on '+new Date(examDate+'T12:00:00').toLocaleDateString():'')+(notes?'. Notes: '+notes:''),read:false});
-    await _sb.from('conversations').update({last_message:'Session request: '+subject+' — '+sym+offerPrice.toFixed(2),last_message_at:new Date().toISOString()}).eq('id',convId);
+    await _sb.from('messages').insert({conversation_id:convId,sender_id:currentUser.id,receiver_id:tutorId,sender_name:studentName,content:'Hi! I\'d like to book a '+subject+' session on '+new Date(date).toLocaleDateString()+' at '+time+' for '+sym+price.toFixed(2)+(examDate?'. My exam is on '+new Date(examDate+'T12:00:00').toLocaleDateString():'')+(notes?'. Notes: '+notes:''),read:false});
+    await _sb.from('conversations').update({last_message:'Session request: '+subject+' — '+sym+price.toFixed(2),last_message_at:new Date().toISOString()}).eq('id',convId);
   }
 
-  await _sb.from('notifications').insert({user_id:tutorId,type:'booking_request',title:'📅 New session request — '+subject,body:studentName+' would like to book a '+subject+' session for '+(currency === 'USD' ? '$' : '€')+offerPrice.toFixed(2)+'. No payment has been taken yet.',link:'tutor-dashboard.html',read:false});
+  await _sb.from('notifications').insert({user_id:tutorId,type:'booking_request',title:'📅 New session request — '+subject,body:studentName+' would like to book a '+subject+' session for '+(currency === 'USD' ? '$' : '€')+price.toFixed(2)+'. No payment has been taken yet.',link:'tutor-dashboard.html',read:false});
 
   try {
     const __tok=(await _sb.auth.getSession()).data.session?.access_token;
-    if(tutorId&&__tok) await fetch('https://orghkbbohnabcietidiv.supabase.co/functions/v1/send-email',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+__tok},body:JSON.stringify({type:'booking_request',to_user_id:tutorId,data:{sessionId:sess?.id,tutorName,studentName,subject,date:new Date(date).toLocaleDateString('en-GB',{weekday:'long',year:'numeric',month:'long',day:'numeric'}),time:time+' ('+__viewerTz().split('/').pop().replace(/_/g,' ')+' time)',duration,format,notes:notes||'',examDate:examDate||'',price:offerPrice.toFixed(2),currencySymbol:currency === 'USD' ? '$' : '€',listedRate:tutorData?.hourly_rate||null}})});
+    if(tutorId&&__tok) await fetch('https://orghkbbohnabcietidiv.supabase.co/functions/v1/send-email',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+__tok},body:JSON.stringify({type:'booking_request',to_user_id:tutorId,data:{sessionId:sess?.id,tutorName,studentName,subject,date:new Date(date).toLocaleDateString('en-GB',{weekday:'long',year:'numeric',month:'long',day:'numeric'}),time:time+' ('+__viewerTz().split('/').pop().replace(/_/g,' ')+' time)',duration,format,notes:notes||'',examDate:examDate||'',price:price.toFixed(2),currencySymbol:currency === 'USD' ? '$' : '€',listedRate:tutorData?.hourly_rate||null}})});
   } catch(e){console.error('Email failed:',e);}
 
   setLoading(false);
-  showAlert(T('sent',"✅ Request sent! We'll notify you the moment {{name}} responds. If they accept, you'll have up to 24 hours to pay and lock in the session (or until 1 hour before it starts, if that's sooner).",{ name: tutorName }),'success');
-  document.getElementById('submitBtn').style.display='none';
-  setTimeout(()=>window.location.href='studyhq.html#/sessions',3500);
+  request={...row,created_at:new Date().toISOString(),...sess};
+  // Refreshing the page comes back to this request instead of an empty form (and a second request)
+  try{ const u=new URL(location.href); u.searchParams.set('sent',request.id); u.searchParams.delete('slot'); history.replaceState(null,'',u); }catch(e){}
+  showSent();
 }
 
+// ── After sending: the request, followed until the tutor answers ──
+let request=null, chat=null, watching=null;
+const HOUR=36e5;
+const stamp=d=>{ const day=__localISO(d)===__localISO(new Date())?T('today','Today'):fmtDate(d,{weekday:'short',day:'numeric',month:'short'}); return day+(window.I18N&&I18N.lang==='ar'?'، ':', ')+clock(d.getHours()*60+d.getMinutes()); };
+function showSent(){
+  $('booking').hidden=$('bar').hidden=true;
+  $('sent').hidden=false;
+  drawSent(); $('sent').focus({preventScroll:true}); window.scrollTo(0,0);
+  if(request.status==='pending') watch();
+}
+async function watch(){
+  clearTimeout(watching);
+  watching=setTimeout(async()=>{
+    if(document.visibilityState==='visible'){
+      const {data}=await _sb.from('sessions').select('status,payment_due_at').eq('id',request.id).maybeSingle();
+      if(data&&data.status&&data.status!==request.status) setStatus(data);
+    }
+    if(request.status==='pending') watch();
+  },15000);
+}
+function setStatus(change){ Object.assign(request,change); drawSent(); }
+function drawSent(){
+  const q=request, name=tutorData.first, st=q.status;
+  const starts=new Date(q.scheduled_date+'T'+q.scheduled_time), sent=new Date(q.created_at);
+  const answerBy=new Date(Math.min(+sent+48*HOUR,+starts-70*6e4)); // same rule as the platform-reminders job
+  const payBy=q.payment_due_at?new Date(q.payment_due_at):null;
+  const yes=st==='awaiting_payment', paid=st==='confirmed', no=!yes&&!paid&&st!=='pending';
+  const price=money(Number(q.price)), day=fmtDate(starts,{weekday:'short',day:'numeric',month:'long'});
+  const from=q.scheduled_time.slice(0,5), to=clock(mins(from)+Number(q.duration_minutes));
+  const title=no?T('no-title',"This session can't go ahead"):paid?T('paid-title','Your session with {{name}} is confirmed',{name}):yes?T('yes-title','{{name}} accepted your request',{name}):T('sent-title','Your request is with {{name}}',{name});
+  const lead=no?T('no-lead',"{{name}} didn't accept this request. You haven't been charged.",{name}):paid?T('paid-lead','See you online.'):yes?T('yes-lead','Pay to lock in the session.'):T('sent-lead',"We'll notify you as soon as there is an answer. You can close this page.");
+  const steps=[
+    ['done',T('step-sent','Request sent'),stamp(sent),T('step-sent-sub','Nothing has been charged.')],
+    no?['stop',T('step-no','Not accepted'),'',T('step-no-sub','The request is closed.')]
+      :[yes||paid?'done':'now',yes||paid?T('step-yes','{{name}} accepted',{name}):T('next-1','{{name}} accepts or declines',{name}),yes||paid?'':T('by','By {{time}}',{time:stamp(answerBy)}),yes||paid?'':T('step-wait-sub','With no answer by then, the request closes and you can book someone else.')],
+    ...(no?[]:[
+      [paid?'done':yes?'now':'',T('next-2','You pay to lock in the session'),yes&&payBy?T('by','By {{time}}',{time:stamp(payBy)}):'',paid?'':T('next-2-sub',"You have up to 24 hours, or until 1 hour before the start if that's sooner.")],
+      [paid?'now':'',T('next-3','You meet online'),stamp(starts),T('step-meet-sub','The classroom opens 10 minutes before the start.')]])
+  ];
+  const main=no?['find-tutors.html?q='+encodeURIComponent(q.subject),T('find-other','Find another tutor')]
+    :yes?['complete-payment.html?session='+encodeURIComponent(q.id),T('pay','Pay {{price}}',{price})]:['studyhq.html#/sessions',T('see-sessions','See my sessions')];
+  const again='book-session.html?tutor='+encodeURIComponent(tutorId)+'&subject='+encodeURIComponent(q.subject);
+  const also=no?[again,T('try-time','Try another time')]:['messages.html?with='+encodeURIComponent(tutorId),T('message','Message {{name}}',{name})];
+  const typed=$('prepText')?$('prepText').value:'';
+  const tick=k=>k==='done'?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4 4L19 7"/></svg>':k==='stop'?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>':'';
+  $('sent').innerHTML=`<header class="hero"><div class="who"><div class="tutor-av" aria-hidden="true">${$('tutorAv').innerHTML}</div>
+      <div role="status"><h1>${__esc(title)}</h1><p>${__esc(lead)}</p></div></div></header>
+    <div class="bk-grid"><div>
+      <h2 class="sent-h">${__esc(no?T('request-title','Your request'):T('next-title','What happens next'))}</h2>
+      <ol class="track">${steps.map(([k,b,t,x])=>`<li class="${k}"${k==='now'?' aria-current="step"':''}><i>${tick(k)}</i><b>${__esc(b)}</b><time>${__esc(t)}</time>${x?`<span>${__esc(x)}</span>`:''}</li>`).join('')}</ol>
+      ${no?'':`<form class="prep" id="prep"><h2 class="sent-h"><label for="prepText">${__esc(T('prep','Help {{name}} prepare',{name}))}</label></h2>
+        <p class="note">${__esc(T('prep-sub','Say which topic or exercise you are stuck on. It goes to your chat with {{name}}.',{name}))}</p>
+        <textarea class="fld" id="prepText" maxlength="1000"></textarea>
+        <button type="submit">${__esc(T('prep-send','Send to {{name}}',{name}))}</button><p role="status" id="prepDone"></p></form>`}
+    </div><aside class="pass" aria-label="${__esc(T('your-session','Your session'))}"><div class="pass-card">
+      <div class="when"><div>${__esc(day)}</div><div>${__esc(T('from-to','{{from}} to {{to}}',{from,to}))}</div><p>${__esc(q.subject)}<br>${__esc(T('length','{{n}} min online video call',{n:q.duration_minutes}))}</p></div>
+      <div class="price"><span>${__esc(paid?T('paid','Paid'):T('not-charged','Not charged yet'))}</span><b>${__esc(price)}</b></div>
+      <a class="go" href="${__esc(main[0])}">${__esc(main[1])}</a><a class="also" href="${__esc(also[0])}">${__esc(also[1])}</a>
+    </div></aside></div>`;
+  if($('prepText')) $('prepText').value=typed;
+}
+$('sent').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const box=$('prepText'), text=box.value.trim(), btn=e.target.querySelector('button'); if(!text){box.focus();return;}
+  btn.disabled=true;
+  let ok=false;
+  if(chat&&chat.id){
+    const {error}=await _sb.from('messages').insert({conversation_id:chat.id,sender_id:currentUser.id,receiver_id:tutorId,sender_name:chat.studentName,content:text,read:false});
+    ok=!error;
+    if(ok) await _sb.from('conversations').update({last_message:text.slice(0,120),last_message_at:new Date().toISOString()}).eq('id',chat.id);
+  }
+  btn.disabled=false;
+  $('prepDone').textContent=ok?T('prep-done','Sent. You can keep talking in your messages.'):T('prep-fail',"That didn't send. Use the message link instead.");
+  if(ok) $('prepText').value='';
+});
+// Coming back to a request that was already sent
+async function reopenSent(id){
+  const {data}=await _sb.from('sessions').select('id,status,subject,scheduled_date,scheduled_time,duration_minutes,price,currency,created_at,payment_due_at').eq('id',id).eq('student_id',currentUser.id).maybeSingle();
+  if(!data||!['pending','awaiting_payment','confirmed','declined'].includes(data.status)) return false;
+  const [a,b]=[currentUser.id,tutorId].sort();
+  const {data:c}=await _sb.from('conversations').select('id').eq('participant_1',a).eq('participant_2',b).maybeSingle();
+  const {data:me}=await _sb.from('users').select('full_name').eq('id',currentUser.id).maybeSingle();
+  chat={id:c?.id,studentName:me?.full_name||'Student'}; request=data; showSent();
+  return true;
+}
 
-function showAlert(msg,type){
-  const el=document.getElementById('alert');
-  el.textContent=msg;el.className='alert '+type;
+function showAlert(msg){
+  const el=$('alert');
+  el.textContent=msg; el.className='alert error';
+  el.scrollIntoView({block:'center'});
 }
 function setLoading(loading){
-  document.getElementById('submitBtn').disabled=loading;
-  document.getElementById('btnText').textContent=loading?T('sending','Sending request...'):T('send','Send request');
-  document.getElementById('spinner').style.display=loading?'block':'none';
+  for(const id of ['submitBtn','barBtn']){ $(id).disabled=loading; $(id).textContent=loading?T('sending','Sending request...'):T('send','Send request'); }
 }
 
 document.addEventListener('DOMContentLoaded',init);
-</script>
-<script>
-function toggleMobileNav(btn, force) {
-  btn = btn || document.querySelector('.nav-burger');
-  const n = document.getElementById('mobileNav'); if (!n || !btn) return;
-  const open = typeof force === 'boolean' ? force : n.style.display !== 'flex';
-  n.style.display = open ? 'flex' : 'none';
-  btn.textContent = open ? '✕' : '☰';
-  btn.setAttribute('aria-expanded', open);
-  btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-}
-document.addEventListener('click', e => {
-  const n = document.getElementById('mobileNav'); if (!n || n.style.display !== 'flex') return;
-  if (e.target.closest('#mobileNav a') || !e.target.closest('#mobileNav,.nav-burger')) toggleMobileNav(null, false);
-});
-document.addEventListener('keydown', e => { if (e.key === 'Escape') toggleMobileNav(null, false); });
 </script>
 </body>
 </html>
