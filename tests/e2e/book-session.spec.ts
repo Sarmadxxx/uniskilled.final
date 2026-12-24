@@ -2,7 +2,23 @@
 import { test, expect, type Page } from '@playwright/test';
 
 const TUTOR = '00000000-0000-4000-8000-000000000009', ME = '00000000-0000-4000-8000-000000000001';
-async function open(page: Page, tutor: Record<string, unknown> = {}, extra: { session?: unknown; slot?: string; blocks?: unknown[]; query?: string } = {}) {
+test.use({ timezoneId: 'Europe/Berlin' });
+// What the database function tutor_free_times returns: teaching hours (open) and what is left of them (free)
+type Block = { blocked_date: string; all_day: boolean; start_time?: string; end_time?: string };
+function calendar(days: string[] | null, hours: [string, string], blocks: Block[], set: boolean) {
+  const open: string[][] = [], free: string[][] = [];
+  for (let i = 0; i < 122; i++) {
+    const d = new Date(Date.UTC(2026, 11, 23 + i)), iso = d.toISOString().slice(0, 10);
+    if (days && !days.includes(['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'][d.getUTCDay()])) continue;
+    const at = (t: string) => `${iso}T${t.slice(0, 5)}:00${iso >= '2027-03-28' ? '+02:00' : '+01:00'}`;
+    open.push([at(hours[0]), at(hours[1])]);
+    const b = blocks.find((x) => x.blocked_date === iso);
+    if (!b) free.push([at(hours[0]), at(hours[1])]);
+    else if (!b.all_day) free.push([at(hours[0]), at(b.start_time!)], [at(b.end_time!), at(hours[1])]);
+  }
+  return { zone: 'Europe/Berlin', hours_set: set, open, free };
+}
+async function open(page: Page, tutor: Record<string, unknown> = {}, extra: { session?: unknown; slot?: string; blocks?: Block[]; hours?: [string, string]; refuse?: string; query?: string } = {}) {
   const sent: Record<string, any> = {};
   await page.clock.setFixedTime(new Date('2026-12-23T19:35:00Z'));
   await page.addInitScript((id) => localStorage.setItem('sb-orghkbbohnabcietidiv-auth-token', JSON.stringify({
@@ -17,7 +33,11 @@ async function open(page: Page, tutor: Record<string, unknown> = {}, extra: { se
       users: { full_name: 'Test Tutor' }, sessions: extra.session || { id: 's1' }, conversations: { id: 'c1' }, profile_highlights: { slot: extra.slot || null, minutes: 60 },
       tutor_profiles: { user_id: TUTOR, hourly_rate: 15, currency: 'EUR', subjects: ['European Studies'], availability: ['tue', 'sat', 'sun'], session_length: '60', ...tutor },
     };
-    if (table === 'tutor_blocked_slots') return r.fulfill({ json: extra.blocks || [] });
+    if (table === 'tutor_free_times') {
+      const days = 'availability' in tutor ? tutor.availability as string[] | null : ['tue', 'sat', 'sun'];
+      return r.fulfill({ json: calendar(days, extra.hours || ['08:00', '22:00'], extra.blocks || [], !!extra.hours) });
+    }
+    if (table === 'sessions' && req.method() === 'POST' && extra.refuse) return r.fulfill({ status: 400, json: { code: extra.refuse, message: 'Someone else just took this time. Please choose another one.' } });
     const row = data[table] ?? null;
     return r.fulfill({ json: one || req.url().includes('/rpc/') ? row : row ? [row] : [] });
   });
@@ -162,4 +182,34 @@ test('after sending, the address keeps the request and a note reaches the chat',
   await page.locator('#prep button').click();
   await expect(page.locator('#prepDone')).toContainText('Sent.');
   expect(sent.messages).toMatchObject({ content: 'Chapter 3, exercise 4', receiver_id: TUTOR, conversation_id: 'c1' });
+});
+
+test('only the hours the tutor set are offered, and the next free time is one tap', async ({ page }) => {
+  await open(page, {}, { hours: ['16:30', '19:30'], blocks: [{ blocked_date: '2026-12-26', all_day: false, start_time: '16:30', end_time: '18:00' }] });
+  await expect(page.locator('#nextFree')).toContainText('18:30');
+  await page.locator('#nextFree').click();
+  await expect(page.locator('#sumTime')).toHaveText('18:30 to 19:30');
+  const times = await page.locator('input[name=hour]').evaluateAll((l) => l.map((i) => (i as HTMLInputElement).value + ((i as HTMLInputElement).disabled ? ' taken' : '')));
+  expect(times).toEqual(['16:30 taken', '17:30 taken', '18:30']);
+});
+
+test('if someone was faster, the student keeps the form and picks another time', async ({ page }) => {
+  await open(page, {}, { refuse: 'USK01' });
+  await pick(page, 'day', '2026-12-26'); await pick(page, 'hour', '17:00'); await go(page).click();
+  await expect(page.locator('#qTime .q-need')).toHaveText('This time was just taken. Please choose another one.');
+  await expect(page.locator('#sent')).toBeHidden();
+  await expect(go(page)).toHaveText('Choose a time');
+});
+
+test.describe('a student in another time zone', () => {
+  test.use({ timezoneId: 'Asia/Qatar' });
+  test('sees the tutor\'s hours in their own time', async ({ page }) => {
+    const sent = await open(page, {}, { hours: ['16:00', '20:00'] });
+    await pick(page, 'day', '2026-12-26');
+    const times = await page.locator('input[name=hour]').evaluateAll((l) => l.map((i) => (i as HTMLInputElement).value));
+    expect(times).toEqual(['18:00', '19:00', '20:00', '21:00']);
+    await pick(page, 'hour', '21:00'); await go(page).click();
+    await expect(page.locator('#sent h1')).toBeVisible();
+    expect(sent.sessions).toMatchObject({ scheduled_time: '21:00', timezone: 'Asia/Qatar' });
+  });
 });

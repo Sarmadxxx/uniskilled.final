@@ -83,7 +83,39 @@ body{font-family:'Manrope',sans-serif;background:var(--d-soft,#f1f5f9);color:var
 .blocked-item-detail{font-size:0.74rem;color:var(--mid);margin-top:1px;}
 .blocked-remove{background:none;border:none;color:var(--d-red,var(--red));font-size:0.75rem;font-weight:700;cursor:pointer;white-space:nowrap;}
 
+/* weekly teaching hours */
+.wk{background:var(--d-card,#fff);border:1px solid var(--border);border-radius:14px;padding:1.4rem 1.5rem 1.5rem;margin-bottom:2.2rem;}
+.wk h2,.off-h{font-size:1.2rem;font-weight:800;letter-spacing:-.01em;}
+.wk-sub{font-size:.92rem;color:var(--mid);margin:.25rem 0 1rem;line-height:1.5;max-width:68ch;}
+.wk-day{display:grid;grid-template-columns:150px minmax(0,1fr) 220px;gap:.5rem 1.2rem;align-items:center;padding:.55rem 0;border-top:1px solid var(--border);min-height:62px;}
+.wk-on{display:flex;align-items:center;gap:.7rem;font-weight:700;font-size:.98rem;cursor:pointer;min-height:44px;}
+.wk-on input{appearance:none;-webkit-appearance:none;flex:none;width:42px;height:24px;border-radius:12px;background:var(--d-line,#8b98ad);position:relative;cursor:pointer;margin:0;transition:background .15s;}
+.wk-on input::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:inset-inline-start .15s;}
+.wk-on input:checked{background:var(--blue);}
+.wk-on input:checked::after{inset-inline-start:21px;}
+.wk :focus-visible{outline:3px solid #28a9e0;outline-offset:2px;}
+.wk-spans{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;}
+.wk-span{display:flex;align-items:center;gap:.45rem;}
+.wk select{min-height:44px;padding:0 .6rem;border:1.5px solid var(--border);border-radius:9px;background:var(--d-soft,#fff);color:var(--ink);font:600 1rem 'Manrope',sans-serif;}
+.wk-link{min-height:44px;border:0;background:none;color:var(--d-link,#1550d4);font:700 .9rem 'Manrope',sans-serif;cursor:pointer;padding:0 .2rem;text-decoration:underline;text-underline-offset:3px;}
+.wk-x{width:44px;height:44px;border:0;background:none;color:var(--mid);font-size:1.3rem;cursor:pointer;border-radius:9px;}
+.wk-off{color:var(--mid);font-size:.95rem;}
+.wk-bar{position:relative;height:14px;border-radius:7px;background:var(--d-soft,#e9eef6);overflow:hidden;}
+.wk-bar i{position:absolute;top:0;bottom:0;background:var(--blue);border-radius:3px;}
+.wk-foot{display:flex;flex-wrap:wrap;gap:.8rem 1.4rem;align-items:end;border-top:1px solid var(--border);padding-top:1.1rem;}
+.wk-foot label{font-weight:700;font-size:.9rem;display:grid;gap:.3rem;}
+.wk-foot select{max-width:280px;}
+.wk-save{min-height:48px;padding:0 1.6rem;border:0;border-radius:10px;background:var(--d-btn,var(--blue));color:#fff;font:800 1rem 'Manrope',sans-serif;cursor:pointer;}
+.wk-save:disabled{opacity:.5;cursor:default;}
+.wk-msg{font-weight:700;font-size:.95rem;flex-basis:100%;}
+.wk-msg:empty{margin-top:-.8rem;}
+.wk-msg.bad{color:var(--d-red,#b91c1c);}
 @media(max-width:800px){
+  .wk{padding:1.1rem 1rem 1.2rem;}
+  .wk-day{grid-template-columns:minmax(0,1fr);gap:.2rem;padding:.6rem 0 .8rem;}
+  .wk-day:not(:has(select)){grid-template-columns:minmax(0,1fr) auto;padding:.3rem 0;min-height:0;}
+  .wk-day:not(:has(select)) .wk-bar{display:none;}
+  .wk-save{width:100%;}
   .layout{grid-template-columns:1fr;}
   .cal-day{min-height:52px;}
 }
@@ -102,8 +134,22 @@ body{font-family:'Manrope',sans-serif;background:var(--d-soft,#f1f5f9);color:var
   <a class="us-back pg-back" data-back href="tutor-dashboard"></a>
   <div class="page-head">
     <div data-i18n="manage-availability.manage-availability" class="page-title">🗓️ Manage Availability</div>
-    <div data-i18n="manage-availability.block-off-days-or" class="page-sub">Block off days or specific hours you're not available. Students won't be able to book you during blocked times — everything else stays open.</div>
+    <div data-i18n="manage-availability.intro" class="page-sub">Students can only ask for times inside these hours. Times you already teach are taken off automatically.</div>
   </div>
+
+  <form class="wk" id="week" novalidate hidden>
+    <h2 data-i18n="manage-availability.weekly-hours">Weekly teaching hours</h2>
+    <p class="wk-sub" id="wkState"></p>
+    <div id="wkDays"></div>
+    <div class="wk-foot">
+      <label><span data-i18n="manage-availability.your-time-zone">Your time zone</span><select id="wkZone"></select></label>
+      <button data-i18n="manage-availability.save-hours" type="submit" class="wk-save" id="wkSave" disabled>Save hours</button>
+      <p class="wk-msg" id="wkMsg" role="status"></p>
+    </div>
+  </form>
+
+  <h2 data-i18n="manage-availability.time-off" class="off-h">Time off</h2>
+  <div data-i18n="manage-availability.time-off-sub" class="page-sub">Pick a day to block it, or block a few hours. Blocked times use the time zone above.</div>
 
   <div class="layout">
     <div>
@@ -188,10 +234,86 @@ async function init() {
     });
   });
 
-  await loadBlocks();
+  await Promise.all([loadBlocks(), loadWeek()]);
   render();
   renderBlockedList();
 }
+
+// ── Weekly teaching hours ──
+const WK = ['mon','tue','wed','thu','fri','sat','sun'];
+const DEFAULT_SPAN = ['08:00','22:00'];
+let week = {}, wkSaved = false; // week: { mon: [['16:00','20:00']], … } for the days that are on
+const wkEl = id => document.getElementById(id);
+const wkMin = t => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+const wkTime = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+const wkDay = (i, width) => { const d = new Date(2026, 10, 16 + i); return NON_EN ? I18N.date(d, { weekday: width }) : d.toLocaleDateString('en-GB', { weekday: width }); };
+
+async function loadWeek() {
+  const { data } = await _sb.from('tutor_profiles').select('teaching_hours,hours_zone,teaching_zone,availability').eq('user_id', currentUser.id).maybeSingle();
+  if (!data) return;
+  const on = Array.isArray(data.availability) && data.availability.length ? data.availability : WK;
+  week = {}; wkSaved = !!data.teaching_hours;
+  for (const d of WK) if (on.includes(d)) week[d] = ((data.teaching_hours || {})[d] || [DEFAULT_SPAN]).map(x => x.slice());
+  const here = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Berlin', zone = data.hours_zone || data.teaching_zone || here;
+  let zones = []; try { zones = Intl.supportedValuesOf('timeZone'); } catch (e) { /* older browser: just these two */ }
+  wkEl('wkZone').innerHTML = [...new Set([zone, here, ...zones])].sort().map(z => `<option value="${__esc(z)}"${z === zone ? ' selected' : ''}>${__esc(z.replace(/_/g, ' '))}</option>`).join('');
+  wkEl('week').hidden = false;
+  wkEl('wkSave').disabled = wkSaved;
+  drawWeek();
+}
+function wkSelect(day, i, end, value) {
+  const list = []; for (let m = end ? 30 : 0; m <= (end ? 1440 : 1410); m += 30) list.push(wkTime(m));
+  if (!list.includes(value)) { list.push(value); list.sort(); }
+  const label = end ? T('to-label', '{{day}}, until', { day: wkDay(WK.indexOf(day), 'long') }) : T('from-label', '{{day}}, from', { day: wkDay(WK.indexOf(day), 'long') });
+  return `<select data-day="${day}" data-i="${i}" data-end="${end ? 1 : 0}" aria-label="${__esc(label)}">${list.map(t => `<option${t === value ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+}
+function drawWeek() {
+  wkEl('wkState').textContent = wkSaved ? T('state-set', 'Students see these hours in their own time zone.')
+    : T('state-unset', "You haven't set your hours yet, so students can ask for any time from 08:00 to 22:00 on your teaching days.");
+  const first = WK.find(d => week[d]);
+  wkEl('wkDays').innerHTML = WK.map((d, n) => {
+    const spans = week[d];
+    return `<div class="wk-day"><label class="wk-on"><input type="checkbox" role="switch" data-on="${d}"${spans ? ' checked' : ''}>${__esc(wkDay(n, 'long'))}</label>
+      <div class="wk-spans">${spans ? spans.map((x, i) => `<div class="wk-span">${wkSelect(d, i, false, x[0])}<span>${H('to', 'to')}</span>${wkSelect(d, i, true, x[1])}${spans.length > 1 ? `<button type="button" class="wk-x" data-del="${d}" data-i="${i}" aria-label="${H('remove-hours', 'Remove these hours')}">×</button>` : ''}</div>`).join('')
+        + (spans.length < 3 && wkMin(spans[spans.length - 1][1]) <= 1380 ? `<button type="button" class="wk-link" data-add="${d}">${H('add-hours', 'Add hours')}</button>` : '')
+        + (d === first && Object.keys(week).length > 1 ? `<button type="button" class="wk-link" data-copy="${d}">${H('copy', 'Use for all my days')}</button>` : '')
+        : `<span class="wk-off">${H('not-teaching', 'Not teaching')}</span>`}</div>
+      <div class="wk-bar" aria-hidden="true">${(spans || []).map(x => `<i style="inset-inline-start:${wkMin(x[0]) / 14.4}%;width:${Math.max(0, wkMin(x[1]) - wkMin(x[0])) / 14.4}%"></i>`).join('')}</div></div>`;
+  }).join('');
+}
+function wkChanged(focus) {
+  wkEl('wkSave').disabled = false; wkMsg('');
+  drawWeek();
+  const el = focus && wkEl('week').querySelector(focus); if (el) el.focus();
+}
+function wkMsg(text, bad) { const m = wkEl('wkMsg'); m.textContent = text; m.className = 'wk-msg' + (bad ? ' bad' : ''); }
+document.getElementById('week').addEventListener('change', e => {
+  const t = e.target, d = t.dataset;
+  if (d.on) { if (t.checked) week[d.on] = [DEFAULT_SPAN.slice()]; else delete week[d.on]; return wkChanged(`[data-on=${d.on}]`); }
+  if (d.day) { week[d.day][d.i][+d.end] = t.value; return wkChanged(`select[data-day=${d.day}][data-i="${d.i}"][data-end="${d.end}"]`); }
+  wkEl('wkSave').disabled = false; wkMsg('');
+});
+document.getElementById('week').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.add) { const l = week[b.dataset.add], end = wkMin(l[l.length - 1][1]), from = Math.min(end + 60, 1380); l.push([wkTime(from), wkTime(Math.min(from + 120, 1440))]); wkChanged(`select[data-day=${b.dataset.add}][data-i="${l.length - 1}"]`); }
+  if (b.dataset.del) { week[b.dataset.del].splice(+b.dataset.i, 1); wkChanged(`select[data-day=${b.dataset.del}]`); }
+  if (b.dataset.copy) { for (const d of Object.keys(week)) week[d] = week[b.dataset.copy].map(x => x.slice()); wkChanged(`[data-copy]`); }
+});
+document.getElementById('week').addEventListener('submit', async e => {
+  e.preventDefault();
+  const days = WK.filter(d => week[d]);
+  if (!days.length) return wkMsg(T('need-day', 'Turn on at least one day. To take a break, block the days under Time off.'), true);
+  for (const d of days) {
+    week[d].sort((a, b) => wkMin(a[0]) - wkMin(b[0]));
+    const name = wkDay(WK.indexOf(d), 'long');
+    if (week[d].some(x => wkMin(x[1]) - wkMin(x[0]) < 60)) return wkMsg(T('too-short', '{{day}}: each stretch must be at least 1 hour long.', { day: name }), true);
+    if (week[d].some((x, i) => i && wkMin(x[0]) < wkMin(week[d][i - 1][1]))) return wkMsg(T('overlap', '{{day}}: these hours overlap.', { day: name }), true);
+  }
+  wkEl('wkSave').disabled = true;
+  const { data, error } = await _sb.from('tutor_profiles').update({ teaching_hours: Object.fromEntries(days.map(d => [d, week[d]])), hours_zone: wkEl('wkZone').value, availability: days }).eq('user_id', currentUser.id).select('user_id');
+  if (error || !data || !data.length) { wkEl('wkSave').disabled = false; return wkMsg(T('hours-failed', 'Could not save your hours. Please try again.'), true); }
+  wkSaved = true; drawWeek(); wkMsg(T('hours-saved', 'Saved. Students now see these hours.'));
+});
 
 async function loadBlocks() {
   const { data } = await _sb.from('tutor_blocked_slots').select('*').eq('tutor_id', currentUser.id).order('blocked_date', { ascending: true });
