@@ -1254,7 +1254,10 @@
   function savedName() { try { return DEMO ? '' : JSON.parse(localStorage.getItem('sb-orghkbbohnabcietidiv-auth-token')).user.user_metadata.full_name || ''; } catch (e) { return ''; } }
   // The one Study Campus menu: on the home page and at the left of every other page. cur = the page that is open.
   function campusMenu(cur) {
-    const tut = tutoringCounts(), teach = tut.teach || {};
+    // Until the lessons have loaded, the numbers shown last (and the Teaching group) stay where they were.
+    let tut = tutoringCounts(); const seen = !DEMO && !tut.ready && S.uid && CampusMenu.last(S.uid);
+    if (seen) tut = { isTutor: seen.isTutor, ready: false, pay: seen.pay, unread: seen.unread, teach: { waiting: seen.waiting } };
+    const teach = tut.teach || {};
     const m = { cur: { course: 'courses', exams: 'assignments' }[cur] || cur, isTutor: tut.isTutor, ready: tut.ready, courses: S.courses.list.length, due: S.dailyReady ? queueNow(allCards()).total : 0,
       files: S.files.length + S.items.filter(i => ['note', 'resource'].includes(i.kind)).length, pay: tut.pay, unread: tut.unread, waiting: teach.waiting };
     if (!DEMO && tut.ready) CampusMenu.remember(S.uid, m);
@@ -2123,6 +2126,16 @@
   }
 
   /* ---------------------------------------------------------------- start */
+  // While the account loads, the menu and the campus are already there (they used to vanish behind a spinner).
+  function loadingFrame() {
+    if (DEMO || skin.id !== 'campus' || phoneMQ.matches || !window.CampusMenu) return;
+    const r = route(), night = isDark() ? ' night' : '', home = r.name === 'overview' && !r.today;
+    const cur = r.today ? 'today' : { course: 'courses', exams: 'assignments' }[r.name] || r.name;
+    const menu = CampusMenu.html(Object.assign({}, CampusMenu.last(S.uid), { cur: cur }));
+    const art = '<div class="quad-art"></div>', spin = '<div class="shq-spin" role="status" aria-label="' + esc(T('loading', 'Loading')) + '"></div>';
+    hq.innerHTML = home ? '<div class="quad' + night + '"><div class="quad-view">' + art + '</div>' + menu + '</div>'
+      : '<div class="cp"><div class="quad-bg' + night + '" aria-hidden="true">' + art + '</div><aside class="cp-side quad-side' + night + '">' + menu + '</aside><div class="cp-main">' + spin + '</div></div>';
+  }
   function loadScript(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
   (async function init() {
     applySkin();
@@ -2136,6 +2149,7 @@
         // Students and tutors both get their own workspace (tutors are university students too).
         // Every Study Campus table and file is private to its owner (user_id = auth.uid()), whatever the role.
         S.uid = session.user.id;
+        loadingFrame();
       }
       await store.load();
       if (!DEMO) S.items = S.items.concat(outbox());

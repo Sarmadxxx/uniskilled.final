@@ -69,7 +69,7 @@ window.LivingCampus = (function () {
     gl.uniform1f(U.t, s.clock + 40); gl.uniform1f(U.night, s.night); gl.uniform1f(U.gold, s.gold); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   function loop(now) { if (now - s.last > 30) draw(now); s.raf = requestAnimationFrame(loop); }
-  const run = () => { cancelAnimationFrame(s.raf); s.last = performance.now(); if (!s.ok || s.away || document.hidden) return; if (still.matches || s.rest) { if (s.rest) { s.night = s.tNight; s.gold = s.tGold; } draw(s.last); } else s.raf = requestAnimationFrame(loop); };
+  const run = () => { cancelAnimationFrame(s.raf); s.last = performance.now(); if (!s.ok || s.away || document.hidden) return; if (still.matches || s.rest) { if (s.rest) { s.night = s.tNight; s.gold = s.tGold; } draw(s.last); } else { draw(s.last); s.raf = requestAnimationFrame(loop); } };   // draw at once: a canvas that has just been moved is black until it is drawn again
   s.set = (night, gold, now) => { s.tNight = night; s.tGold = gold; if (now) { s.night = night; s.gold = gold; } run(); };
   s.stop = () => cancelAnimationFrame(s.raf);
   s.freeze = t => { cancelAnimationFrame(s.raf); s.clock = t; s.night = s.tNight; s.gold = s.tGold; s.last = performance.now(); draw(s.last); };
@@ -81,7 +81,7 @@ window.LivingCampus = (function () {
       [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(x => gl.texParameteri(gl.TEXTURE_2D, x[0], x[1]));
       gl.uniform1i(gl.getUniformLocation(p, 'DNSMK'[k]), k); });
     U = { t: gl.getUniformLocation(p, 't'), night: gl.getUniformLocation(p, 'night'), gold: gl.getUniformLocation(p, 'gold') };
-    canvas.width = 1774; canvas.height = 887; gl.viewport(0, 0, 1774, 887); s.ok = true; canvas.classList.add('on'); run(); return true;
+    canvas.width = 1774; canvas.height = 887; gl.viewport(0, 0, 1774, 887); s.ok = true; run(); canvas.classList.add('on'); return true;
   }).catch(e => { console.warn('Living campus: showing the still picture.', e); return false; });
   document.addEventListener('visibilitychange', run); still.addEventListener('change', run);
   canvas.addEventListener('webglcontextlost', () => { s.ok = false; cancelAnimationFrame(s.raf); canvas.classList.remove('on'); });

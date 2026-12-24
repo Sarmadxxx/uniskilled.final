@@ -370,7 +370,6 @@ function build(type: string, d: any, f: Facts, role: 'student' | 'tutor' | null,
 
   switch (type) {
     case 'booking_request': {
-      const isNegotiated = d.listedRate && d.price && Math.abs(Number(raw.price) - Number(raw.listedRate) * (Number(raw.duration) / 60)) >= 0.5;
       return {
         subject: t`New booking request: ${f.subject} with ${f.studentName}${shortDate ? t` on ` + shortDate : ''}`,
         preheader: t`${f.studentName} would like to book a ${f.subject} session. Review and respond from your dashboard.`,
@@ -380,10 +379,8 @@ function build(type: string, d: any, f: Facts, role: 'student' | 'tutor' | null,
           t`You have a new booking request for <strong>${f.subject}</strong>. Please review the details below and accept or decline it from your dashboard.`,
           ...(d.notes ? [t`<strong>Message from ${first(f.studentName)}:</strong> “${d.notes}”`] : []),
         ],
-        details: sessionRows(f, { who: 'student', amountLabel: t`Offered price` }),
-        callout: isNegotiated
-          ? { tone: 'warning', title: t`Negotiated price`, text: t`The student has offered a price that differs from your usual rate. Accepting the request means you agree to ${f.amount} for this session.` }
-          : { tone: 'info', title: t`No payment has been taken yet`, text: t`The student is only charged after you accept the request.` },
+        details: sessionRows(f, { who: 'student', amountLabel: t`Price` }),
+        callout: { tone: 'info', title: t`No payment has been taken yet`, text: t`The student is only charged after you accept the request.` },
         steps: [
           t`Accept or decline the request from your dashboard.`,
           t`If you accept, the student receives a payment link. They have up to 24 hours to pay, and the window always closes 1 hour before the session.`,
@@ -402,7 +399,7 @@ function build(type: string, d: any, f: Facts, role: 'student' | 'tutor' | null,
         greeting: first(f.studentName),
         intro: [t`Thank you for booking with UniSkilled. We have sent your request for a <strong>${f.subject}</strong> session to <strong>${f.tutorName}</strong>.`],
         callout: { tone: 'info', title: t`You have not been charged`, text: t`Payment is only requested after your tutor accepts.` },
-        details: sessionRows(f, { who: 'tutor', amountLabel: t`Price offered` }),
+        details: sessionRows(f, { who: 'tutor', amountLabel: t`Price` }),
         steps: [
           t`${first(f.tutorName)} reviews your request and accepts or declines it. We email you either way.`,
           t`If accepted, you receive a secure payment link. You have up to 24 hours to pay, and the window always closes 1 hour before the session.`,
@@ -828,7 +825,7 @@ function build(type: string, d: any, f: Facts, role: 'student' | 'tutor' | null,
         greeting: first(f.tutorName),
         intro: [t`You have not answered <strong>${f.studentName}</strong>’s request for a <strong>${f.subject}</strong> session yet. Please accept or decline it, so they can plan.`],
         callout: { tone: 'warning', title: d.releaseAt ? t`Please answer by ${d.releaseAt}` : t`Please answer soon`, text: t`If a request gets no answer in time, it is released automatically and the student is told to choose another tutor.` },
-        details: sessionRows(f, { who: 'student', amountLabel: t`Offered price` }),
+        details: sessionRows(f, { who: 'student', amountLabel: t`Price` }),
         cta: { label: t`Answer the request`, url: `${tutorDash}?tab=requests` },
         secondary: [t`Can’t take it? Declining is fine and takes one click. It is better for the student than no answer. To stop requests at times you can’t teach, block them in your availability settings.`],
         ref: f.ref,
