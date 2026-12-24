@@ -424,3 +424,55 @@ test('phone: tapping a tutor opens only the facts, directly below', async ({ pag
   await rows.nth(1).click();
   await expect(de).toBeHidden();
 });
+
+// 24 Dec 2026: every click on a Teaching item loaded a new page that showed Earnings until all data had arrived.
+test('tutor: a section never shows another section first, and switching does not load a new page', async ({ page, isMobile }) => {
+  await page.addInitScript(() => {
+    (window as any).__seen = [];
+    const look = () => { document.querySelectorAll('.main>div[id^="page-"]').forEach((e) => { if (e.getClientRects().length && !(window as any).__seen.includes(e.id)) (window as any).__seen.push(e.id); }); requestAnimationFrame(look); };
+    requestAnimationFrame(look);
+  });
+  await asTutor(page, [{ m: 1500, status: 'pending' }]);
+  await page.goto('tutor-dashboard.html?tab=requests');
+  await expect(page.locator('.bk')).toHaveCount(1);
+  expect(await page.evaluate(() => (window as any).__seen)).toEqual(['page-requests']);
+  if (!isMobile) await page.locator('.cf-side [data-quad=teaching] summary').click();
+  await page.locator(`${isMobile ? '.sidebar-nav' : '.cf-side'} a[href$="tab=reviews"]`).click();
+  await expect(page.locator('#page-reviews')).toBeVisible();
+  await expect(page).toHaveURL(/tab=reviews$/);
+  expect(await page.evaluate(() => (window as any).__seen), 'same page, right order').toEqual(['page-requests', 'page-reviews']);
+  if (!isMobile) await expect(page.locator('.cf-side a[href$="tab=reviews"]')).toHaveAttribute('aria-current', 'page');
+  await page.goBack();
+  await expect(page.locator('#page-requests')).toBeVisible();
+});
+
+test('tutor: accept and decline a booking request', async ({ page }) => {
+  await asTutor(page);
+  const at = (h: number) => new Date(Date.now() + h * 3600_000).toISOString();
+  const rows: any[] = ['Ada One', 'Ben Two'].map((student_name, i) => ({ id: `r${i}`, tutor_id: UID, student_id: `u${i}`, student_name, subject: 'Statistics II', status: 'pending', price: 20, currency: 'EUR', duration_minutes: 60, starts_at: at(72 + i * 24), created_at: at(-1), scheduled_date: '2026-12-30', scheduled_time: '12:00:00', timezone: 'UTC' }));
+  const sent: any[] = [];
+  await page.route(/rest\/v1\/sessions/, (r) => {
+    const q = new URL(r.request().url()).searchParams, id = (q.get('id') || '').slice(3), status = (q.get('status') || '').replace('eq.', '');
+    if (r.request().method() === 'PATCH') { const body = r.request().postDataJSON(); sent.push([id, body.status]); Object.assign(rows.find((x) => x.id === id), body); return r.fulfill({ status: 204 }); }
+    const out = rows.filter((x) => (!id || x.id === id) && (!status || x.status === status));
+    return r.fulfill({ json: (r.request().headers()['accept'] || '').includes('vnd.pgrst.object') ? out[0] ?? null : out });
+  });
+  await page.goto('tutor-dashboard.html?tab=requests');
+  const card = (name: string) => page.locator('.bk', { hasText: name });
+  await expect(page.locator('.bk-tab')).toHaveCount(2);
+  await page.locator('.bk-tab', { hasText: 'Ben Two' }).click();
+  await expect(card('Ben Two')).toBeVisible();
+  await page.locator('.bk-tab', { hasText: 'Ada One' }).click();
+  await expect(card('Ada One')).toContainText('€16.00');                     // the tutor's own share
+  await card('Ada One').getByRole('button', { name: 'Decline' }).click();
+  await card('Ada One').getByRole('button', { name: 'Keep it' }).click();
+  expect(sent).toEqual([]);                                                   // nothing is sent before the second click
+  await card('Ada One').getByRole('button', { name: 'Decline' }).click();
+  await card('Ada One').getByRole('button', { name: 'Decline' }).click();
+  await expect(card('Ada One')).toHaveCount(0);
+  await expect(page.locator('.bk-tab')).toHaveCount(0);                       // one request left: nothing to choose
+  await card('Ben Two').getByRole('button', { name: 'Accept request' }).click();
+  await expect(page.locator('#page-sessions')).toBeVisible();
+  await expect(page.locator('#awaitingPaymentList')).toContainText('Ben Two');
+  expect(sent).toEqual([['r0', 'declined'], ['r1', 'awaiting_payment']]);
+});

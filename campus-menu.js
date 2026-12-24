@@ -69,6 +69,7 @@ window.CampusMenu = (function () {
 
   /* Messages and the tutor pages */
   function user() { try { return JSON.parse(localStorage.getItem(KEY)).user || null; } catch (e) { return null; } }
+  function last(uid) { try { const l = JSON.parse(localStorage.getItem(LAST)); return l && l.uid === uid ? l : null; } catch (e) { return null; } }
   function remember(uid, m) { try { localStorage.setItem(LAST, JSON.stringify({ uid: uid, isTutor: m.isTutor, ready: m.ready, courses: m.courses, files: m.files, due: m.due, pay: m.pay, unread: m.unread, waiting: m.waiting })); } catch (e) { /* storage off */ } }
   const root = document.documentElement, dark = () => root.getAttribute('data-theme') === 'dark';
   function paint(on) {                                                                         // the same setting as in Study Campus
@@ -76,22 +77,43 @@ window.CampusMenu = (function () {
     document.querySelectorAll('.quad-bg,.cf-side').forEach(e => e.classList.toggle('night', on));
     const b = document.querySelector('.cf-dark'); if (b) b.setAttribute('aria-checked', on);
   }
+  let shown = null;                                                                            // what the menu on this page shows now
+  const menu = () => html(shown).replace(/<\/nav>$/, '<button type="button" class="cf-dark" role="switch" aria-checked="' + dark() + '">' + row('dark', T('studyhq.js.dark-mode', 'Dark mode')) + '<i></i></button></nav>');
+  /* A page that changes without loading again (the tutor sections) keeps the menu right: which page is open, how many requests wait. */
+  function update(patch) {
+    const side = document.querySelector('.cf-side'), me = user();
+    if (!shown || !side || !Object.keys(patch).some(k => shown[k] !== patch[k])) return;
+    Object.assign(shown, patch);
+    if (me && 'waiting' in patch) { const l = last(me.id); if (l) remember(me.id, Object.assign(l, { waiting: patch.waiting })); }
+    const inside = side.contains(document.activeElement);
+    side.innerHTML = menu();
+    if (inside) { const at = side.querySelector('summary.on,a[aria-current]'); if (at) at.focus({ preventScroll: true }); }
+  }
+  /* Fetch the next page while the pointer is still on its way to the click. */
+  const fetched = new Set();
+  function ahead(e) {
+    const a = e.target.closest && e.target.closest('.quad-menu a[href],.snav-links a[href]'); if (!a) return;
+    const url = new URL(a.href), here = p => p.replace(/\.html$/, '');
+    if (url.origin !== location.origin || here(url.pathname) === here(location.pathname) || fetched.has(url.pathname + url.search)) return;
+    fetched.add(url.pathname + url.search);
+    const l = document.createElement('link'); l.rel = 'prefetch'; l.href = url.pathname + url.search; document.head.appendChild(l);
+  }
+  ['pointerover', 'focusin', 'touchstart'].forEach(t => document.addEventListener(t, ahead, { passive: true }));
   function frame() {
     const me = user(), page = location.pathname.split('/').pop().replace(/\.html$/, ''), q = new URLSearchParams(location.search);
     if (!me) return;
-    let last = null; try { last = JSON.parse(localStorage.getItem(LAST)); } catch (e) { /* none */ }
-    if (!last || last.uid !== me.id) last = {};
+    const seen = last(me.id) || {};
     const cur = page + '.html' + (page === 'tutor-dashboard' ? '?tab=' + (q.get('tab') || 'earnings') : '');
-    const m = Object.assign({}, last, { cur: cur, base: 'studyhq.html', isTutor: last.isTutor || page !== 'messages' || (me.user_metadata || {}).role === 'tutor' });
+    const m = shown = Object.assign({}, seen, { cur: cur, base: 'studyhq.html', isTutor: seen.isTutor || page !== 'messages' || (me.user_metadata || {}).role === 'tutor' });
     if (page === 'messages') m.unread = 0;                                                       // they are being read right now
     document.body.classList.add('cf');
     // The card from the old side panel (payout method, edit profile, student mode) now opens the Earnings & payouts page.
     if (page === 'tutor-dashboard') document.addEventListener('DOMContentLoaded', () => { const c = document.querySelector('.profile-card'), e = document.getElementById('page-earnings'); if (c && e && matchMedia('(min-width:1001px)').matches) e.prepend(c); });
-    document.getElementById('site-nav').insertAdjacentHTML('afterend', '<div class="quad-bg" aria-hidden="true"><div class="quad-art"></div></div><aside class="quad-side cf-side">' + html(m).replace(/<\/nav>$/, '<button type="button" class="cf-dark" role="switch">' + row('dark', T('studyhq.js.dark-mode', 'Dark mode')) + '<i></i></button></nav>') + '</aside>');
+    document.getElementById('site-nav').insertAdjacentHTML('afterend', '<div class="quad-bg" aria-hidden="true"><div class="quad-art"></div></div><aside class="quad-side cf-side">' + menu() + '</aside>');
     let night = false; try { night = JSON.parse(localStorage.getItem('shq_theme')) === 'dark'; } catch (e) { /* light */ }
     paint(night);
-    document.querySelector('.cf-dark').onclick = () => { const on = !dark(); paint(on); try { localStorage.setItem('shq_theme', JSON.stringify(on ? 'dark' : 'light')); } catch (e) { /* storage off */ } };
+    document.querySelector('.cf-side').onclick = e => { if (!e.target.closest('.cf-dark')) return; const on = !dark(); paint(on); try { localStorage.setItem('shq_theme', JSON.stringify(on ? 'dark' : 'light')); } catch (e) { /* storage off */ } };
   }
   const me = document.currentScript; if (me && me.hasAttribute('data-frame')) frame();
-  return { html: html, remember: remember };
+  return { html: html, remember: remember, last: last, update: update };
 })();

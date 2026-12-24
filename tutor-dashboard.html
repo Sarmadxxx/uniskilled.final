@@ -21,6 +21,7 @@
 <meta name="theme-color" content="#1a6bff">
 <meta name="robots" content="noindex, nofollow">
 <title data-i18n="tutor-dashboard.title">Tutor Dashboard — UniSkilled</title>
+<script>/* Dark mode before the first paint, so opening this page never flashes white. */try{if(JSON.parse(localStorage.getItem('shq_theme')||'null')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <link rel="stylesheet" href="fonts/fonts.css">
 <script src="vendor/supabase-js/2.39.3/supabase.js"></script>
 <script src="supabase-config.js"></script>
@@ -94,8 +95,6 @@ a.profile-av{text-decoration:none;}
 .main{display:flex;flex-direction:column;gap:1.2rem;}
 /* Grid children may shrink below their content width, so long rows (filter chips, tables) scroll inside instead of widening the page on phones. */
 .layout>.main,.layout>.sidebar{min-width:0;}
-@keyframes pageFadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
-.page-transition{animation:pageFadeIn 0.28s ease;}
 
 /* HERO */
 .hero-card{background:linear-gradient(135deg,#0b1f4a,#7c3aed,#1a6bff);border-radius:16px;padding:2rem;color:#fff;position:relative;overflow:hidden;}
@@ -308,9 +307,112 @@ body[data-tab=earnings],body[data-tab=earnings] .main{background:var(--d-card,#f
   .ov-wk>div,.ov-wk>div:first-child{border:0;border-top:1px solid var(--d-line,#dde3ec);display:grid;grid-template-columns:74px 1fr;padding:12px 0}.ov-wk .t{background:none}.ov-wk span{grid-column:2}.ov-wk em{grid-row:1/30;margin:0}
 }
 /* the campus is mirrored for right-to-left readers, so the greeting keeps the open sky; clock and labels stay readable */
+
+/* ===== One section at a time (24 Dec 2026): the browser shows the right one before any data has arrived ===== */
+.main>div[id^="page-"]{display:none}
+body[data-tab=earnings] #page-earnings,
+body[data-tab=referrals] #page-referrals,
+body[data-tab=requests] #page-requests,
+body[data-tab=subjectRequests] #page-subjectRequests,
+body[data-tab=sessions] #page-sessions,
+body[data-tab=groupSessions] #page-groupSessions,
+body[data-tab=reviews] #page-reviews,
+body[data-tab=notifications] #page-notifications{display:block}
+.td-sk{display:grid;gap:12px;padding:6px 0}
+.td-sk i{display:block;height:64px;border-radius:12px;background:var(--d-soft,#eef2f7);animation:tdsk 1.3s ease-in-out infinite alternate}
+.td-sk i:nth-child(2){animation-delay:.15s;opacity:.75}.td-sk i:nth-child(3){animation-delay:.3s;opacity:.5}
+@keyframes tdsk{to{opacity:.35}}
+body:not(.td-ready) #ovStats strong{color:transparent;background:var(--d-soft,#eef2f7);border-radius:8px;min-width:84px}
+
+/* ===== Booking requests (24 Dec 2026) ===== */
+.bk-head{margin-bottom:24px;max-width:82ch}
+.bk-head h1{font:600 2.125rem/1.15 'Source Serif 4',Georgia,'IBM Plex Sans Arabic',serif;letter-spacing:-.015em;color:var(--d-ink,#0f2460)}
+.bk-head p{margin-top:8px;font-size:.9375rem;line-height:1.55;color:var(--d-mid,#52617b)}
+.bk-sk{height:max(560px,calc(100vh - 262px));border-radius:18px;background:var(--d-card,#fff);animation:tdsk 1.3s ease-in-out infinite alternate}
+.bk-tabs{display:flex;gap:10px;margin-bottom:14px;overflow-x:auto;padding:3px;margin-inline:-3px;scrollbar-width:thin}
+.bk-tab{flex:1 0 190px;max-width:300px;text-align:start;padding:12px 16px;border:1px solid var(--d-line,#dde3ec);border-radius:13px;background:none;color:var(--d-ink2,#334155);font:500 .875rem/1.4 Manrope,'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
+.bk-tab b{display:block;font-size:.9375rem;font-weight:800;color:var(--d-ink,#0f2460)}
+.bk-tab:hover{background:var(--d-tint,#e9f0fa)}
+.bk-tab[aria-pressed=true]{background:var(--d-card,#fff);border-color:var(--d-link,#1a63ea);box-shadow:inset 0 0 0 1px var(--d-link,#1a63ea)}
+.bk{display:grid;grid-template-columns:372px minmax(0,1fr);min-height:max(560px,calc(100vh - 262px));background:var(--d-card,#fff);border:1px solid var(--d-line,#dde3ec);border-radius:18px;overflow:hidden}
+.bk-main{display:flex;flex-direction:column;padding:28px;min-width:0}
+.bk-who{display:flex;align-items:center;gap:14px}
+.bk-av{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--d-tint,#e4edf9);color:var(--d-ink,#0f2460);font-weight:800}
+.bk-who h2{font-size:1.1875rem;line-height:1.25;font-weight:800;letter-spacing:-.01em;color:var(--d-ink,#0f2460);overflow-wrap:anywhere}
+.bk-who small{display:block;margin-top:2px;font-size:.9375rem;color:var(--d-ink2,#334155);overflow-wrap:anywhere}
+.bk-when{margin-top:24px}
+.bk-when h3{font:600 1.875rem/1.15 'Source Serif 4',Georgia,'IBM Plex Sans Arabic',serif;letter-spacing:-.015em;color:var(--d-ink,#0f2460)}
+.bk-when b{display:block;margin-top:7px;font-size:1.125rem;font-weight:700;color:var(--d-ink,#0f2460)}
+.bk-when p{margin-top:3px;font-size:.9375rem;color:var(--d-mid,#52617b)}
+.bk-note{margin-top:20px;padding-inline-start:14px;border-inline-start:3px solid var(--d-line,#c9d6e8);font-size:.9375rem;line-height:1.55;color:var(--d-ink2,#334155);white-space:pre-line;overflow-wrap:anywhere}
+.bk-exam{margin-top:14px;font-size:.9375rem;font-weight:700;color:var(--d-amb,#8a4b08)}
+.bk-pay{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 12px;margin-top:auto;padding-top:26px}
+.bk-pay span{font-size:1rem;font-weight:700;color:var(--d-ink,#0f2460)}
+.bk-pay strong{font-size:1.75rem;line-height:1.1;font-weight:800;letter-spacing:-.025em;color:var(--d-ink,#0f2460);font-variant-numeric:tabular-nums}
+.bk-pay small{grid-column:1/-1;font-size:.875rem;color:var(--d-mid,#52617b)}
+.bk-act{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.bk-act p{grid-column:1/-1;font-size:.9375rem;font-weight:700;line-height:1.4;color:var(--d-ink,#14294f)}
+.bk-b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 16px;border-radius:11px;border:1px solid var(--d-mid,#8a96a8);background:none;color:var(--d-ink,#14294f);font:700 .9375rem Manrope,'IBM Plex Sans Arabic',sans-serif;text-decoration:none;cursor:pointer}
+.bk-b:hover{background:var(--d-tint,#e9f0fa)}
+.bk-b.yes{grid-column:1/-1;min-height:52px;background:#1a63ea;border-color:#1a63ea;color:#fff;font-size:1.0625rem}.bk-b.yes:hover{background:#1550d4;border-color:#1550d4}
+.bk-b.no{background:#b42318;border-color:#b42318;color:#fff}.bk-b.no:hover{background:#93190f}
+.bk-b:disabled{opacity:.6;cursor:default}
+:is(.bk-b,.bk-tab,.bk-more a):focus-visible{outline:3px solid #28a9e0;outline-offset:2px}
+.bk-by{margin-top:14px;font-size:.875rem;line-height:1.45;color:var(--d-mid,#52617b)}.bk-by.soon{color:var(--d-amb,#8a4b08);font-weight:700}
+.bk-none h2{font:600 1.75rem/1.2 'Source Serif 4',Georgia,'IBM Plex Sans Arabic',serif;color:var(--d-ink,#0f2460)}
+.bk-none p{margin:12px 0 24px;font-size:.9375rem;line-height:1.6;color:var(--d-ink2,#334155)}
+.bk-none div{display:grid;gap:10px}
+.bk-alone{padding:36px 32px;border:1px solid var(--d-line,#dde3ec);border-radius:18px;background:var(--d-card,#fff)}.bk-alone div{display:flex}
+/* the tutor's week, with the new lesson in it */
+.bk-week{display:flex;flex-direction:column;min-width:0;padding:24px 24px 20px;background:var(--d-side,#f4f7fc);border-inline-start:1px solid var(--d-line,#dde3ec)}
+html[data-theme=dark] .bk-week{--d-side:#0c1a3b}
+.bk-week header{min-height:46px;margin-bottom:14px}
+.bk-week header b{display:block;font-size:1.0625rem;font-weight:800;color:var(--d-ink,#0f2460)}
+.bk-week header span{display:block;margin-top:2px;font-size:.875rem;color:var(--d-mid,#52617b)}
+.bk-fit.clash b{color:var(--d-amb,#8a4b08)}
+.wk-d{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-inline-start:34px;font-size:.8125rem;font-weight:600;text-align:center;color:var(--d-mid,#52617b)}
+.wk-d span{padding:6px 2px 8px}.wk-d b{display:block;font-size:1.0625rem;font-weight:800;color:var(--d-ink,#0f2460)}
+.wk-d .me{border-radius:10px 10px 0 0;background:var(--d-tint,#dfe9fb);color:var(--d-ink,#0f2460)}
+.wk-g{position:relative;flex:1;min-height:380px;margin-inline-start:34px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--d-line,#d5deea);border-radius:0 0 10px 10px;background:var(--d-card,#fff)}
+.wk-g>div{position:relative;min-width:0;border-inline-start:1px solid var(--d-line,#e3e9f2)}.wk-g>div:first-of-type{border-inline-start:0}
+.wk-g>div.me{background:var(--d-tint,#eaf1fd)}
+.wk-g hr{position:absolute;inset-inline:0;top:var(--t);margin:0;border:0;border-top:1px solid var(--d-line,#e3e9f2);pointer-events:none}
+.wk-g time{position:absolute;inset-inline-end:calc(100% + 8px);top:var(--t);transform:translateY(-50%);font-size:.75rem;color:var(--d-mid,#52617b);font-variant-numeric:tabular-nums}
+.wk-g u{position:absolute;inset-inline:0;top:var(--t);height:var(--h);background:repeating-linear-gradient(135deg,var(--d-line,#d5deea) 0 1px,transparent 1px 7px);opacity:.75}
+.wk-g i{position:absolute;inset-inline:4px;top:calc(var(--t) + 1px);height:max(20px,calc(var(--h) - 2px));padding:5px 7px;border-radius:7px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:700 .75rem/1.25 Manrope,'IBM Plex Sans Arabic',sans-serif;background:var(--d-booked,#c5d3e6);color:var(--d-ink,#14294f)}
+html[data-theme=dark] .bk-week{--d-booked:#36507f}
+.wk-g i.maybe{background:var(--d-card,#fff);box-shadow:inset 0 0 0 1.5px var(--d-mid,#8a96a8)}
+.wk-g i.me{z-index:1;background:#1a63ea;color:#fff}
+.wk-g i.x{background:#f2b84b;color:#3b2400;box-shadow:none;inset-inline:calc(50% + 1px) 3px}.wk-g .wk-two i.me{inset-inline:3px calc(50% + 1px)}.wk-g .wk-two i:is(.me,.x){padding:2px 5px;line-height:1.1;white-space:normal}
+.bk-tabs+.bk{min-height:max(560px,calc(100vh - 350px))}
+.wk-k{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0 0;margin-inline-start:34px;font-size:.8125rem;color:var(--d-mid,#52617b)}
+.wk-k span{display:flex;align-items:center;gap:7px}.wk-k span::before{content:"";width:13px;height:13px;border-radius:4px;background:var(--c)}
+.wk-k .also::before{box-shadow:inset 0 0 0 1.5px var(--d-mid,#8a96a8)}
+.wk-k .off::before{border:1px solid var(--d-line,#c3cedd);background:repeating-linear-gradient(135deg,var(--d-mid,#a9b6c8) 0 1px,transparent 1px 4px)}
+/* phones: the day as a strip instead of the week */
+.bk-day{display:none}
+.bk-more{margin-top:36px}
+.bk-more header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-bottom:10px;border-bottom:1px solid var(--d-line,#dde3ec)}
+.bk-more h2{font:600 1.25rem/1.2 'Source Serif 4',Georgia,'IBM Plex Sans Arabic',serif;color:var(--d-ink,#0f2460)}
+.bk-more a{font-size:.875rem;font-weight:700;color:var(--d-link,#1550d4)}
+.bk-more li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 230px;gap:4px 18px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--d-line,#e8edf4);font-size:.9375rem;color:var(--d-ink2,#334155);list-style:none}
+.bk-more li:last-child{border:0}.bk-more li b{color:var(--d-ink,#14294f)}
+.bk-more li em{font-style:normal;font-size:.875rem;font-weight:700;color:var(--d-mid,#52617b);text-align:end}.bk-more li em.ok{color:var(--d-grn,#047857)}.bk-more li em.wait{color:var(--d-amb,#8a4b08)}
+@media(max-width:1180px){.bk{grid-template-columns:320px minmax(0,1fr)}.bk-main{padding:24px 22px}.bk-week{padding:22px 16px 18px}}
+@media(max-width:820px){
+  .bk,.bk-tabs+.bk{grid-template-columns:minmax(0,1fr);min-height:0}.bk-sk{height:480px}.bk-main{padding:22px 18px}.bk-week{display:none}
+  .bk-head h1{font-size:1.75rem}.bk-when h3{font-size:1.625rem}.bk-when{margin-top:20px}.bk-pay{margin-top:0;padding-top:22px}
+  .bk-day{display:block;margin-top:20px}.bk-day p{font-size:.9375rem;font-weight:700;line-height:1.4;color:var(--d-ink,#14294f);margin-bottom:10px}.bk-day.clash p{color:var(--d-amb,#8a4b08)}
+  .bk-rail{position:relative;height:38px;border-radius:10px;background-color:var(--d-soft,#eef2f8);overflow:hidden}
+  .bk-rail i{position:absolute;inset-block:5px;inset-inline-start:var(--s);width:max(6px,var(--w));border-radius:6px;background:#9fb3cf}.bk-rail i.maybe{background:none;box-shadow:inset 0 0 0 1.5px var(--d-mid,#8a96a8)}
+  .bk-rail i.me{z-index:1;background:#1a63ea}.bk-day.clash .bk-rail i.me{inset-block:5px 50%}.bk-day.clash .bk-rail i.x{inset-block:50% 5px;background:#f2b84b;box-shadow:none}
+  .bk-hours{display:flex;justify-content:space-between;margin-top:5px;font-size:.75rem;color:var(--d-mid,#52617b)}
+  .bk-more li{grid-template-columns:minmax(0,1fr) auto}.bk-more li span{grid-column:1/-1;grid-row:2}
+}
+@media(prefers-reduced-motion:reduce){.td-sk i,.bk-sk{animation:none}}
 </style>
 <link rel="stylesheet" href="site.css">
-<link rel="stylesheet" href="quad.css?v=11">
+<link rel="stylesheet" href="quad.css?v=12">
 <script src="ui.js"></script>
 <script src="notifications.js?v=4"></script>
 <script src="auth-guard.js"></script>
@@ -320,11 +422,16 @@ body[data-tab=earnings],body[data-tab=earnings] .main{background:var(--d-card,#f
 <script src="analytics.js" defer></script>
 </head>
 <body>
-<script>document.body.dataset.tab=(function(t){return !t||t==='overview'?'earnings':t})(new URLSearchParams(location.search).get('tab'))</script>
+<script>
+// The section in the address is the only one ever shown (see "One section at a time" in the styles), from the first paint on.
+const TABS = ['earnings', 'referrals', 'requests', 'subjectRequests', 'sessions', 'groupSessions', 'reviews', 'notifications'];
+const tabInAddress = () => { const t = new URLSearchParams(location.search).get('tab'); return TABS.includes(t) ? t : 'earnings'; };
+document.body.dataset.tab = tabInAddress();
+</script>
 
 <header id="site-nav" data-nav="app"></header>
 <script src="site-nav.js"></script>
-<script src="campus-menu.js?v=6" data-frame></script>
+<script src="campus-menu.js?v=7" data-frame></script>
 
 <div class="layout">
   <!-- SIDEBAR -->
@@ -453,7 +560,7 @@ body[data-tab=earnings],body[data-tab=earnings] .main{background:var(--d-card,#f
     </div>
 
     <!-- REFER & EARN PAGE -->
-    <div id="page-referrals" style="display:none;">
+    <div id="page-referrals">
       <div class="card" style="padding:1.6rem 1.8rem;background:var(--d-tint,linear-gradient(135deg,#f5f3ff,#eff6ff));border-color:var(--d-line,#ddd6fe);">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.8rem;margin-bottom:1.1rem;">
           <div>
@@ -481,17 +588,17 @@ body[data-tab=earnings],body[data-tab=earnings] .main{background:var(--d-card,#f
     </div>
 
     <!-- BOOKING REQUESTS PAGE -->
-    <div id="page-requests" style="display:none;">
-      <div class="card">
-        <div class="card-head"><h2 data-i18n="tutor-dashboard.booking-requests-2" class="card-title">Booking Requests</h2></div>
-        <div class="card-body" id="requestsList">
-          <div class="empty-state"><div class="empty-icon">📥</div><div data-i18n="tutor-dashboard.no-pending-requests-2" class="empty-text">No pending requests</div></div>
-        </div>
-      </div>
+    <div id="page-requests">
+      <header class="bk-head">
+        <h1 data-i18n="tutor-dashboard.booking-requests-2">Booking requests</h1>
+        <p id="requestsLead" data-i18n="tutor-dashboard.requests-lead">When you accept, the student has up to 24 hours to pay. The lesson is confirmed once they do.</p>
+      </header>
+      <div id="requestsList"><div class="bk-sk" aria-hidden="true"></div></div>
+      <section class="bk-more" id="requestsAnswered" hidden></section>
     </div>
 
     <!-- OPEN SUBJECT REQUESTS PAGE -->
-    <div id="page-subjectRequests" style="display:none;">
+    <div id="page-subjectRequests">
       <div class="card" style="margin-bottom:1rem;">
         <div class="card-head"><h2 data-i18n="tutor-dashboard.open-subject-requests-3" class="card-title">Open Subject Requests</h2></div>
         <div data-i18n="tutor-dashboard.students-post-subjects-they" class="card-body" style="font-size:0.83rem;color:var(--mid);line-height:1.6;">
@@ -506,13 +613,13 @@ body[data-tab=earnings],body[data-tab=earnings] .main{background:var(--d-card,#f
       </div>
       <div class="card">
         <div class="card-body" id="subjectRequestsList">
-          <div class="empty-state"><div class="empty-icon">📋</div><div data-i18n="tutor-dashboard.no-open-subject-requests-2" class="empty-text">No open subject requests right now</div></div>
+          <div class="td-sk" aria-hidden="true"><i></i><i></i><i></i></div>
         </div>
       </div>
     </div>
 
     <!-- SESSIONS PAGE -->
-    <div id="page-sessions" style="display:none;">
+    <div id="page-sessions">
       <div class="card" id="awaitingPaymentCard" style="display:none;margin-bottom:1rem;background:var(--d-amb-bg,#fffbeb);border:1.5px solid var(--d-amb-ln,#fcd34d);">
         <div class="card-head"><h2 data-i18n="tutor-dashboard.waiting-for-student-payment" class="card-title">⏳ Waiting for Student Payment</h2></div>
         <div class="card-body" id="awaitingPaymentList"></div>
@@ -520,20 +627,20 @@ body[data-tab=earnings],body[data-tab=earnings] .main{background:var(--d-card,#f
       <div class="card">
         <div class="card-head"><h2 data-i18n="tutor-dashboard.all-sessions" class="card-title">All Sessions</h2></div>
         <div class="card-body" id="sessionsList">
-          <div class="empty-state"><div class="empty-icon">📅</div><div data-i18n="tutor-dashboard.no-sessions-yet" class="empty-text">No sessions yet</div></div>
+          <div class="td-sk" aria-hidden="true"><i></i><i></i><i></i></div>
         </div>
       </div>
     </div>
 
     <!-- GROUP SESSIONS PAGE -->
-    <div id="page-groupSessions" style="display:none;">
+    <div id="page-groupSessions">
       <div class="card">
         <div class="card-head">
           <h2 data-i18n="tutor-dashboard.group-sessions-2" class="card-title">👥 Group Sessions</h2>
           <button data-i18n="tutor-dashboard.create-group-session" class="edit-btn" onclick="openGroupSessionModal()" style="background:var(--d-btn,#0f2240);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:700 .875rem Manrope,sans-serif;cursor:pointer">+ Create Group Session</button>
         </div>
         <div class="card-body" id="groupSessionsList">
-          <div class="empty-state"><div class="empty-icon">👥</div><div data-i18n="tutor-dashboard.no-group-sessions-yet" class="empty-text">No group sessions yet</div></div>
+          <div class="td-sk" aria-hidden="true"><i></i><i></i><i></i></div>
         </div>
       </div>
       <p data-i18n="tutor-dashboard.group-sessions-let-up" style="font-size:0.8rem;color:var(--mid);margin-top:0.8rem;line-height:1.5;">
@@ -542,20 +649,20 @@ body[data-tab=earnings],body[data-tab=earnings] .main{background:var(--d-card,#f
     </div>
 
     <!-- REVIEWS PAGE -->
-    <div id="page-reviews" style="display:none;">
+    <div id="page-reviews">
       <div class="card">
         <div class="card-head">
           <h2 data-i18n="tutor-dashboard.ratings-reviews" class="card-title">Ratings & Reviews</h2>
           <div style="font-size:0.85rem;font-weight:700;" id="avgRatingDisplay"></div>
         </div>
         <div class="card-body" id="reviewsList">
-          <div class="empty-state"><div class="empty-icon">⭐</div><div data-i18n="tutor-dashboard.no-reviews-yet" class="empty-text">No reviews yet</div></div>
+          <div class="td-sk" aria-hidden="true"><i></i><i></i><i></i></div>
         </div>
       </div>
     </div>
 
     <!-- NOTIFICATIONS PAGE -->
-    <div id="page-notifications" style="display:none;">
+    <div id="page-notifications">
       <div class="card">
         <div class="card-head"><h2 data-i18n="tutor-dashboard.notifications-2" class="card-title">Notifications</h2>
           <button data-i18n="tutor-dashboard.mark-all-as-read" type="button" class="usk-link" onclick="USKNotify.markAllRead()" style="background:none;border:0;color:var(--d-link,var(--blue));font:700 0.8rem 'Manrope',sans-serif;cursor:pointer;">Mark all as read</button></div>
@@ -583,7 +690,7 @@ const H = (k, en, v) => window.I18N ? I18N.h('tutor-dashboard.js.' + k, en, v) :
 const SRV = m => window.I18N ? I18N.server(m) : m;   // known server messages in the reader's language
 const __D = (d, o) => window.I18N && I18N.lang !== 'en' ? I18N.date(d, o) : (o ? new Date(d).toLocaleDateString([], o) : new Date(d).toLocaleDateString());
 // Button labels
-const L_ACCEPT = H('btn.accept', '✓ Accept'), L_DECLINE = H('btn.decline', '✗ Decline'), L_JOIN = H('btn.join', '🎥 Join Session'),
+const L_JOIN = H('btn.join', '🎥 Join Session'),
   L_REPORT = H('btn.report', '⚠️ Report Issue'), L_OFFER = H('btn.offer', '✓ I can offer this'), L_MSGFIRST = H('btn.msg-first', '💬 Message first');
 
 // Stop the browser from "helpfully" restoring the previous scroll position
@@ -610,21 +717,14 @@ let userId = null;
 let tutorName = 'Tutor';
 let tutorSubjects = [];
 let tutorCurrency = 'EUR';
-let tutorRate = 0;
+let profileReady = Promise.resolve();
 let _accessToken = null;
 
 // ── NAVIGATION ──
-function showPage(id, el) {
-  let target = document.getElementById('page-' + id);
-  if (!target) { id = 'earnings'; target = document.getElementById('page-earnings'); el = document.querySelector('.nav-item[href$="?tab=earnings"]'); }
+function showPage(id) {
+  if (!TABS.includes(id)) id = 'earnings';
   document.body.dataset.tab = id;
-  document.querySelectorAll('.main > div[id^="page-"]').forEach(p => p.style.display = 'none');
-  target.style.display = 'block';
-  target.classList.remove('page-transition');
-  void target.offsetWidth; // force reflow so the animation replays every time
-  target.classList.add('page-transition');
-  document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
-  if (el) el.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(i => i.classList.toggle('active', (i.getAttribute('href') || '').endsWith('?tab=' + id)));
   // On phones the sidebar sits above the content, so a section scrolled "to the top" opens
   // out of sight and the tap looks like it did nothing. Bring the opened section into view
   // instead, just below the sticky header.
@@ -636,6 +736,32 @@ function showPage(id, el) {
     window.scrollTo(0, 0);
   }
 }
+
+// The sections are all on this page, so moving between them needs no new page: the section changes at
+// once and its list is refreshed behind it. The address changes too, so Back, reload and shared links work.
+const REFRESH = {
+  requests: () => Promise.all([loadRequests(), loadSessions()]), sessions: () => loadSessions(), earnings: () => loadSessions(),
+  subjectRequests: () => loadSubjectRequests(), groupSessions: () => loadGroupSessions(), reviews: () => loadReviews(),
+};
+function openTab(id, fromHistory) {
+  if (!TABS.includes(id)) id = 'earnings';
+  if (!fromHistory && id !== tabInAddress()) history.pushState(null, '', location.pathname + '?tab=' + id);
+  showPage(id);
+  if (window.CampusMenu) CampusMenu.update({ cur: 'tutor-dashboard.html?tab=' + id });
+  if (!userId) return;   // still starting: init() loads everything
+  if (REFRESH[id]) REFRESH[id]().catch(e => console.error('refresh ' + id, e));
+  if (NOTIF_SECTIONS.includes(id)) USKNotify.markSectionRead(id);
+}
+document.addEventListener('click', e => {
+  if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest && e.target.closest('a[href*="tab="]');
+  if (!a || (a.target && a.target !== '_self')) return;
+  const url = new URL(a.href), same = p => p.replace(/\.html$/, '');
+  if (url.origin !== location.origin || same(url.pathname) !== same(location.pathname) || !url.searchParams.get('tab')) return;
+  e.preventDefault();
+  openTab(url.searchParams.get('tab'));
+});
+window.addEventListener('popstate', () => openTab(tabInAddress(), true));
 
 // ── INIT ──
 async function init() {
@@ -651,6 +777,8 @@ async function init() {
     const { data: tp } = await _sb.from('tutor_profiles').select('user_id').eq('user_id', userId).maybeSingle();
     if (!tp) { window.location.href = 'studyhq.html#/teach'; return; }
   }
+
+  showPage(document.body.dataset.tab);
 
   try { sessionStorage.setItem('usk_home', 'tutor'); } catch (e) { /* private mode */ }   // "Back" on other pages leads here
 
@@ -668,6 +796,13 @@ async function init() {
     _sb.from('users').select('id,full_name,avatar_url,cover_url,bio,country,city,language,timezone,website_url,linkedin_url,github_url,roles,role,gender,created_at').eq('id', userId).maybeSingle(),
     _sb.from('tutor_profiles').select(TP_COLS).eq('user_id', userId).maybeSingle(),
   ].map(q => q.then(r => r));   // start all three now
+  // Prices and matches depend on the tutor's own rate, currency and subjects, so the lists wait for these (and only these).
+  profileReady = profileRows[2].then(({ data: tp }) => {
+    tutorSubjects = Array.isArray(tp?.subjects) ? tp.subjects : [];
+    tutorCurrency = tp?.currency || 'EUR';
+  }).catch(() => {});
+  const lists = loadAll().then(() => document.body.classList.add('td-ready'));
+  startNotifications(document.body.dataset.tab);
   const { data: existingSp } = await profileRows[0];
   if (existingSp) {
     const sb = document.getElementById('switchModeBtn');
@@ -684,9 +819,6 @@ async function init() {
   const firstName = fullName.split(' ')[0];
   const initials = fullName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
   tutorName = fullName;
-  tutorSubjects = Array.isArray(tp?.subjects) ? tp.subjects : [];
-  tutorCurrency = tp?.currency || 'EUR';
-  tutorRate = Number(tp?.hourly_rate) || 0;
 
   // Sidebar profile
   const av = document.getElementById('sideAv');
@@ -715,20 +847,12 @@ async function init() {
   } catch (e) { /* the prompt is optional */ }
   })();
 
-  // Load the lists and the referral card side by side. A failure in one of them must not
-  // stop the requested tab from opening (it used to leave the tutor stuck on Overview).
+  // The lists are already on their way (above); the referral card loads beside them.
   await Promise.all([
-    loadAll(),
+    lists,
     Promise.resolve().then(loadReferralCard).catch(e => console.error('referral card', e)),
   ]);
 
-  // Show whichever tab the URL asked for (real navigation from the sidebar
-  // now reloads the page with ?tab=X, so this runs fresh on every click —
-  // giving the same "new page" feel as Calendar/Messages on mobile).
-  const requestedTab = document.body.dataset.tab;
-  const targetLink = document.querySelector(`.nav-item[href*="tutor-dashboard"][href$="?tab=${requestedTab}"]`);
-  showPage(requestedTab, targetLink);
-  startNotifications(requestedTab);
   _sb.channel('tutor-msgs-' + userId)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'messages', filter: `receiver_id=eq.${userId}` }, () => loadMessageBadge())
     .subscribe();
@@ -882,6 +1006,7 @@ async function loadGroupSessions() {
 
   const { data: groupSessions } = await _sb.from('group_sessions')
     .select('*').eq('tutor_id', userId).order('scheduled_date', { ascending: true });
+  BK.groups = groupSessions || []; renderRequests();
 
   if (!groupSessions || groupSessions.length === 0) {
     list.innerHTML = '<div class="empty-state"><div class="empty-icon">👥</div><div class="empty-text">' + H('gs.none', 'No group sessions yet') + '</div></div>';
@@ -921,56 +1046,157 @@ function __examDate(d) { try { return __D(d + 'T12:00:00', { day: 'numeric', mon
 function __isReleased(s) { return s.status === 'declined' && /^No answer from the tutor/.test(s.cancellation_reason || ''); }
 
 // ── REQUESTS ──
+const BK = { pending: null, sessions: null, groups: null, fee: 0.20, hours: null, pick: null, drawn: '' };
+const __money = (n, cur) => (cur === 'USD' ? '$' : '€') + Number(n || 0).toFixed(2);
+const __first = n => String(n || '').trim().split(/\s+/)[0] || T('the-student', 'The student');
+const __ini = n => String(n || 'S').trim().split(/\s+/).map(x => x[0]).join('').slice(0, 2).toUpperCase();
+const __mins = s => Number(s.duration_minutes) || 60;
+// The platform releases a request 48 hours after it was sent, or 70 minutes before the lesson if that is sooner (platform-reminders).
+const __answerBy = r => new Date(Math.min(new Date(r.created_at).getTime() + 48 * 3600e3, __start(r).getTime() - 70 * 60e3));
+
 async function loadRequests() {
-  const { data } = await _sb.from('sessions').select('*').eq('tutor_id', userId).eq('status', 'pending').order('created_at', { ascending: false });
-  const requests = data || [];
-
-  // Badge
+  const hours = _sb.from('tutor_profiles').select('teaching_hours,hours_zone').eq('user_id', userId).maybeSingle().then(r => r.data, () => null);
+  const { data, error } = await _sb.from('sessions').select('*').eq('tutor_id', userId).eq('status', 'pending').order('created_at', { ascending: false });
+  await profileReady;
+  const h = await hours; BK.hours = h && h.teaching_hours && h.hours_zone === __viewerTz() ? h.teaching_hours : null;   // set for another time zone: not shown here
+  if (error) {
+    if (!BK.pending) document.getElementById('requestsList').innerHTML = `<div class="bk-none bk-alone"><h2>${H('bk.fail', 'Your requests could not be loaded')}</h2><p>${H('bk.fail-sub', 'Check your connection, then try again.')}</p><div><button type="button" class="bk-b" onclick="loadRequests()">${H('bk.retry', 'Try again')}</button></div></div>`;
+    return;
+  }
+  BK.pending = (data || []).sort((a, b) => __answerBy(a) - __answerBy(b));   // the one that runs out first is on top
   const badge = document.getElementById('badgeRequests');
-  if (requests.length > 0) { badge.textContent = requests.length; badge.style.display = 'block'; }
-  else badge.style.display = 'none';
-
-  const html = requests.length === 0
-    ? '<div class="empty-state"><div class="empty-icon">📥</div><div class="empty-text">' + H('no-requests', 'No pending requests') + '</div></div>'
-    : requests.map(r => {
-        const sym = (r.currency || tutorCurrency) === 'USD' ? '$' : '€';
-        const offeredPrice = Number(r.price) || 0;
-        // What the tutor's own rate would work out to for this exact duration,
-        // so "negotiated" reflects a genuinely different price, not just a
-        // longer/shorter session at the same rate.
-        const expectedAtListedRate = tutorRate * ((r.duration_minutes || 60) / 60);
-        const isNegotiated = tutorRate > 0 && Math.abs(offeredPrice - expectedAtListedRate) >= 0.5;
-        const priceHtml = `<div style="margin-top:0.4rem;">
-          <span style="font-weight:800;font-size:0.95rem;color:var(--ink);">${__esc(sym)}${__esc(offeredPrice.toFixed(2))}</span>
-          ${isNegotiated
-            ? `<span style="margin-left:0.4rem;font-size:0.7rem;font-weight:700;color:var(--d-amb,#92400e);background:var(--d-amb-bg,#fffbeb);padding:2px 8px;border-radius:100px;">🏷️ ${H('negotiated', 'Negotiated — your rate: {{price}}', { price: sym + expectedAtListedRate.toFixed(2) })}</span>`
-            : `<span style="margin-left:0.4rem;font-size:0.72rem;color:var(--mid);">${H('listed-rate', 'at your listed rate')}</span>`}
-        </div>`;
-        return `
-      <div class="request-row">
-        <div class="request-header">
-          <div>
-            <div class="request-name">${__esc(r.student_name || T('student', 'Student'))}</div>
-            <div class="request-subject">${H('req.subject', 'Subject: <strong>{{subject}}</strong>', { subject: r.subject || '—' })}</div>
-            ${priceHtml}
-          </div>
-          <span style="font-size:0.75rem;color:var(--mid);">${__esc(r.scheduled_date ? __D(r.scheduled_date) : '')} ${__esc(r.scheduled_time ? r.scheduled_time.slice(0,5) + __tzNote(r.timezone) : '')}</span>
-        </div>
-        ${r.exam_date ? `<div class="request-meta" style="font-weight:700;color:var(--d-amb,#92400e);">📝 ${H('exam-on', 'Exam on {{date}}', { date: __examDate(r.exam_date) })}</div>` : ''}
-        <div class="request-meta">
-          📋 ${H('min-online', '{{n}} min · Online', { n: r.duration_minutes || 60 })}
-          ${__esc(r.notes ? ' · "' + r.notes.slice(0, 60) + '"' : '')}
-        </div>
-        <div class="request-actions">
-          <button class="btn-accept" onclick="respond('${r.id}','confirmed','${r.student_id}','${__jsStr(r.student_name||'')}','${__jsStr(r.subject||'')}', this)">${L_ACCEPT}</button>
-          <button class="btn-decline" onclick="respond('${r.id}','declined','${r.student_id}','${__jsStr(r.student_name||'')}','${__jsStr(r.subject||'')}', this)">${L_DECLINE}</button>
-          <button class="btn-msg" onclick="window.location.href='messages.html?with=${r.student_id}'">💬</button>
-        </div>
-      </div>`;
-      }).join('');
-
-  document.getElementById('requestsList').innerHTML = html;
+  badge.textContent = BK.pending.length; badge.style.display = BK.pending.length ? 'block' : 'none';
+  if (window.CampusMenu) CampusMenu.update({ waiting: BK.pending.length });
+  renderRequests();
 }
+
+// Everything in the tutor's diary, as { name, day, a, b } with a and b in minutes after midnight.
+function diary() {
+  const item = (s, name, maybe) => { const d = __start(s), a = d.getHours() * 60 + d.getMinutes(); return { id: s.id, name, d, a, b: a + __mins(s), maybe }; };
+  return BK.sessions.filter(s => s.status === 'confirmed' || s.status === 'awaiting_payment' || s.status === 'completed').map(s => item(s, s.student_name || T('student', 'Student')))
+    .concat(BK.groups.filter(g => g.status !== 'cancelled').map(g => item(g, T('bk.group', 'Group session'))))
+    .concat(BK.pending.map(p => item(p, p.student_name || T('student', 'Student'), true)));
+}
+const __clock = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+// Does the new lesson fit that day?
+function fitOf(r) {
+  const all = diary(), me = all.find(o => o.maybe && o.id === r.id), that = all.filter(o => o !== me && __sameDay(o.d, me.d));
+  const cross = that.filter(o => o.a < me.b && o.b > me.a), clash = cross.find(o => !o.maybe), rival = cross.find(o => o.maybe), n = that.filter(o => !o.maybe).length;
+  const day = __D(me.d, { weekday: 'long' });
+  return { all, me, that, cross, bad: cross.length > 0,
+    text: clash ? T('bk.clash', 'This overlaps with {{name}}, {{from}} to {{to}}.', { name: clash.name, from: __clock(clash.a), to: __clock(clash.b) })
+      : rival ? T('bk.rival', '{{name}} has asked for the same time.', { name: rival.name })
+      : n ? T('bk.fits', { one: 'This fits your {{day}}. You have {{count}} other lesson that day.', other: 'This fits your {{day}}. You have {{count}} other lessons that day.' }, { count: n, day })
+      : T('bk.free', 'You have no other lessons on this {{day}}.', { day }) };
+}
+const __span = list => { let lo = 8 * 60, hi = 22 * 60; list.forEach(o => { lo = Math.min(lo, o.a); hi = Math.max(hi, o.b); }); return [Math.floor(lo / 120) * 120, Math.min(1440, Math.ceil(hi / 120) * 120)]; };
+
+// The week around the new lesson (without a request: this week).
+function weekView(fit) {
+  const day = fit ? fit.me.d : new Date(), all = fit ? fit.all : diary();
+  const mon = new Date(day.getFullYear(), day.getMonth(), day.getDate() - (day.getDay() + 6) % 7);
+  const days = Array.from({ length: 7 }, (_, i) => new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i));
+  const inWeek = all.filter(o => days.some(d => __sameDay(d, o.d))), [lo, hi] = __span(inWeek), pc = m => ((m - lo) / (hi - lo) * 100).toFixed(2) + '%', at = (a, b) => `--t:${pc(a)};--h:${((Math.min(b, hi) - a) / (hi - lo) * 100).toFixed(2)}%`;
+  const min = t => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+  const off = i => {                                                   // hours in which this tutor doesn't teach
+    if (!BK.hours) return '';
+    let from = lo, out = '';
+    (BK.hours[['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'][i]] || []).map(x => [min(x[0]), min(x[1]) || 1440]).sort((x, y) => x[0] - y[0]).concat([[hi, hi]]).forEach(([a, b]) => { if (Math.min(a, hi) > from) out += `<u style="${at(from, Math.min(a, hi))}"></u>`; from = Math.max(from, b); });
+    return out;
+  };
+  const ticks = []; for (let m = lo; m <= hi; m += 120) ticks.push(m);
+  const block = o => { const me = fit && o === fit.me, x = fit && fit.cross.includes(o); return `<i class="${me ? 'me' : x ? 'x' : o.maybe ? 'maybe' : ''}" style="${at(o.a, o.b)}" title="${__esc(o.name + ', ' + __clock(o.a) + ' – ' + __clock(o.b))}">${__clock(o.a)} ${__esc(__first(o.name))}</i>`; };
+  const D = d => __D(d, { day: 'numeric', month: 'long' }), key = (c, t, k) => `<span class="${k || ''}" style="--c:${c}">${t}</span>`;
+  return `<section class="bk-week"><header class="bk-fit${fit && fit.bad ? ' clash' : ''}"><b>${fit ? __esc(fit.text) : H('bk.week', 'Your week')}</b><span>${H('bk.range', '{{from}} to {{to}}', { from: D(days[0]), to: D(days[6]) })}</span></header>
+    <div class="wk-d" aria-hidden="true">${days.map(d => `<span${__sameDay(d, day) ? ' class="me"' : ''}>${__esc(__D(d, { weekday: 'short' }))}<b>${d.getDate()}</b></span>`).join('')}</div>
+    <div class="wk-g" aria-hidden="true">${days.map((d, i) => `<div class="${__sameDay(d, day) ? 'me' : ''}${fit && fit.bad && __sameDay(d, day) ? ' wk-two' : ''}">${off(i)}${ticks.slice(1, -1).map(m => `<hr style="--t:${pc(m)}">`).join('')}${inWeek.filter(o => __sameDay(o.d, d)).map(block).join('')}</div>`).join('')}${ticks.map(m => `<time style="--t:${pc(m)}">${__clock(m)}</time>`).join('')}</div>
+    <div class="wk-k" aria-hidden="true">${fit ? key('#1a63ea', H('bk.k-new', 'This request')) : ''}${key('var(--d-booked,#c5d3e6)', H('bk.k-booked', 'Booked'))}${inWeek.some(o => o.maybe && (!fit || o !== fit.me)) ? key('', H('bk.k-also', 'Another request'), 'also') : ''}${BK.hours ? key('', H('bk.k-off', 'Outside your teaching hours'), 'off') : ''}</div></section>`;
+}
+// Phones: only that day, as a strip.
+function dayStrip(fit) {
+  const list = [fit.me, ...fit.that], [lo, hi] = __span(list), ticks = []; for (let m = lo; m <= hi; m += 120) ticks.push(`<span>${String(m / 60).padStart(2, '0')}</span>`);
+  return `<div class="bk-day${fit.bad ? ' clash' : ''}"><p>${__esc(fit.text)}</p><div aria-hidden="true"><div class="bk-rail">${list.map(o => `<i class="${o === fit.me ? 'me' : fit.cross.includes(o) ? 'x' : o.maybe ? 'maybe' : ''}" style="--s:${((o.a - lo) / (hi - lo) * 100).toFixed(2)}%;--w:${((Math.min(o.b, hi) - o.a) / (hi - lo) * 100).toFixed(2)}%"></i>`).join('')}</div><div class="bk-hours">${ticks.join('')}</div></div></div>`;
+}
+
+function requestCard(r) {
+  const at = __start(r), end = new Date(at.getTime() + __mins(r) * 60e3), cur = r.currency || tutorCurrency, price = Number(r.price) || 0;
+  const name = r.student_name || T('student', 'Student'), fit = fitOf(r);
+  const dayStart = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()), days = Math.round((dayStart(at) - dayStart(new Date())) / 864e5);
+  const away = days <= 0 ? T('bk.today', 'Today') : days === 1 ? T('bk.tomorrow', 'Tomorrow') : T('bk.in-days', { one: 'In {{count}} day', other: 'In {{count}} days' }, { count: days });
+  const by = __answerBy(r), soon = by - Date.now() < 12 * 3600e3, theirTz = r.timezone && r.timezone !== __viewerTz();
+  return `<article class="bk" data-id="${__esc(r.id)}" aria-label="${__esc(name)}">
+    <div class="bk-main">
+      <div class="bk-who"><span class="bk-av" aria-hidden="true">${__esc(__ini(name))}</span><div><h2>${__esc(name)}</h2><small>${__esc(r.subject || '—')}</small></div></div>
+      <div class="bk-when"><h3>${__esc(__D(at, { weekday: 'long', day: 'numeric', month: 'long' }))}</h3><b>${H('bk.time', '{{from}} to {{to}}', { from: __hm(at), to: __hm(end) })}</b>
+        <p>${H('bk.length', '{{away}}, {{n}} minutes online', { away, n: __mins(r) })}</p>${theirTz && r.scheduled_time ? `<p>${H('bk.their-time', 'Booked as {{time}}', { time: r.scheduled_time.slice(0, 5) + __tzNote(r.timezone) })}</p>` : ''}</div>
+      ${r.notes ? `<div class="bk-note">${__esc(r.notes)}</div>` : ''}
+      ${r.exam_date ? `<div class="bk-exam">${H('exam-on', 'Exam on {{date}}', { date: __examDate(r.exam_date) })}</div>` : ''}
+      ${dayStrip(fit)}
+      <div class="bk-pay"><span>${H('bk.you-get', 'You receive')}</span><strong>${__esc(__money(price * (1 - BK.fee), cur))}</strong><small>${H('bk.pays', '{{name}} pays {{price}}', { name: __first(name), price: __money(price, cur) })}</small></div>
+      <div class="bk-act">${requestButtons(r)}</div>
+      <div class="bk-by${soon ? ' soon' : ''}">${H('bk.by', 'Answer by {{when}}. After that the request is released.', { when: __D(by, { weekday: 'short', day: 'numeric', month: 'short' }) + ', ' + __hm(by) })}</div>
+    </div>
+    ${weekView(fit)}
+  </article>`;
+}
+// More than one request: choose between them above the card.
+function requestTabs(chosen) {
+  if (BK.pending.length < 2) return '';
+  return `<div class="bk-tabs" role="group" aria-label="${H('booking-requests', 'Booking requests')}">${BK.pending.map(p => { const d = __start(p); return `<button type="button" class="bk-tab" data-pick="${__esc(p.id)}" aria-pressed="${p === chosen}"><b>${__esc(p.student_name || T('student', 'Student'))}</b>${__esc(__D(d, { weekday: 'short', day: 'numeric', month: 'short' }) + ', ' + __hm(d))}</button>`; }).join('')}</div>`;
+}
+function requestButtons(r) {
+  return `<button type="button" class="bk-b yes" data-bk="accept">${H('bk.accept', 'Accept request')}</button>
+    <button type="button" class="bk-b" data-bk="ask">${H('bk.decline', 'Decline')}</button>
+    <a class="bk-b" href="messages.html?with=${encodeURIComponent(r.student_id)}">${H('bk.message', 'Message')}</a>`;
+}
+
+function renderRequests() {
+  if (!BK.pending) return;
+  const list = document.getElementById('requestsList');
+  if (list.querySelector('[data-busy]')) return;                      // an answer is being sent: don't redraw under it
+  const asking = list.querySelector('[data-asking]'), askId = asking && asking.dataset.id;
+  document.getElementById('requestsLead').hidden = !BK.pending.length;
+  if (!BK.sessions || !BK.groups) return;                             // the week is drawn once, complete: never "free" before knowing
+  const chosen = BK.pending.find(p => p.id === BK.pick) || BK.pending[0];
+  const html = chosen ? requestTabs(chosen) + requestCard(chosen)
+    : `<div class="bk"><div class="bk-main bk-none"><h2>${H('bk.none', 'No requests waiting')}</h2><p>${H('bk.none-sub', 'When a student asks for a lesson, it appears here and we email you. Students can only ask for times inside your teaching hours.')}</p><div><a class="bk-b yes" href="manage-availability.html">${H('bk.hours', 'Set teaching hours')}</a><a class="bk-b" href="tutor-profile.html">${H('bk.profile', 'View my profile')}</a></div></div>${weekView(null)}</div>`;
+  if (html !== BK.drawn) list.innerHTML = BK.drawn = html;            // unchanged: leave it, and the reader's focus, alone
+  else return renderAnswered();
+  if (askId) { const c = [...list.querySelectorAll('.bk')].find(x => x.dataset.id === askId); if (c) askDecline(c, false); }
+  renderAnswered();
+}
+function renderAnswered() {
+  if (!BK.sessions) return;
+  const label = s => s.status === 'awaiting_payment' ? ['wait', s.payment_due_at ? T('bk.st-wait', 'Waiting for payment, {{h}}h left', { h: Math.max(0, Math.round((new Date(s.payment_due_at) - Date.now()) / 3600e3)) }) : T('waiting-payment', 'Waiting on payment')]
+    : s.status === 'confirmed' ? ['ok', T('bk.st-ok', 'Confirmed')] : s.status === 'payment_expired' ? ['', T('bk.st-unpaid', 'Not paid in time')] : __isReleased(s) ? ['', T('bk.st-released', 'Released without an answer')] : ['', T('bk.st-declined', 'Declined')];
+  const done = BK.sessions.filter(s => ['awaiting_payment', 'confirmed', 'payment_expired', 'declined'].includes(s.status)).slice(0, 5), box = document.getElementById('requestsAnswered');
+  box.hidden = !done.length;
+  box.innerHTML = done.length ? `<header><h2>${H('bk.answered', 'Already answered')}</h2><a href="tutor-dashboard.html?tab=sessions">${H('bk.all', 'All sessions')}</a></header><ul>${done.map(s => { const [c, t] = label(s), d = __start(s);
+    return `<li><b>${__esc(s.student_name || T('student', 'Student'))}</b><span>${__esc((s.subject || '—') + ', ' + __D(d, { weekday: 'short', day: 'numeric', month: 'short' }) + ' ' + __hm(d))}</span><em class="${c}">${__esc(t)}</em></li>`; }).join('')}</ul>` : '';
+}
+
+function askDecline(card, focus) {
+  const r = BK.pending.find(x => x.id === card.dataset.id); if (!r) return;
+  card.dataset.asking = '1';
+  const act = card.querySelector('.bk-act');
+  act.innerHTML = `<p>${H('bk.sure', 'Decline this request? {{name}} will be told.', { name: __first(r.student_name) })}</p><button type="button" class="bk-b no" data-bk="decline">${H('bk.decline', 'Decline')}</button><button type="button" class="bk-b" data-bk="keep">${H('bk.keep', 'Keep it')}</button>`;
+  if (focus) act.querySelector('[data-bk=keep]').focus();
+}
+document.getElementById('requestsList').addEventListener('click', e => {
+  const tab = e.target.closest('[data-pick]');
+  if (tab) {
+    const list = document.getElementById('requestsList'); if (list.querySelector('[data-busy]')) return;
+    BK.pick = tab.dataset.pick; renderRequests();
+    const now = [...list.querySelectorAll('[data-pick]')].find(x => x.dataset.pick === BK.pick); if (now) now.focus({ preventScroll: true });
+    return;
+  }
+  const b = e.target.closest('[data-bk]'), card = b && b.closest('.bk'), r = card && BK.pending.find(x => x.id === card.dataset.id);
+  if (!r) return;
+  const what = b.dataset.bk;
+  if (what === 'ask') askDecline(card, true);
+  else if (what === 'keep') { delete card.dataset.asking; card.querySelector('.bk-act').innerHTML = requestButtons(r); card.querySelector('[data-bk=ask]').focus(); }
+  else respond(r.id, what === 'accept' ? 'confirmed' : 'declined', r.student_id, r.student_name || '', r.subject || '', b);
+});
 
 window.respond = async function(sessionId, status, studentId, studentName, subject, btn) {
   const accepting = status === 'confirmed';
@@ -978,12 +1204,14 @@ window.respond = async function(sessionId, status, studentId, studentName, subje
   const paymentDueAt = accepting ? new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() : null;
 
   // Immediate feedback: lock this request's buttons and show progress.
-  const row = btn && btn.closest ? btn.closest('.request-row') : null;
+  const row = btn && btn.closest ? btn.closest('.bk') : null;
+  if (row) row.dataset.busy = '1';
   const rowButtons = row ? Array.from(row.querySelectorAll('button')) : [];
   const btnLabel = btn ? btn.textContent : '';
   rowButtons.forEach(b => { b.disabled = true; b.style.opacity = '0.6'; b.style.cursor = 'default'; });
   if (btn) { btn.textContent = accepting ? T('accepting', 'Accepting…') : T('declining', 'Declining…'); btn.style.opacity = '1'; }
   const unlock = () => {
+    if (row) delete row.dataset.busy;
     rowButtons.forEach(b => { b.disabled = false; b.style.opacity = ''; b.style.cursor = ''; });
     if (btn) btn.textContent = btnLabel;
   };
@@ -1049,16 +1277,22 @@ window.respond = async function(sessionId, status, studentId, studentName, subje
   })();
   await Promise.allSettled([notify, email]);
 
-  const who = String(studentName || T('the-student', 'The student')).split(' ')[0] || T('the-student', 'The student');
+  if (row) { delete row.dataset.busy; delete row.dataset.asking; }
+  BK.drawn = '';
+  BK.pending = (BK.pending || []).filter(x => x.id !== sessionId);
+  renderRequests();
+  const who = __first(studentName);
   if (accepting) {
     // Take the tutor to Sessions, where the booking now waits for payment.
-    showToast(T('accepted-toast', "✅ Request accepted. {{name}} has {{window}} to pay — the session is confirmed as soon as they do, and we'll notify you. You can follow it below.", { name: who, window: payWindowUi }), 'success', { afterReload: true });
-    window.location.href = 'tutor-dashboard.html?tab=sessions';
+    showToast(T('accepted-toast', "✅ Request accepted. {{name}} has {{window}} to pay — the session is confirmed as soon as they do, and we'll notify you. You can follow it below.", { name: who, window: payWindowUi }), 'success');
+    openTab('sessions');
+    loadRequests();
   } else {
-    showToast(T('declined-toast', 'Request declined. {{name}} has been notified.', { name: who }), 'success', { afterReload: true });
-    window.location.href = 'tutor-dashboard.html?tab=requests';
+    showToast(T('declined-toast', 'Request declined. {{name}} has been notified.', { name: who }), 'success');
+    REFRESH.requests().catch(e => console.error('refresh requests', e));
   }
 };
+
 
 // ── OPEN SUBJECT REQUESTS (students post; any tutor can offer to teach) ──
 function renderSubjectRequestRow(r) {
@@ -1087,6 +1321,7 @@ function renderSubjectRequestRow(r) {
 async function loadSubjectRequests() {
   const { data } = await _sb.from('subject_requests').select('*').eq('status', 'open').order('created_at', { ascending: false });
   const reqs = data || [];
+  await profileReady;
 
   const badge = document.getElementById('badgeSubjectRequests');
   if (reqs.length > 0) { badge.textContent = reqs.length; badge.style.display = 'block'; }
@@ -1211,6 +1446,7 @@ async function loadSessions() {
   const feeRowQuery = _sb.from('platform_settings').select('value').eq('key', 'platform_fee_rate').maybeSingle().then(r => r, () => ({}));
   const { data } = await _sb.from('sessions').select('*').eq('tutor_id', userId).order('created_at', { ascending: false });
   const sessions = (data || []).filter(s => s.status !== 'pending');
+  await profileReady;
   const upcoming = sessions.filter(s => s.status === 'confirmed');
   const awaitingPayment = sessions.filter(s => s.status === 'awaiting_payment');
 
@@ -1229,6 +1465,7 @@ async function loadSessions() {
   } catch (e) { /* keep the default 20% */ }
   OV.earned = sessions.filter(isEarning).map(s => ({ amount: (Number(s.price) || 0) * (1 - feeRate), at: s.status === 'completed' ? new Date(s.completed_at || s.ends_at || s.scheduled_date) : __start(s) }));
   OV.sessions = sessions;
+  BK.sessions = sessions; BK.fee = feeRate; renderRequests();
   const earnings = Math.round(gross * (1 - feeRate) * 100) / 100;
   document.getElementById('statEarnings').textContent = (tutorCurrency === 'USD' ? '$' : '€') + (Number.isInteger(earnings) ? earnings : earnings.toFixed(2));
   renderEarnings();
@@ -1317,6 +1554,8 @@ async function loadReviews() {
     list.innerHTML = (sum.isNew ? '<div style="padding:0.8rem 1.4rem;font-size:0.8rem;color:var(--mid);background:var(--d-soft,#f8fafc);border-bottom:1px solid var(--border)">' + H('new-tutor-note', 'Students see you as a <b>New tutor</b> until you have 3 reviews. Then your average rating is shown.') + '</div>' : '')
       + UsReviews.listHtml(reviews, { replyable: true });
     UsReviews.bindReplies(list, _sb, loadReviews);
+  } else {
+    document.getElementById('reviewsList').innerHTML = '<div class="empty-state"><div class="empty-icon">⭐</div><div class="empty-text">' + H('no-reviews', 'No reviews yet') + '</div></div>';
   }
 }
 
