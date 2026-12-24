@@ -8,6 +8,7 @@ const IGNORED = [/ResizeObserver loop/i];
 let errors: string[] = [];
 
 test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => { (window as any).SHQ_TEST_FILES = true; });   // the sample itself takes no files (home.spec.ts)
   errors = [];
   page.on('pageerror', (e) => { if (!IGNORED.some((r) => r.test(e.message))) errors.push(e.message); });
   // The cookie question is answered already, so its banner does not cover the buttons at the bottom.

@@ -16,6 +16,8 @@
   var H = window.StudyHQ;
   var params = new URLSearchParams(location.search);
   var DEMO = params.get('demo') === '1';
+  // The sample is for visitors. A signed-in member who opens a sample link gets their own Study Campus, on the same page.
+  if (DEMO) { var member = null; try { member = localStorage.getItem('sb-orghkbbohnabcietidiv-auth-token'); } catch (e) { /* storage off */ } if (member) { location.replace('studyhq.html' + location.hash); return; } }
   var hq = document.getElementById('hq');
 
   function T(k, en, v) {
@@ -40,18 +42,37 @@
     if (seen || document.getElementById('shqInvite')) return;
     if (!INTENT[ev] && !(EXPLORE[ev] && ++explored >= 3)) return;
     try { sessionStorage.setItem('shq_invited', '1'); } catch (e) {}
-    setTimeout(showInvite, 450);
+    setTimeout(function () { showInvite(false); }, 450);
   }
-  function showInvite() {
+  function showInvite(files) {
+    var old = document.getElementById('shqInvite'); if (old) old.remove();
     try { window.usTrack && window.usTrack('studyhq_invite_shown', {}); } catch (e) {}
     var d = document.createElement('div'); d.id = 'shqInvite'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'false'); d.setAttribute('aria-labelledby', 'shqInviteH');
-    d.innerHTML = '<p class="shq-inv-k">' + esc(T('inv-k', 'Sample semester')) + '</p><h2 id="shqInviteH">' + esc(T('inv-h', 'Want this for your own courses?')) + '</h2>' +
-      '<p>' + esc(T('inv-p', 'In your own Study Campus this would be saved. Create a free account in two short steps and we take you straight there.')) + '</p>' +
+    d.innerHTML = '<p class="shq-inv-k">' + esc(T('inv-k', 'Sample semester')) + '</p><h2 id="shqInviteH">' + esc(files ? T('inv-file-h', 'You need an account to add files') : T('inv-h', 'Want this for your own courses?')) + '</h2>' +
+      '<p>' + esc(files ? T('inv-file-p', 'This is a sample campus, so it does not take files. In your own Study Campus, only you can open the files you add. The account is free.') : T('inv-p', 'In your own Study Campus this would be saved. Create a free account in two short steps and we take you straight there.')) + '</p>' +
       '<div class="shq-inv-b"><a class="shq-inv-go" href="join.html?from=preview">' + esc(T('inv-go', 'Start yours free')) + '</a><button type="button" class="shq-inv-x">' + esc(T('inv-x', 'Keep exploring')) + '</button></div>';
     document.body.appendChild(d);
     d.querySelector('.shq-inv-x').addEventListener('click', function () { d.remove(); });
     d.querySelector('.shq-inv-go').addEventListener('click', function () { try { window.usTrack && window.usTrack('studyhq_invite_accepted', {}, { now: true }); } catch (e) {} });
     var go = d.querySelector('.shq-inv-go'); if (go) go.focus({ preventScroll: true });
+  }
+  // The sample takes no files: every file button, dropped file and pasted syllabus asks for an account instead.
+  // (SHQ_TEST_FILES is set only by the browser tests that read files on the sample data. It opens no stored data.)
+  if (DEMO && !window.SHQ_TEST_FILES) {
+    var noFiles = function (ev) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      document.querySelectorAll('dialog[open]').forEach(function (d) { d.close(); });
+      showInvite(true);
+    };
+    var isFile = function (el) { return !!el && el.tagName === 'INPUT' && el.type === 'file'; };
+    window.addEventListener('click', function (ev) {
+      var t = ev.target; if (!t.closest) return;
+      var label = t.closest('label');
+      if (isFile(t) || (label && isFile(label.control)) || t.closest('[data-syl="add"],[data-syl="paste"]')) noFiles(ev);
+    }, true);
+    window.addEventListener('change', function (ev) { if (isFile(ev.target)) { ev.target.value = ''; noFiles(ev); } }, true);
+    window.addEventListener('dragover', function (ev) { ev.preventDefault(); }, true);
+    window.addEventListener('drop', function (ev) { if (ev.dataTransfer && ev.dataTransfer.files.length) noFiles(ev); }, true);
   }
   function toast(msg) {
     var t = document.createElement('div'); t.className = 'shq-toast'; t.setAttribute('role', 'status'); t.textContent = msg;

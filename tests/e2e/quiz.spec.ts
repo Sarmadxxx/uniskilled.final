@@ -6,6 +6,7 @@ import { test, expect, type Page } from '@playwright/test';
 test.setTimeout(90_000);
 let errors: string[] = [];
 test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => { (window as any).SHQ_TEST_FILES = true; });   // the sample itself takes no files (home.spec.ts)
   errors = []; page.on('pageerror', (e) => { if (!/ResizeObserver loop/i.test(e.message)) errors.push(e.message); });
   await page.addInitScript(() => { try { localStorage.setItem('us_analytics_consent', 'no'); } catch (e) { /* storage off */ } });
   await page.route(/posthog\.com|sentry\.io/, (route) => route.abort());

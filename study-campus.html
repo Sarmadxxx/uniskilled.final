@@ -1,27 +1,223 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="clean-url.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex">
-<title>Study Campus — UniSkilled</title>
-<link rel="canonical" href="https://uniskilled.com/">
-<link rel="stylesheet" href="fonts/fonts.css">
-<!--
-  The Study Campus landing page is gone (23 Dec 2026): the homepage explains Study Campus.
-  Old links open Study Campus itself: a signed-in member's own workspace, sample data for everyone else.
--->
 <script>
-(function () {
-  var signedIn = false;
-  try { signedIn = !!localStorage.getItem('sb-orghkbbohnabcietidiv-auth-token'); } catch (e) {}
-  location.replace(signedIn ? 'studyhq.html' : 'studyhq.html?demo=1');
-})();
+// Members go straight to their own workspace.
+try { if (localStorage.getItem('sb-orghkbbohnabcietidiv-auth-token')) location.replace('studyhq.html'); } catch (e) {}
 </script>
-<noscript><meta http-equiv="refresh" content="0; url=studyhq.html?demo=1"></noscript>
+<script src="clean-url.js"></script>
+<script src="sentry.js"></script>
+<script src="i18n.js"></script>
+<title>Study Campus: library, sources and semester plan | UniSkilled</title>
+<meta name="description" content="Search more than 250 million academic works, keep your books and notes in one library, and plan the semester. Free for university students.">
+<link rel="canonical" href="https://uniskilled.com/study-campus">
+<link rel="icon" href="favicon.ico?v=20261101" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261101">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261101">
+<meta name="theme-color" content="#050b1c">
+<link rel="preload" as="image" href="media/campus/stars.webp" media="(min-width:761px)">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* The night campus stays still while large pictures of the real pages pass over it: Find sources first, then the library. */
+:root{--night:#050b22;--navy:#0f2460;--blue:#1a6bff;--sky:#28a9e0;--soft:#44547f;--gutter:clamp(20px,5vw,80px);--max:1240px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Manrope',sans-serif;color:var(--navy);background:var(--night);line-height:1.6;overflow-x:clip}
+h1,h2{font-weight:800;letter-spacing:-.035em;line-height:1.06;text-wrap:balance}
+h2{font-size:clamp(2.1rem,4.4vw,3.9rem)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 26px;border-radius:10px;border:0;font-weight:700;text-decoration:none;background:var(--blue);color:#fff}.b:hover{background:#1558e0}
+.t{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:inherit;text-underline-offset:5px;text-decoration-thickness:1.5px}
+
+/* ── the campus and the pictures ── */
+.night{position:relative;color:#fff}
+.sky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--night)}
+.sky img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.sky::after{content:"";position:absolute;inset:0;background:#050b22;opacity:var(--dim,0)}
+.over{position:relative;margin-top:-100vh;margin-top:-100svh}
+.first{position:relative;min-height:100vh;min-height:100svh;padding:calc(64px + clamp(24px,5.5vh,56px)) var(--gutter) 0;max-width:calc(var(--max) + 2*var(--gutter));margin:0 auto}
+h1{font-size:clamp(2.4rem,4.5vw,4.1rem);max-width:11.5em}
+.first p{margin-top:14px;font-size:1.125rem;max-width:31em;color:#e4ebfb}
+.go{display:flex;flex-wrap:wrap;align-items:center;gap:8px 26px;margin-top:22px}
+.down{position:absolute;left:50%;bottom:24px;margin-left:-24px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(5,11,34,.6);box-shadow:0 0 0 1.5px rgba(255,255,255,.6)}.down:hover{background:#fff;color:var(--navy)}
+body:has(#us-consent) .down{bottom:124px}@media (max-width:640px){body:has(#us-consent) .down{bottom:232px}}@media (max-height:680px){body:has(#us-consent) .down{display:none}} /* above the cookie banner */
+@media (prefers-reduced-motion:no-preference){.down svg{animation:nod 2.2s ease-in-out infinite}@keyframes nod{0%,60%,100%{transform:none}30%{transform:translateY(5px)}}}
+.show{max-width:calc(1320px + 2*var(--gutter));margin:0 auto;padding:clamp(70px,11vh,130px) var(--gutter)}
+.say{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:14px 60px;align-items:end;margin-bottom:clamp(26px,4vh,46px)}
+.say p{font-size:1.125rem;color:#dbe5fa}.say .t{margin-top:4px}
+.win{display:block;border-radius:16px;overflow:hidden;background:#0b1530;box-shadow:0 0 0 1px rgba(160,195,255,.32),0 40px 110px rgba(0,3,16,.75)}
+.win img{display:block;width:100%;height:auto}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){.win{animation:rise linear both;animation-timeline:view();animation-range:entry 0% cover 34%}@keyframes rise{from{transform:perspective(1600px) translateY(70px) rotateX(9deg) scale(.93)}to{transform:none}}}}
+.pick{display:flex;flex-wrap:wrap;gap:6px 34px;margin-bottom:20px}
+.pick button{background:none;border:0;border-bottom:3px solid transparent;min-height:48px;font-weight:700;font-size:1.2rem;color:#c3d2f2}.pick button:hover{color:#fff}.pick button[aria-selected=true]{color:#fff;border-color:var(--sky)}
+.pane[hidden]{display:none}.pane>p{font-size:1.0625rem;color:#dbe5fa;max-width:44em;margin-bottom:24px}
+.note{margin-top:26px;font-size:.92rem;color:#c3d2f2}
+
+/* ── one semester ── */
+.sem{background:#fff;padding:clamp(80px,10vw,150px) 0 clamp(64px,8vw,120px)}
+.wrap{max-width:calc(var(--max) + 2*var(--gutter));margin:0 auto;padding:0 var(--gutter)}
+.sem .top{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:20px 60px;align-items:end}.sem .top p{color:var(--soft);font-size:1.0625rem}
+.line{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));margin-top:64px;align-items:end;height:220px;border-bottom:3px solid var(--navy)}
+.line label{position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:100%;cursor:pointer}
+.line input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.line i{display:block;margin:0 5%;height:calc(var(--h)*1%);background:#dce7fd;transition:background .2s}.line .due i{background:#8fb2fb}
+.line label:hover i{background:#b9cffb}.line input:checked~i{background:var(--blue)}.line input:focus-visible~i{outline:3px solid var(--sky);outline-offset:3px}
+.line em{font-style:normal;font-weight:700;font-size:.86rem;line-height:1.25;padding:0 5% 8px;color:var(--navy)}
+.nums{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));font-weight:700;color:var(--soft);padding-top:8px}.nums span{padding-inline-start:.4em}
+#now{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:8px 60px;margin-top:34px;align-items:baseline;min-height:4.6em}
+#now b{font-weight:800;letter-spacing:-.025em;font-size:clamp(1.5rem,2.4vw,2.1rem);line-height:1.2}#now p{color:var(--soft);font-size:1.0625rem}
+
+/* ── a person ── */
+.help{position:relative;color:#fff;background:var(--navy);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.help img{width:100%;height:100%;min-height:620px;object-fit:cover;object-position:62% 50%;display:block}
+.help>div{padding:clamp(56px,7vw,110px) max(var(--gutter),calc((100vw - var(--max))/2)) clamp(56px,7vw,110px) clamp(28px,5vw,80px);align-self:center}
+.help h2{font-size:clamp(2.1rem,3.5vw,3.2rem)}.help p{margin-top:18px;color:#d3dff8;font-size:1.0625rem;max-width:32em}
+.help .teach{margin-top:34px;padding-top:26px;border-top:1px solid rgba(255,255,255,.3)}.help .teach b{color:#fff}
+
+.mine{background:#eaf1ff;padding:clamp(72px,8vw,120px) 0}
+.mine .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px 80px}
+.mine p{font-size:clamp(1.15rem,1.6vw,1.35rem);line-height:1.6;color:#33446f}.mine p+p{margin-top:18px}.mine p b{color:var(--navy)}
+.ft{display:grid}.ft6{grid-template-columns:1.6fr repeat(5,minmax(0,1fr));gap:2.5rem}.fl{display:flex;align-items:center;gap:9px;font-weight:800;color:#fff;margin-bottom:.7rem}.fcol a{display:block;text-decoration:none}.fb{border-top:1px solid;padding-top:1.8rem;display:flex;flex-wrap:wrap;gap:1rem}.fb p.fco{flex-basis:100%}
+@media (max-width:980px){.ft6{grid-template-columns:repeat(3,minmax(0,1fr))}.ft6 .ft-brand{grid-column:1/-1}}
+@media (max-width:720px){.ft6{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ── Footer, the library desk (Dec 2026) ── */
+footer.desk{position:relative;isolation:isolate;overflow:hidden;background:#0f2460;padding:0 var(--gutter) 2rem;color:#fff}
+.dk-scene{position:absolute;z-index:-1;inset:0 0 auto;height:min(47vw,770px);-webkit-mask-image:linear-gradient(#000 70%,transparent 95%);mask-image:linear-gradient(#000 70%,transparent 95%)}
+.dk-in{position:absolute;/*rtl:ignore*/left:0;width:100%;aspect-ratio:2400/1320;top:min(0px,calc((900px - 55vw)*.25))}
+.dk-scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 1.1s ease}
+.dk-scene::after{content:"";pointer-events:none;position:absolute;inset:0;/*rtl:ignore*/background:linear-gradient(90deg,rgba(6,12,36,.82),rgba(6,12,36,.6) 30%,rgba(6,12,36,0) 52%)}
+.dk-copy{max-width:var(--max);margin:0 auto;min-height:min(41vw,670px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:20px;pointer-events:none;padding-bottom:3vw}
+.dk-copy>*{pointer-events:auto;max-width:min(430px,36vw)}
+.dk-copy h2{font-size:clamp(2.25rem,3.9vw,3.5rem);line-height:1.05;font-weight:800;letter-spacing:-.035em;text-wrap:balance}
+.dk-copy p{font-size:1.0625rem;line-height:1.6;color:#e3eaf9}
+.dk-ctas{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;margin-top:8px}
+.dk-btn{display:flex;align-items:center;justify-content:center;min-height:56px;padding:0 16px;border-radius:12px;font-weight:700;font-size:1.0625rem;text-align:center;text-decoration:none;color:#0f2460;background:#fff;border:1.5px solid #fff;transition:background .15s,border-color .15s}
+.dk-btn:hover{background:#dfe9ff;border-color:#dfe9ff}
+.dk-btn.ghost{color:#fff;background:rgba(10,20,52,.45);border-color:rgba(255,255,255,.55)}.dk-btn.ghost:hover{background:rgba(255,255,255,.14);border-color:#fff}
+.dk-copy .dk-note{font-size:.9rem;line-height:1.55;color:#c5d1ec;margin-top:-4px}
+.desk a:focus-visible,.desk button:focus-visible{outline:3px solid #28a9e0;outline-offset:3px}
+.desk .ft{max-width:var(--max);margin:0 auto;padding:34px 0 40px;position:relative}
+.desk .fl{font-size:1.2rem}.desk .fd{font-size:.94rem;color:#d3ddf3}
+.desk .fcol h5{font-size:.94rem;letter-spacing:0;text-transform:none;color:#fff;margin-bottom:.8rem}
+.desk .fcol a{font-size:.92rem;color:#c5d1ec;margin:0;padding:.3rem 0;overflow-wrap:anywhere}.desk .fcol a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.desk .fb{max-width:var(--max);margin:0 auto;border-top-color:rgba(255,255,255,.18)}.desk .fb p,.desk .fb p.fco{font-size:.82rem;color:#b9c6e4}
+@media (max-width:900px){
+  .dk-copy{min-height:0;padding:56px 0 0;align-items:stretch}.dk-copy>*{max-width:560px}
+  .dk-scene{position:relative;inset:auto;height:auto;aspect-ratio:1000/1080;max-height:860px;width:calc(100% + 2*var(--gutter));margin:-8px calc(var(--gutter)*-1) 0;-webkit-mask-image:linear-gradient(transparent,#000 20%,#000 70%,transparent 99%);mask-image:linear-gradient(transparent,#000 20%,#000 70%,transparent 99%)}
+  .dk-scene::after{content:none}.dk-in{inset:0;top:0;aspect-ratio:auto}.dk-scene img{object-position:50% 60%}
+  .desk .ft{margin-top:-6%;padding-top:0}
+}
+@media (max-width:600px){.dk-btn{font-size:1rem;padding:0 8px;white-space:nowrap}}
+@media (max-width:340px){.dk-ctas{grid-template-columns:1fr}}
+@media (min-width:901px){[dir=rtl] .dk-copy{align-items:flex-end}}
+[dir=rtl] .desk .fcol a[dir=ltr]{text-align:end}
+[dir=rtl] .desk .fb p a{color:#c5d1ec!important}
+@media (max-width:380px){.dk-btn{font-size:.9375rem;padding:0 4px}}
+@media (max-width:860px){
+  .first{padding-top:88px}h1{font-size:clamp(2.1rem,9.6vw,3.2rem)}.first p{font-size:1.03rem}.go{margin-top:16px}
+  .say{grid-template-columns:minmax(0,1fr)}.win{max-width:460px;margin:0 auto}.pick{gap:4px 24px}.pick button{font-size:1.08rem}
+  .sem .top,#now,.mine .wrap,.help{grid-template-columns:minmax(0,1fr)}
+  .line{height:170px;margin-top:44px}.line em{display:none}.help img{min-height:0;aspect-ratio:4/3}.help>div{padding:44px var(--gutter) 60px}
+}
+</style>
+<link rel="stylesheet" href="site.css">
+<script src="analytics.js" defer></script>
 </head>
-<body style="font-family:Manrope,system-ui,sans-serif;padding:40px;color:#14243b">
-<p><a href="studyhq?demo=1">Open Study Campus with sample data</a></p>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header id="site-nav" data-overlay></header>
+<script src="site-nav.js"></script>
+<main id="main">
+<div class="night" id="night">
+  <div class="sky" id="sky"><picture><source media="(max-width:760px)" srcset="media/campus/stars-phone.webp"><img src="media/campus/stars.webp" alt="" width="2400" height="1650" fetchpriority="high"></picture></div>
+  <div class="over">
+    <section class="first" aria-labelledby="t1">
+      <h1 id="t1">Your courses, library and sources on one campus</h1>
+      <p>Study Campus is free for university students, with or without a tutor.</p>
+      <div class="go"><a class="b" href="join">Start free</a><a class="t" href="studyhq?demo=1">Walk through a sample campus</a></div>
+      <a class="down" id="down" href="#sources" aria-label="Scroll down to see Find sources"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v14M4 11l6 6 6-6"/></svg></a>
+    </section>
+    <section class="show" id="sources" aria-labelledby="t2">
+      <div class="say"><h2 id="t2">Search more than 250 million academic works</h2><div><p>Type a topic or your whole essay question. Filter for books, papers or free full text, copy the citation and add the source to your library.</p></div></div>
+      <a class="win" href="join" aria-label="Start free and search for sources"><picture><source media="(max-width:860px)" srcset="media/campus/sources-phone.webp" width="824" height="1452"><img src="media/campus/sources.webp" alt="Find sources in Study Campus: a search for History of Europe with books and papers in the results, each with an Add to library button" width="2160" height="1215" loading="lazy" decoding="async"></picture></a>
+    </section>
+    <section class="show" id="library" aria-labelledby="t3">
+      <div class="say"><h2 id="t3">Every book opens where you stopped</h2><div><p>Your PDFs, articles, slides and notes stand on one shelf, sorted by course. Read and highlight them here, and only you can open them.</p></div></div>
+      <a class="win" href="studyhq?demo=1#/library" aria-label="Open the sample library"><picture><source media="(max-width:860px)" srcset="media/campus/library-phone.webp" width="824" height="1452"><img src="media/campus/library.webp" alt="The library in Study Campus: course books on a 3D shelf, one of them turned to show its cover, last read at page 186" width="2160" height="1215" loading="lazy" decoding="async"></picture></a>
+    </section>
+    <section class="show" id="more" aria-labelledby="t4">
+      <div class="say"><h2 id="t4">Know what to study next</h2><div><p>Your courses, your practice questions and your day each have a page of their own.</p></div></div>
+      <div class="pick" role="tablist" aria-label="Pages of Study Campus"><button type="button" role="tab" id="b1" aria-controls="p1" aria-selected="true">My courses</button><button type="button" role="tab" id="b2" aria-controls="p2" aria-selected="false" tabindex="-1">Quiz me</button><button type="button" role="tab" id="b3" aria-controls="p3" aria-selected="false" tabindex="-1">Today</button></div>
+      <div class="pane" id="p1" role="tabpanel" aria-labelledby="b1"><p>Every course is a planet. Its ring shows how much you have finished, and its moons are deadlines that move closer.</p><a class="win" href="studyhq?demo=1#/courses" aria-label="Open My courses in the sample"><picture><source media="(max-width:860px)" srcset="media/campus/courses-phone.webp" width="824" height="1452"><img src="media/campus/courses.webp" alt="My courses: four courses shown as planets around a bright centre" width="2160" height="1215" loading="lazy" decoding="async"></picture></a></div>
+      <div class="pane" id="p2" role="tabpanel" aria-labelledby="b2" hidden><p>Practice questions from your own books and notes, with the source shown after each answer.</p><a class="win" href="studyhq?demo=1#/learn" aria-label="Open Quiz me in the sample"><picture><source media="(max-width:860px)" srcset="media/campus/learn-phone.webp" width="824" height="1452"><img src="media/campus/learn.webp" alt="Quiz me: a practice question with four answers and the material it comes from" width="2160" height="1215" loading="lazy" decoding="async"></picture></a></div>
+      <div class="pane" id="p3" role="tabpanel" aria-labelledby="b3" hidden><p>What is due, what is late and how long it should take, next to your timetable.</p><a class="win" href="studyhq?demo=1#/today" aria-label="Open Today in the sample"><picture><source media="(max-width:860px)" srcset="media/campus/today-phone.webp" width="824" height="1452"><img src="media/campus/today.webp" alt="Today: the next hand-in, overdue tasks and the timetable beside a picture of a library" width="2160" height="1215" loading="lazy" decoding="async"></picture></a></div>
+      <p class="note">These are pictures of the real pages. The student, courses and books in them are examples.</p>
+    </section>
+  </div>
+</div>
+
+<section class="sem" aria-labelledby="t5"><div class="wrap">
+  <div class="top"><h2 id="t5">See the heavy weeks before they arrive</h2><p>Add your lecturer's syllabus as a PDF or Word file. Study Campus picks out the weeks, exams and hand-ins, and you check them before they are saved. The planner points out your busiest week.</p></div>
+  <div class="line" id="line" role="radiogroup" aria-label="Weeks of an example course"></div><div class="nums" id="nums" aria-hidden="true"></div>
+  <div id="now" aria-live="polite"></div>
+</div></section>
+
+<section class="help" aria-labelledby="t6">
+  <img src="media/home/lesson.webp" alt="A student with headphones in an online lesson with her tutor on a laptop" width="1400" height="788" loading="lazy">
+  <div><h2 id="t6">Still stuck? Ask someone who passed the course</h2>
+    <p>Send a request for free. When a tutor accepts, you pay and meet online in your browser. Lessons start at €15.</p>
+    <a class="t" href="find-tutors">Find a tutor</a>
+    <p class="teach"><b>Passed it already?</b> Set your own hourly rate, choose which requests you accept and keep 80% of every one-to-one booking.</p>
+    <a class="t" href="onboarding?role=tutor">Become a tutor</a></div>
+</section>
+
+<section class="mine" aria-labelledby="t7"><div class="wrap">
+  <h2 id="t7">Your library is private</h2>
+  <div><p><b>Only you can open your library.</b> Tutors and other students can't, even after you book a lesson. A tutor sees your name and what you write to them.</p>
+  <p><b>Your syllabus file stays on your device.</b> Only its topics and dates are saved. You decide whether to share them with your course.</p></div>
+</div></section>
+</main>
+<footer class="desk">
+  <div class="dk-copy">
+    <h2>Your desk is ready.</h2>
+    <p>Plan your week in Study Campus, or sit down online with a student who passed your exact course.</p>
+    <div class="dk-ctas"><a class="dk-btn" href="join">Get started free</a><a class="dk-btn ghost" href="find-tutors">Find a tutor</a></div>
+    <p class="dk-note">Study Campus is free for university students. You pay for a lesson only after your tutor accepts.</p>
+  </div>
+  <div class="dk-scene"><div class="dk-in">
+    <picture><source media="(max-width:900px)" srcset="media/desk/campus-phone.webp?v=2" type="image/webp"><img class="campus" src="media/desk/campus.webp?v=2" alt="A library desk at night. A laptop shows the Study Campus courtyard with its windows lit, next to a lamp, course books and a notebook, all mirrored in the polished table." width="2400" height="1320" loading="lazy" decoding="async"></picture>
+  </div></div>
+  <div class="ft ft6">
+    <div class="ft-brand"><div class="fl"><img class="fl-icon" src="uniskilled-logo-icon-white.png?v=20261101" alt="" width="28" height="28">UniSkilled</div><p class="fd">Study your exact course, with Study Campus and peers who passed it.</p></div>
+    <div class="fcol"><h5>Study Campus</h5><a href="studyhq#/companion">Companion (AI)</a><a href="studyhq#/learn">Quiz me and review</a><a href="studyhq#/assignments">Exams and deadlines</a><a href="studyhq?demo=1">Explore with sample data</a></div>
+    <div class="fcol"><h5>Peer tutoring</h5><a href="find-tutors">Find a tutor</a><a href="onboarding?role=tutor">Become a tutor</a></div>
+    <div class="fcol"><h5>Company</h5><a href="about">About</a><a href="about">Partner with us</a><a href="mailto:info@uniskilled.com">Contact</a></div>
+    <div class="fcol"><h5>Legal</h5><a href="legal">Terms of Service</a><a href="legal#privacy">Privacy Policy</a><a href="legal#cookies">Cookie Policy</a><a href="legal#refund">Refund Policy</a><a href="legal#impressum">Impressum</a></div>
+    <div class="fcol"><h5>Get in touch</h5><a href="mailto:info@uniskilled.com">info@uniskilled.com</a><a href="https://www.instagram.com/uni.skilled/" target="_blank" rel="noopener noreferrer" dir="ltr">Instagram</a><a href="https://www.linkedin.com/company/145492362/" target="_blank" rel="noopener noreferrer" dir="ltr">LinkedIn</a></div>
+  </div>
+  <div class="fb">
+    <p>© 2026 UniSkilled. All rights reserved. · <a href="legal" style="color:rgba(255,255,255,0.75);text-decoration:underline;text-underline-offset:2px;">Legal & Privacy</a></p>
+    <p class="fco">UniSkilled is operated by UNISKILLED LTD, registered in England and Wales, company number 17574736. Registered office: <span dir="ltr">65 London Wall, London EC2M 5TU, United Kingdom</span>.</p>
+  </div>
+</footer>
+<script>
+const $ = (id) => document.getElementById(id);
+/* the campus darkens a little once the pictures arrive, so they and the text stay easy to read */
+let due = 0; const dim = () => { due = 0; $('sky').style.setProperty('--dim', Math.max(0, Math.min(.6, scrollY / innerHeight * .8)).toFixed(3)); };
+addEventListener('scroll', () => { if (!due) due = requestAnimationFrame(dim); }, { passive: true }); dim();
+$('down').onclick = (e) => { e.preventDefault(); $('sources').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); };
+/* the three smaller pages */
+const tabs = [...document.querySelectorAll('.pick button')], open = (i, focus) => tabs.forEach((b, k) => { const on = k === i; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $(b.getAttribute('aria-controls')).hidden = !on; if (on && focus) b.focus(); });
+tabs.forEach((b, i) => { b.onclick = () => open(i); b.onkeydown = (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); open((i + d + tabs.length) % tabs.length, true); } }; });
+
+/* week, topic, work that week (% of the tallest bar), what is due, share of the grade */
+const W = [['Describing data', 18], ['Probability refresher', 24], ['Random variables', 30], ['The normal distribution', 52, 'Problem set 1', 10], ['Sampling distributions', 34], ['The central limit theorem', 38], ['Confidence intervals', 60, 'Problem set 2', 10], ['Hypothesis tests', 58], ['Midterm review', 82, 'Midterm', 30], ['Regression', 36]];
+$('line').innerHTML = W.map((w, i) => `<label class="${w[2] ? 'due' : ''}" style="--h:${w[1]}"><input type="radio" name="week" value="${i}" aria-label="Week ${i + 1}: ${w[0]}"${i === 6 ? ' checked' : ''}><em>${w[2] || ''}</em><i></i></label>`).join('');
+$('nums').innerHTML = W.map((w, i) => `<span>${i + 1}</span>`).join('');
+const show = (i) => { const x = W.findIndex((w, k) => k >= i && w[2]), k = x - i; $('now').innerHTML = `<b>Week ${i + 1}: ${W[i][0]}</b><p>${x < 0 ? 'No more exams or hand-ins in this example course.' : `Next: ${W[x][2]}, ${k === 0 ? 'this week' : k === 1 ? 'next week' : `in ${k} weeks`}. It counts for ${W[x][3]}% of the grade.`}</p>`; };
+$('line').onchange = (e) => show(+e.target.value); show(6);
+</script>
 </body>
 </html>

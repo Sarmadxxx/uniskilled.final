@@ -327,7 +327,7 @@
       '.srx-ideas{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}',
       '.srx-err{padding:14px 16px;border-radius:14px;background:#FFF4E5;color:#7A4B00;font-size:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}',
       '.srx-note{font-size:12.5px;color:var(--cp-mu,#5B6B85)}',
-      '.srx-sample{padding:10px 14px;border-radius:12px;background:#EEF5FB;color:#0B4F7C;font-size:13px}',
+      '.srx-sample a{color:inherit;font-weight:700}.srx-sample{padding:10px 14px;border-radius:12px;background:#EEF5FB;color:#0B4F7C;font-size:13px}',
       '.srx-side{border-left:1px solid var(--cp-ln,#E3E8F0);background:var(--cp-soft,#F7F9FC);padding:18px 20px;display:flex;flex-direction:column;gap:12px;min-width:0}',
       '.srx-side-in{position:sticky;top:calc(var(--cp-navh,64px) + 12px);max-height:calc(100vh - var(--cp-navh,64px) - 24px);display:flex;flex-direction:column;gap:12px}',
       '.srx-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:auto;display:flex;flex-direction:column;gap:12px;scrollbar-width:thin;margin:0 -8px;padding:2px 8px}.srx-body>*{flex:none}',
@@ -447,7 +447,7 @@
         esc(T(api, 'start2', 'Type a lecture topic, a concept you find hard, or your essay question. Long questions are matched by meaning, so write them as you would ask a tutor.')) +
         (courses.length ? '<div class="srx-ideas">' + courses.map(function (c) { return '<button type="button" class="srx-chip" data-act="src-try" data-v="' + esc(c.label) + '">' + esc(T(api, 'try', 'Try “{{c}}”', { c: c.label })) + '</button>'; }).join('') + '</div>' : '') + '</div>';
     }
-    if (st.sample) h += '<div class="srx-sample">' + esc(T(api, 'sample2', 'Preview: two sample records. Sign in to search for real.')) + '</div>';
+    if (st.sample) h += '<div class="srx-sample">' + esc(T(api, 'sample3', 'This sample always shows the same two sample records, whatever you search for. With a free account you search more than 250 million works.')) + ' <a href="join.html?from=preview">' + esc(T(api, 'sample-go', 'Start free')) + '</a></div>';
     if (st.note) h += '<p class="srx-note">' + esc(st.note) + '</p>';
     var v = visible();
     if (!v.length) return h + '<div class="srx-empty"><b>' + esc(T(api, 'none-h', 'Nothing found for “{{q}}”', { q: st.q })) + '</b>' + esc(T(api, 'none2', 'Try fewer or broader words, the English term for the topic, another resource type, or switch off “Free full text”.')) + '</div>';

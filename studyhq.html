@@ -45,6 +45,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 #shqInvite .shq-inv-go:hover{background:#1559D6}
 #shqInvite .shq-inv-x{min-height:44px;padding:0 12px;border:0;background:none;color:#B4C4DA;font:700 14px Manrope,system-ui,sans-serif;cursor:pointer}
 @media (max-width:760px){#shqInvite{right:16px;left:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:auto}}
+body:has(#us-consent) #shqInvite{z-index:10000} /* the notice the visitor just asked for lies above the cookie banner until it is closed */
 @media (prefers-reduced-motion:reduce){#shqInvite{animation:none}}
 .shq-concepts{display:inline-flex;gap:4px;background:#fff;border:1px solid #efd9a3;border-radius:999px;padding:3px;flex-wrap:wrap}
 .shq-concepts button{border:0;background:none;border-radius:999px;padding:5px 12px;font-size:.78rem;font-weight:700;color:#6b4500;cursor:pointer;min-height:30px}
@@ -274,7 +275,7 @@ textarea.shq-input{resize:vertical;line-height:1.5}
 <script src="notifications.js?v=4"></script>
 <script src="studyhq-tutoring.js?v=6"></script>
 <script src="studyhq-companion.js?v=4"></script>
-<script src="studyhq-sources.js?v=5"></script>
+<script src="studyhq-sources.js?v=6"></script>
 <script src="studyhq-reader.js?v=1"></script>
 <script src="studyhq-library.js?v=4"></script>
 <script src="studyhq-quiz-logic.js?v=1"></script>
@@ -287,6 +288,6 @@ textarea.shq-input{resize:vertical;line-height:1.5}
 <script src="course-suggest.js?v=1"></script>
 <script src="campus-menu.js?v=5"></script>
 <script src="studyhq-today.js?v=1"></script>
-<script src="studyhq.js?v=42"></script>
+<script src="studyhq.js?v=43"></script>
 </body>
 </html>
