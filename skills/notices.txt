@@ -207,3 +207,10 @@ SOFTWARE.
 ----
 
 Three.js 0.170, used to draw the bookshelf. Copyright 2010-2024 Three.js Authors. MIT License, same terms as above.
+
+----
+
+Visual labs: small preview pictures of the tools, taken from their own repositories and cropped. No code of theirs is used here.
+Transformer Explainer and CNN Explainer (poloclub, MIT), LLM Visualization (Brendan Bycroft, MIT), Algorithm Visualizer (MIT): MIT terms as above.
+Seeing Theory (Daniel Kunin and others) and myPhysicsLab (Erik Neumann): Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0
+The Evolution of Trust and Loopy (Nicky Case): CC0 1.0, public domain.

@@ -323,3 +323,15 @@ a.held{display:block;color:var(--act);font-weight:650;text-decoration:none;overf
 [data-theme=dark] .tabbar{background:rgba(9,21,48,.95);border-color:rgba(155,227,255,.1)}[data-theme=dark] .tabbar>*{color:#8fa3c1}
 #campusMenu{display:block;position:fixed;inset:0;height:100dvh;z-index:1100;overflow:auto;overscroll-behavior:contain;padding-bottom:calc(24px + env(safe-area-inset-bottom));background:#fff;transform:translateY(100%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility .28s}#campusMenu.night{background:#14244a}.mopen #campusMenu{transform:none;visibility:visible}.mopen{overflow:hidden}
 .mh{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 12px 8px 24px;background:inherit}.mh b{font-size:22px;font-weight:800}.mh button{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--soft)!important}.toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
+/* visual labs */
+.jump{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}.jump button{flex:none;min-height:42px;padding:0 14px;border:1px solid var(--ln);border-radius:10px;background:var(--card);color:var(--ink);font-weight:650}.jump button:hover{background:var(--soft)}
+.lab{scroll-margin-top:140px}.lab h2:focus{outline:0}.lab>ul:not(.list)>li{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:26px;align-items:center;padding:18px 0;border-top:1px solid var(--ln)}.lab>ul:not(.list)>li:first-child{border:0}
+.pic{border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px var(--ln);aspect-ratio:16/10}.pic :is(img,svg){display:block;width:100%;height:100%;object-fit:cover}
+.lab h3{font:580 22px/1.25 var(--serif)}.lab li p{max-width:44em;margin-top:4px}.lab li .btn{margin-top:12px}.lab .list .btn{margin-top:0}
+p.gls{font-size:14px}
+/* free courses */
+.fl .pf{flex:0 0 220px;display:grid;gap:5px;justify-items:start}.fl .pf small,.fl .bt small{color:var(--mu);font-size:14px;display:block}.fl .btn{flex:0 0 88px}
+@media(max-width:760px){
+.lab>ul:not(.list)>li{grid-template-columns:1fr;gap:14px}.lab li .btn{width:100%}.lab .list .btn{width:auto}
+.blist.fl li{grid-template-columns:minmax(0,1fr) auto}.fl .bt{grid-column:1/-1}.fl .bt p{display:block}.fl .pf{flex:none}.fl .btn{align-self:center;padding:0 18px}
+}
