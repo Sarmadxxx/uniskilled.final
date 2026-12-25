@@ -76,14 +76,15 @@
 
   function showBanner(ph) {
     if (consent() || document.getElementById('us-consent')) return;
+    var T = function (k, en) { return window.I18N ? window.I18N.t(k, en) : en; };   // Arabic pages: translated
     var b = document.createElement('div');
     b.id = 'us-consent';
     b.setAttribute('role', 'dialog');
-    b.setAttribute('aria-label', 'Analytics cookies');
+    b.setAttribute('aria-label', T('consent.label', 'Analytics cookies'));
     b.innerHTML =
-      '<p>We use analytics cookies to understand how UniSkilled is used and to fix problems faster. ' +
-      'Chats and form fields are never recorded. <a href="legal.html">Privacy Policy</a></p>' +
-      '<div><button type="button" data-c="no">Decline</button><button type="button" data-c="yes">Accept</button></div>';
+      '<p>' + T('consent.text', 'We use analytics cookies to understand how UniSkilled is used and to fix problems faster. ' +
+      'Chats and form fields are never recorded.') + ' <a href="legal.html">' + T('consent.privacy', 'Privacy Policy') + '</a></p>' +
+      '<div><button type="button" data-c="no">' + T('consent.decline', 'Decline') + '</button><button type="button" data-c="yes">' + T('consent.accept', 'Accept') + '</button></div>';
     var st = document.createElement('style');
     st.textContent =
       '#us-consent{position:fixed;z-index:9999;left:16px;right:16px;bottom:16px;max-width:560px;margin:0 auto;background:#0f1f3d;color:#fff;' +

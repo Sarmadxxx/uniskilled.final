@@ -3,3 +3,5 @@
 node_modules/
 playwright-report/
 test-results/
+_preview/
+i18n-build-report.json

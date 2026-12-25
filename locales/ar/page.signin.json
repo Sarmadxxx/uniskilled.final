@@ -1,7 +1,7 @@
 {
   "signin.title": "تسجيل الدخول — UniSkilled",
   "signin.skip-to-content": "الانتقال إلى المحتوى",
-  "signin.your-lessons-requests-and": "دروسك وطلباتك وتحويلات أرباحك — في مكان واحد.",
+  "signin.your-lessons-requests-and": "دروسك وطلباتك وتحويلات أرباحك في مكان واحد.",
   "signin.every-payment-stays-on": "تبقى كل دفعة محفوظة حتى مرور 48 ساعة على انتهاء الدرس.",
   "signin.payment-statusexample": "حالة الدفع<span>مثال</span>",
   "signin.tutor-accepted-your-request": "<span class=\"dot done\"><svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg></span>قبِل المدرّس طلبك",
@@ -30,7 +30,7 @@
   "signin.js.email-first": "يُرجى إدخال بريدك الإلكتروني أولًا.",
   "signin.js.reset-sent": "أرسلنا رسالة لإعادة تعيين كلمة المرور. تحقّق من بريدك الوارد.",
   "signin.js.hide-password": "إخفاء كلمة المرور",
-  "signin.email-me-a-code": "أرسلوا لي رمزًا",
+  "signin.email-me-a-code": "إرسال رمز إلى بريدي",
   "signin.code-sent": "أرسلنا رمزًا من 6 أرقام إلى",
   "signin.code-label": "الرمز المكوّن من 6 أرقام",
   "signin.use-password": "استخدام كلمة المرور",

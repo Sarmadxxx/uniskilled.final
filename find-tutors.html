@@ -86,6 +86,7 @@ a{color:inherit}button,input,select,textarea{font-family:inherit}
 .te{display:flex;align-items:center;gap:5px;min-height:28px;margin-top:9px;font-size:.9063rem;font-weight:650;color:var(--mute);white-space:nowrap}.te em{font-style:normal;color:#0a5688;overflow:hidden;text-overflow:ellipsis}
 .fb{flex:0 1 168px;min-width:0;height:28px;padding:0 12px;text-align:center;border-radius:3px;color:var(--k);font:600 .875rem/27px 'Source Serif 4',Georgia,serif;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(90deg,transparent 6px,currentColor 6px 7.5px,transparent 7.5px calc(100% - 7.5px),currentColor calc(100% - 7.5px) calc(100% - 6px),transparent calc(100% - 6px)),linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0) 35%,rgba(0,0,0,.22)),var(--c)}
 .wk{display:flex;gap:4px}.wk i{width:23px;height:26px;display:grid;place-items:center;border-radius:6px;font-style:normal;font-size:.7813rem;font-weight:700;background:#f0f3f8;color:#5f6d86}.wk i.on{background:var(--navy);color:#fff}.row[aria-expanded="true"] .wk i:not(.on){background:#fff}
+:lang(ar) .wk{flex-wrap:wrap}:lang(ar) .wk i{width:auto;padding:0 8px}:lang(ar) .days button{padding:0 9px}
 .nx{display:block;margin-top:8px;font-size:.875rem;font-weight:700;color:var(--mute)}.nx.soon{color:var(--ok)}
 .price{text-align:end}.price b{display:block;font-size:1.75rem;line-height:1.1;font-weight:800;letter-spacing:-.03em;color:var(--ink)}.price small{display:block;font-size:.8125rem;color:var(--mute)}
 /* the chosen tutor */
@@ -177,7 +178,7 @@ select.req-form-input,input.req-form-input{height:44px;padding:0 12px}
   .row[aria-expanded="true"]{border-radius:18px 18px 0 0;border:2px solid var(--blue);border-bottom:0;padding:11px 11px 13px;box-shadow:none}
   .de .hd,.de .foot .price{display:none}.de .foot .btn{flex:1;height:48px}.de .bd{padding:8px 16px 16px}.de .li{display:flex;padding:11px 0;font-size:.9375rem}
   .ftog[aria-expanded="false"]~.f:has(.clear[hidden]){display:none}.f{width:auto;flex:1 0 100%}.ftog{display:block;height:44px;padding:0 16px;border:1px solid var(--line-2);border-radius:10px;background:#fff;font-size:.9375rem;font-weight:700;color:var(--ink);cursor:pointer}.ftog[aria-expanded="true"]{background:var(--navy);color:#fff}
-  .fx{display:none}.ftog[aria-expanded="true"]~.f .fx{display:contents}.days{flex:1 0 100%}.days button{flex:1;height:44px}.range{flex:1 0 100%;margin:0}.range input{flex:1;height:44px}
+  .fx{display:none}.ftog[aria-expanded="true"]~.f .fx{display:contents}.days{flex:1 0 100%}.days button{flex:1;height:44px}:lang(ar) .days button{flex:auto;min-width:0;padding:0 2px;font-size:.75rem}.range{flex:1 0 100%;margin:0}.range input{flex:1;height:44px}
 }
 @media (max-width:900px){
   .two button{flex:1 0 100%;margin-top:8px;height:56px}
@@ -443,7 +444,8 @@ function showPrice() { const el = document.getElementById('filterPrice'); docume
 
 // Days: pick one in the search box, or as many as you like in the week above the list
 const pickedDays = new Set();
-const dayLetter = d => window.I18N && I18N.lang === 'ar' ? d[1].replace(/^ال/, '').slice(0, 2) : d[1][0];
+const AR = !!window.I18N && I18N.lang === 'ar';   // Arabic has no usual one-letter day names, so days are written out
+const dayLetter = d => AR ? d[1] : d[1][0];
 function drawDays() {
   const box = document.getElementById('dayPicks');
   if (!box.children.length) box.innerHTML = DAYS.map(d => `<button type="button" data-day="${d[0]}" aria-label="${__esc(dayName(d[0]))}">${__esc(dayLetter(d))}</button>`).join('');
@@ -569,7 +571,8 @@ function teachesHtml(t, q) {
 }
 
 function rowHtml(t, q) {
-  const week = DAYS.map(d => `<i class="${t.availability.includes(d[0]) ? 'on' : ''}">${__esc(dayLetter(d))}</i>`).join('');
+  const week = AR ? (t.availability.length === 7 ? [daysLabel(t)] : DAYS.filter(d => t.availability.includes(d[0])).map(dayLetter)).map(x => `<i class="on">${__esc(x)}</i>`).join('')
+    : DAYS.map(d => `<i class="${t.availability.includes(d[0]) ? 'on' : ''}">${__esc(dayLetter(d))}</i>`).join('');
   return `<button type="button" class="row" data-id="${__esc(t.user_id)}" aria-controls="tutorDetail" aria-expanded="false">${photoHtml(t)}
     <span class="who"><span class="nm">${__esc(t.fullName)}${verifiedHtml(t)}${ratingHtml(t)}</span>
       ${t.location || isSameUni(t) ? `<span class="st">${isSameUni(t) ? `<b>${T('sameUni', 'Your university')}</b> ` : ''}${__esc(t.location || '')}</span>` : ''}
