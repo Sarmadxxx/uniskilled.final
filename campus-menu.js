@@ -1,5 +1,5 @@
 /* The one Study Campus menu. Groups open beside it; on phones they open in place.
- *   CampusMenu.html(m)   used by studyhq.js. m = { cur, base, isTutor, ready, courses, files, due, pay, unread, waiting }
+ *   CampusMenu.html(m)   used by studyhq.js. m = { cur, base, isTutor, ready, courses, files, due, pay, unread, waiting, groups }  (groups: this tutor has group sessions, so the menu lists them)
  * On Messages and the tutor pages this file also puts the menu at the left, the campus picture behind the page and
  * the page itself on a sheet:  <script src="campus-menu.js" data-frame></script>  right after site-nav.js (styles: quad.css).
  * Those pages have no Study Campus data; the numbers are the ones Study Campus showed last, kept on this device. */
@@ -35,7 +35,7 @@ window.CampusMenu = (function () {
       group('tutoring', T('studyhq.js.grp-tutoring', 'Tutoring'), link('find-tutors.html', T('studyhq.js.find-a-tutor', 'Find a tutor')) + link('#/sessions', T('studyhq.js.cp.lessons', 'My lessons'), m.pay ? m.pay + ' to pay' : '', true) + link('#/requests', T('studyhq.js.cp.requests', 'Requests')) +
         (m.ready && !m.isTutor ? link('#/teach', T('studyhq.js.cp.become-tutor', 'Become a tutor')) : ''), m.pay) +
       (m.isTutor ? group('teaching', T('studyhq.js.grp-teaching', 'Teaching'), [['tutor-profile.html', 'teach.profile', 'My tutor profile'], [tab + 'requests', 'teach.requests', 'Booking requests', m.waiting], [tab + 'sessions', 'teach.sessions', 'Sessions'], ['calendar.html', 'teach.calendar', 'Calendar'], ['manage-availability.html', 'teach.availability', 'Availability'],
-        [tab + 'groupSessions', 'teach.groups', 'Group sessions'], [tab + 'subjectRequests', 'teach.open', 'Open subject requests'], [tab + 'earnings', 'teach.earnings', 'Earnings & payouts'], [tab + 'reviews', 'teach.reviews', 'Reviews'], [tab + 'notifications', 'teach.notifications', 'Notifications']].map(l => link(l[0], T('studyhq.js.' + l[1], l[2]), l[3], true)).join(''), m.waiting) : '') +
+        ...(m.groups || m.cur === tab + 'groupSessions' ? [[tab + 'groupSessions', 'teach.groups', 'Group sessions']] : []), [tab + 'subjectRequests', 'teach.open', 'Open subject requests'], [tab + 'earnings', 'teach.earnings', 'Earnings & payouts'], [tab + 'reviews', 'teach.reviews', 'Reviews'], [tab + 'notifications', 'teach.notifications', 'Notifications']].map(l => link(l[0], T('studyhq.js.' + l[1], l[2]), l[3], true)).join(''), m.waiting) : '') +
       group('plan', 'Plan', link('#/planner', 'Weekly planner') + link('#/assignments', T('studyhq.js.cp.deadlines', 'Deadlines & exams')) + link('#/progress', T('studyhq.js.nav.progress', 'My progress'))) +
       '<hr>' + link('messages.html', T('studyhq.js.nav.messages', 'Messages'), m.unread, true, 'messages') + link('#/settings', T('studyhq.js.nav.settings', 'Settings'), 0, false, 'settings') + '</nav>';
   }
@@ -70,7 +70,7 @@ window.CampusMenu = (function () {
   /* Messages and the tutor pages */
   function user() { try { return JSON.parse(localStorage.getItem(KEY)).user || null; } catch (e) { return null; } }
   function last(uid) { try { const l = JSON.parse(localStorage.getItem(LAST)); return l && l.uid === uid ? l : null; } catch (e) { return null; } }
-  function remember(uid, m) { try { localStorage.setItem(LAST, JSON.stringify({ uid: uid, isTutor: m.isTutor, ready: m.ready, courses: m.courses, files: m.files, due: m.due, pay: m.pay, unread: m.unread, waiting: m.waiting })); } catch (e) { /* storage off */ } }
+  function remember(uid, m) { try { localStorage.setItem(LAST, JSON.stringify({ uid: uid, isTutor: m.isTutor, ready: m.ready, courses: m.courses, files: m.files, due: m.due, pay: m.pay, unread: m.unread, waiting: m.waiting, groups: m.groups })); } catch (e) { /* storage off */ } }
   const root = document.documentElement, dark = () => root.getAttribute('data-theme') === 'dark';
   function paint(on) {                                                                         // the same setting as in Study Campus
     if (on) root.setAttribute('data-theme', 'dark'); else root.removeAttribute('data-theme');
@@ -84,7 +84,8 @@ window.CampusMenu = (function () {
     const side = document.querySelector('.cf-side'), me = user();
     if (!shown || !side || !Object.keys(patch).some(k => shown[k] !== patch[k])) return;
     Object.assign(shown, patch);
-    if (me && 'waiting' in patch) { const l = last(me.id); if (l) remember(me.id, Object.assign(l, { waiting: patch.waiting })); }
+    const keep = {}; ['waiting', 'groups'].forEach(k => { if (k in patch) keep[k] = patch[k]; });
+    if (me && Object.keys(keep).length) { const l = last(me.id); if (l) remember(me.id, Object.assign(l, keep)); }
     const inside = side.contains(document.activeElement);
     side.innerHTML = menu();
     if (inside) { const at = side.querySelector('summary.on,a[aria-current]'); if (at) at.focus({ preventScroll: true }); }

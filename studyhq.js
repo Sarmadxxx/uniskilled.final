@@ -1256,10 +1256,10 @@
   function campusMenu(cur) {
     // Until the lessons have loaded, the numbers shown last (and the Teaching group) stay where they were.
     let tut = tutoringCounts(); const seen = !DEMO && !tut.ready && S.uid && CampusMenu.last(S.uid);
-    if (seen) tut = { isTutor: seen.isTutor, ready: false, pay: seen.pay, unread: seen.unread, teach: { waiting: seen.waiting } };
+    if (seen) tut = { isTutor: seen.isTutor, ready: false, pay: seen.pay, unread: seen.unread, teach: { waiting: seen.waiting, groups: seen.groups } };
     const teach = tut.teach || {};
     const m = { cur: { course: 'courses', exams: 'assignments' }[cur] || cur, isTutor: tut.isTutor, ready: tut.ready, courses: S.courses.list.length, due: S.dailyReady ? queueNow(allCards()).total : 0,
-      files: S.files.length + S.items.filter(i => ['note', 'resource'].includes(i.kind)).length, pay: tut.pay, unread: tut.unread, waiting: teach.waiting };
+      files: S.files.length + S.items.filter(i => ['note', 'resource'].includes(i.kind)).length, pay: tut.pay, unread: tut.unread, waiting: teach.waiting, groups: teach.groups };
     if (!DEMO && tut.ready) CampusMenu.remember(S.uid, m);
     return CampusMenu.html(m);
   }
