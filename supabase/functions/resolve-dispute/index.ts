@@ -237,7 +237,7 @@ Deno.serve(withSentry('resolve-dispute', async (req: Request) => {
     try {
       const { data: studentUser } = await supabase.from('users').select('email').eq('id', session.student_id).single();
       const { data: tutorUser } = await supabase.from('users').select('email').eq('id', session.tutor_id).single();
-      const emailData = { subject: session.subject, outcome: outcomeText, notes: resolution_notes, refunded: resolution === 'refunded' || resolution === 'partial' };
+      const emailData = { sessionId: session.id, subject: session.subject, outcome: outcomeText, notes: resolution_notes, refunded: resolution === 'refunded' || resolution === 'partial' };
       if (studentUser?.email) await sendEmail(supabaseUrl, 'dispute_resolved', studentUser.email, emailData);
       if (tutorUser?.email) await sendEmail(supabaseUrl, 'dispute_resolved', tutorUser.email, emailData);
     } catch (e) {
