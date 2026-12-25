@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Lessons open the new classroom with the shared paper. This page stays as the backup: add &old=1 to a
+     lesson link (both people must use it). To switch every lesson back, delete this script. -->
+<script>(function(){var q=new URLSearchParams(location.search);if(q.get('session')&&q.get('old')!=='1')location.replace('/classroom-next.html'+location.search);})();</script>
 <script src="clean-url.js"></script>
 <script src="sentry.js"></script>
 <meta name="robots" content="noindex">
