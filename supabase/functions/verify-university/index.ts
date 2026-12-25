@@ -55,9 +55,9 @@ function domainCandidates(domain: string) {
   return out;
 }
 // Same design and sender as every other UniSkilled email (../_shared/email).
-async function sendDesigned(to: string, type: string, d: Record<string, unknown>, id: string) {
-  const m = mail(type, { f: { ...NO_FACTS }, d: esc(d), raw: d, role: 'tutor' });
-  const r = await send(m, { apiKey: RESEND_API_KEY, to, brand: UNISKILLED, key: eventKey(type, id, crypto.randomUUID()) });
+async function sendDesigned(to: string, type: string, d: Record<string, unknown>, id: string, lang = 'en') {
+  const m = mail(type, { f: { ...NO_FACTS }, d: esc(d), raw: d, role: 'tutor', lang });
+  const r = await send(m, { apiKey: RESEND_API_KEY, to, brand: UNISKILLED, lang, dir: lang === 'ar' ? 'rtl' : 'ltr', key: eventKey(type, id, crypto.randomUUID()) });
   if (!r.ok) console.error('Email failed', type, r.error);
   return r.ok;
 }
@@ -159,7 +159,7 @@ Deno.serve(async (req) => {
         .select('id').single();
       if (insErr) { console.error(insErr); return json({ error: 'Could not start verification. Please try again.' }, 500); }
 
-      const ok = await sendDesigned(email, 'university_code', { code, university: best.name, tutorName: authData.user.user_metadata?.full_name || '' }, row.id);
+      const ok = await sendDesigned(email, 'university_code', { code, university: best.name, tutorName: authData.user.user_metadata?.full_name || '' }, row.id, String(authData.user.user_metadata?.ui_locale || '').toLowerCase().startsWith('ar') ? 'ar' : 'en');
       if (!ok) {
         await sb.from('tutor_university_verifications').delete().eq('id', row.id);
         return json({ error: "We couldn't send the email. Check the address and try again." }, 502);
