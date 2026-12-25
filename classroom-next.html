@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="clean-url.js"></script>
+<script src="sentry.js"></script>
+<meta name="robots" content="noindex">
+<title>Classroom · UniSkilled</title>
+<link rel="icon" href="favicon-32.png?v=20261101">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="classroom-paper/room.css?v=1">
+</head>
+<body>
+<header id="top"><a href="./" aria-label="UniSkilled home"><img src="uniskilled-logo-icon-white.png?v=20261101" alt=""></a>
+<div class="title"><b id="ttl">Classroom</b><span id="sub"></span></div>
+<div id="right"><span id="saved" role="status"></span><span id="net" title="Connection"><span class="sig"><i></i><i></i><i></i></span><span id="nett">Not connected</span></span><span id="clock"></span></div></header>
+
+<main id="before"><div class="join">
+<div class="cam off" id="precam"><video id="preVideo" class="mirror" autoplay playsinline muted></video><div class="lvl" id="lvl" title="Microphone level" hidden><i></i><i></i><i></i><i></i><i></i></div><div class="ctl"><button class="rb" data-c="mic" aria-label="Microphone"></button><button class="rb" data-c="cam" aria-label="Camera"></button></div></div>
+<form id="joinf"><div><h1 id="jt">Getting your classroom ready</h1><p id="jp">Check your camera and microphone, then join.</p></div>
+<dl class="meta" id="meta" hidden></dl><div class="alert" id="jalert" role="alert" hidden></div>
+<div class="row" id="jlinks" hidden><a class="btn" href="studyhq.html#/sessions">My lessons</a><a class="btn quiet" href="tutor-dashboard.html?tab=sessions">Tutor dashboard</a></div>
+<button class="btn" id="joinb" disabled>Join lesson</button>
+<p class="small" id="jnote">Your video and voice go directly between the two of you and are not recorded.</p></form></div></main>
+
+<main id="lesson" hidden>
+<div id="pages" aria-label="Pages"></div>
+<div id="mode" role="group" aria-label="Whiteboard, PDF or code"><button data-k="board">Whiteboard</button><button data-k="doc">PDF</button><button data-k="code">Code</button></div><button id="turn" hidden>Your turn</button>
+<div class="pop" id="turnpop" hidden><h3>Give your student a turn</h3><p>They get a clean page and a timer. You see every line as they write it.</p><label for="tq">What to solve<input type="text" id="tq" maxlength="44" autocomplete="off" placeholder="How far does it go at 45°?"></label><div class="row" style="margin-top:12px"><button class="btn quiet" data-m="1">1 min</button><button class="btn quiet" data-m="3">3 min</button><button class="btn quiet" data-m="5">5 min</button></div></div>
+<div id="deskwrap"><div id="desk"><div id="sheet"><canvas id="cv" aria-label="Shared paper"></canvas><textarea id="code" aria-label="Code" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Write code here" hidden></textarea><div id="cur" hidden><svg width="22" height="22" viewBox="0 0 22 22"><path d="M2 2l6 18 3-8 8-3z" fill="currentColor" stroke="#fff" stroke-width="1.5"/></svg><span></span></div></div></div>
+<button id="where" hidden></button>
+<div id="faces" hidden><div class="tile her"><video id="bigRemote" autoplay playsinline muted></video><span class="hername"></span></div><div class="tile me"><video id="bigSelf" class="mirror" autoplay playsinline muted></video><span>You</span></div></div></div>
+<div id="load" role="status" hidden></div><div id="drop" hidden>Drop your PDF or photo here</div><input type="file" id="file" multiple hidden accept="application/pdf,.pdf,image/jpeg,image/png,image/webp">
+<div id="tray"><div id="pens" role="group" aria-label="Pens"></div><div class="tools" id="tools"></div></div>
+<aside id="side"><div id="vids"><div class="tile her"><video id="remoteVideo" autoplay playsinline></video><div class="wait" id="wait"></div><span class="hername" hidden></span></div><div class="tile me"><video id="selfVideo" class="mirror" autoplay playsinline muted></video><span>You</span></div></div>
+<div id="call"><button class="rb" data-c="mic" data-l="Mic" aria-label="Microphone"></button><button class="rb" data-c="cam" data-l="Camera" aria-label="Camera"></button><button class="rb" id="scr" data-l="Share" aria-label="Share my screen"></button><button class="rb" id="big" data-l="Faces" aria-label="Switch between paper and faces"></button><button class="rb" id="open" data-l="Notes &amp; chat" aria-label="Lesson, notes and chat"></button><button class="rb" id="leave" data-l="Leave" aria-label="Leave lesson"></button></div>
+<section id="panel"><div id="tabs" role="tablist"><button role="tab" data-t="plan">Lesson</button><button role="tab" data-t="note">Notes</button><button role="tab" data-t="chat">Chat</button><button id="shut" aria-label="Close">✕</button></div>
+<div class="pane" data-p="plan"><div><h3>Saved moments</h3><div class="mom" id="moms"></div></div><form class="row" id="momf"><input type="text" id="momi" maxlength="120" placeholder="What is worth remembering?" aria-label="Name this moment"><button class="btn">Save</button></form>
+<div><h3>Homework</h3><ul id="hw" style="margin:6px 0 10px"></ul><form class="row" id="hwf"><input type="text" id="hwi" maxlength="300" placeholder="Add homework" aria-label="Add homework"><button class="btn quiet">Add</button></form></div></div>
+<div class="pane" data-p="note" hidden><p class="small">Only you see these notes. They stay on this device.</p><textarea id="notes" maxlength="20000" aria-label="My notes" placeholder="Write your own notes here"></textarea></div>
+<div class="pane" data-p="chat" hidden><div class="msgs" id="msgs"><p class="sys">Messages are not saved after the lesson.</p></div><form class="row" id="chatf"><button type="button" class="icon" id="clip" aria-label="Send a file" title="Send a file, up to 25 MB"></button><input type="file" id="cfile" multiple hidden><input type="text" id="chati" maxlength="2000" placeholder="Message" aria-label="Message" autocomplete="off"><button class="btn">Send</button></form></div></section></aside>
+<form class="pop" id="gpop" hidden><h3>Plot a graph</h3><p>Try 0.7x - 0.02x^2, sin(x) or sqrt(x).</p><label for="gf">y =<input type="text" id="gf" maxlength="200" autocomplete="off"></label><div class="row" style="margin:10px 0"><label for="g0">x from<input type="text" id="g0" value="0" inputmode="decimal"></label><label for="g1">to<input type="text" id="g1" value="10" inputmode="decimal"></label></div><p id="gerr" role="alert"></p><button class="btn">Add to paper</button></form>
+<form class="pop" id="mpop" hidden><h3>Write a formula</h3><p>Use ^ for powers, _ for small letters below, (a)/(b) for fractions, sqrt(x) and names like theta.</p><input type="text" id="mf" maxlength="300" aria-label="Formula" placeholder="x = (-b +- sqrt(b^2 - 4ac))/(2a)" autocomplete="off" autocapitalize="off" spellcheck="false"><canvas id="mprev" aria-label="How the formula will look"></canvas><p id="merr" role="alert"></p><button class="btn">Add to paper</button></form>
+</main>
+
+<main id="after" hidden><div class="hero"><h1>You left the lesson</h1><p id="aftp"></p><div id="thumbs"></div><p id="more"></p>
+<div class="acts"><button class="btn" id="rejoin">Rejoin</button><button class="btn quiet" id="dl">Download the pages as PDF</button><a class="btn quiet" id="dash" href="studyhq.html#/sessions">Back to my lessons</a></div></div>
+<div class="white"><div class="cols"><section><h2>Homework</h2><div id="todo"></div></section><section><h2>Saved moments</h2><div class="mom" id="moms2"></div></section><section id="rate" hidden><h2 id="rateq"></h2><div id="stars"></div><p class="small">Tap a star to rate. It helps other students.</p></section></div></div></main>
+<div id="toast" role="status" hidden></div>
+
+<script src="vendor/pdfjs/6.5.438-legacy/poly.js"></script>
+<script src="vendor/supabase-js/2.45.4/supabase.js"></script>
+<script src="supabase-config.js"></script>
+<script src="auth-guard.js?v=2"></script>
+<script src="classroom.js?v=7"></script>
+<script src="classroom-paper/sync.js?v=1"></script>
+<script src="classroom-paper/link.js?v=1"></script>
+<script src="classroom-paper/pdf.js?v=1"></script>
+<script src="classroom-paper/draw.js?v=1"></script>
+<script src="classroom-paper/room.js?v=1"></script>
+</body>
+</html>
