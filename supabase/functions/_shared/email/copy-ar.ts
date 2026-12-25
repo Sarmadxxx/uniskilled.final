@@ -63,7 +63,7 @@ export function writeAr(type: string, c: Ctx): Mail | null {
       fine: ['لم تطلب هذا الرمز؟ تجاهل هذه الرسالة ولن يتغير شيء.'], why: 'تصلك هذه الرسالة لأن شخصًا أدخل هذا العنوان لتوثيق حساب مدرّس على UniSkilled.' };
 
     // ───────── الترحيب
-    case 'welcome_student': return { tone: 'info', subject: `مرحبًا بك في UniSkilled${first(d.name) ? '، ' + first(d.name) : ''}`, preview: 'أضف مادتك الأولى، وسيرتّب Study Campus الباقي حولها.', status: b.welcomeLine || 'أهلًا بك', title: `حرمك الدراسي جاهز${first(d.name) ? '، ' + first(d.name) : ''}`,
+    case 'welcome_student': return { tone: 'info', subject: `مرحبًا بك في UniSkilled${first(d.name) ? '،\u200F ' + first(d.name) : ''}`, preview: 'أضف مادتك الأولى، وسيرتّب Study Campus الباقي حولها.', status: b.welcomeLine || 'أهلًا بك', title: `حرمك الدراسي جاهز${first(d.name) ? '، ' + first(d.name) : ''}`,
       body: [`يجمع Study Campus موادك ومواعيدك ومكتبتك ومراجعتك في مكان واحد${d.university ? ` لدراستك في <strong>${d.university}</strong>` : ''}. وهو مجاني.`, 'ابدأ بمادة واحدة. أضف موعد امتحانها، وسترى ما عليك إنجازه هذا الأسبوع.'], cta: { label: 'إضافة مادتي الأولى', url: url.campus },
       features: [
         { file: 'f-courses', alt: 'موادي في Study Campus على شكل كواكب حول الشمس', title: 'موادي', text: 'كل مادة مع مواعيدها وامتحانها، لتعرف بماذا تبدأ.' },
@@ -71,7 +71,7 @@ export function writeAr(type: string, c: Ctx): Mail | null {
         { file: 'f-lesson', alt: 'طالبة في جلسة عبر الإنترنت على حاسوبها', title: 'جلسات عبر الإنترنت', text: 'هل تواجه صعوبة في مادة؟ اطلب المساعدة من مدرّس درسها. لا تدفع إلا بعد أن يقبل طلبك.' }],
       stepsTitle: 'ماذا ستجد في الداخل', fine: ['واجهة Study Campus متاحة حاليًا باللغة الإنجليزية.'], why: 'تصلك هذه الرسالة لأنك أنشأت حسابًا على UniSkilled.' };
     case 'welcome_tutor': { const todo = [d.hasCourses ? '' : 'أضف المواد التي اجتزتها، مع اسم جامعتك.', d.hasHours ? '' : 'حدّد ساعات التدريس الأسبوعية، لتصلك فقط الطلبات التي يمكنك قبولها.', d.verified ? '' : 'أكّد بريدك الجامعي للحصول على شارة التوثيق.', d.hasPhoto ? '' : 'أضف صورة ونبذة قصيرة عنك.'].filter(Boolean);
-      return { tone: 'info', subject: `مرحبًا بك في UniSkilled${first(d.name) ? '، ' + first(d.name) : ''}`, preview: todo.length ? 'خطوات بسيطة تساعد أول طالب في العثور عليك.' : 'ملفك مكتمل، ويمكن للطلاب العثور عليك الآن.', status: 'أهلًا بك مدرّسًا', title: `يسعدنا انضمامك${first(d.name) ? '، ' + first(d.name) : ''}`, body: ['يبحث الطلاب عمّن اجتاز المادة نفسها التي يدرسونها، وهذا أنت.', todo.length ? 'بضع خطوات بسيطة تساعدهم في العثور عليك والثقة بك.' : 'ملفك مكتمل، ولا يلزمك أي إعداد إضافي.'],
+      return { tone: 'info', subject: `مرحبًا بك في UniSkilled${first(d.name) ? '،\u200F ' + first(d.name) : ''}`, preview: todo.length ? 'خطوات بسيطة تساعد أول طالب في العثور عليك.' : 'ملفك مكتمل، ويمكن للطلاب العثور عليك الآن.', status: 'أهلًا بك مدرّسًا', title: `يسعدنا انضمامك${first(d.name) ? '، ' + first(d.name) : ''}`, body: ['يبحث الطلاب عمّن اجتاز المادة نفسها التي يدرسونها، وهذا أنت.', todo.length ? 'بضع خطوات بسيطة تساعدهم في العثور عليك والثقة بك.' : 'ملفك مكتمل، ولا يلزمك أي إعداد إضافي.'],
         steps: todo, stepsTitle: 'قبل أول طالب', cta: todo.length ? { label: 'إكمال ملفي', url: d.hasCourses && !d.hasHours ? `${S}/manage-availability.html` : `${S}/tutor-profile.html` } : { label: 'عرض ملفي', url: `${S}/tutor-profile.html` },
         fine: ['أنت من يحدّد سعرك، وتحتفظ بنسبة 80% من كل جلسة فردية. ولا نطلب بيانات تحويل الأرباح إلا بعد أول حجز.'], why: 'تصلك هذه الرسالة لأنك أنشأت حساب مدرّس على UniSkilled.' }; }
 
