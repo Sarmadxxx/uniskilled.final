@@ -30,13 +30,13 @@ window.CampusMenu = (function () {
     return '<nav class="quad-menu" aria-label="Study Campus">' +
       link('#/overview', T('studyhq.js.nav.home', 'Home'), 0, false, 'home') + link('#/today', T('studyhq.js.nav.today', 'Today'), 0, false, 'today') + '<hr>' +
       group('study', T('studyhq.js.grp-tools', 'Study Tools'), link('#/courses', T('studyhq.js.cp.courses', 'My courses'), m.courses) + link('#/library', T('studyhq.js.nav.mylibrary', 'Library'), m.files) + link('#/learn', T('studyhq.js.nav.quiz', 'Quiz me'), m.due) +
-        link('/academic-skills' + (/[?&]demo=1/.test(location.search) ? '?demo=1' : ''), 'Academic Skills') +
+        link('/academic-skills' + (/[?&]demo=1/.test(location.search) ? '?demo=1' : ''), T('studyhq.js.menu.skills', 'Academic Skills')) +
         link('#/companion', T('studyhq.js.cp.ai', 'Campus AI')) + link('#/sources', T('studyhq.js.nav.sources', 'Find sources'))) +
-      group('tutoring', T('studyhq.js.grp-tutoring', 'Tutoring'), link('find-tutors.html', T('studyhq.js.find-a-tutor', 'Find a tutor')) + link('#/sessions', T('studyhq.js.cp.lessons', 'My lessons'), m.pay ? m.pay + ' to pay' : '', true) + link('#/requests', T('studyhq.js.cp.requests', 'Requests')) +
+      group('tutoring', T('studyhq.js.grp-tutoring', 'Tutoring'), link('find-tutors.html', T('studyhq.js.find-a-tutor', 'Find a tutor')) + link('#/sessions', T('studyhq.js.cp.lessons', 'My lessons'), m.pay ? m.pay + ' ' + T('studyhq.js.menu.to-pay', 'to pay') : '', true) + link('#/requests', T('studyhq.js.cp.requests', 'Requests')) +
         (m.ready && !m.isTutor ? link('#/teach', T('studyhq.js.cp.become-tutor', 'Become a tutor')) : ''), m.pay) +
       (m.isTutor ? group('teaching', T('studyhq.js.grp-teaching', 'Teaching'), [['tutor-profile.html', 'teach.profile', 'My tutor profile'], [tab + 'requests', 'teach.requests', 'Booking requests', m.waiting], [tab + 'sessions', 'teach.sessions', 'Sessions'], ['calendar.html', 'teach.calendar', 'Calendar'], ['manage-availability.html', 'teach.availability', 'Availability'],
         ...(m.groups || m.cur === tab + 'groupSessions' ? [[tab + 'groupSessions', 'teach.groups', 'Group sessions']] : []), [tab + 'subjectRequests', 'teach.open', 'Open subject requests'], [tab + 'earnings', 'teach.earnings', 'Earnings & payouts'], [tab + 'reviews', 'teach.reviews', 'Reviews'], [tab + 'notifications', 'teach.notifications', 'Notifications']].map(l => link(l[0], T('studyhq.js.' + l[1], l[2]), l[3], true)).join(''), m.waiting) : '') +
-      group('plan', 'Plan', link('#/planner', 'Weekly planner') + link('#/assignments', T('studyhq.js.cp.deadlines', 'Deadlines & exams')) + link('#/progress', T('studyhq.js.nav.progress', 'My progress'))) +
+      group('plan', T('studyhq.js.menu.plan', 'Plan'), link('#/planner', T('studyhq.js.menu.planner', 'Weekly planner')) + link('#/assignments', T('studyhq.js.cp.deadlines', 'Deadlines & exams')) + link('#/progress', T('studyhq.js.nav.progress', 'My progress'))) +
       '<hr>' + link('messages.html', T('studyhq.js.nav.messages', 'Messages'), m.unread, true, 'messages') + link('#/settings', T('studyhq.js.nav.settings', 'Settings'), 0, false, 'settings') + '</nav>';
   }
 

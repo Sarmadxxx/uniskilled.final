@@ -1,25 +1,25 @@
 {
   "feed.title": "المنشورات — UniSkilled",
   "feed.feeds-2": "المنشورات",
-  "feed.ask-what-youre-stuck": "اسأل عمّا يصعب عليك، واحصل على إجابات حقيقية من مدرّسين موثَّقين، وشارك أنت أيضاً بتعليقاتك.",
+  "feed.ask-what-youre-stuck": "اسأل عمّا يصعب عليك، واحصل على إجابات حقيقية من مدرّسين موثّقين، وشارك أنت أيضًا بتعليقاتك.",
   "feed.post": "<button class=\"post-btn\" id=\"postBtn\" onclick=\"submitPost()\">نشر</button>",
   "feed.attach-a-file-share": "<label style=\"display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--mid);cursor:pointer;\">\n        <input type=\"file\" id=\"shareFileInput\" accept=\"image/jpeg,image/png,application/pdf\" style=\"display:none;\" onchange=\"handleAttachmentSelect(this)\">\n        📎 إرفاق ملف\n      </label>\n      <button class=\"post-btn\" id=\"shareBtn\" onclick=\"submitSharePost()\">مشاركة</button>",
   "feed.load-more": "عرض المزيد",
   "feed.courses-you-follow": "📚 المقررات التي تتابعها",
   "feed.click-any-course-tag": "اضغط على وسم أي مقرر في منشور لمتابعته، وسيظهر هنا.",
-  "feed.trending-this-week": "🔥 الأكثر تداولاً هذا الأسبوع",
+  "feed.trending-this-week": "🔥 الأكثر تداولًا هذا الأسبوع",
   "feed.loading": "جارٍ التحميل...",
   "feed.what-are-you-stuck.placeholder": "ما الذي يصعب عليك الآن؟",
   "feed.course-code.placeholder": "🎯 رمز المقرر",
   "feed.subject.placeholder": "📚 المادة",
-  "feed.share-a-study-tip.placeholder": "شارك نصيحة دراسية أو مصدراً أو أي شيء مفيد لطلابك...",
+  "feed.share-a-study-tip.placeholder": "شارك نصيحة دراسية أو مصدرًا أو أي شيء مفيد لطلابك...",
   "feed.course-code-2.placeholder": "🎯 رمز المقرر",
   "feed.subject-2.placeholder": "📚 المادة",
   "feed.js.just-now": "الآن",
   "feed.js.m-ago": {
     "zero": "منذ {{n}} دقيقة",
     "one": "منذ {{n}} دقيقة",
-    "two": "منذ {{n}} دقيقتين",
+    "two": "منذ {{n}} دقيقة",
     "few": "منذ {{n}} دقائق",
     "many": "منذ {{n}} دقيقة",
     "other": "منذ {{n}} دقيقة"
@@ -27,7 +27,7 @@
   "feed.js.h-ago": {
     "zero": "منذ {{n}} ساعة",
     "one": "منذ {{n}} ساعة",
-    "two": "منذ {{n}} ساعتين",
+    "two": "منذ {{n}} ساعة",
     "few": "منذ {{n}} ساعات",
     "many": "منذ {{n}} ساعة",
     "other": "منذ {{n}} ساعة"
@@ -35,7 +35,7 @@
   "feed.js.d-ago": {
     "zero": "منذ {{n}} يوم",
     "one": "منذ {{n}} يوم",
-    "two": "منذ {{n}} يومين",
+    "two": "منذ {{n}} يوم",
     "few": "منذ {{n}} أيام",
     "many": "منذ {{n}} يوم",
     "other": "منذ {{n}} يوم"
@@ -46,7 +46,7 @@
     "one": "{{count}} منشور",
     "two": "{{count}} منشوران",
     "few": "{{count}} منشورات",
-    "many": "{{count}} منشوراً",
+    "many": "{{count}} منشورًا",
     "other": "{{count}} منشور"
   },
   "feed.js.no-trending": "لا يوجد ما هو رائج هذا الأسبوع بعد.",
@@ -61,10 +61,10 @@
   "feed.js.unknown-error": "خطأ غير معروف",
   "feed.js.attach-offline": "تعذّر إرفاق الملف، تحقّق من اتصالك. سيُنشر المنشور من دونه.",
   "feed.js.share": "مشاركة",
-  "feed.js.no-posts": "لا توجد منشورات بعد، كن أول من يطرح سؤالاً.",
+  "feed.js.no-posts": "لا توجد منشورات بعد، كن أول من يطرح سؤالًا.",
   "feed.js.attachment": "مرفق",
   "feed.js.view": "عرض ←",
-  "feed.js.verified-tutor": "مدرّس موثَّق",
+  "feed.js.verified-tutor": "مدرّس موثّق",
   "feed.js.shared": "مصدر مُشارَك",
   "feed.js.book-with": "احجز جلسة مع {{name}} ←",
   "feed.js.demand": "{{n}} من الطلاب مهتمون بمقرر {{course}}، وهو عدد كافٍ لجلسة جماعية",
@@ -74,7 +74,7 @@
     "one": "{{count}} تعليق",
     "two": "{{count}} تعليقان",
     "few": "{{count}} تعليقات",
-    "many": "{{count}} تعليقاً",
+    "many": "{{count}} تعليقًا",
     "other": "{{count}} تعليق"
   },
   "feed.js.n-replies": {
@@ -82,12 +82,12 @@
     "one": "{{count}} رد",
     "two": "{{count}} ردّان",
     "few": "{{count}} ردود",
-    "many": "{{count}} رداً",
+    "many": "{{count}} ردًا",
     "other": "{{count}} رد"
   },
   "feed.js.answered": "تمت الإجابة",
-  "feed.js.add-comment": "أضف تعليقاً...",
-  "feed.js.write-reply": "اكتب رداً...",
+  "feed.js.add-comment": "أضف تعليقًا...",
+  "feed.js.write-reply": "اكتب ردًا...",
   "feed.js.answer": "إجابة",
   "feed.js.reply-failed": "تعذّر نشر الرد: {{error}}",
   "feed.js.try-again": "يُرجى المحاولة مرة أخرى."

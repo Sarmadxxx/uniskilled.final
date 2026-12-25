@@ -4,7 +4,7 @@
   "book-session.request-a-session": "طلب جلسة",
   "book-session.exam-date-optional": "تاريخ الامتحان (اختياري)",
   "book-session.by-requesting-a-session": "بطلبك جلسة، فإنك توافق على <a href=\"legal.html\" target=\"_blank\">شروط الخدمة</a> و<a href=\"legal.html#refund\" target=\"_blank\">سياسة الاسترداد</a>.",
-  "book-session.payment-protected-once-you": "<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z\"/><path d=\"m9 12 2 2 4-4\"/></svg><span><strong>الدفع محمي.</strong> بعد الدفع، تبقى الدفعة محفوظة لمدة 48 ساعة بعد الجلسة — مع استرداد المبلغ كاملًا إذا حدثت مشكلة.</span>",
+  "book-session.payment-protected-once-you": "<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z\"/><path d=\"m9 12 2 2 4-4\"/></svg><span><strong>الدفع محمي.</strong> بعد الدفع، تبقى الدفعة محفوظة لمدة 48 ساعة بعد الجلسة، ويُستردّ المبلغ كاملًا إذا حدثت مشكلة.</span>",
   "book-session.never-lose-money-to": "<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 1 0 3-6.7L3 8\"/><path d=\"M3 3v5h5\"/></svg><span><strong>لن تخسر أموالك بسبب عدم حضور المدرّس.</strong> إذا ألغى مدرّسك الجلسة، يُستردّ المبلغ تلقائيًا. وإذا لم يحضر، أبلغ عن ذلك من لوحة التحكم خلال 48 ساعة لاسترداد المبلغ كاملًا.</span>",
   "book-session.eg-linear-algebra-python.placeholder": "مثال: الجبر الخطي، أساسيات Python...",
   "book-session.what-do-you-want.placeholder": "ما الذي تريد تغطيته؟ هل هناك مواضيع أو أسئلة محددة؟",
@@ -23,7 +23,7 @@
   "book-session.js.sending": "جارٍ إرسال الطلب...",
   "book-session.js.send": "إرسال الطلب",
   "book-session.js.changed": "هذا الوقت غير متاح. يُرجى اختيار وقت آخر.",
-  "book-session.q-subject": "في ماذا تحتاج إلى مساعدة؟",
+  "book-session.q-subject": "ما الذي تحتاج إلى مساعدة فيه؟",
   "book-session.q-length": "كم مدة الجلسة؟",
   "book-session.q-day": "في أي يوم؟",
   "book-session.more-days": "عرض أيام أخرى",
@@ -86,7 +86,7 @@
   "book-session.js.step-yes": "قبِل {{name}} الطلب",
   "book-session.js.by": "قبل {{time}}",
   "book-session.js.step-wait-sub": "إذا لم يصل رد حتى ذلك الوقت، يُغلق الطلب ويمكنك الحجز مع مدرّس آخر.",
-  "book-session.js.step-meet-sub": "يُفتح الصف قبل البدء بـ 10 دقائق.",
+  "book-session.js.step-meet-sub": "يُفتح الفصل الافتراضي قبل 10 دقائق من البدء.",
   "book-session.js.find-other": "البحث عن مدرّس آخر",
   "book-session.js.pay": "ادفع {{price}}",
   "book-session.js.try-time": "جرّب وقتًا آخر",
@@ -99,6 +99,6 @@
   "book-session.js.paid": "مدفوع",
   "book-session.js.not-charged": "لم يُخصم بعد",
   "book-session.js.request-title": "طلبك",
-  "book-session.js.no-calendar": "تعذّر تحميل الأوقات المتاحة لدى {{name}}. يرجى تحديث الصفحة.",
-  "book-session.js.just-taken": "حُجز هذا الوقت للتو. يرجى اختيار وقت آخر."
+  "book-session.js.no-calendar": "تعذّر تحميل الأوقات المتاحة لدى {{name}}. يُرجى تحديث الصفحة.",
+  "book-session.js.just-taken": "حُجز هذا الوقت للتو. يُرجى اختيار وقت آخر."
 }

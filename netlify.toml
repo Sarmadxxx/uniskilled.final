@@ -1,3 +1,8 @@
+# Preview sites are built like uniskilled.com, with the /ar/ pages (they exist only after the language build).
+[build]
+  command = "rm -rf _preview && mkdir _preview && git archive HEAD | tar -x -C _preview && rm -rf _preview/db _preview/supabase _preview/tests _preview/scripts _preview/locales _preview/docs _preview/*.md _preview/CHANGES.diff && node scripts/build-locales.mjs --site _preview"
+  publish = "_preview"
+
 [[redirects]]
   from = "/"
   to = "/index.html"
