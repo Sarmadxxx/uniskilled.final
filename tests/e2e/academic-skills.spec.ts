@@ -22,7 +22,7 @@ test('Signed out: sent to sign in, and back to the same page afterwards', async 
 test('Every page opens, fits the screen and has a back button', async ({ page }) => {
   test.setTimeout(120_000);   // 17 page loads: about 41 s on GitHub's machine, too close to the usual 45 s
   await open(page);
-  for (const at of ['home', 'tech', 'lang', 'skills', 'find', 'paths', 'path/cyber', 'mine', 'practice', 'course/ai', 'course/cs50', 'course/hfllm', 'course/de', 'lesson/ai/2', 'lesson/web/0', 'lesson/hfllm/95', 'lesson/ai/19', 'lesson/sec/6', 'lesson/git/6', 'nonsense']) {
+  for (const at of ['home', 'tech', 'lang', 'skills', 'find', 'labs', 'free', 'paths', 'path/cyber', 'mine', 'practice', 'course/ai', 'course/cs50', 'course/hfllm', 'course/de', 'lesson/ai/2', 'lesson/web/0', 'lesson/hfllm/95', 'lesson/ai/19', 'lesson/sec/6', 'lesson/git/6', 'nonsense']) {
     await page.goto('academic-skills.html?demo=1#/' + at);
     await expect(page.locator('#sheet h1')).toBeVisible();
     await expect(page.locator('.bbk')).toContainText('Back to');
@@ -56,6 +56,28 @@ test('A lesson on the provider\'s site is ticked by hand', async ({ page }) => {
   await page.locator('.bbk').click();
   await page.locator('.mk').first().click();
   await expect(page.locator('.out li.dn')).toHaveCount(1);
+});
+
+test('Visual labs and free courses: pictures load, filters work, links leave safely', async ({ page }) => {
+  await open(page, '#/labs');
+  const bad = await page.evaluate(async () => {
+    const M = (window as any).SkillsMore, out: string[] = [];
+    for (const l of M.labs) if (l.img && !(await fetch(`skills/img/labs/${l.img}.webp`, { method: 'HEAD' })).ok) out.push(l.t);
+    for (const l of [...M.labs, ...M.free, ...M.pics]) if (!/^https:\/\//.test(l.u)) out.push(l.t);
+    document.querySelectorAll('.lab a[target]').forEach((a) => { if (!/noopener/.test(a.getAttribute('rel') || '')) out.push(a.textContent!); });
+    return out;
+  });
+  expect(bad).toEqual([]);
+  await open(page, '#/free');
+  await expect(page.locator('.fl li')).toHaveCount(20);
+  await page.locator('#g-proof').selectOption('cert');
+  await page.locator('#g-vid').check();
+  await expect(page.locator('.fl li')).toHaveCount(4);
+  await page.locator('#g-s').selectOption('eng');
+  await page.locator('[data-do=gclear]').click();
+  await expect(page.locator('.fl li')).toHaveCount(20);
+  await page.locator('.bbk').click();
+  await expect(page).toHaveURL(/#\/(home|labs)$/);
 });
 
 test('Search and filters', async ({ page }) => {
