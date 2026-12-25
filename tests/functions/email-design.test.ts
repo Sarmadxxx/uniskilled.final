@@ -1,10 +1,11 @@
-// The English email design (supabase/functions/_shared/email): texts, links, safety, sending. Sends nothing.
+// The email design, English and Arabic (supabase/functions/_shared/email): texts, links, safety, sending. Sends nothing.
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import { existsSync, readFileSync } from 'node:fs';
 import { mail, missing, NO_FACTS, TYPES_LIVE, TYPES_PROPOSED } from '../../supabase/functions/_shared/email/copy.ts'; import { renderHtml, renderText } from '../../supabase/functions/_shared/email/layout.ts'; import { UNISKILLED, brandFor } from '../../supabase/functions/_shared/email/brand.ts'; import { factsFrom, readerZone, esc } from '../../supabase/functions/_shared/email/facts.ts'; import { SAMPLES, SESSION } from '../email/samples.ts';
 import { make } from '../email/make.ts';
 const ALL = [...TYPES_LIVE, ...TYPES_PROPOSED], R = new URL('../../', import.meta.url).pathname;
-const src = readFileSync(R + 'supabase/functions/send-email/index.ts', 'utf8');
-test('every type the live function can send has a redesign', () => { const live = [...src.slice(src.indexOf('switch (type)'), src.indexOf('// ── Sending')).matchAll(/^\s+case '([a-z_]+)':/gm)].map((m) => m[1]); assert.equal(live.length, 32); assert.deepEqual(live.filter((t) => !TYPES_LIVE.includes(t)), []); });
+// Who receives which language: admins and the two Study Campus emails are English only.
+const EN_ONLY = (t: string) => t.startsWith('admin_') || t === 'dispute_opened_admin' || t.startsWith('study_') || TYPES_PROPOSED.includes(t);
+const AR = SAMPLES.filter((s) => !EN_ONLY(s.t));
 test('every type has a sample', () => assert.deepEqual(ALL.filter((t) => !SAMPLES.some((s) => s.t === t)), []));
 test('no data at all: nothing breaks, nothing prints undefined, empty quotes or a dangling comma', () => { for (const t of ALL) for (const role of ['student', 'tutor', null] as const) { const m = mail(t, { f: { ...NO_FACTS }, d: {}, raw: {}, role })!; if (missing(t, {}).length) continue; assert.ok(m, t);
   const all = renderText(m, UNISKILLED) + m.subject + m.preview; assert.ok(!/undefined|null|NaN|Invalid/.test(all), `${t}/${role}: ${all.match(/.{30}(undefined|null|NaN|Invalid).{20}/s)?.[0]}`); assert.ok(!/ ,|\(\)|“”| {2}\S/.test(m.subject + m.title + m.body.join(' ')), `${t}: ${m.subject} | ${m.title}`); } });
@@ -30,3 +31,24 @@ test('incomplete emails and bad addresses never reach Resend', async () => { con
 test('Study Campus emails carry one-click unsubscribe, booking emails do not', async () => { const x = fake([200]); await send(make(SAMPLES.find((s) => s.t === 'study_morning')), { ...base, unsubscribe: 'https://uniskilled.com/u?t=1', fetcher: x.f }); await send(M(), { ...base, fetcher: x.f }); assert.match(x.calls[0].body, /List-Unsubscribe=One-Click/); assert.doesNotMatch(x.calls[1].body, /List-Unsubscribe/); });
 
 test('every picture an email uses is in the website folder', () => { const seen = new Set<string>(); for (const s of SAMPLES) for (const m of renderHtml(make(s)!, UNISKILLED).matchAll(/src="https:\/\/uniskilled\.com\/([^"]+)"/g)) seen.add(m[1]); assert.ok(seen.size > 8); assert.deepEqual([...seen].filter((p) => !existsSync(R + p)), []); });
+
+test('Arabic: every email people receive exists, is fully Arabic and keeps the facts', () => {
+  for (const s of AR) for (const role of s.role ? (['student', 'tutor'] as const) : [undefined]) {
+    const o: any = role && ['session_reminder', 'session_cancelled', 'dispute_opened', 'dispute_submitted', 'session_rescheduled', 'reschedule_requested'].includes(s.t) ? { role } : {};
+    const en = make(s, o)!, ar = make(s, { ...o, lang: 'ar' })!; assert.ok(ar, s.t);
+    const h = renderHtml(ar, UNISKILLED, 'ar', 'rtl'), t = renderText(ar, UNISKILLED, 'ar') + '\n' + ar.subject + '\n' + ar.preview;
+    // Names, courses and the registered address stay as they are; nothing else may be left in English.
+    const left = t.replace(/https?:\S+/g, '').replace(/Statistics II|Econometrics|Lina( Haddad)?|Jonas( Weber)?|Northfield University|UNISKILLED LTD|UniSkilled|Study Campus|Stripe( Express)?|Google|Apple|Outlook|EUR|65 London Wall, London EC2M 5TU, United Kingdom|#\w+|I have an exam[^»]*|The tutor joined[^»]*|I get stuck[^»]*|We confirmed[^\n]*/g, '').match(/[A-Za-z]{2,}.*/);
+    assert.equal(left, null, `${s.t}: ${left?.[0]}`);
+    assert.ok(!/undefined|null|NaN|Invalid|معلّم|ضمان|موثّق من الجامعة|[٠-٩]/.test(t), s.t); assert.ok(!/اً/.test(t), `${s.t}: tanween`);
+    assert.match(h, /<html[^>]*lang="ar"[^>]*dir="rtl"|<html[^>]*dir="rtl"[^>]*lang="ar"/); assert.ok(Buffer.byteLength(h) < 100000);
+    assert.equal(ar.cta?.url, en.cta?.url, s.t); assert.equal(ar.tone, en.tone, s.t); assert.equal(ar.type, en.type); assert.equal((ar.steps || []).length, (en.steps || []).length, `${s.t} steps`);
+    assert.deepEqual([!!ar.note, !!ar.ledger, !!ar.lesson, !!ar.cal, ar.code, ar.ref], [!!en.note, !!en.ledger, !!en.lesson, !!en.cal, en.code, en.ref], s.t);
+    const money = (m: any) => (JSON.stringify(m).match(/[€$£]\d+(?:\.\d+)?/g) || []).sort().join(); assert.equal(money(ar), money(en), `${s.t} amounts`);
+  }
+});
+test('Arabic: no data at all breaks nothing', () => { for (const t of new Set(AR.map((s) => s.t))) for (const role of ['student', 'tutor', null] as const) { if (missing(t, {}).length) continue; const m = mail(t, { f: { ...NO_FACTS }, d: {}, raw: {}, role, lang: 'ar' })!; assert.ok(m, t); const all = renderText(m, UNISKILLED, 'ar') + m.subject + m.preview; assert.ok(!/undefined|null|NaN|Invalid|«|\(\)| ،/.test(all), `${t}/${role}: ${all.match(/.{0,30}(undefined|null|NaN|Invalid|«|\(\)| ،).{0,20}/s)?.[0]}`); } });
+test('Arabic dates, plurals and cities', () => { const f = factsFrom({ ...SESSION, duration_minutes: 5, payment_due_at: '2027-01-09T16:20:00Z' }, { lang: 'ar', now: Date.parse('2027-01-09T14:20:00Z') }); assert.equal(f.duration, '5 دقائق'); assert.equal(f.dueLeft, 'ساعتان'); assert.match(f.time, /بتوقيت برلين/); assert.match(f.date, /^الخميس 14 يناير 2027$/); });
+test('the tutor welcome lists only what is still open', () => { const s = SAMPLES.find((x) => x.t === 'welcome_tutor')!; for (const lang of ['en', 'ar']) { assert.equal(make(s, { lang, raw: { hasCourses: false } })!.steps!.length, 4); assert.equal(make(s, { lang })!.steps!.length, 3); const all = make(s, { lang, raw: { hasCourses: true, hasHours: true, verified: true, hasPhoto: true } })!; assert.equal((all.steps || []).length, 0); assert.ok(!/undefined/.test(renderHtml(all, UNISKILLED, lang, lang === 'ar' ? 'rtl' : 'ltr'))); } });
+test('a late and a second payment say the right thing, and promise no email', () => { const s = SAMPLES.find((x) => x.id === 'payment-late')!, d = SAMPLES.find((x) => x.id === 'payment-twice')!; const a = renderText(make(s)!, UNISKILLED), b = renderText(make(d)!, UNISKILLED); assert.match(a, /not confirmed/); assert.doesNotMatch(b, /not confirmed/); assert.match(b, /Nothing changes for your lesson/); for (const x of [a, b]) { assert.match(x, /€24\.00/); assert.doesNotMatch(x, /will email you/); } });
+test('sign-in templates in the dashboard folder are up to date', () => { for (const [f, t] of [['confirm-signup', 'signup_code'], ['magic-link', 'signin_code'], ['reset-password', 'reset_password'], ['password-changed', 'password_changed']]) { const d = { code: '{{ .Token }}', link: '{{ .ConfirmationURL }}' }, file = readFileSync(R + `supabase/templates/${f}.html`, 'utf8'); for (const lang of ['en', 'ar']) assert.ok(file.includes(renderHtml(mail(t, { f: { ...NO_FACTS }, d, raw: d, role: null, lang })!, UNISKILLED, lang, lang === 'ar' ? 'rtl' : 'ltr')), `${f} ${lang}: run scripts/build-auth-emails.mts`); assert.match(file, /^\{\{ if .*\}\}[\s\S]*\{\{ else \}\}[\s\S]*\{\{ end \}\}$/); } });

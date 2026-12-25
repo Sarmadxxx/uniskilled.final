@@ -1,9 +1,8 @@
 // Email language support.
 //
-// Every visible English text in index.ts is written as t`...`. For English, t puts the text back
-// together exactly as written, so English emails are unchanged. For another language, t looks the
-// English text up in that language's dictionary (keys use {{0}}, {{1}}… for the values) and fills
-// the values in. Text without a translation stays English.
+// The email texts live in ../_shared/email/copy.ts (English) and copy-ar.ts (Arabic). This file picks the
+// reader's language and turns the few English phrases other server functions pass in (dates, dispute
+// outcomes) into that language, using the small dictionary in ar.ts.
 //
 // The recipient's language is the one they chose on the website (auth user_metadata.ui_locale).
 // It is never guessed from location. Only languages listed in EMAIL_LANGS are used.
