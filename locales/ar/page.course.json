@@ -22,7 +22,7 @@
   "course.js.seo-empty": "أسئلة ومدرّسون لمادة {{course}} على UniSkilled.",
   "course.js.per-hour": "/ ساعة",
   "course.js.rate-on-request": "السعر عند الطلب",
-  "course.js.passed-at": "اجتازه في {{uni}}",
+  "course.js.passed-at": "اجتازها في {{uni}}",
   "course.js.passed": "اجتاز هذه المادة",
   "course.js.verified": "موثّق",
   "course.js.new-tutor": "مدرّس جديد",
@@ -41,12 +41,12 @@
   },
   "course.js.answered": "أجاب مدرّس",
   "course.js.n-tutors": {
-    "zero": "اجتازه {{count}} مدرّس",
-    "one": "اجتازه {{count}} مدرّس",
-    "two": "اجتازه {{count}} مدرّسان",
-    "few": "اجتازه {{count}} مدرّسين",
-    "many": "اجتازه {{count}} مدرّسًا",
-    "other": "اجتازه {{count}} مدرّس"
+    "zero": "اجتازها {{count}} مدرّس",
+    "one": "اجتازها {{count}} مدرّس",
+    "two": "اجتازها {{count}} مدرّسان",
+    "few": "اجتازها {{count}} مدرّسين",
+    "many": "اجتازها {{count}} مدرّسًا",
+    "other": "اجتازها {{count}} مدرّس"
   },
   "course.js.n-followers": {
     "zero": "{{count}} متابع",
