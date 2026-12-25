@@ -7,7 +7,7 @@
 window.StudyToday = (function () {
   'use strict';
   const T = (k, en, v) => window.I18N ? window.I18N.t('studyhq.js.td.' + k, en, v) : en.replace(/\{\{(\w+)\}\}/g, (m, x) => v && x in v ? v[x] : m);
-  let a, H, S, day = null, cur = null, all = false, undo = null, busy = false, timer = 0, hideAt = 0;
+  let a, H, S, day = null, cur = null, all = false, undo = null, named = false, busy = false, timer = 0, hideAt = 0;
   const shut = new Set();
   const esc = s => a.esc(s);
   const ICON = {
@@ -132,19 +132,27 @@ window.StudyToday = (function () {
     const est = s.ref.estimate_min;
     return '<section class="focus" data-row="' + esc(s.id) + '" aria-labelledby="tdFocus"><p class="why">' + esc(TIERS()[s.tier]) + '</p><h2 id="tdFocus" tabindex="-1">' + esc(s.label) + '</h2><p class="fx">' + dot(s.color) + esc([s.course].concat(s.why).filter(Boolean).join(' · ')) + '</p><p class="fx">' + esc(est > s.minutes ? T('aside-of', 'Set aside about {{m}} today, of {{t}} in total.', { m: a.mins(s.minutes), t: a.mins(est) }) : T('aside', 'Set aside about {{m}}.', { m: a.mins(s.minutes) })) + '</p><div class="acts"><button type="button" class="btn big" data-act="td-done" data-id="' + esc(s.id) + '"' + (s.type === 'exam_task' ? ' data-step="1"' : '') + '>' + ic('check') + esc(T('mark', 'Mark as done')) + '</button>' + (more ? '<button type="button" class="btn two big" data-act="td-later" data-id="' + esc(s.id) + '">' + esc(T('not-now', 'Not now')) + '</button>' : '') + '</div></section>';
   }
+  /* No task is open, but an exam is ahead: never "nothing is waiting". Says where revision stands and leads to the Exam planner. */
+  const planUrl = x => 'exam-planner.html?course=' + encodeURIComponent(x.course_code || x.title) + '&date=' + String(x.exam_date).slice(0, 10);
+  function examCard(x, done) {
+    const d = H.parseDay(x.exam_date), plan = S.tasksByExam[x.id] || [], next = plan.filter(q => !q.done_at).sort((p, q) => String(p.day) < String(q.day) ? -1 : 1)[0];
+    return '<section class="focus" aria-labelledby="tdFocus"><p class="why">' + esc(done ? T('next-exam-done', 'Done for today. Your next exam') : T('next-exam', 'Your next exam')) + '</p><h2 id="tdFocus" tabindex="-1">' + esc(x.title) + '</h2><p class="fx">' + dot(a.colorOf(a.keyOf(x))) + esc(cap(inDays(days(d))) + ' · ' + a.fmt(d, { weekday: 'long', day: 'numeric', month: 'long' })) + '</p><p class="fx">' +
+      esc(next ? T('next-step', 'Next step: {{t}}, {{d}}.', { t: stepName(next.kind, next.topic), d: rel(H.parseDay(next.day)) }) : plan.length ? T('plan-done', 'All your revision steps are done.') : days(d) < 1 ? T('good-luck', 'Good luck.') : T('no-plan', 'No revision plan yet. List your topics and each day’s revision will appear here.')) + '</p><div class="acts">' +
+      (days(d) < 1 ? '' : '<a class="btn big" href="' + esc(plan.length ? 'exam-planner.html' : planUrl(x)) + '">' + esc(plan.length ? T('open-plan', 'Open revision plan') : T('make-plan', 'Make a revision plan')) + '</a>') + '<button type="button" class="btn two big" data-act="td-add" data-id="">' + esc(T('add-some', 'Add something')) + '</button></div></section>';
+  }
   const col = (title, rows, none) => '<div><h2>' + esc(title) + '</h2>' + (rows.length ? '<ul>' + rows.slice(0, 4).map(e => '<li><b>' + esc(e.title) + '</b><small>' + esc((days(e.d) > 6 ? a.fmt(e.d, { weekday: 'short', day: 'numeric', month: 'short' }) : cap(rel(e.d))) + (e.time ? ', ' + clock(e.d) : '')) + '</small>' + (e.sub ? '<small>' + dot(a.colorOf(e.key)) + esc(e.sub) + '</small>' : '') + '</li>').join('') + '</ul>' : '<p class="calm">' + none + '</p>') + '</div>';
 
   function view(api) {
     a = api; H = a.H; S = a.S; clearInterval(timer); timer = setInterval(clockTick, 60000);
     const list = ranked(), q = S.dailyReady ? a.today.queue() : { total: 0, minutes: 0 }, cs = S.courses.list, empty = !cs.length && !work().length && !S.exams.length, fresh = !work().length && !S.exams.length, first = String(S.user.full_name || '').trim().split(/\s+/)[0], per = H.skyPeriod(now().getHours());
     const greet = per === 'morning' ? a.T('morning', 'Good morning') : per === 'afternoon' ? a.T('afternoon', 'Good afternoon') : a.T('evening', 'Good evening');
-    const line = list.filter(s => !a.ui.skipped.includes(String(s.id))).concat(list.filter(s => a.ui.skipped.includes(String(s.id)))), main = line.find(s => String(s.id) === cur) || line[0], rest = line.filter(s => s !== main).sort((x, y) => x.tier - y.tier), done = doneToday(), near = rest.filter(s => s.tier < 3), shown = all || !near.length ? rest : near, up = upcoming(), res = resume(), t = a.term();
+    const line = list.filter(s => !a.ui.skipped.includes(String(s.id))).concat(list.filter(s => a.ui.skipped.includes(String(s.id)))), main = line.find(s => String(s.id) === cur) || line[0], rest = line.filter(s => s !== main).sort((x, y) => x.tier - y.tier), done = doneToday(), near = rest.filter(s => s.tier < 3), shown = all || !near.length ? rest : near, up = upcoming(), res = resume(), t = a.term(), ahead = S.exams.filter(x => days(H.parseDay(x.exam_date)) >= 0).sort((x, y) => H.parseDay(x.exam_date) - H.parseDay(y.exam_date))[0];
     const more = rest.length - shown.length, groups = [0, 1, 2, 3, 4].map(i => [shown.filter(s => s.tier === i), i]).filter(g => g[0].length);
     const wk = t && !t.before && !t.after ? ' · ' + a.T('week-of-n', 'Week {{w}} of {{n}}', { w: t.week, n: t.weeks }) : '';
     const quiz = q.total ? '<a class="qz" href="#/learn"><i>' + ic('arrow', 16) + '</i><span><b>' + esc(a.T('review-n', 'Quiz me: {{n}} questions', { n: q.total })) + '</b><small>' + esc(T('quiz-sub', 'Short practice from your own notes')) + '</small></span><span class="mn">' + esc(a.mins(q.minutes)) + '</span></a>' : '';
     const pic = 'media/today/read-' + per;
     return '<div class="tdy"><div class="split"><div class="lead"><p class="dt">' + esc(a.fmt(now(), { weekday: 'long', day: 'numeric', month: 'long' }) + wk) + '</p><h1>' + esc(greet + (first ? ', ' + first : '') + '.') + '</h1><p class="brief">' + (fresh ? esc(T('b-new', 'Your briefing is written from your own courses and dates. Add a few and it starts here.')) : briefing(list, q)) + '</p>' +
-      (fresh ? setup() : '') + (fresh ? '' : (main ? focusCard(main, rest.length) : '<section class="focus"><h2>' + esc(done ? T('last', 'That was the last one.') : T('clear', 'Your list is clear.')) + '</h2><p class="fx">' + esc(T('last-s', 'Nothing is waiting for you.')) + '</p><div class="acts"><button type="button" class="btn big" data-act="td-add" data-id="">' + esc(T('add-some', 'Add something')) + '</button></div></section>') +
+      (fresh ? setup() : '') + (fresh ? '' : (main ? focusCard(main, rest.length) : ahead ? examCard(ahead, done) : '<section class="focus"><h2>' + esc(done ? T('last', 'That was the last one.') : T('clear', 'Your list is clear.')) + '</h2><p class="fx">' + esc(T('last-s', 'Nothing is waiting for you.')) + '</p><div class="acts"><button type="button" class="btn big" data-act="td-add" data-id="">' + esc(T('add-some', 'Add something')) + '</button></div></section>') +
       '<section class="then" aria-label="' + esc(T('tasks', 'Your tasks')) + '">' + progress(list, done) + groups.map(g => group(g[0], g[1])).join('') + quiz + (more || (all && near.length && rest.length > near.length) ? '<button type="button" class="more" data-act="td-all" data-id="1" aria-expanded="' + all + '">' + esc(all ? T('only-today', 'Show only today') : T('show-later', 'Show this week and later ({{n}})', { n: more })) + '</button>' : '') + '</section>') + '</div>' +
       '<aside class="room"><picture class="ph"><source media="(max-width:760px)" srcset="' + pic + '-m.webp"><img src="' + pic + '.webp" alt="" width="1256" height="1368" fetchpriority="high"></picture>' + agenda(empty) + '</aside></div>' +
       (empty ? '' : '<section class="ahead" aria-label="' + esc(a.T('coming-up', 'Coming up')) + '">' + col(T('exams', 'Exams'), up.filter(e => e.kind === 'exam'), esc(T('no-exams', 'No exam dates saved.'))) + col(T('assignments', 'Assignments'), up.filter(e => e.kind === 'assignment'), esc(T('no-asg', 'No open assignments.'))) + col(T('tutoring', 'Tutoring'), up.filter(e => e.kind === 'session'), esc(T('no-les', 'No lessons booked.')) + ' <a href="find-tutors.html">' + esc(a.T('find-a-tutor', 'Find a tutor')) + '</a>') + '</section>') +
@@ -162,10 +170,10 @@ window.StudyToday = (function () {
   }
 
   /* ---------- a message with Undo ---------- */
-  function say(text, back) {
-    undo = back || null; let t = document.getElementById('tdToast');
-    if (!t) { t = document.createElement('div'); t.id = 'tdToast'; t.setAttribute('role', 'status'); t.innerHTML = '<span></span><button type="button"></button>'; document.body.appendChild(t); t.lastChild.onclick = async () => { const u = undo; undo = null; t.classList.remove('on'); if (!u) return; try { await u(); a.render(); say(T('undone', 'Undone')); } catch (e) { say(a.T('e.generic', 'Something went wrong. Please try again.')); } }; }
-    t.firstChild.textContent = text; t.lastChild.textContent = T('undo', 'Undo'); t.lastChild.hidden = !undo; t.classList.add('on'); clearTimeout(hideAt); hideAt = setTimeout(() => t.classList.remove('on'), 6000);
+  function say(text, back, label) { // label: another word for the button, e.g. "Open it"; then nothing is undone
+    undo = back || null; named = !!label; let t = document.getElementById('tdToast');
+    if (!t) { t = document.createElement('div'); t.id = 'tdToast'; t.setAttribute('role', 'status'); t.innerHTML = '<span></span><button type="button"></button>'; document.body.appendChild(t); t.lastChild.onclick = async () => { const u = undo; undo = null; t.classList.remove('on'); if (!u) return; if (named) return u(); try { await u(); a.render(); say(T('undone', 'Undone')); } catch (e) { say(a.T('e.generic', 'Something went wrong. Please try again.')); } }; }
+    t.firstChild.textContent = text; t.lastChild.textContent = label || T('undo', 'Undo'); t.lastChild.hidden = !undo; t.classList.add('on'); clearTimeout(hideAt); hideAt = setTimeout(() => t.classList.remove('on'), 6000);
   }
   async function complete(b) {
     if (busy) return; busy = true;
@@ -208,20 +216,24 @@ window.StudyToday = (function () {
     return '<div class="td-form"><label class="sr" for="tdText">' + esc(T('q-l', 'What do you need to do?')) + '</label><input id="tdText" maxlength="200" autocomplete="off" placeholder="' + esc(T('q-p', 'STAT essay due 15 Jan 20%')) + '"><p id="tdSay" role="status"></p>' +
       '<div class="td-seg" role="group" aria-label="' + esc(T('q-type', 'Type')) + '">' + [['assignment', T('k-a', 'Assignment')], ['task', T('k-t', 'Task')], ['exam', T('k-e', 'Exam')]].map(k => '<button type="button" data-k="' + k[0] + '">' + esc(k[1]) + '</button>').join('') + '</div>' +
       '<div class="f2"><div class="f"><label for="tdDate" id="tdDateL"></label><input id="tdDate" type="date"></div><div class="f"><label for="tdCourseSel">' + esc(a.T('f.course', 'Course')) + '</label><select id="tdCourseSel"></select></div></div>' +
-      '<div class="td-or"><span>' + esc(T('q-or', 'Or save something else')) + '</span><button type="button" data-qc="note">' + esc(a.T('cap-note', 'Note')) + '</button><button type="button" data-qc="photo">' + esc(a.T('cap-photo', 'Slide photo')) + '</button><button type="button" data-qc="pdf">' + esc(a.T('cap-pdf', 'PDF')) + '</button></div></div>';
+      '<div class="td-or" id="tdOr"><span>' + esc(T('q-or', 'Or save something else')) + '</span><button type="button" data-qc="note">' + esc(a.T('cap-note', 'Note')) + '</button><button type="button" data-qc="photo">' + esc(a.T('cap-photo', 'Slide photo')) + '</button><button type="button" data-qc="pdf">' + esc(a.T('cap-pdf', 'PDF')) + '</button></div></div>';
   }
   function read() {
     const el = id => document.getElementById(id), text = el('tdText').value, p = H.parseQuickAdd(text, { now: now(), courses: S.courses.list.map(c => c.label) });
     const o = { kind: pick.kind || p.kind, date: pick.date || p.date, course: pick.course != null ? pick.course : p.course_label || '', title: p.title, time: p.time, weight: p.weight_pct };
+    // an exam belongs to a course: the one chosen, or what is left of the line without the word "exam"
+    o.label = o.course || o.title.replace(/(^|\s)(oral exam|exams?|klausur|prüfung|midterm|finals?|test)(?=\s|$)/gi, ' ').trim().replace(/^(in|of|for|my|the)\s+/i, '').replace(/^./, c => c.toUpperCase());
+    el('tdOr').hidden = !!text.trim();   // once a line is typed, a tap here would throw it away
     document.querySelectorAll('.td-seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === o.kind));
     el('tdDate').value = o.date || ''; el('tdDateL').textContent = o.kind === 'task' ? T('d-t', 'Do it on') : o.kind === 'exam' ? T('d-e', 'Exam date') : T('d-a', 'Due on');
     const list = S.courses.list.map(c => c.label); if (o.course && !list.includes(o.course)) list.push(o.course);
     el('tdCourseSel').innerHTML = '<option value="">' + esc(T('no-course', 'No course')) + '</option>' + list.map(c => '<option' + (c === o.course ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
-    const has = text.trim(), d = o.date && H.parseDay(o.date), mine = o.kind === 'exam' && S.follows.find(f => (f.course_key || H.courseKey(f.course_code)) === H.courseKey(o.course || o.title)), kinds = { assignment: T('k-a', 'Assignment'), task: T('k-t', 'Task'), exam: T('k-e', 'Exam') };
-    el('tdSay').textContent = !has ? T('q-0', 'Type it the way you would say it.') : !o.title ? T('q-1', 'Give it a title.') : !o.date ? T('q-2', 'Choose a date to save it.') :
-      kinds[o.kind] + ': ' + [o.kind === 'exam' && o.course ? o.course : o.title, rel(d) + (o.time && o.kind === 'assignment' ? ', ' + o.time : ''), o.weight != null && o.kind === 'assignment' && a.T('weight', '{{n}}% of grade', { n: o.weight })].filter(Boolean).join(', ') +
+    const has = text.trim(), nameless = o.kind === 'exam' && !H.courseKey(o.label), d = o.date && H.parseDay(o.date), mine = o.kind === 'exam' && S.follows.find(f => (f.course_key || H.courseKey(f.course_code)) === H.courseKey(o.label)), kinds = { assignment: T('k-a', 'Assignment'), task: T('k-t', 'Task'), exam: T('k-e', 'Exam') };
+    el('tdSay').textContent = !has ? T('q-0', 'Type it the way you would say it.') : !o.title ? T('q-1', 'Give it a title.') : nameless ? T('q-3', 'Which exam is it? Type its name or choose the course.') : !o.date ? T('q-2', 'Choose a date to save it.') :
+      kinds[o.kind] + ': ' + [o.kind === 'exam' ? o.label : o.title, rel(d) + (o.time && o.kind === 'assignment' ? ', ' + o.time : ''), o.weight != null && o.kind === 'assignment' && a.T('weight', '{{n}}% of grade', { n: o.weight })].filter(Boolean).join(', ') +
       (mine && mine.exam_date && mine.exam_date !== o.date ? '. ' + T('q-replace', 'This replaces the exam date you saved for {{c}} ({{d}}).', { c: mine.course_code, d: a.fmt(H.parseDay(mine.exam_date), { day: 'numeric', month: 'short' }) }) : '');
-    document.getElementById('dlgSave').disabled = !(has && o.title && o.date);
+    el('tdSay').classList.toggle('need', !!has && (!o.title || nameless || !o.date)); el('tdDate').classList.toggle('need', !!has && !o.date);
+    o.ok = !!(has && o.title && !nameless && o.date); document.getElementById('dlgSave').disabled = !o.ok;
     return o;
   }
   function wire() {

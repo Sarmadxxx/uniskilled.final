@@ -777,6 +777,7 @@
     if (d && !isNaN(d) && !/\d{4}/.test(String(text)) && d < today) d = new Date(d.getFullYear() + 1, d.getMonth(), d.getDate()); // a past day means next year
     if (d && isNaN(d)) d = null;
     if (/\s(exam|exams|klausur|prüfung|midterm|final|finals|test|oral)\s/i.test(s)) out.kind = 'exam';
+    s = s.replace(/^\s(?:i have|i've got|i got|there is|ich habe)\s(?:(?:an?|my|the|eine?n?)\s)?/i, ' ').replace(/\sdue to(?=\s)/i, ' ');
     // course: a known course of the student first (full name or its letter part), else a code like "STAT 201"
     var known = (opts.courses || []).slice().sort(function (a, b) { return b.length - a.length; });
     for (var k = 0; k < known.length && !out.course_label; k++) {
