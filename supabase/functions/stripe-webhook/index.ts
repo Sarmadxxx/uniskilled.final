@@ -149,12 +149,13 @@ async function handleChargeEvent(event: any, cors: Record<string, string>): Prom
   if (action.kind === 'update' && payment) {
     // Only move the payment if it is still in the state we decided on (a payout or our own refund
     // may have started in the meantime); a repeat delivery then simply changes nothing.
-    const { data: moved } = await supabase.from('payments')
+    const { data: moved, error: moveError } = await supabase.from('payments')
       .update({ status: action.status, flagged: true, flag_reason: action.flagReason })
       .eq('id', payment.id).eq('status', payment.status).select('id');
-    if (!moved || moved.length === 0) return ok({ received: true, ignored: 'payment changed meanwhile' });
+    if (moveError || !moved?.length) return new Response('Retry payment change', { status: 500, headers: cors });
   } else if (action.kind === 'alert_only' && payment && action.flagReason) {
-    await supabase.from('payments').update({ flagged: true, flag_reason: action.flagReason }).eq('id', payment.id);
+    const { error } = await supabase.from('payments').update({ flagged: true, flag_reason: action.flagReason }).eq('id', payment.id);
+    if (error) return new Response('Retry payment flag', { status: 500, headers: cors });
   }
 
   if (action.alert) await alertAdminsForReview(supabase, '⚠️ Card payment needs attention', `${action.alert} Stripe payment ${paymentIntentId || 'unknown'}.`);
@@ -177,6 +178,21 @@ Deno.serve(withSentry('stripe-webhook', async (req: Request) => {
     }
 
     const event = JSON.parse(rawBody);
+
+    // A signed provider event can arrive before the cancellation HTTP response.
+    // The database locks the claim and reconciles each refund exactly once.
+    if (['refund.created', 'refund.updated', 'refund.failed'].includes(event.type)) {
+      const refund = event.data.object;
+      const payment = refund.metadata?.cancel_payment;
+      if (!payment) return ok({ received: true, ignored: event.type });
+      const db = createClient(Deno.env.get('SUPABASE_URL') ?? '', SERVICE_KEY);
+      const { error } = await db.rpc('reconcile_cancellation', {
+        p_payment: payment, p_intent: refund.payment_intent, p_refund: refund.id,
+        p_status: refund.status, p_amount: refund.amount, p_currency: refund.currency,
+      });
+      if (error) return new Response('Refund reconciliation needs retry', { status: 500, headers: cors });
+      return ok({ received: true, handled: event.type });
+    }
 
     // Chargebacks and refunds made outside UniSkilled (Stripe dashboard): pause or stop the tutor
     // payout so the platform isn't left paying for money the bank or the student took back.

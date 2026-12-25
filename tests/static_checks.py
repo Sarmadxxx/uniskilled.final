@@ -140,7 +140,7 @@ check('Tutor dashboard: PayPal payout picker switched off', 'const PAYPAL_PAYOUT
 # 7b. Refunds and group checkout (audit 2026-10-24) -------------------------------------------------
 # A refund must claim the payment atomically (only while it is still 'paid'), otherwise a double click
 # refunds twice and returns the student's used credit twice.
-refund_claim = re.compile(r"update\(\{ status: 'refund_processing' \}\)\s*\.eq\('id', payment\.id\)\.eq\('status', 'paid'\)\.select\('id'\)")
+refund_claim = re.compile(r"update\(\{\s*status: 'refund_processing'(?:,[^;]*?)?\s*\}\)\s*\.eq\('id', payment\.id\)\.eq\('status', 'paid'\)\.select\('id'\)")
 for fn in ('cancel-session', 'resolve-dispute'):
     src = read(f'supabase/functions/{fn}/index.ts')
     check(f'{fn}: refund claims the payment atomically', refund_claim.search(src) is not None

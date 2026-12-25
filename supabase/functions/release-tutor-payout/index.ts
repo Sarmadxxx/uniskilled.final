@@ -1,3 +1,4 @@
+import { hasManualPayouts } from './schedule.ts';
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { withSentry } from './sentry.ts';
@@ -117,6 +118,7 @@ async function notifyTutorOfPayout(supabase: any, supabaseUrl: string, tutorId: 
 async function releasePayment(supabase: any, payment: any, tutorId: string, ref: { kind: string; id: string }): Promise<any> {
   const base = { [ref.kind]: ref.id, payment_id: payment.id };
   if (payment.released_at || payment.stripe_transfer_id) return null;
+  if (payment.flagged) return { ...base, skipped: true, needs_attention: true, reason: 'payment flagged for review' };
   if (!PAYABLE_STATUSES.includes(payment.status)) return { ...base, skipped: true, reason: `payment status '${payment.status}' is not payable` };
   if (!(Number(payment.tutor_payout) > 0)) return { ...base, skipped: true, reason: 'nothing to pay out' };
 
@@ -130,12 +132,25 @@ async function releasePayment(supabase: any, payment: any, tutorId: string, ref:
   const route = choosePayoutRoute(payment, tpErr ? null : tp);
   if (route.method === 'skip') return { ...base, skipped: true, needs_attention: true, reason: route.reason };
 
-  const { data: claimed } = await supabase.from('payments')
-    .update({ status: 'releasing' })
-    .eq('id', payment.id).eq('status', payment.status)
-    .is('released_at', null).is('stripe_transfer_id', null)
-    .select('id');
-  if (!claimed || claimed.length === 0) return { ...base, skipped: true, reason: 'already being released by another run' };
+  if (route.method === 'stripe' && !await hasManualPayouts(route.stripeAccountId, STRIPE_SECRET)) {
+    return { ...base, skipped: true, needs_attention: true, reason: 'manual Stripe schedule unverified' };
+  }
+
+  const { data: claimed, error: claimError } = await supabase.rpc('claim_tutor_payout', {
+    p_payment: payment.id, p_tutor: tutorId, p_status: payment.status,
+    p_session: ref.kind === 'session_id' ? ref.id : null,
+    p_group: ref.kind === 'group_session_id' ? ref.id : null,
+    p_amount: payment.tutor_payout, p_currency: payment.currency,
+  });
+  if (claimError) return { ...base, success: false, error: 'Payout eligibility check failed' };
+  if (claimed !== true) return { ...base, skipped: true, reason: 'payment ineligible or already claimed' };
+
+  async function recordRelease(reference: Record<string, string>) {
+    const { data, error } = await supabase.from('payments')
+      .update({ ...reference, released_at: new Date().toISOString(), status: 'released' })
+      .eq('id', payment.id).eq('status', 'releasing').select('id');
+    if (error || data?.length !== 1) throw new Error('Provider accepted payout but local confirmation failed');
+  }
 
   const originalStatus = payment.status;
   const restore = () => supabase.from('payments').update({ status: originalStatus }).eq('id', payment.id).eq('status', 'releasing');
@@ -152,15 +167,10 @@ async function releasePayment(supabase: any, payment: any, tutorId: string, ref:
           sender_batch_id: ref.kind === 'session_id' ? `session_${ref.id}` : `payment_${payment.id}`,
         },
       });
-      if (ppRes.error || !ppRes.data?.success) {
-        const errMsg = ppRes.error?.message || ppRes.data?.error || 'PayPal payout failed';
-        console.error(`PayPal payout failed for payment ${payment.id}:`, errMsg);
-        await restore();
-        return { ...base, success: false, method: 'paypal', error: errMsg };
+      if (ppRes.error || !ppRes.data?.success || !ppRes.data.batch_id) {
+        throw new Error('PayPal payout unconfirmed, check provider before retry');
       }
-      await supabase.from('payments').update({
-        paypal_batch_id: ppRes.data.batch_id, released_at: new Date().toISOString(), status: 'released',
-      }).eq('id', payment.id);
+      await recordRelease({ paypal_batch_id: ppRes.data.batch_id });
       return { ...base, success: true, method: 'paypal', batch_id: ppRes.data.batch_id, amount: payment.tutor_payout, currency: payment.currency || 'EUR' };
     }
 
@@ -184,12 +194,14 @@ async function releasePayment(supabase: any, payment: any, tutorId: string, ref:
     const payout = await payoutRes.json();
     if (!payoutRes.ok) {
       console.error(`Stripe payout failed for payment ${payment.id}:`, JSON.stringify(payout));
-      await restore();
+      // Ambiguous responses must not re-enter the next automatic batch.
+      if (payoutRes.status === 400 && payout.error?.type === 'invalid_request_error') await restore();
       return { ...base, success: false, method: 'stripe', error: payout.error?.message || 'Payout failed' };
     }
-    await supabase.from('payments').update({
-      stripe_transfer_id: payout.id, released_at: new Date().toISOString(), status: 'released',
-    }).eq('id', payment.id);
+    if (!payout.id || !['pending', 'in_transit', 'paid'].includes(payout.status)) {
+      throw new Error('Stripe payout unconfirmed, check provider before retry');
+    }
+    await recordRelease({ stripe_transfer_id: payout.id });
     return { ...base, success: true, method: 'stripe', transfer_id: payout.id, amount: payment.tutor_payout, currency: payment.currency || 'EUR' };
   } catch (err) {
     // Outcome unknown: leave it in 'releasing' for manual review rather than risk paying twice.
@@ -242,7 +254,8 @@ Deno.serve(withSentry('release-tutor-payout', async (req: Request) => {
     const sessionIds = oneToOne.map(s => s.id);
     const disputed = new Set<string>();
     if (sessionIds.length > 0) {
-      const { data: openDisputes } = await supabase.from('disputes').select('session_id').in('session_id', sessionIds).in('status', ['open', 'under_review']);
+      const { data: openDisputes, error: disputeError } = await supabase.from('disputes').select('session_id').in('session_id', sessionIds).in('status', ['open', 'under_review']);
+      if (disputeError) throw new Error('Unable to verify payout disputes');
       for (const d of openDisputes || []) disputed.add(d.session_id);
     }
 
@@ -261,7 +274,7 @@ Deno.serve(withSentry('release-tutor-payout', async (req: Request) => {
       }
       const { data: payment, error: payErr } = await supabase
         .from('payments')
-        .select('id, status, tutor_payout, currency, stripe_transfer_id, released_at, stripe_payment_intent_id, paypal_capture_id, paypal_order_id')
+        .select('id, flagged, status, tutor_payout, currency, stripe_transfer_id, released_at, stripe_payment_intent_id, paypal_capture_id, paypal_order_id')
         .eq('session_id', session.id)
         .maybeSingle();
       if (payErr || !payment) {
@@ -285,7 +298,7 @@ Deno.serve(withSentry('release-tutor-payout', async (req: Request) => {
       const tutorByGroup = new Map<string, string>(groups.map((g: any) => [g.id, g.tutor_id]));
       const { data: groupPayments, error: gpErr } = await supabase
         .from('payments')
-        .select('id, group_session_id, status, tutor_payout, currency, stripe_transfer_id, released_at, stripe_payment_intent_id, paypal_capture_id, paypal_order_id')
+        .select('id, flagged, group_session_id, status, tutor_payout, currency, stripe_transfer_id, released_at, stripe_payment_intent_id, paypal_capture_id, paypal_order_id')
         .in('group_session_id', groups.map(g => g.id))
         .is('released_at', null)
         .is('stripe_transfer_id', null);
