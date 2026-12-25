@@ -1,8 +1,18 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { emailLang, makeT, localizeEnglishDate, localizeSentence, INTL, DIR, type Tx } from './i18n.ts';
+import { mail, missing, TYPES_PROPOSED } from '../_shared/email/copy.ts';
+import { factsFrom, esc as escNew } from '../_shared/email/facts.ts';
+import { NO_FACTS } from '../_shared/email/copy.ts';
+import { UNISKILLED } from '../_shared/email/brand.ts';
+import { send, contentKey } from '../_shared/email/sender.ts';
 
 // UniSkilled transactional email.
+//
+// ENGLISH emails come from ../_shared/email (design of December 2026: copy.ts = every text,
+// layout.ts = the design, look.ts = which picture, sender.ts = retries and no double sending).
+// ARABIC emails still use the templates in this file until the new texts are translated and
+// reviewed; the English below is the key for the Arabic text in ar.ts, so don't edit it on its own.
 //
 // Every email uses one professional layout: header, title, greeting, explanation,
 // full session details (pulled from the database when a sessionId is given, so
@@ -986,6 +996,18 @@ Deno.serve(async (req) => {
     }
 
     // The language each person chose on the website; English when none is chosen or it isn't supported yet.
+    // From the browser: only about a real booking of these two people, sent by the right side, in the
+    // state the email talks about. Everything shown comes from the database, never from the browser.
+    if (!isServer) {
+      const RULE: Record<string, [string, string]> = { booking_request: ['student_id', 'pending'], awaiting_payment: ['tutor_id', 'awaiting_payment'], booking_declined: ['tutor_id', 'declined'] };
+      const [side, state] = RULE[type];
+      if (!session || session[side] !== callerId || session.status !== state) return json({ error: 'Not allowed' }, 403);
+      for (const k of Object.keys(raw)) delete raw[k];
+      Object.assign(raw, { sessionId: session.id, subject: session.subject || '', notes: type === 'booking_request' ? session.notes || '' : '' });
+      for (const k of Object.keys(data)) delete data[k];
+      Object.assign(data, esc(raw));
+    }
+
     const isAdminType = type.startsWith('admin_') || type === 'dispute_opened_admin';
     const langOf = async (uid: string | null): Promise<string> => {
       if (!uid || isAdminType) return 'en';
@@ -1020,15 +1042,39 @@ Deno.serve(async (req) => {
       else if (['booking_request_sent', 'awaiting_payment', 'booking_confirmed', 'booking_declined', 'payment_expired', 'payment_reminder', 'group_session_cancelled', 'rate_lesson', 'request_expired_student', 'course_request_match'].includes(type)) role = 'student';
     }
 
-    const main = prepare(await langOf(recipientId));
+    // One email in the new design. Returns null when the type is unknown there.
+    const sendNew = async (kind: string, address: string, uid: string | null, side: 'student' | 'tutor' | null, links: CalLinks): Promise<boolean | null> => {
+      if (TYPES_PROPOSED.includes(kind)) return null; // drafted, not switched on yet
+      const { data: ru } = uid ? await sb.from('users').select('timezone').eq('id', uid).maybeSingle() : { data: null };
+      const paid = side !== 'tutor' && raw.amountPaid !== undefined && raw.amountPaid !== null && isFinite(Number(raw.amountPaid)) ? Number(raw.amountPaid) : undefined;
+      const d = escNew(raw);
+      const f = session ? factsFrom(session, { userTz: ru?.timezone, amountPaid: paid }) : { ...NO_FACTS, subject: d.subject || '', tutorName: d.tutorName || '', studentName: d.studentName || '', date: d.date || '' };
+      if (!f.studentName && d.studentName) f.studentName = d.studentName;
+      if (!f.tutorName && d.tutorName) f.tutorName = d.tutorName;
+      const m = mail(kind, { f, d, raw: { ...raw, subject: raw.subject || session?.subject || '' }, role: side, cal: links ? { google: links.google.replace(/&/g, '&amp;'), ics: links.ics.replace(/&/g, '&amp;') } : null });
+      if (!m) { console.error(`email ${kind} not sent, missing: ${missing(kind, d).join(', ') || 'unknown type'}`); return missing(kind, d).length ? false : null; }
+      const r = await send(m, { apiKey: RESEND_API_KEY, to: address, brand: UNISKILLED, key: await contentKey(m, kind, String(session?.id || ''), address) });
+      console.log(`email ${kind} -> ${maskEmail(address)}: ${r.ok ? r.id : r.error} (try ${r.tries})`);
+      return r.ok;
+    };
+
+    const mainLang = await langOf(recipientId);
+    const main = prepare(mainLang);
     let cal: CalLinks = null;
     if (session && ['booking_confirmed', 'payment_received', 'session_reminder'].includes(type)) {
       try { cal = await main.kit.calendarLinks(session); } catch (e) { console.error('calendar links failed (non-critical):', String(e)); }
     }
 
-    const email = main.kit.build(type, main.d, main.f, role, raw, cal);
-    if (!email) return json({ error: 'Unknown email type' }, 400);
-    const ok = await main.kit.deliver(type, to, email);
+    let ok: boolean;
+    if (mainLang === 'en') {
+      const sent = await sendNew(type, to, recipientId, role, cal);
+      if (sent === null) return json({ error: 'Unknown email type' }, 400);
+      ok = sent;
+    } else {
+      const email = main.kit.build(type, main.d, main.f, role, raw, cal);
+      if (!email) return json({ error: 'Unknown email type' }, 400);
+      ok = await main.kit.deliver(type, to, email);
+    }
 
     if (ok && !isServer && callerId) {
       const copyType = type === 'booking_request' ? 'booking_request_sent' : type === 'awaiting_payment' ? 'booking_accepted_tutor' : '';
@@ -1036,7 +1082,9 @@ Deno.serve(async (req) => {
         const { data: cu } = await sb.from('users').select('email').eq('id', callerId).maybeSingle();
         const callerEmail = String(cu?.email || '').trim().toLowerCase();
         if (callerEmail) {
-          const mine = prepare(await langOf(callerId));
+          const myLang = await langOf(callerId);
+          if (myLang === 'en') { await sendNew(copyType, callerEmail, callerId, copyType === 'booking_request_sent' ? 'student' : 'tutor', null); return json({ ok }, ok ? 200 : 500); }
+          const mine = prepare(myLang);
           const copy = mine.kit.build(copyType, mine.d, mine.f, copyType === 'booking_request_sent' ? 'student' : 'tutor', raw);
           if (copy) { try { await mine.kit.deliver(copyType, callerEmail, copy); } catch (e) { console.error('copy email failed:', String(e)); } }
         }

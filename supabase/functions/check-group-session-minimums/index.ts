@@ -177,7 +177,7 @@ Deno.serve(async (req: Request) => {
           const { data: studentUser } = await supabase.from('users').select('email').eq('id', p.student_id).single();
           if (studentUser?.email) {
             await sendEmail(supabaseUrl, 'group_session_cancelled', studentUser.email, {
-              studentName: p.student_name, tutorName: gs.tutor_name, subject: gs.subject, refunded: refundOk,
+              groupSessionId: gs.id, studentName: p.student_name, tutorName: gs.tutor_name, subject: gs.subject, refunded: refundOk,
             });
           }
         } catch (e) { console.error('Email failed (non-critical):', e); }
@@ -196,7 +196,7 @@ Deno.serve(async (req: Request) => {
       try {
         const { data: tutorUser } = await supabase.from('users').select('email').eq('id', gs.tutor_id).single();
         if (tutorUser?.email) {
-          await sendEmail(supabaseUrl, 'group_session_cancelled_tutor', tutorUser.email, { tutorName: gs.tutor_name, subject: gs.subject });
+          await sendEmail(supabaseUrl, 'group_session_cancelled_tutor', tutorUser.email, { groupSessionId: gs.id, tutorName: gs.tutor_name, subject: gs.subject });
         }
       } catch (e) { console.error('Email failed (non-critical):', e); }
 

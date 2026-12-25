@@ -7,12 +7,14 @@
 //   { action: 'request_domain', email, university } → "my university isn't listed" (admin reviews)
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts';
 import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { mail, NO_FACTS } from '../_shared/email/copy.ts';
+import { esc } from '../_shared/email/facts.ts';
+import { UNISKILLED } from '../_shared/email/brand.ts';
+import { send, eventKey } from '../_shared/email/sender.ts';
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY') ?? '';
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-const FROM = 'UniSkilled <info@uniskilled.com>';
 const ADMIN_EMAIL = 'info@uniskilled.com';
-const LOGO_URL = 'https://uniskilled.com/uniskilled-logo.png';
 const CODE_TTL_MIN = 15;
 const MAX_ATTEMPTS = 5;
 const MAX_SENDS_PER_HOUR = 5;
@@ -28,9 +30,6 @@ const json = (b: unknown, status = 200) =>
 
 const EMAIL_RE = /^[^\s@<>",;]+@([a-z0-9-]+(?:\.[a-z0-9-]+)+)$/;
 
-function esc(s: string) {
-  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
 function maskEmail(e: string) {
   const [local, domain] = e.split('@');
   return (local.length <= 2 ? local[0] + '*' : local.slice(0, 2) + '•••') + '@' + domain;
@@ -55,19 +54,12 @@ function domainCandidates(domain: string) {
   for (let i = 0; i < parts.length - 1; i++) out.push(parts.slice(i).join('.'));
   return out;
 }
-async function sendMail(to: string, subject: string, inner: string) {
-  const html = `<div style="font-family:sans-serif;max-width:560px;margin:0 auto;padding:2rem 1rem;color:#111827;">${inner}
-    <div style="text-align:center;margin-top:2rem;padding-top:1.5rem;border-top:1px solid #e5e7eb;">
-      <img src="${LOGO_URL}" alt="UniSkilled" style="height:28px;width:auto;margin-bottom:0.5rem;">
-      <p style="color:#9ca3af;font-size:0.75rem;margin:0;">University-verified tutoring</p>
-    </div></div>`;
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${RESEND_API_KEY}` },
-    body: JSON.stringify({ from: FROM, to: [to], subject, html }),
-  });
-  if (!res.ok) console.error('Resend error', res.status, await res.text());
-  return res.ok;
+// Same design and sender as every other UniSkilled email (../_shared/email).
+async function sendDesigned(to: string, type: string, d: Record<string, unknown>, id: string) {
+  const m = mail(type, { f: { ...NO_FACTS }, d: esc(d), raw: d, role: 'tutor' });
+  const r = await send(m, { apiKey: RESEND_API_KEY, to, brand: UNISKILLED, key: eventKey(type, id, crypto.randomUUID()) });
+  if (!r.ok) console.error('Email failed', type, r.error);
+  return r.ok;
 }
 
 Deno.serve(async (req) => {
@@ -167,11 +159,7 @@ Deno.serve(async (req) => {
         .select('id').single();
       if (insErr) { console.error(insErr); return json({ error: 'Could not start verification. Please try again.' }, 500); }
 
-      const ok = await sendMail(email, `Your UniSkilled verification code: ${code}`, `
-        <h1 style="font-size:1.3rem;margin:0 0 1rem;">Confirm your university email</h1>
-        <p style="color:#374151;">Enter this code on your UniSkilled tutor dashboard to verify that you study at <strong>${esc(best.name)}</strong>:</p>
-        <p style="font-size:2rem;font-weight:800;letter-spacing:0.3em;background:#f0f5ff;border-radius:10px;padding:1rem;text-align:center;margin:1.2rem 0;color:#0b2a6f;">${code}</p>
-        <p style="color:#6b7280;font-size:0.85rem;">The code expires in ${CODE_TTL_MIN} minutes. If you didn't ask for this, you can ignore this email — nothing will change.</p>`);
+      const ok = await sendDesigned(email, 'university_code', { code, university: best.name, tutorName: authData.user.user_metadata?.full_name || '' }, row.id);
       if (!ok) {
         await sb.from('tutor_university_verifications').delete().eq('id', row.id);
         return json({ error: "We couldn't send the email. Check the address and try again." }, 502);
@@ -225,10 +213,7 @@ Deno.serve(async (req) => {
       const { data: mine } = await sb.from('university_domain_requests').select('id').eq('user_id', userId).gt('created_at', dayAgo);
       if ((mine || []).length >= 3) return json({ error: 'You already sent a request today. We\'ll get back to you.' }, 429);
       await sb.from('university_domain_requests').insert({ user_id: userId, email, university });
-      await sendMail(ADMIN_EMAIL, `🎓 University domain request — ${university}`, `
-        <p>A tutor asked to add their university to the verification list.</p>
-        <p><strong>University:</strong> ${esc(university)}<br><strong>Email:</strong> ${esc(email)}<br><strong>Domain:</strong> ${esc(email.split('@')[1])}</p>
-        <p style="color:#6b7280;font-size:0.85rem;">If it's genuine, add the domain to the <code>university_domains</code> table (source = 'manual'), then let the tutor know they can verify.</p>`);
+      await sendDesigned(ADMIN_EMAIL, 'admin_university_request', { university, email }, userId);
       return json({ ok: true, message: "Thanks — we'll review it and email you when your university is added." });
     }
 
