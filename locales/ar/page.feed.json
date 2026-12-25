@@ -5,15 +5,15 @@
   "feed.post": "<button class=\"post-btn\" id=\"postBtn\" onclick=\"submitPost()\">نشر</button>",
   "feed.attach-a-file-share": "<label style=\"display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--mid);cursor:pointer;\">\n        <input type=\"file\" id=\"shareFileInput\" accept=\"image/jpeg,image/png,application/pdf\" style=\"display:none;\" onchange=\"handleAttachmentSelect(this)\">\n        📎 إرفاق ملف\n      </label>\n      <button class=\"post-btn\" id=\"shareBtn\" onclick=\"submitSharePost()\">مشاركة</button>",
   "feed.load-more": "عرض المزيد",
-  "feed.courses-you-follow": "📚 المقررات التي تتابعها",
-  "feed.click-any-course-tag": "اضغط على وسم أي مقرر في منشور لمتابعته، وسيظهر هنا.",
+  "feed.courses-you-follow": "📚 المواد التي تتابعها",
+  "feed.click-any-course-tag": "اضغط على وسم أي مادة في منشور لمتابعته، وسيظهر هنا.",
   "feed.trending-this-week": "🔥 الأكثر تداولًا هذا الأسبوع",
   "feed.loading": "جارٍ التحميل...",
   "feed.what-are-you-stuck.placeholder": "ما الذي يصعب عليك الآن؟",
-  "feed.course-code.placeholder": "🎯 رمز المقرر",
+  "feed.course-code.placeholder": "🎯 رمز المادة",
   "feed.subject.placeholder": "📚 المادة",
   "feed.share-a-study-tip.placeholder": "شارك نصيحة دراسية أو مصدرًا أو أي شيء مفيد لطلابك...",
-  "feed.course-code-2.placeholder": "🎯 رمز المقرر",
+  "feed.course-code-2.placeholder": "🎯 رمز المادة",
   "feed.subject-2.placeholder": "📚 المادة",
   "feed.js.just-now": "الآن",
   "feed.js.m-ago": {
@@ -40,7 +40,7 @@
     "many": "منذ {{n}} يوم",
     "other": "منذ {{n}} يوم"
   },
-  "feed.js.follow-hint": "اضغط على وسم أي مقرر في منشور لمتابعته، وسيظهر هنا.",
+  "feed.js.follow-hint": "اضغط على وسم أي مادة في منشور لمتابعته، وسيظهر هنا.",
   "feed.js.n-posts": {
     "zero": "{{count}} منشور",
     "one": "{{count}} منشور",
@@ -67,7 +67,7 @@
   "feed.js.verified-tutor": "مدرّس موثّق",
   "feed.js.shared": "مصدر مُشارَك",
   "feed.js.book-with": "احجز جلسة مع {{name}} ←",
-  "feed.js.demand": "{{n}} من الطلاب مهتمون بمقرر {{course}}، وهو عدد كافٍ لجلسة جماعية",
+  "feed.js.demand": "{{n}} من الطلاب مهتمون بمادة {{course}}، وهو عدد كافٍ لجلسة جماعية",
   "feed.js.start-it": "ابدأها ←",
   "feed.js.n-comments": {
     "zero": "{{count}} تعليق",
