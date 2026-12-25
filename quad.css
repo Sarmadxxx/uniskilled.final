@@ -136,3 +136,5 @@ html[data-theme=dark] body.cf .cf-side{--ink:#fff;--line:rgba(255,255,255,.16)}
 html[data-theme=dark] body.cf :is(.main,.layout){background-color:transparent}
 @media(min-width:1001px){html[data-theme=dark] body.cf :is(.chat-layout,.page,.layout:not(.page *)){background:#0a1630}html[data-theme=dark] body.cf .chat-layout{background:var(--d-card)}html[data-theme=dark] body.cf #page-earnings>.profile-card{border-color:var(--d-line)!important;background:var(--d-card)}}
 html[data-theme=dark] body.cf .us-back{background:var(--d-card);border-color:var(--d-line);color:var(--d-ink)}
+/* dark from the first paint: before the menu and the skin have run, the page would be white for a moment */
+html[data-theme=dark]{background:#0a1630}html[data-theme=dark] body{background-color:#0a1630}

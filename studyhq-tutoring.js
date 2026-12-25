@@ -100,8 +100,9 @@
       D.teach = null;
       if (D.isTutor) {
         var tl = await sb.from('sessions').select('id,status,student_name,starts_at,ends_at,scheduled_date,scheduled_time,duration_minutes').eq('tutor_id', uid).in('status', ['pending', 'confirmed']).order('starts_at', { ascending: true }).limit(200);
+        var gl = await sb.from('group_sessions').select('id').eq('tutor_id', uid).limit(1);
         var soon = (tl.data || []).filter(function (s) { var e = endOf(s); return s.status === 'confirmed' && e && e > new Date(); }).sort(function (a, b) { return startOf(a) - startOf(b); })[0];
-        D.teach = { waiting: (tl.data || []).filter(function (s) { return s.status === 'pending'; }).length, next: soon ? when(startOf(soon)) + (soon.student_name ? ' with ' + String(soon.student_name).split(' ')[0] : '') : '' };
+        D.teach = { groups: !!(gl.data || []).length, waiting: (tl.data || []).filter(function (s) { return s.status === 'pending'; }).length, next: soon ? when(startOf(soon)) + (soon.student_name ? ' with ' + String(soon.student_name).split(' ')[0] : '') : '' };
       }
       // Refer & earn (moved here from the old student dashboard): same RPC and table.
       try {

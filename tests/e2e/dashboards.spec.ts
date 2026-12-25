@@ -156,9 +156,10 @@ test('tutor: Study Campus shows the next lesson, open requests and every tutor p
   const teaching = page.locator('[data-quad=teaching]');
   await openMenu(page);
   await teaching.locator('summary').click();
-  for (const name of ['Booking requests', 'Sessions', 'Calendar', 'Availability', 'Group sessions', 'Open subject requests', 'Earnings & payouts', 'Reviews', 'Notifications', 'My tutor profile'])
+  for (const name of ['Booking requests', 'Sessions', 'Calendar', 'Availability', 'Open subject requests', 'Earnings & payouts', 'Reviews', 'Notifications', 'My tutor profile'])
     await expect(teaching.getByRole('link', { name: new RegExp(`^${name}`) })).toBeVisible();
   await expect(teaching.getByRole('link').first()).toHaveText('My tutor profile');
+  await expect(teaching.getByRole('link', { name: 'Group sessions' })).toHaveCount(0);          // this tutor has none
   await page.keyboard.press('Escape');
   await expect(teaching.getByRole('link', { name: 'Reviews' })).toBeHidden();
   await expect(teaching.locator('summary')).toContainText('2');
@@ -423,4 +424,113 @@ test('phone: tapping a tutor opens only the facts, directly below', async ({ pag
   await expect(rows.first()).toHaveAttribute('aria-expanded', 'false');
   await rows.nth(1).click();
   await expect(de).toBeHidden();
+});
+
+// 24 Dec 2026: every click on a Teaching item loaded a new page that showed Earnings until all data had arrived.
+test('tutor: a section never shows another section first, and switching does not load a new page', async ({ page, isMobile }) => {
+  await page.addInitScript(() => {
+    (window as any).__seen = [];
+    const look = () => { document.querySelectorAll('.main>div[id^="page-"]').forEach((e) => { if (e.getClientRects().length && !(window as any).__seen.includes(e.id)) (window as any).__seen.push(e.id); }); requestAnimationFrame(look); };
+    requestAnimationFrame(look);
+  });
+  await asTutor(page, [{ m: 1500, status: 'pending' }]);
+  await page.goto('tutor-dashboard.html?tab=requests');
+  await expect(page.locator('.bk')).toHaveCount(1);
+  expect(await page.evaluate(() => (window as any).__seen)).toEqual(['page-requests']);
+  if (!isMobile) await page.locator('.cf-side [data-quad=teaching] summary').click();
+  await page.locator(`${isMobile ? '.sidebar-nav' : '.cf-side'} a[href$="tab=reviews"]`).click();
+  await expect(page.locator('#page-reviews')).toBeVisible();
+  await expect(page).toHaveURL(/tab=reviews$/);
+  expect(await page.evaluate(() => (window as any).__seen), 'same page, right order').toEqual(['page-requests', 'page-reviews']);
+  if (!isMobile) await expect(page.locator('.cf-side a[href$="tab=reviews"]')).toHaveAttribute('aria-current', 'page');
+  await page.goBack();
+  await expect(page.locator('#page-requests')).toBeVisible();
+});
+
+test('tutor: accept and decline a booking request', async ({ page }) => {
+  await asTutor(page);
+  const at = (h: number) => new Date(Date.now() + h * 3600_000).toISOString();
+  const rows: any[] = ['Ada One', 'Ben Two'].map((student_name, i) => ({ id: `r${i}`, tutor_id: UID, student_id: `u${i}`, student_name, subject: 'Statistics II', status: 'pending', price: 20, currency: 'EUR', duration_minutes: 60, starts_at: at(72 + i * 24), created_at: at(-1), scheduled_date: '2026-12-30', scheduled_time: '12:00:00', timezone: 'UTC' }));
+  const sent: any[] = [];
+  await page.route(/rest\/v1\/sessions/, (r) => {
+    const q = new URL(r.request().url()).searchParams, id = (q.get('id') || '').slice(3), status = (q.get('status') || '').replace('eq.', '');
+    if (r.request().method() === 'PATCH') { const body = r.request().postDataJSON(); sent.push([id, body.status]); Object.assign(rows.find((x) => x.id === id), body); return r.fulfill({ status: 204 }); }
+    const out = rows.filter((x) => (!id || x.id === id) && (!status || x.status === status));
+    return r.fulfill({ json: (r.request().headers()['accept'] || '').includes('vnd.pgrst.object') ? out[0] ?? null : out });
+  });
+  await page.goto('tutor-dashboard.html?tab=requests');
+  const card = (name: string) => page.locator('.bk', { hasText: name });
+  await expect(page.locator('.bk-tab')).toHaveCount(2);
+  await page.locator('.bk-tab', { hasText: 'Ben Two' }).click();
+  await expect(card('Ben Two')).toBeVisible();
+  await page.locator('.bk-tab', { hasText: 'Ada One' }).click();
+  await expect(card('Ada One')).toContainText('€16.00');                     // the tutor's own share
+  await card('Ada One').getByRole('button', { name: 'Decline' }).click();
+  await card('Ada One').getByRole('button', { name: 'Keep it' }).click();
+  expect(sent).toEqual([]);                                                   // nothing is sent before the second click
+  await card('Ada One').getByRole('button', { name: 'Decline' }).click();
+  await card('Ada One').getByRole('button', { name: 'Decline' }).click();
+  await expect(card('Ada One')).toHaveCount(0);
+  await expect(page.locator('.bk-tab')).toHaveCount(0);                       // one request left: nothing to choose
+  await card('Ben Two').getByRole('button', { name: 'Accept request' }).click();
+  await expect(page.locator('#page-sessions')).toBeVisible();
+  await expect(page.locator('#awaitingPaymentList')).toContainText('Ben Two');
+  expect(sent).toEqual([['r0', 'declined'], ['r1', 'awaiting_payment']]);
+});
+
+// 25 Dec 2026: group sessions are opened from a student's request; the menu lists them only once there is one.
+test('tutor: a group request opens a group lesson, and the menu shows Group sessions only when there are any', async ({ page }) => {
+  await signIn(page, 'tutor');
+  await page.addInitScript(() => { try { localStorage.setItem('us_analytics_consent', 'no'); } catch (e) { /* off */ } });
+  const at = (d: number, h: number) => { const x = new Date(); x.setDate(x.getDate() + d); x.setHours(h, 0, 0, 0); return x; };
+  const day = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const g = (id: string, subject: string, d: number, h: number, max: number, status = 'open') => ({ id, subject, status, starts_at: at(d, h).toISOString(), scheduled_date: day(at(d, h)), scheduled_time: `${h}:00:00`, duration_minutes: 90, max_students: max, price_per_student: 12, currency: 'EUR' });
+  let groups: any[] = []; const sent: any = {};
+  await page.route(/rest\/v1\/group_sessions/, (r) => { if (r.request().method() !== 'POST') return r.fulfill({ json: groups }); sent.group = r.request().postDataJSON(); groups = [g('g1', 'BIO 340 Immunology', 4, 17, 4), g('g2', 'STAT 201 Statistics', 9, 14, 3), g('g3', 'ECON 110 Microeconomics', -12, 16, 4, 'completed')]; return r.fulfill({ status: 201, json: groups[0] }); });
+  await page.route(/rest\/v1\/group_session_participants/, (r) => r.fulfill({ json: [['g1', 3], ['g2', 1], ['g3', 4]].flatMap(([id, n]) => Array.from({ length: n as number }, () => ({ group_session_id: id, status: 'confirmed' }))) }));
+  await page.route(/rest\/v1\/notifications/, (r) => { if (r.request().method() === 'POST') sent.note = r.request().postDataJSON(); return r.fallback(); });
+  await page.route(/rest\/v1\/subject_requests/, (r) => {
+    if (r.request().method() === 'PATCH') { sent.taken = r.request().url(); return r.fulfill({ json: [] }); }
+    return r.fulfill({ json: [
+      { id: 'q1', student_id: 's1', student_name: 'Layla Hassan', subject: 'BIO 340 Immunology', notes: 'Group request for 3 to 4 students. Exam date: 2 February 2027.', university: 'Qatar University', status: 'open', created_at: at(-1, 9).toISOString() },
+      { id: 'q2', student_id: 's2', student_name: 'Jonas Weber', subject: 'MATH 210 Linear algebra', notes: 'I need help with eigenvalues before my exam.', university: 'TU Berlin', status: 'open', created_at: at(-2, 9).toISOString() }] });
+  });
+  await page.goto('tutor-dashboard.html?tab=subjectRequests');
+  const row = page.locator('#subjectRequestsList .sr'), menu = page.locator('.cf-side a[href*="tab=groupSessions"]');
+  await expect(row).toHaveCount(2);
+  await expect(menu).toHaveCount(0);
+  await expect(page.locator('#navGroups')).toBeHidden();
+  await expect(row.nth(1).getByRole('button', { name: 'I can offer this' })).toBeVisible();
+  await expect(row.nth(1).getByRole('button', { name: 'Open a group lesson' })).toHaveCount(0);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/requests-${page.viewportSize()!.width}.png` });
+  await row.nth(0).getByRole('button', { name: 'Open a group lesson' }).click();
+  await expect(page.locator('#gsSubject')).toHaveValue('BIO 340 Immunology');
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/form-${page.viewportSize()!.width}.png` });
+  await page.fill('#gsDate', day(at(4, 17))); await page.fill('#gsTime', '17:00'); await page.fill('#gsPrice', '12');
+  await page.locator('#gsSubmitBtn').click();
+  await expect(page).toHaveURL(/tab=groupSessions/);
+  await expect(page.locator('#groupSessionsList .gl')).toHaveCount(3);
+  await expect(page.locator('#groupSessionsList .gl').nth(0)).toContainText('Going ahead');
+  await expect(page.locator('#groupSessionsList .gl').nth(1)).toContainText('Needs 1 more');
+  await expect(menu).toHaveCount(1);
+  expect(sent.group.subject).toBe('BIO 340 Immunology'); expect(JSON.stringify(sent.note)).toContain('s1'); expect(sent.taken).toContain('id=eq.q1');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/groups-${page.viewportSize()!.width}.png` });
+});
+
+test('tutor: with no open requests the page says what to do first, and a group can still be started', async ({ page }) => {
+  await asTutor(page);
+  await page.addInitScript(() => { try { localStorage.setItem('us_analytics_consent', 'no'); } catch (e) { /* off */ } });
+  await page.goto('tutor-dashboard.html?tab=subjectRequests');
+  const list = page.locator('#subjectRequestsList');
+  await expect(list.locator('article')).toHaveCount(3);
+  await expect(page.locator('#srLead')).toContainText('No student is waiting');
+  await expect(list.getByRole('link', { name: 'Add courses' })).toHaveAttribute('href', /edit=courses/);
+  await expect(list.getByRole('link', { name: 'Set teaching hours' })).toHaveAttribute('href', 'manage-availability.html');
+  await expect(page.locator('.cf-side a[href*="tab=groupSessions"]')).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/first-${page.viewportSize()!.width}.png` });
+  if (process.env.SHOTS) { await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark')); await page.screenshot({ path: `${process.env.SHOTS}/dark-${page.viewportSize()!.width}.png` }); await page.evaluate(() => document.documentElement.removeAttribute('data-theme')); }
+  await list.getByRole('button', { name: 'Open a group lesson' }).click();
+  await expect(page.locator('#gsSubject')).toBeVisible();
 });
