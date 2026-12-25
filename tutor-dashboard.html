@@ -409,6 +409,64 @@ html[data-theme=dark] .bk-week{--d-booked:#36507f}
   .bk-hours{display:flex;justify-content:space-between;margin-top:5px;font-size:.75rem;color:var(--d-mid,#52617b)}
   .bk-more li{grid-template-columns:minmax(0,1fr) auto}.bk-more li span{grid-column:1/-1;grid-row:2}
 }
+/* ===== Open subject requests and group sessions (25 Dec 2026) ===== */
+.gf{position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center;padding:16px;background:rgba(9,18,43,.62)}
+.gf>div{width:100%;max-width:540px;max-height:92vh;overflow-y:auto;padding:30px 32px 32px;border-radius:18px;background:var(--d-card,#fff);color:var(--d-ink,#0f2460);font-family:Manrope,'IBM Plex Sans Arabic',sans-serif}
+.gf>div>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+.gf #gsTitle{font:600 1.75rem/1.2 'Source Serif 4',Georgia,'IBM Plex Sans Arabic',serif;letter-spacing:-.015em}
+.gf>div>div:first-child button{flex:none;width:44px;height:44px;border:0;border-radius:11px;background:none;color:var(--d-ink2,#334155);font-size:1.625rem;line-height:1;cursor:pointer}.gf>div>div:first-child button:hover{background:var(--d-tint,#e9f0fa)}
+.gf>div>div:nth-child(2){display:grid;gap:16px}.gf-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.gf-2>div{min-width:0}
+.gf label,.gf .gf-2 span{display:block;margin-bottom:6px;font-size:.875rem;font-weight:700}
+.gf :is(input,select,textarea),.gf [data-i18n="tutor-dashboard.online"]{display:block;box-sizing:border-box;width:100%;min-height:48px;padding:11px 14px;border:1px solid var(--d-line,#8a96a8);border-radius:11px;background:var(--d-card,#fff);color:inherit;font:500 1rem/1.5 Manrope,'IBM Plex Sans Arabic',sans-serif}
+.gf [data-i18n="tutor-dashboard.online"]{background:var(--d-soft,#f1f4f9);border-color:transparent}.gf textarea{resize:vertical}html[data-theme=dark] .gf{color-scheme:dark}html[data-theme=dark] .gf :is(input,select,textarea){border-color:#6f82ab}
+.gf #gsNotifyHint{margin-top:8px;font-size:.875rem;font-weight:700;color:var(--d-grn,#047857)}
+.gf [data-i18n="tutor-dashboard.you-receive-75-of"]{margin-top:6px;font-size:.8125rem;line-height:1.45;color:var(--d-mid,#52617b)}
+.gf #gsError{padding:11px 14px;border-radius:11px;background:var(--d-red-bg,#fef2f2);color:var(--d-red,#b42318);font-size:.9375rem;font-weight:600}
+.gf #gsSubmitBtn{min-height:52px;width:100%;border:0;border-radius:11px;background:#1a63ea;color:#fff;font:700 1.0625rem Manrope,'IBM Plex Sans Arabic',sans-serif;cursor:pointer}.gf #gsSubmitBtn:hover{background:#1550d4}.gf #gsSubmitBtn:disabled{opacity:.6}
+.gf :focus-visible{outline:3px solid #28a9e0;outline-offset:2px}
+@media(max-width:820px){.gf{padding:0;align-items:flex-end}.gf>div{max-width:none;padding:22px 20px 26px;border-radius:18px 18px 0 0}}
+.sr-top{display:flex;align-items:flex-end;justify-content:space-between;gap:20px 32px;flex-wrap:wrap;max-width:none}.sr-top>div{flex:1 1 420px;max-width:72ch}
+.sr-list{background:var(--d-card,#fff);border:1px solid var(--d-line,#dde3ec);border-radius:18px;padding:0 28px}
+.sr-list .td-sk{padding:24px 0}
+.sr-same{margin-bottom:28px}.sr-same h2{font:600 1.25rem/1.2 'Source Serif 4',Georgia,'IBM Plex Sans Arabic',serif;color:var(--d-ink,#0f2460);margin-bottom:12px}
+.sr{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:8px 32px;align-items:center;padding:24px 0;border-bottom:1px solid var(--d-line,#e3e9f2)}.sr:last-child{border:0}
+.sr h3{font-size:1.1875rem;line-height:1.3;font-weight:800;letter-spacing:-.01em;color:var(--d-ink,#0f2460);overflow-wrap:anywhere}
+.sr p{margin-top:5px;font-size:.9375rem;line-height:1.5;color:var(--d-ink2,#334155);overflow-wrap:anywhere}
+.sr p.by{font-size:.875rem;color:var(--d-mid,#52617b)}
+.sr p.fit{font-size:.875rem;font-weight:700;color:var(--d-grn,#047857)}
+.sr-act{display:grid;gap:8px}.sr-act .bk-b.yes{min-height:46px;font-size:.9375rem}
+.gl{display:grid;grid-template-columns:72px minmax(0,1fr) 190px 150px;gap:6px 24px;align-items:center;padding:20px 0;border-bottom:1px solid var(--d-line,#e3e9f2)}.gl:last-child{border:0}
+.gl time{text-align:center;font-size:.8125rem;font-weight:700;color:var(--d-mid,#52617b)}.gl time b{display:block;font:600 1.875rem/1.1 'Source Serif 4',Georgia,'IBM Plex Sans Arabic',serif;color:var(--d-ink,#0f2460)}
+.gl h3{font-size:1.0625rem;line-height:1.3;font-weight:800;color:var(--d-ink,#0f2460);overflow-wrap:anywhere}
+.gl p{margin-top:3px;font-size:.9375rem;color:var(--d-ink2,#334155)}
+.gl-seats{font-size:.875rem;font-weight:700;color:var(--d-ink2,#334155)}.gl-seats span{display:flex;gap:5px;margin-bottom:7px}.gl-seats i{flex:1;max-width:36px;height:8px;border-radius:4px;background:var(--d-line,#dbe3ee)}.gl-seats i.on{background:#1a63ea}
+.gl em{font-style:normal;font-size:.875rem;font-weight:700;text-align:end;color:var(--d-mid,#52617b)}.gl em.ok{color:var(--d-grn,#047857)}.gl em.wait{color:var(--d-amb,#8a4b08)}
+.gl.past{opacity:.72}
+.sr-none{padding:36px 0}.sr-none h2{font:600 1.5rem/1.2 'Source Serif 4',Georgia,'IBM Plex Sans Arabic',serif;color:var(--d-ink,#0f2460)}.sr-none p{margin:10px 0 20px;max-width:62ch;font-size:.9375rem;line-height:1.6;color:var(--d-ink2,#334155)}
+.sr-hero{position:relative;isolation:isolate;overflow:hidden;min-height:330px;padding:38px 40px 110px;border-radius:18px;background:#0d0f0c;color:#fff}
+.sr-hero::before,.sr-hero::after{content:"";position:absolute;inset:0;z-index:-1}
+.sr-hero::before{background:url(media/requests/hall.webp) 100% 62%/cover no-repeat}
+.sr-hero::after{background:linear-gradient(90deg,rgba(11,13,11,.96) 0,rgba(11,13,11,.9) 34%,rgba(11,13,11,0) 66%)}
+[dir=rtl] .sr-hero::before,[dir=rtl] .sr-hero::after{transform:scaleX(-1)}
+.sr-hero h1{font:600 2.625rem/1.1 'Source Serif 4',Georgia,'IBM Plex Sans Arabic',serif;letter-spacing:-.02em;color:#fff}
+.sr-hero p{margin-top:14px;max-width:37ch;font-size:1.0625rem;line-height:1.55;color:#e8eae4}
+#page-subjectRequests .sr-hero+*,#page-subjectRequests .sr-same[style*="none"]+*{position:relative;margin:-76px 24px 0}
+#page-subjectRequests .sr-same{padding:24px 28px 4px;border-radius:18px;background:var(--d-card,#fff);border:1px solid var(--d-line,#dde3ec)}#page-subjectRequests .sr-same .sr-list{border:0;padding:0}
+#page-subjectRequests .sr-same:not([style*="none"])+*{margin:20px 24px 0}
+.sr-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0}
+.sr-steps article{display:flex;flex-direction:column;padding:28px;border-inline-start:1px solid var(--d-line,#e3e9f2)}.sr-steps article:first-child{border:0}
+.sr-steps h3{font-size:1.0625rem;line-height:1.3;font-weight:800;letter-spacing:-.01em;color:var(--d-ink,#0f2460)}
+.sr-steps p{margin:8px 0 22px;font-size:.9375rem;line-height:1.5;color:var(--d-ink2,#334155)}
+.sr-steps .bk-b{margin-top:auto;min-height:48px;font-size:.9375rem}
+.sr-steps .td-sk{grid-column:1/-1;padding:28px}
+@media(max-width:820px){
+  .sr-hero{min-height:300px;padding:28px 22px 96px}.sr-hero::before{background:url(media/requests/hall-phone.webp) 50% 100%/cover no-repeat}
+  .sr-hero::after{background:linear-gradient(180deg,rgba(11,13,11,.88) 0,rgba(11,13,11,.72) 60%,rgba(11,13,11,.15))}
+  .sr-hero h1{font-size:2rem}.sr-hero p{font-size:1rem}
+  #page-subjectRequests .sr-hero+*,#page-subjectRequests .sr-same[style*="none"]+*{margin:-68px 10px 0}#page-subjectRequests .sr-same:not([style*="none"])+*{margin:16px 10px 0}
+  .sr-list.sr-steps{grid-template-columns:minmax(0,1fr);padding:0 20px}.sr-steps article{padding:24px 0;border:0;border-top:1px solid var(--d-line,#e3e9f2)}}
+@media(max-width:820px){.sr-list{padding:0 18px}.sr{grid-template-columns:minmax(0,1fr);gap:16px}
+  .gl{grid-template-columns:52px minmax(0,1fr);gap:8px 16px}.gl-seats{grid-column:2}.gl em{grid-column:2;text-align:start}.sr-top .bk-b{width:100%}}
 @media(prefers-reduced-motion:reduce){.td-sk i,.bk-sk{animation:none}}
 </style>
 <link rel="stylesheet" href="site.css">
@@ -431,7 +489,7 @@ document.body.dataset.tab = tabInAddress();
 
 <header id="site-nav" data-nav="app"></header>
 <script src="site-nav.js"></script>
-<script src="campus-menu.js?v=7" data-frame></script>
+<script src="campus-menu.js?v=8" data-frame></script>
 
 <div class="layout">
   <!-- SIDEBAR -->
@@ -497,7 +555,7 @@ document.body.dataset.tab = tabInAddress();
       <a class="nav-item" href="manage-availability">
         <div data-i18n="tutor-dashboard.availability" class="nav-item-left"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/><path d="M12 7v5l3 2"/></svg>Availability</div>
       </a>
-      <a class="nav-item" href="tutor-dashboard?tab=groupSessions">
+      <a class="nav-item" id="navGroups" style="display:none" href="tutor-dashboard?tab=groupSessions">
         <div data-i18n="tutor-dashboard.group-sessions" class="nav-item-left"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Group sessions</div>
         <span class="usk-sec-dot" data-sec="groupSessions" hidden></span>
       </a>
@@ -599,22 +657,16 @@ document.body.dataset.tab = tabInAddress();
 
     <!-- OPEN SUBJECT REQUESTS PAGE -->
     <div id="page-subjectRequests">
-      <div class="card" style="margin-bottom:1rem;">
-        <div class="card-head"><h2 data-i18n="tutor-dashboard.open-subject-requests-3" class="card-title">Open Subject Requests</h2></div>
-        <div data-i18n="tutor-dashboard.students-post-subjects-they" class="card-body" style="font-size:0.83rem;color:var(--mid);line-height:1.6;">
-          Students post subjects they need help with here. If you can teach one, click "I can offer this" — the student will be notified right away and you can confirm details by message.
-        </div>
-      </div>
-      <div id="clusteredDemandSection" style="display:none;margin-bottom:1rem;">
-        <div class="card">
-          <div class="card-head"><h2 data-i18n="tutor-dashboard.multiple-students-want-the" class="card-title">🔥 Multiple Students Want the Same Thing</h2></div>
-          <div class="card-body" id="clusteredDemandList"></div>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-body" id="subjectRequestsList">
-          <div class="td-sk" aria-hidden="true"><i></i><i></i><i></i></div>
-        </div>
+      <header class="sr-hero">
+        <h1 data-i18n="tutor-dashboard.open-subject-requests-3">Open subject requests</h1>
+        <p id="srLead" data-i18n="tutor-dashboard.students-post-subjects-they">Students ask here for a course they need help with. The first tutor to answer gets the request.</p>
+      </header>
+      <section id="clusteredDemandSection" class="sr-same" style="display:none">
+        <h2 data-i18n="tutor-dashboard.multiple-students-want-the">Several students want the same course</h2>
+        <div id="clusteredDemandList" class="sr-list"></div>
+      </section>
+      <div id="subjectRequestsList" class="sr-list">
+        <div class="td-sk" aria-hidden="true"><i></i><i></i><i></i></div>
       </div>
     </div>
 
@@ -634,18 +686,14 @@ document.body.dataset.tab = tabInAddress();
 
     <!-- GROUP SESSIONS PAGE -->
     <div id="page-groupSessions">
-      <div class="card">
-        <div class="card-head">
-          <h2 data-i18n="tutor-dashboard.group-sessions-2" class="card-title">👥 Group Sessions</h2>
-          <button data-i18n="tutor-dashboard.create-group-session" class="edit-btn" onclick="openGroupSessionModal()" style="background:var(--d-btn,#0f2240);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:700 .875rem Manrope,sans-serif;cursor:pointer">+ Create Group Session</button>
-        </div>
-        <div class="card-body" id="groupSessionsList">
-          <div class="td-sk" aria-hidden="true"><i></i><i></i><i></i></div>
-        </div>
+      <header class="bk-head sr-top">
+        <div><h1 data-i18n="tutor-dashboard.group-sessions-2">Group sessions</h1>
+        <p data-i18n="tutor-dashboard.group-sessions-let-up">Up to 4 students share one lesson and each pays their own share. If fewer than 2 have paid 12 hours before the start, the lesson is cancelled and refunded.</p></div>
+        <button type="button" data-i18n="tutor-dashboard.create-group-session" class="bk-b" onclick="openGroupSessionModal()">Open a group lesson</button>
+      </header>
+      <div id="groupSessionsList" class="sr-list">
+        <div class="td-sk" aria-hidden="true"><i></i><i></i><i></i></div>
       </div>
-      <p data-i18n="tutor-dashboard.group-sessions-let-up" style="font-size:0.8rem;color:var(--mid);margin-top:0.8rem;line-height:1.5;">
-        Group sessions let up to 4 students split one session and each pay a lower price — great for popular subjects where several students need the same help. You still get paid per student, same 48-hour hold applies.
-      </p>
     </div>
 
     <!-- REVIEWS PAGE -->
@@ -691,7 +739,7 @@ const SRV = m => window.I18N ? I18N.server(m) : m;   // known server messages in
 const __D = (d, o) => window.I18N && I18N.lang !== 'en' ? I18N.date(d, o) : (o ? new Date(d).toLocaleDateString([], o) : new Date(d).toLocaleDateString());
 // Button labels
 const L_JOIN = H('btn.join', '🎥 Join Session'),
-  L_REPORT = H('btn.report', '⚠️ Report Issue'), L_OFFER = H('btn.offer', '✓ I can offer this'), L_MSGFIRST = H('btn.msg-first', '💬 Message first');
+  L_REPORT = H('btn.report', '⚠️ Report Issue');
 
 // Stop the browser from "helpfully" restoring the previous scroll position
 // when navigating between ?tab= variants of this same page (a known iOS
@@ -900,9 +948,10 @@ function renderEarnings() {
 }
 
 // ── GROUP SESSIONS ──
-let pendingGroupNotifyIds = [];
+let pendingGroupNotifyIds = [], pendingGroupRequest = null;
 
-function openGroupSessionModal(prefillSubject, studentIdsCsv) {
+function openGroupSessionModal(prefillSubject, studentIdsCsv, requestId) {
+  pendingGroupRequest = requestId || null;
   const sel = document.getElementById('gsSubject');
   let options = tutorSubjects.length > 0 ? [...tutorSubjects] : [];
   if (prefillSubject && !options.some(s => s.toLowerCase() === prefillSubject.toLowerCase())) {
@@ -976,7 +1025,7 @@ async function submitGroupSession() {
   }).select().single();
 
   btn.disabled = false;
-  btn.textContent = T('gs.create', 'Create Group Session');
+  btn.textContent = T('gs.create', 'Open the lesson');
 
   if (error) {
     errBox.textContent = T('gs.failed', 'Could not create group session: {{message}}', { message: error.message });
@@ -996,8 +1045,14 @@ async function submitGroupSession() {
     pendingGroupNotifyIds = [];
   }
 
+  // The request this lesson answers is taken, so no second tutor opens the same group.
+  if (pendingGroupRequest) {
+    await _sb.from('subject_requests').update({ status: 'accepted', accepted_tutor_id: userId, accepted_tutor_name: tutorName, accepted_at: new Date().toISOString() }).eq('id', pendingGroupRequest).eq('status', 'open');
+    pendingGroupRequest = null;
+  }
+
   closeGroupSessionModal();
-  await loadGroupSessions();
+  window.location.href = 'tutor-dashboard.html?tab=groupSessions';
 }
 
 async function loadGroupSessions() {
@@ -1008,35 +1063,30 @@ async function loadGroupSessions() {
     .select('*').eq('tutor_id', userId).order('scheduled_date', { ascending: true });
   BK.groups = groupSessions || []; renderRequests();
 
-  if (!groupSessions || groupSessions.length === 0) {
-    list.innerHTML = '<div class="empty-state"><div class="empty-icon">👥</div><div class="empty-text">' + H('gs.none', 'No group sessions yet') + '</div></div>';
+  if (window.CampusMenu) CampusMenu.update({ groups: BK.groups.length > 0 });
+  document.getElementById('navGroups').style.display = BK.groups.length ? '' : 'none';
+
+  if (!BK.groups.length) {
+    list.innerHTML = '<div class="sr-none"><h2>' + H('gs.none', 'No group sessions yet') + '</h2><p>' + H('gs.none-sub', 'Students who want a group ask for one under Open subject requests. You can open the lesson from there.') + '</p><a class="bk-b yes" href="tutor-dashboard.html?tab=subjectRequests">' + H('gs.see', 'See open requests') + '</a></div>';
     return;
   }
 
   const { data: allParticipants } = await _sb.from('group_session_participants')
-    .select('*').in('group_session_id', groupSessions.map(g => g.id));
+    .select('*').in('group_session_id', BK.groups.map(g => g.id));
 
-
-  list.innerHTML = groupSessions.map(gs => {
-    const participants = (allParticipants || []).filter(p => p.group_session_id === gs.id);
-    const confirmed = participants.filter(p => p.status === 'confirmed');
-    const date = __D(gs.scheduled_date, { month: 'short', day: 'numeric' });
-    const statusBadge = gs.status === 'cancelled'
-      ? '<span class="badge badge-expired">' + H('gs.st.cancelled', 'cancelled') + '</span>'
-      : gs.status === 'completed'
-      ? '<span class="badge badge-completed">' + H('gs.st.completed', 'completed') + '</span>'
-      : confirmed.length >= gs.max_students
-      ? '<span class="badge badge-confirmed">' + H('gs.st.full', 'full') + '</span>'
-      : '<span class="badge badge-pending">' + H('gs.st.open', 'open') + '</span>';
-
-    return `<div class="session-row">
-      <div class="session-av">👥</div>
-      <div class="session-info">
-        <div class="session-name">${__esc(gs.subject)}</div>
-        <div class="session-sub">${__esc(date)} · ${__esc(gs.scheduled_time.slice(0,5) + __tzNote(gs.timezone))} · ${H('gs.price', '{{price}}/student', { price: (gs.currency === 'USD' ? '$' : '€') + gs.price_per_student })} · ${H('gs.joined', '{{n}}/{{max}} joined', { n: confirmed.length, max: gs.max_students })}</div>
-      </div>
-      ${statusBadge}
-    </div>`;
+  const over = g => g.status === 'cancelled' || g.status === 'completed' || __start(g).getTime() + __mins(g) * 60e3 < Date.now();
+  const rows = [...BK.groups].sort((a, b) => over(a) - over(b) || (over(a) ? __start(b) - __start(a) : __start(a) - __start(b)));
+  list.innerHTML = rows.map(gs => {
+    const paid = (allParticipants || []).filter(p => p.group_session_id === gs.id && p.status === 'confirmed').length, max = gs.max_students;
+    const at = __start(gs), end = new Date(at.getTime() + __mins(gs) * 60e3);
+    const [cls, state] = gs.status === 'cancelled' ? ['', H('gs.st.cancelled', 'Cancelled')] : gs.status === 'completed' ? ['', H('gs.st.completed', 'Completed')] : over(gs) ? ['', H('gs.st.ended', 'Ended')]
+      : paid >= max ? ['ok', H('gs.st.full', 'Full')] : paid >= 2 ? ['ok', H('gs.st.on', 'Going ahead')] : ['wait', H('gs.st.open', { one: 'Needs {{count}} more', other: 'Needs {{count}} more' }, { count: 2 - paid })];
+    return `<article class="gl${over(gs) ? ' past' : ''}">
+      <time datetime="${__esc(at.toISOString())}"><b>${at.getDate()}</b>${__esc(__D(at, { month: 'short' }))}</time>
+      <div><h3>${__esc(gs.subject)}</h3><p>${__esc(__D(at, { weekday: 'long' }))}, ${H('bk.time', '{{from}} to {{to}}', { from: __hm(at), to: __hm(end) })}</p><p>${H('gs.price', '{{price}} per student', { price: __money(Number(gs.price_per_student), gs.currency) })}</p></div>
+      <div class="gl-seats"><span aria-hidden="true">${Array.from({ length: max }, (_, i) => `<i${i < paid ? ' class="on"' : ''}></i>`).join('')}</span>${H('gs.joined', '{{n}} of {{max}} paid', { n: paid, max })}</div>
+      <em class="${cls}">${state}</em>
+    </article>`;
   }).join('');
 }
 
@@ -1299,23 +1349,20 @@ function renderSubjectRequestRow(r) {
   const isMatch = tutorSubjects.some(s => s.toLowerCase() === (r.subject || '').toLowerCase());
   const safeName = __jsStr(r.student_name || 'A student');
   const safeSubject = __jsStr(r.subject || '');
+  const group = /^Group request/.test(r.notes || ''), note = (r.notes || '').slice(0, 160) + ((r.notes || '').length > 160 ? '…' : '');   // written by group-sessions.html
+  const about = [r.student_name || T('a-student', 'a student'), r.university, r.level, r.frequency, r.language, __D(r.created_at)].filter(Boolean).join(', ');
   return `
-    <div class="request-row">
-      <div class="request-header">
-        <div>
-          <div class="request-name">${__esc(r.subject)}${isMatch ? ' <span style="background:var(--green-bg);color:var(--d-grn,var(--green));font-size:0.65rem;font-weight:700;padding:2px 7px;border-radius:100px;margin-left:6px;">' + H('matches', 'Matches your subjects') + '</span>' : ''}</div>
-          <div class="request-subject">${H('requested-by', 'Requested by {{name}}', { name: r.student_name || T('a-student', 'a student') })}${__esc(r.level ? ' · ' + r.level : '')}${__esc(r.frequency ? ' · ' + r.frequency : '')}</div>
-        </div>
-        <span style="font-size:0.75rem;color:var(--mid);">${__esc(__D(r.created_at))}</span>
+    <article class="sr">
+      <div><h3>${__esc(r.subject)}</h3>
+        ${note ? `<p>${__esc(note)}</p>` : ''}
+        <p class="by">${__esc(about)}</p>
+        ${isMatch ? `<p class="fit">${H('matches', 'You teach this')}</p>` : ''}</div>
+      <div class="sr-act">
+        ${group ? `<button type="button" class="bk-b yes" onclick="openGroupSessionModal('${safeSubject}','${r.student_id}','${r.id}')">${H('gs.open', 'Open a group lesson')}</button>`
+          : `<button type="button" class="bk-b yes" onclick="acceptSubjectRequest('${r.id}','${r.student_id}','${safeName}','${safeSubject}')">${H('btn.offer', 'I can offer this')}</button>`}
+        <button type="button" class="bk-b" onclick="window.location.href='messages.html?with=${r.student_id}'">${H('btn.msg-first', 'Message first')}</button>
       </div>
-      ${r.notes ? `<div class="request-meta">💬 "${__esc(r.notes.slice(0, 160))}${__esc(r.notes.length > 160 ? '…' : '')}"</div>` : ''}
-      ${r.university ? `<div class="request-meta">🎓 ${__esc(r.university)}</div>` : ''}
-      ${r.language ? `<div class="request-meta">🌍 ${__esc(r.language)}</div>` : ''}
-      <div class="request-actions">
-        <button class="btn-accept" onclick="acceptSubjectRequest('${r.id}','${r.student_id}','${safeName}','${safeSubject}')">${L_OFFER}</button>
-        <button class="btn-msg-wide" onclick="window.location.href='messages.html?with=${r.student_id}'">${L_MSGFIRST}</button>
-      </div>
-    </div>`;
+    </article>`;
 }
 
 async function loadSubjectRequests() {
@@ -1327,12 +1374,16 @@ async function loadSubjectRequests() {
   if (reqs.length > 0) { badge.textContent = reqs.length; badge.style.display = 'block'; }
   else badge.style.display = 'none';
 
-  const emptyHtml = '<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">' + H('no-subject-requests', 'No open subject requests right now') + '</div></div>';
-
-  document.getElementById('subjectRequestsList').innerHTML = reqs.length === 0
-    ? emptyHtml
-    : reqs.map(renderSubjectRequestRow).join('');
-
+  // Nothing open: what a tutor can do meanwhile (and the way to start a group without a request).
+  const step = (title, text, btn) => `<article><h3>${title}</h3><p>${text}</p>${btn}</article>`;
+  const list = document.getElementById('subjectRequestsList'), none = reqs.length === 0;
+  document.getElementById('srLead').textContent = none ? T('sr.none-sub', 'No student is waiting right now. New requests appear here, and the first tutor to answer gets them.')
+    : T('sr.lead', 'Students ask here for a course they need help with. The first tutor to answer gets the request.');
+  list.classList.toggle('sr-steps', none);
+  list.innerHTML = !none ? reqs.map(renderSubjectRequestRow).join('')
+    : step(H('sr.courses', 'Add the courses you passed'), H('sr.courses-sub', 'Students search by course, so these decide who finds you.'), `<a class="bk-b yes" href="tutor-profile.html?id=${encodeURIComponent(userId)}&edit=courses">${H('sr.courses-btn', 'Add courses')}</a>`)
+    + step(H('sr.hours', 'Set your teaching hours'), H('sr.hours-sub', 'Students can only ask for lessons at these times.'), `<a class="bk-b" href="manage-availability.html">${H('bk.hours', 'Set teaching hours')}</a>`)
+    + step(H('sr.group', 'Start a group yourself'), H('sr.group-sub', 'Choose the course, time and price. Up to 4 students can join.'), `<button type="button" class="bk-b" onclick="openGroupSessionModal()">${H('gs.open', 'Open a group lesson')}</button>`);
 
   renderClusteredDemand(reqs);
 }
@@ -1356,15 +1407,8 @@ function renderClusteredDemand(reqs) {
     const names = (window.I18N ? I18N.join : (a => a.join(', ')))(c.requests.map(r => r.student_name || T('a-student-cap', 'A student')));
     const ids = c.requests.map(r => r.student_id).join(',');
     const safeSubject = __jsStr(c.subject || '');
-    return `<div style="border:1px solid var(--border);border-radius:12px;padding:1rem 1.2rem;margin-bottom:0.8rem;background:var(--d-amb-bg,#fffbeb);">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.6rem;">
-        <div>
-          <div style="font-weight:800;font-size:0.92rem;">${__esc(c.subject)}</div>
-          <div style="font-size:0.8rem;color:var(--mid);margin-top:2px;">${H('want-this', '{{count}} students want this', { count: c.requests.length })} · ${__esc(names)}</div>
-        </div>
-        <button class="btn-accept" onclick="openGroupSessionModal('${safeSubject}','${ids}')" style="white-space:nowrap;">🚀 ${H('gs.create', 'Create Group Session')}</button>
-      </div>
-    </div>`;
+    return `<article class="sr"><div><h3>${__esc(c.subject)}</h3><p>${H('want-this', '{{count}} students want this', { count: c.requests.length })}</p><p class="by">${__esc(names)}</p></div>
+      <div class="sr-act"><button type="button" class="bk-b yes" onclick="openGroupSessionModal('${safeSubject}','${ids}')">${H('gs.open', 'Open a group lesson')}</button></div></article>`;
   }).join('');
 }
 
@@ -1380,7 +1424,7 @@ window.acceptSubjectRequest = async function(requestId, studentId, studentName, 
     accepted_at: new Date().toISOString()
   }).eq('id', requestId).eq('status', 'open').select(); // guard: only matches if still open (first-accept-wins)
 
-  if (error) { showToast(__friendlyDbError(error, T('accept-failed', 'Could not accept this request. Please try again.')), 'error'); if(btn){btn.disabled=false;btn.textContent=T('btn.offer', '✓ I can offer this');} return; }
+  if (error) { showToast(__friendlyDbError(error, T('accept-failed', 'Could not accept this request. Please try again.')), 'error'); if(btn){btn.disabled=false;btn.textContent=T('btn.offer', 'I can offer this');} return; }
   if (!data || data.length === 0) {
     showToast(T('taken', 'Another tutor already accepted this request.'), 'info');
     await loadSubjectRequests();
@@ -2078,71 +2122,71 @@ async function joinSession(sessionId, subject, otherName) {
   </div>
 </div>
 <!-- CREATE GROUP SESSION MODAL -->
-<div id="groupSessionModalOverlay" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.5);z-index:1000;align-items:center;justify-content:center;padding:1rem;">
-  <div style="background:var(--d-card,#fff);border-radius:16px;max-width:440px;width:100%;max-height:90vh;overflow-y:auto;padding:1.6rem;font-family:'Manrope',sans-serif;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem;">
-      <div data-i18n="tutor-dashboard.create-group-session-2" style="font-size:1.1rem;font-weight:800;color:var(--ink);">Create Group Session</div>
-      <button onclick="closeGroupSessionModal()" style="background:none;border:none;font-size:1.3rem;color:var(--mid);cursor:pointer;line-height:1;">×</button>
+<div id="groupSessionModalOverlay" class="gf" style="display:none" role="dialog" aria-modal="true" aria-labelledby="gsTitle">
+  <div>
+    <div>
+      <div id="gsTitle" data-i18n="tutor-dashboard.create-group-session-2">Open a group lesson</div>
+      <button onclick="closeGroupSessionModal()">×</button>
     </div>
 
-    <div style="display:flex;flex-direction:column;gap:0.9rem;">
+    <div>
       <div>
-        <label data-i18n="tutor-dashboard.subject" for="gsSubject" style="font-size:0.78rem;font-weight:700;color:var(--ink);display:block;margin-bottom:0.3rem;">Subject</label>
-        <select id="gsSubject" style="width:100%;padding:0.6rem;border:1.5px solid var(--border);border-radius:8px;font-family:'Manrope',sans-serif;font-size:0.88rem;"></select>
-        <div id="gsNotifyHint" style="display:none;font-size:0.76rem;color:var(--d-grn,var(--green));font-weight:600;margin-top:0.4rem;"></div>
+        <label data-i18n="tutor-dashboard.subject" for="gsSubject">Subject</label>
+        <select id="gsSubject"></select>
+        <div id="gsNotifyHint" style="display:none"></div>
       </div>
 
-      <div style="display:flex;gap:0.7rem;">
-        <div data-i18n="tutor-dashboard.date" style="flex:1;">
-          <label for="gsDate" style="font-size:0.78rem;font-weight:700;color:var(--ink);display:block;margin-bottom:0.3rem;">Date</label>
-          <input type="date" id="gsDate" style="width:100%;padding:0.6rem;border:1.5px solid var(--border);border-radius:8px;font-family:'Manrope',sans-serif;font-size:0.88rem;">
+      <div class="gf-2">
+        <div data-i18n="tutor-dashboard.date">
+          <label for="gsDate">Date</label>
+          <input type="date" id="gsDate">
         </div>
-        <div data-i18n="tutor-dashboard.time" style="flex:1;">
-          <label for="gsTime" style="font-size:0.78rem;font-weight:700;color:var(--ink);display:block;margin-bottom:0.3rem;">Time</label>
-          <input type="time" id="gsTime" style="width:100%;padding:0.6rem;border:1.5px solid var(--border);border-radius:8px;font-family:'Manrope',sans-serif;font-size:0.88rem;">
+        <div data-i18n="tutor-dashboard.time">
+          <label for="gsTime">Time</label>
+          <input type="time" id="gsTime">
         </div>
       </div>
 
-      <div style="display:flex;gap:0.7rem;">
-        <div style="flex:1;">
-          <label data-i18n="tutor-dashboard.duration" for="gsDuration" style="font-size:0.78rem;font-weight:700;color:var(--ink);display:block;margin-bottom:0.3rem;">Duration</label>
-          <select id="gsDuration" style="width:100%;padding:0.6rem;border:1.5px solid var(--border);border-radius:8px;font-family:'Manrope',sans-serif;font-size:0.88rem;">
+      <div class="gf-2">
+        <div>
+          <label data-i18n="tutor-dashboard.duration" for="gsDuration">Duration</label>
+          <select id="gsDuration">
             <option data-i18n="tutor-dashboard.30-min" value="30">30 min</option>
             <option data-i18n="tutor-dashboard.45-min" value="45">45 min</option>
             <option data-i18n="tutor-dashboard.60-min" value="60" selected>60 min</option>
             <option data-i18n="tutor-dashboard.90-min" value="90">90 min</option>
           </select>
         </div>
-        <div style="flex:1;">
-          <span data-i18n="tutor-dashboard.format" style="font-size:0.78rem;font-weight:700;color:var(--ink);display:block;margin-bottom:0.3rem;">Format</span>
-          <div data-i18n="tutor-dashboard.online" style="width:100%;box-sizing:border-box;padding:0.6rem;border:1.5px solid var(--border);border-radius:8px;font-family:'Manrope',sans-serif;font-size:0.88rem;background:var(--d-soft,#f8fafc);color:var(--ink2);">💻 Online</div>
+        <div>
+          <span data-i18n="tutor-dashboard.format">Format</span>
+          <div data-i18n="tutor-dashboard.online">💻 Online</div>
         </div>
       </div>
 
-      <div style="display:flex;gap:0.7rem;">
-        <div style="flex:1;">
-          <label data-i18n="tutor-dashboard.max-students" for="gsMaxStudents" style="font-size:0.78rem;font-weight:700;color:var(--ink);display:block;margin-bottom:0.3rem;">Max students</label>
-          <select id="gsMaxStudents" style="width:100%;padding:0.6rem;border:1.5px solid var(--border);border-radius:8px;font-family:'Manrope',sans-serif;font-size:0.88rem;">
+      <div class="gf-2">
+        <div>
+          <label data-i18n="tutor-dashboard.max-students" for="gsMaxStudents">Max students</label>
+          <select id="gsMaxStudents">
             <option value="2">2</option>
             <option value="3">3</option>
             <option value="4" selected>4</option>
           </select>
         </div>
-        <div style="flex:1;">
-          <label data-i18n="tutor-dashboard.price-per-student" for="gsPrice" style="font-size:0.78rem;font-weight:700;color:var(--ink);display:block;margin-bottom:0.3rem;" id="gsPriceLabel">Price per student (€)</label>
-          <input data-i18n-attr="placeholder:tutor-dashboard.eg-12.placeholder" type="number" id="gsPrice" min="1" step="0.5" placeholder="e.g. 12" style="width:100%;padding:0.6rem;border:1.5px solid var(--border);border-radius:8px;font-family:'Manrope',sans-serif;font-size:0.88rem;">
-          <div data-i18n="tutor-dashboard.you-receive-75-of" style="font-size:0.72rem;color:var(--mid);margin-top:0.25rem;">You receive 75% of each student's payment (25% platform fee for group sessions).</div>
+        <div>
+          <label data-i18n="tutor-dashboard.price-per-student" for="gsPrice" id="gsPriceLabel">Price per student (€)</label>
+          <input data-i18n-attr="placeholder:tutor-dashboard.eg-12.placeholder" type="number" id="gsPrice" min="1" step="0.5" placeholder="e.g. 12">
+          <div data-i18n="tutor-dashboard.you-receive-75-of">You receive 75% of each student's payment (25% platform fee for group sessions).</div>
         </div>
       </div>
 
       <div>
-        <label data-i18n="tutor-dashboard.notes-optional" for="gsNotes" style="font-size:0.78rem;font-weight:700;color:var(--ink);display:block;margin-bottom:0.3rem;">Notes (optional)</label>
-        <textarea data-i18n-attr="placeholder:tutor-dashboard.eg-covers-chapters-3-4.placeholder" id="gsNotes" rows="2" placeholder="e.g. Covers chapters 3-4, bring a calculator" style="width:100%;padding:0.6rem;border:1.5px solid var(--border);border-radius:8px;font-family:'Manrope',sans-serif;font-size:0.88rem;resize:vertical;"></textarea>
+        <label data-i18n="tutor-dashboard.notes-optional" for="gsNotes">Notes (optional)</label>
+        <textarea data-i18n-attr="placeholder:tutor-dashboard.eg-covers-chapters-3-4.placeholder" id="gsNotes" rows="2" placeholder="e.g. Covers chapters 3-4, bring a calculator"></textarea>
       </div>
 
-      <div id="gsError" style="display:none;font-size:0.8rem;color:var(--d-red,#dc2626);background:var(--d-red-bg,#fef2f2);border:1px solid var(--d-red-ln,#fecaca);border-radius:8px;padding:0.6rem 0.8rem;"></div>
+      <div id="gsError" style="display:none"></div>
 
-      <button data-i18n="tutor-dashboard.create-group-session-3" onclick="submitGroupSession()" id="gsSubmitBtn" style="background:var(--blue);color:#fff;border:none;padding:0.75rem;border-radius:9px;font-family:'Manrope',sans-serif;font-size:0.9rem;font-weight:700;cursor:pointer;margin-top:0.3rem;">Create Group Session</button>
+      <button data-i18n="tutor-dashboard.create-group-session-3" onclick="submitGroupSession()" id="gsSubmitBtn">Open the lesson</button>
     </div>
   </div>
 </div>
