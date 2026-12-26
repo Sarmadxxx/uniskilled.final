@@ -13,7 +13,7 @@ let cfg = null, room = null, doc = null, device = null, store = null, storeRev =
 let view = 'before', tool = 'pen', color = NAVY, zoom = 1, tab = 'plan', pageId = 'first', joinedAt = 0, left = false;
 let pages = [], undo = [], redo = [], draft = null, laser = [], peerLaser = [], peerDraft = null, peerAt = null, peerCur = null, follow = false, clockGap = 0, unread = 0;
 const files = new Map(); // fingerprint → { bytes, name } while the page is open
-const peerName = () => first(room?.peer?.name || cfg?.other?.name) || 'the other person';
+const peerName = () => first(room?.peer?.name || cfg?.other?.name) || RT('other', 'the other person');
 const peerRole = () => cfg.me.role === 'tutor' ? 'student' : 'tutor';
 
 let tt; function say(m, ms = 3500) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, ms); }
@@ -83,7 +83,7 @@ async function bytesOf(hash) {
 }
 async function openFile(hash, bytes, name) {
   if (!files.has(hash)) files.set(hash, { bytes, name });
-  const r = await Pdf.register(hash, bytes, name || 'This file'); if (device) device.putFile(hash, bytes, name);
+  const r = await Pdf.register(hash, bytes, name || RT('this-file', 'This file')); if (device) device.putFile(hash, bytes, name);
   if (view === 'lesson') { draw(); pages.forEach((p) => { if (p.f === hash) thumb(p.id); }); } else if (view === 'after') after();
   return r;
 }
@@ -98,19 +98,19 @@ const redrawFile = (hash) => { if (now()?.f === hash) draw(); };
 Pdf.onask = fetchFile;
 Pdf.onready = (p) => { if (view === 'after') return redo2(p); if (p.id === pageId) draw(); const r = $('#pages').getBoundingClientRect(), q = $(`#pages [data-i="${p.id}"]`)?.getBoundingClientRect(); if (q && q.bottom > r.top - 150 && q.top < r.bottom + 150 && q.right > r.left - 150 && q.left < r.right + 150) thumb(p.id); };
 async function add(list) {
-  list = [...list]; if (!list.length) return; const load = $('#load'); load.hidden = false; let at = null, opened = null, n = 0; const notes = [];
+  list = [...list]; if (!list.length) return; const load = $('#load'); load.hidden = false; let at = null, opened = null, n = 0, cut = false; const notes = [];
   for (const f of list) {
-    load.textContent = 'Opening ' + f.name;
+    load.textContent = RT('opening', 'Opening {{name}}', { name: f.name });
     try {
       Pdf.check(f); const bytes = new Uint8Array(await f.arrayBuffer()), hash = await PaperLink.sha(bytes), r = await openFile(hash, bytes, f.name);
       const ids = addPages(r.pages.map((p) => ({ h: p.h, bg: 'plain', f: hash, n: p.n, name: f.name.slice(0, 200) })), at || pageId);
       at = ids[ids.length - 1]; opened ??= ids[0]; n += ids.length;
-      if (r.total > r.pages.length) notes.push(`${f.name} has ${r.total} pages. The first ${r.pages.length} were added.`);
+      if (r.total > r.pages.length) { cut = true; notes.push(RT('first-pages', '{{name}} has {{total}} pages. The first {{n}} were added.', { name: f.name, total: r.total, n: r.pages.length })); }
       keepFile(hash, bytes, r.type === 'pdf' ? 'application/pdf' : f.type || 'image/jpeg');
-    } catch (e) { if (!e.plain) console.error(e); notes.push(e.plain ? e.message : `${f.name} could not be opened.`); }
+    } catch (e) { if (!e.plain) console.error(e); notes.push(e.plain ? e.message : RT('not-opened', '{{name}} could not be opened.', { name: f.name })); }
   }
   load.hidden = true; if (opened) go(opened);
-  if (notes.length) say((opened && !/were added/.test(notes.join()) ? `${n} page${n > 1 ? 's' : ''} added. ` : '') + notes.join(' '), 7000); else if (opened) say(n > 1 ? `${n} pages added.` : 'Page added.');
+  const added = opened && RT('added', { one: 'Page added.', other: '{{count}} pages added.' }, { count: n }); if (notes.length) say((added && !cut ? added + ' ' : '') + notes.join(' '), 7000); else if (opened) say(added);
 }
 $('#file').onchange = (e) => { add(e.target.files); e.target.value = ''; };
 let over = 0; addEventListener('dragover', (e) => { if (e.dataTransfer?.types.includes('Files')) { e.preventDefault(); $('#drop').hidden = view !== 'lesson'; clearTimeout(over); over = setTimeout(() => $('#drop').hidden = true, 250); } });
@@ -124,10 +124,10 @@ async function saveLesson() {
   if (!store || saving) return; saving = true; clearTimeout(st2); unsaved = false;
   try {
     for (let i = 0; i < 4; i++) {
-      const rev = await store.save(storeRev, doc.snapshot()); if (rev !== null && rev !== undefined) { storeRev = rev; $('#saved').textContent = 'Saved'; break; }
+      const rev = await store.save(storeRev, doc.snapshot()); if (rev !== null && rev !== undefined) { storeRev = rev; $('#saved').textContent = RT('saved', 'Saved'); break; }
       const d = await store.load(); if (d) { storeRev = d.rev; doc.apply(d.doc); }
     }
-  } catch (e) { console.warn('saving with the lesson:', e.message); unsaved = true; $('#saved').textContent = 'Not saved yet'; clearTimeout(st2); st2 = setTimeout(saveLesson, 15000); }
+  } catch (e) { console.warn('saving with the lesson:', e.message); unsaved = true; $('#saved').textContent = RT('not-saved', 'Not saved yet'); clearTimeout(st2); st2 = setTimeout(saveLesson, 15000); }
   finally { saving = false; if (unsaved && !st2) saveSoon(); }
 }
 const keepFile = (h, b, type) => { if (store) store.putFile(h, b, type).catch((e) => console.warn('file not saved with the lesson:', e.message)); };
@@ -137,7 +137,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && doc
 /* ── Drawing the page ── */
 function paint(c, pg, w, extra, full) {
   const h = ht(pg), d = Math.min(devicePixelRatio || 1, Math.sqrt(16e6 / (w * w * h / W))); c.style.aspectRatio = W + '/' + h; c.width = Math.max(1, Math.round(w * d)); c.height = Math.max(1, Math.round(w * d * h / W));
-  const g = c.getContext('2d'); g.scale(c.width / W, c.height / h);
+  const g = c.getContext('2d'); g.direction = 'ltr'; g.scale(c.width / W, c.height / h); // the paper reads the same on every language page
   if (pg.f) { g.fillStyle = '#fff'; g.fillRect(0, 0, W, h); Pdf.paper(g, pg, W, h, full); } else if (pg.bg === 'code') codePaper(g, pg); else { g.fillStyle = '#fff'; g.fillRect(0, 0, W, h); paper(g, pg.bg); }
   pg.items.forEach((t) => item(g, t)); if (extra) extra(g);
 }
@@ -162,8 +162,8 @@ function size() {
 let seen = null;
 function thumbs() {
   const b = $('#pages'); seen?.disconnect(); b.textContent = '';
-  pages.forEach((p, i) => { const n = el('button', '', b); n.dataset.i = p.id; n.setAttribute('aria-label', 'Page ' + (i + 1)); const c = el('canvas', '', n); c.style.aspectRatio = W + '/' + ht(p); });
-  const a = el('button', '', b); a.id = 'add'; a.title = 'Add a blank page'; a.setAttribute('aria-label', 'Add a blank page'); a.innerHTML = I.in;
+  pages.forEach((p, i) => { const n = el('button', '', b); n.dataset.i = p.id; n.setAttribute('aria-label', RT('page-n', 'Page {{n}}', { n: i + 1 })); const c = el('canvas', '', n); c.style.aspectRatio = W + '/' + ht(p); });
+  const a = el('button', '', b); a.id = 'add'; a.title = RT('add-page', 'Add a blank page'); a.setAttribute('aria-label', a.title); a.innerHTML = I.in;
   seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) thumb(e.target.dataset.i); }), { root: b, rootMargin: '150px' }); b.querySelectorAll('[data-i]').forEach((x) => seen.observe(x)); here(); where();
 }
 const slow = new Map();
@@ -184,20 +184,20 @@ $('#pages').onclick = (e) => { const b = e.target.closest('button'); if (!b) ret
 $('#mode').onclick = (e) => { const k = e.target.closest('button')?.dataset.k; if (!k) return; if (!$('#faces').hidden) faces(false); if (kind(now()) === k) return; const p = pages.includes(last[k]) ? last[k] : pages.find((q) => kind(q) === k); if (p) visit(p.id); else if (k === 'doc') $('#file').click(); else visit(addPages([blank(k === 'code')])[0]); };
 function where() {
   $$('#pages em').forEach((n) => n.remove()); const w = $('#where'), at = peerAt && pages.find((p) => p.id === peerAt); w.hidden = !at || peerAt === pageId || !room?.peer;
-  if (at) { const b = $(`#pages [data-i="${peerAt}"]`); if (b) { const m = el('em', initial(room?.peer?.name), b, peerRole()); m.title = peerName() + ' is here'; } w.textContent = `Go to ${peerName()} on page ${num(at) + 1}`; }
+  if (at) { const b = $(`#pages [data-i="${peerAt}"]`); if (b) { const m = el('em', initial(room?.peer?.name), b, peerRole()); m.title = RT('is-here', '{{name}} is here', { name: peerName() }); } w.textContent = RT('go-to', 'Go to {{name}} on page {{n}}', { name: peerName(), n: num(at) + 1 }); }
 }
 $('#where').onclick = () => { follow = true; go(peerAt); };
 
 /* ── Tools ── */
 $('#pens').innerHTML = PEN.map((p, i) => `<button data-i="${i}" aria-label="${p[2]}" title="${p[2]}">${penArt(p[0], p[3] || p[1])}</button>`).join('');
-const TL = [['file', 'Add a PDF or photo'], ['move', 'Move'], ['text', 'Write text'], ['arrow', 'Arrow'], ['box', 'Box'], ['oval', 'Circle'], ['math', 'Write a formula'], ['graph', 'Plot a graph'], ['undo', 'Undo'], ['redo', 'Redo'], ['out', 'Zoom out'], ['in', 'Zoom in'], ['bin', 'Remove this page']];
+const TL = [['file', RT('tool-file', 'Add a PDF or photo')], ['move', RT('tool-move', 'Move')], ['text', RT('tool-text', 'Write text')], ['arrow', RT('tool-arrow', 'Arrow')], ['box', RT('tool-box', 'Box')], ['oval', RT('tool-oval', 'Circle')], ['math', RT('tool-math', 'Write a formula')], ['graph', RT('tool-graph', 'Plot a graph')], ['undo', RT('tool-undo', 'Undo')], ['redo', RT('tool-redo', 'Redo')], ['out', RT('tool-out', 'Zoom out')], ['in', RT('tool-in', 'Zoom in')], ['bin', RT('tool-bin', 'Remove this page')]];
 $('#tools').innerHTML = TL.map((t) => `<button data-x="${t[0]}" aria-label="${t[1]}" title="${t[1]}">${I[t[0]]}</button>`).join('');
 function tools() { $$('#pens button').forEach((b, i) => { const p = PEN[i]; b.setAttribute('aria-pressed', tool === p[0] && (p[0] !== 'pen' || color === p[1])); }); $$('#tools button').forEach((b) => { if (['move', 'text', 'arrow', 'box', 'oval'].includes(b.dataset.x)) b.setAttribute('aria-pressed', tool === b.dataset.x); }); cv.style.cursor = { move: 'grab', text: 'text', erase: 'cell' }[tool] || 'crosshair'; codebox(); }
 $('#pens').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const p = PEN[b.dataset.i]; tool = p[0]; if (p[0] === 'pen') color = p[1]; tools(); };
 $('#tools').onclick = (e) => {
   const x = e.target.closest('button')?.dataset.x; if (!x) return;
   if (x === 'file') $('#file').click();
-  else if (x === 'bin') { if (pages.length > 1) { const p = now(), next = pages[num(p) + 1] || pages[num(p) - 1]; change([['p:' + p.id, null]]); pageId = next.id; sync(); go(next.id); say('Page removed for both of you. Undo brings it back.'); } }
+  else if (x === 'bin') { if (pages.length > 1) { const p = now(), next = pages[num(p) + 1] || pages[num(p) - 1]; change([['p:' + p.id, null]]); pageId = next.id; sync(); go(next.id); say(RT('page-removed', 'Page removed for both of you. Undo brings it back.')); } }
   else if (x === 'undo') step(undo, redo); else if (x === 'redo') step(redo, undo);
   else if (x === 'in' || x === 'out') { zoom = Math.max(.5, Math.min(4, zoom * (x === 'in' ? 1.25 : .8))); size(); }
   else if (x === 'math') { $('#gpop').hidden = true; $('#mpop').hidden = !$('#mpop').hidden; if (!$('#mpop').hidden) { mshow(true); $('#mf').focus(); } }
@@ -255,7 +255,7 @@ function up(e) {
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', () => live({ l: 'c', p: '' }));
 function finishType() { $('#type')?.blur(); }
 function openType(x, y) {
-  const old = $('#type'); if (old) { old.blur(); return; } const k = cv.clientWidth / W, page = pageId, n = document.createElement('input'); n.id = 'type'; n.type = 'text'; n.maxLength = 400; n.setAttribute('aria-label', 'Text'); n.style.cssText = `left:${x * k}px;top:${y * k - 26}px;font-size:${Math.max(16, 44 * k)}px;color:${color}`;
+  const old = $('#type'); if (old) { old.blur(); return; } const k = cv.clientWidth / W, page = pageId, n = document.createElement('input'); n.id = 'type'; n.type = 'text'; n.maxLength = 400; n.setAttribute('aria-label', RT('text', 'Text')); n.style.cssText = `left:${x * k}px;top:${y * k - 26}px;font-size:${Math.max(16, 44 * k)}px;color:${color}`;
   let over1 = false; const c = color, fin = (keep) => { if (over1) return; over1 = true; const v = n.value.trim(); n.remove(); if (keep && v) change([[`i:${page}:${uid()}`, { t: 'text', x, y: y + 14, v, c, s: 44 }]]); };
   n.onblur = () => fin(true); n.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') fin(true); if (e.key === 'Escape') fin(false); }; $('#sheet').append(n); n.focus();
 }
@@ -264,7 +264,7 @@ addEventListener('keydown', (e) => { if (/INPUT|TEXTAREA/.test(e.target.tagName)
 /* ── Graphs and formulas ── */
 $('#gpop').onsubmit = (e) => {
   e.preventDefault();
-  try { const f = $('#gf').value, fn = parse(f), a = +$('#g0').value, b = +$('#g1').value; if (!(b > a)) throw Error('The second x value has to be larger than the first.'); let ok = 0; for (let i = 0; i < 50; i++) ok += isFinite(fn(a + (b - a) * i / 49)); if (!ok) throw Error('That has no values in this range.'); let k = 1, p; for (k of [1, .8, .62, .5]) if ((p = free(now(), 660 * k, 430 * k, true))) break; if (!p) { k = .62; p = free(now(), 660 * k, 430 * k); } addItem({ t: 'graph', x: p[0], y: p[1], w: 660 * k, h: 430 * k, f: [f], a, b }); $('#gerr').textContent = ''; $('#gpop').hidden = true; tool = 'move'; tools(); show1(p[0], p[1], 660 * k, 430 * k); say('Drag the graph to place it.'); } catch (x) { $('#gerr').textContent = x.message; }
+  try { const f = $('#gf').value, fn = parse(f), a = +$('#g0').value, b = +$('#g1').value; if (!(b > a)) throw Error(RT('g-range', 'The second x value has to be larger than the first.')); let ok = 0; for (let i = 0; i < 50; i++) ok += isFinite(fn(a + (b - a) * i / 49)); if (!ok) throw Error(RT('g-empty', 'That has no values in this range.')); let k = 1, p; for (k of [1, .8, .62, .5]) if ((p = free(now(), 660 * k, 430 * k, true))) break; if (!p) { k = .62; p = free(now(), 660 * k, 430 * k); } addItem({ t: 'graph', x: p[0], y: p[1], w: 660 * k, h: 430 * k, f: [f], a, b }); $('#gerr').textContent = ''; $('#gpop').hidden = true; tool = 'move'; tools(); show1(p[0], p[1], 660 * k, 430 * k); say(RT('g-drag', 'Drag the graph to place it.')); } catch (x) { $('#gerr').textContent = x.message; }
 };
 /* The empty spot nearest to the middle of what is on screen. */
 function free(pg, w, h, only) {
@@ -276,11 +276,11 @@ function free(pg, w, h, only) {
 }
 function show1(x, y, w, h) { const z = cv.clientWidth / W, L = x * z, R = L + w * z, P = y * z, Q = P + h * z; if (R > desk.scrollLeft + desk.clientWidth - 12 || L < desk.scrollLeft) desk.scrollLeft = (L + R - desk.clientWidth) / 2; if (Q > desk.scrollTop + desk.clientHeight - 12 || P < desk.scrollTop) desk.scrollTop = (P + Q - desk.clientHeight) / 2; }
 function mshow(calm) {
-  const c = $('#mprev'), w = c.clientWidth || 288, h = 96, d = devicePixelRatio || 1; c.width = w * d; c.height = h * d; const g = c.getContext('2d'); g.scale(d, d); if (calm === true && !$('#mf').value) { $('#merr').textContent = ''; return; }
+  const c = $('#mprev'), w = c.clientWidth || 288, h = 96, d = devicePixelRatio || 1; c.width = w * d; c.height = h * d; const g = c.getContext('2d'); g.direction = 'ltr'; g.scale(d, d); if (calm === true && !$('#mf').value) { $('#merr').textContent = ''; return; }
   try { const n = mtree($('#mf').value); let b = mlay(g, n, 30); const k = Math.min(1, (w - 20) / b.w, (h - 12) / (b.a + b.d)); b = mlay(g, n, 30 * k); g.fillStyle = g.strokeStyle = color; g.lineCap = g.lineJoin = 'round'; b.draw((w - b.w) / 2, (h + b.a - b.d) / 2); $('#merr').textContent = ''; return n; } catch (x) { $('#merr').textContent = x.message; }
 }
 $('#mf').oninput = mshow;
-$('#mpop').onsubmit = (e) => { e.preventDefault(); const n = mshow(); if (!n) return; const b = mlay(cv.getContext('2d'), n, 56), k = Math.max(.1, Math.min(1, 1060 / b.w)), p = free(now(), b.w * k, (b.a + b.d) * k); addItem({ t: 'math', x: p[0], y: r1(p[1] + b.a * k), v: $('#mf').value, c: color, s: 56 * k }); $('#mpop').hidden = true; tool = 'move'; tools(); show1(p[0], p[1], b.w * k, (b.a + b.d) * k); say('Drag the formula to place it.'); };
+$('#mpop').onsubmit = (e) => { e.preventDefault(); const n = mshow(); if (!n) return; const b = mlay(cv.getContext('2d'), n, 56), k = Math.max(.1, Math.min(1, 1060 / b.w)), p = free(now(), b.w * k, (b.a + b.d) * k); addItem({ t: 'math', x: p[0], y: r1(p[1] + b.a * k), v: $('#mf').value, c: color, s: 56 * k }); $('#mpop').hidden = true; tool = 'move'; tools(); show1(p[0], p[1], b.w * k, (b.a + b.d) * k); say(RT('m-drag', 'Drag the formula to place it.')); };
 
 /* ── Code: both can type at once; each keeps their own cursor ── */
 let caret = null, typedAt = 0, composing = false; const heldOps = [];
@@ -332,40 +332,40 @@ const hooks = {
 const turnLeft = () => { const t = doc.get('t'); return t ? Math.min(t.sec, Math.ceil((t.end - Date.now() - clockGap) / 1000)) : 0; };
 let turnKey = '';
 function turnShow() {
-  const t = doc.get('t'), b = $('#turn'), tutor = cfg.me.role === 'tutor'; b.hidden = !tutor && !t; document.body.classList.toggle('hasturn', !b.hidden); b.classList.toggle('on', !!t); b.textContent = t ? 'Done ' + mmss(turnLeft()) : 'Your turn';
-  const k = t ? t.p : ''; if (k !== turnKey) { turnKey = k; if (t && !tutor && turnLeft() > 0 && view === 'lesson') { sync(); if (pages.some((p) => p.id === t.p)) { follow = false; go(t.p); } if (!['pen', 'mark'].includes(tool)) { tool = 'pen'; tools(); } say(`Your turn. ${peerName()} sees what you write.`); } if (!t && view === 'lesson') say('The turn is over. It is in Saved moments.'); }
+  const t = doc.get('t'), b = $('#turn'), tutor = cfg.me.role === 'tutor'; b.hidden = !tutor && !t; document.body.classList.toggle('hasturn', !b.hidden); b.classList.toggle('on', !!t); b.textContent = t ? RT('turn-done', 'Done {{time}}', { time: mmss(turnLeft()) }) : RT('your-turn', 'Your turn');
+  const k = t ? t.p : ''; if (k !== turnKey) { turnKey = k; if (t && !tutor && turnLeft() > 0 && view === 'lesson') { sync(); if (pages.some((p) => p.id === t.p)) { follow = false; go(t.p); } if (!['pen', 'mark'].includes(tool)) { tool = 'pen'; tools(); } say(RT('turn-start', 'Your turn. {{name}} sees what you write.', { name: peerName() })); } if (!t && view === 'lesson') say(RT('turn-over', 'The turn is over. It is in Saved moments.')); }
 }
-function endTurn() { const t = doc.get('t'); if (!t) return; change([['t', null], ['m:' + uid(), { s: elapsed(), p: t.p, v: 'Your turn: ' + t.q }]], false); }
-$('#turn').onclick = () => { if (doc.get('t')) return endTurn(); const p = $('#turnpop'), r = $('#turn').getBoundingClientRect(); p.hidden = !p.hidden; p.style.top = r.bottom + 8 + 'px'; p.style.right = Math.max(16, innerWidth - r.right) + 'px'; };
-$('#turnpop').onclick = (e) => { const m = +e.target.dataset.m; if (!m) return; const q = $('#tq').value.trim() || 'Solve this one', id = addPages([blank()])[0]; change([[`i:${id}:q`, { t: 'text', x: 70, y: 92, v: q, c: RED, s: 56 }], ['t', { q, sec: m * 60, end: Date.now() + m * 60000, p: id }]], false); $('#turnpop').hidden = true; if (!$('#faces').hidden) faces(false); sync(); visit(id); };
+function endTurn() { const t = doc.get('t'); if (!t) return; change([['t', null], ['m:' + uid(), { s: elapsed(), p: t.p, v: RT('turn-moment', 'Your turn: {{q}}', { q: t.q }) }]], false); }
+$('#turn').onclick = () => { if (doc.get('t')) return endTurn(); const p = $('#turnpop'), r = $('#turn').getBoundingClientRect(); p.hidden = !p.hidden; p.style.top = r.bottom + 8 + 'px'; if (document.dir === 'rtl') p.style.left = Math.max(16, r.left) + 'px'; else p.style.right = Math.max(16, innerWidth - r.right) + 'px'; };
+$('#turnpop').onclick = (e) => { const m = +e.target.dataset.m; if (!m) return; const q = $('#tq').value.trim() || RT('solve', 'Solve this one'), id = addPages([blank()])[0]; change([[`i:${id}:q`, { t: 'text', x: 70, y: 92, v: q, c: RED, s: 56 }], ['t', { q, sec: m * 60, end: Date.now() + m * 60000, p: id }]], false); $('#turnpop').hidden = true; if (!$('#faces').hidden) faces(false); sync(); visit(id); };
 
 /* ── Lesson, notes, chat ── */
 const elapsed = () => { const s = Date.parse(cfg.lesson?.startsAt || ''); return Math.max(0, Math.round((Date.now() - (s && Date.now() >= s ? s : joinedAt || Date.now())) / 1000)); };
 function side() {
   const mom = doc.keys('m:').map((k) => ({ k, ...doc.get(k) })).sort((a, b) => a.s - b.s);
-  for (const id of ['#moms', '#moms2']) { const b = $(id); b.textContent = ''; if (!mom.length) el('p', 'Nothing saved yet.', b, 'small'); mom.forEach((m) => { const n = el('button', '', b); el('b', mmss(m.s), n); el('span', m.v, n); if (id === '#moms') n.onclick = () => { if (pages.some((p) => p.id === m.p)) { visit(m.p); $('#panel').classList.remove('up'); } else say('That page was removed.'); }; else n.disabled = true; }); }
-  const hw = doc.keys('w:').sort((a, b) => doc.recs.get(a).o[0] - doc.recs.get(b).o[0]); $('#hw').textContent = $('#todo').textContent = ''; if (!hw.length) { el('p', 'Nothing yet.', $('#hw'), 'small'); el('p', 'No homework was added.', $('#todo'), 'small'); }
-  hw.forEach((k) => { const l = el('li', '', $('#hw')); el('span', doc.get(k).v, l); const x = el('button', '✕', l); x.setAttribute('aria-label', 'Remove homework'); x.onclick = () => change([[k, null]]); el('p', doc.get(k).v, $('#todo')); });
+  for (const id of ['#moms', '#moms2']) { const b = $(id); b.textContent = ''; if (!mom.length) el('p', RT('no-moments', 'Nothing saved yet.'), b, 'small'); mom.forEach((m) => { const n = el('button', '', b); el('b', mmss(m.s), n); el('span', m.v, n); if (id === '#moms') n.onclick = () => { if (pages.some((p) => p.id === m.p)) { visit(m.p); $('#panel').classList.remove('up'); } else say(RT('page-gone', 'That page was removed.')); }; else n.disabled = true; }); }
+  const hw = doc.keys('w:').sort((a, b) => doc.recs.get(a).o[0] - doc.recs.get(b).o[0]); $('#hw').textContent = $('#todo').textContent = ''; if (!hw.length) { el('p', RT('no-hw', 'Nothing yet.'), $('#hw'), 'small'); el('p', RT('no-hw-after', 'No homework was added.'), $('#todo'), 'small'); }
+  hw.forEach((k) => { const l = el('li', '', $('#hw')); el('span', doc.get(k).v, l); const x = el('button', '✕', l); x.setAttribute('aria-label', RT('hw-remove', 'Remove homework')); x.onclick = () => change([[k, null]]); el('p', doc.get(k).v, $('#todo')); });
 }
 function tabs() { $$('#tabs [data-t]').forEach((b) => b.setAttribute('aria-selected', b.dataset.t === tab)); $$('[data-p]').forEach((p) => p.hidden = p.dataset.p !== tab); if (chatSeen()) { unread = 0; badge(); $('[data-p=chat]').scrollTop = 1e9; } }
 const chatSeen = () => tab === 'chat' && (innerWidth > 1080 || $('#panel').classList.contains('up'));
 function badge() { for (const n of [$('#open'), $('[data-t=chat]')]) { n.querySelector('i')?.remove(); if (unread) el('i', String(unread), n); } }
 $('#tabs').onclick = (e) => { const t = e.target.closest('button'); if (t?.id === 'shut') $('#panel').classList.remove('up'); else if (t) { tab = t.dataset.t; tabs(); } };
-$('#momf').onsubmit = (e) => { e.preventDefault(); const v = $('#momi').value.trim() || 'Page ' + (num(now()) + 1); change([['m:' + uid(), { s: elapsed(), p: pageId, v }]], false); $('#momi').value = ''; say('Saved for both of you.'); };
+$('#momf').onsubmit = (e) => { e.preventDefault(); const v = $('#momi').value.trim() || RT('page-n', 'Page {{n}}', { n: num(now()) + 1 }); change([['m:' + uid(), { s: elapsed(), p: pageId, v }]], false); $('#momi').value = ''; say(RT('saved-both', 'Saved for both of you.')); };
 $('#hwf').onsubmit = (e) => { e.preventDefault(); const v = $('#hwi').value.trim(); if (v) { change([['w:' + uid(), { v }]]); $('#hwi').value = ''; } };
 const noteKey = () => 'us-notes:' + (cfg.sessionId || cfg.room) + ':' + cfg.me.id;
-$('#notes').oninput = () => { try { localStorage.setItem(noteKey(), $('#notes').value); } catch (e) { say('Your notes could not be kept on this device.'); } };
+$('#notes').oninput = () => { try { localStorage.setItem(noteKey(), $('#notes').value); } catch (e) { say(RT('notes-fail', 'Your notes could not be kept on this device.')); } };
 const msgs = $('#msgs'), bottom = () => { $('[data-p=chat]').scrollTop = 1e9; }, bump = () => { if (!chatSeen()) { unread++; badge(); } };
 const sys = (t) => { el('p', t, msgs, 'sys'); bottom(); };
-$('#chatf').onsubmit = (e) => { e.preventDefault(); const v = $('#chati').value; if (room.sendChat(v)) $('#chati').value = ''; else if (v.trim()) say(`You can write once ${peerName()} is connected.`); };
+$('#chatf').onsubmit = (e) => { e.preventDefault(); const v = $('#chati').value; if (room.sendChat(v)) $('#chati').value = ''; else if (v.trim()) say(RT('chat-later', 'You can write once {{name}} is connected.', { name: peerName() })); };
 $('#clip').innerHTML = I.file; $('#clip').onclick = () => $('#cfile').click(); $('#cfile').onchange = (e) => { for (const f of e.target.files) { const r = room.sendFile(f); if (!r.ok) say(r.error, 5000); } e.target.value = ''; };
-const mb = (n) => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB', cards = new Map(), urls = [];
-function card(d) { let c = cards.get(d.id); if (!c) { c = el('div', '', msgs, 'fil' + (d.mine ? ' me' : '')); el('b', d.name, c); const s = el('span', '', c); const p = el('progress', '', c); p.max = 100; cards.set(d.id, c); c.s = s; c.p = p; if (!d.mine) bump(); } if (d.size) { c.p.value = d.done / d.size * 100; c.s.textContent = mb(d.size) + (d.mine ? ', sending' : ', receiving'); } bottom(); return c; }
-function cardDone(d) { const c = card({ ...d, done: d.size }), u = URL.createObjectURL(d.blob); urls.push(u); c.p.remove(); c.s.textContent = mb(d.size) + (d.mine ? ', sent' : ''); if (/^image\//.test(d.blob.type)) { const i = new Image(); i.alt = ''; i.src = u; c.prepend(i); } const r = el('div', '', c), a = el('a', 'Download', r); a.href = u; a.download = d.name; if (/^(image\/|application\/pdf)/.test(d.blob.type)) { const b = el('button', 'Put on paper', r); b.type = 'button'; b.onclick = () => add([new File([d.blob], d.name, { type: d.blob.type })]); } bottom(); }
+const mb = (n) => n >= 1048576 ? RT('mb', '{{n}} MB', { n: (n / 1048576).toFixed(1) }) : RT('kb', '{{n}} KB', { n: Math.max(1, Math.round(n / 1024)) }), cards = new Map(), urls = [];
+function card(d) { let c = cards.get(d.id); if (!c) { c = el('div', '', msgs, 'fil' + (d.mine ? ' me' : '')); el('b', d.name, c); const s = el('span', '', c); const p = el('progress', '', c); p.max = 100; cards.set(d.id, c); c.s = s; c.p = p; if (!d.mine) bump(); } if (d.size) { c.p.value = d.done / d.size * 100; c.s.textContent = d.mine ? RT('sending', '{{size}}, sending', { size: mb(d.size) }) : RT('receiving', '{{size}}, receiving', { size: mb(d.size) }); } bottom(); return c; }
+function cardDone(d) { const c = card({ ...d, done: d.size }), u = URL.createObjectURL(d.blob); urls.push(u); c.p.remove(); c.s.textContent = d.mine ? RT('sent', '{{size}}, sent', { size: mb(d.size) }) : mb(d.size); if (/^image\//.test(d.blob.type)) { const i = new Image(); i.alt = ''; i.src = u; c.prepend(i); } const r = el('div', '', c), a = el('a', RT('download', 'Download'), r); a.href = u; a.download = d.name; if (/^(image\/|application\/pdf)/.test(d.blob.type)) { const b = el('button', RT('put', 'Put on paper'), r); b.type = 'button'; b.onclick = () => add([new File([d.blob], d.name, { type: d.blob.type })]); } bottom(); }
 
 /* ── Faces, camera, screen sharing ── */
 const peerM = { mic: true, cam: true, screen: false };
-function faces(on) { $('#faces').hidden = !on; $('#big').classList.toggle('on', on); $('#big').innerHTML = on ? I.paper : I.big; $('#big').dataset.l = on ? 'Paper' : 'Faces'; if (on) { $('#bigRemote').play?.().catch(() => {}); $('#bigSelf').play?.().catch(() => {}); } badge(); }
+function faces(on) { $('#faces').hidden = !on; $('#big').classList.toggle('on', on); $('#big').innerHTML = on ? I.paper : I.big; $('#big').dataset.l = on ? RT('l-paper', 'Paper') : RT('l-faces', 'Faces'); if (on) { $('#bigRemote').play?.().catch(() => {}); $('#bigSelf').play?.().catch(() => {}); } badge(); }
 $('#big').onclick = () => faces($('#faces').hidden);
 I.scr = svg('M3 5h18v11H3zM8 20h8M12 16v4M9 11l3-3 3 3M12 8v6'); $('#scr').innerHTML = I.scr; $('#open').innerHTML = I.open; $('#leave').innerHTML = I.leave; $('#big').innerHTML = I.big;
 if (!navigator.mediaDevices?.getDisplayMedia) $('#scr').hidden = true;
@@ -374,30 +374,30 @@ $('#open').onclick = () => { $('#panel').classList.toggle('up'); tabs(); };
 function controls() {
   const mic = room.micOn, cam = room.camOn; $$('[data-c]').forEach((b) => { const on = b.dataset.c === 'mic' ? mic : cam; b.innerHTML = I[b.dataset.c + (on ? '' : 'no')]; b.classList.toggle('no', !on); b.setAttribute('aria-pressed', on); });
   const seenMe = cam || !!room.screen; $$('.me.tile,#precam').forEach((t) => { t.dataset.i = initial(cfg.me.name); t.classList.toggle('off', !seenMe); });
-  $('#scr').classList.toggle('on', !!room.screen); $('#scr').dataset.l = room.screen ? 'Stop' : 'Share'; for (const v of ['#selfVideo', '#bigSelf', '#preVideo']) { const n = $(v), s = room.screen || room.local; if (n.srcObject !== s) n.srcObject = s; n.classList.toggle('mirror', !room.screen); }
+  $('#scr').classList.toggle('on', !!room.screen); $('#scr').dataset.l = room.screen ? RT('l-stop', 'Stop') : RT('l-share', 'Share'); for (const v of ['#selfVideo', '#bigSelf', '#preVideo']) { const n = $(v), s = room.screen || room.local; if (n.srcObject !== s) n.srcObject = s; n.classList.toggle('mirror', !room.screen); }
 }
 $$('[data-c]').forEach((b) => b.onclick = async (e) => { e.preventDefault(); if (!room?.local) return; const v = b.dataset.c === 'cam'; b.disabled = true; try { await (v ? room.toggleCam() : room.toggleMic()); $('#jalert').hidden = true; } catch (x) { const m = UsClassroom.mediaErrorText(x, v, !v); if (view === 'before') { $('#jalert').textContent = m; $('#jalert').hidden = false; } else say(m, 7000); } b.disabled = false; controls(); });
 function remote() {
   const p = room.peer, ok = room.state === 'connected', vid = room.remote?.getVideoTracks().some((t) => t.readyState === 'live' && !t.muted), w = $('#wait'), camOn = peerM.cam || peerM.screen;
   $$('.her.tile').forEach((t) => { t.dataset.i = initial(p?.name || cfg.other?.name); t.classList.toggle('off', ok && !(camOn && vid)); }); w.hidden = ok; w.textContent = '';
-  if (!ok) { el('span', { waiting: `Waiting for ${peerName()}`, connecting: 'Connecting', reconnecting: 'Reconnecting' }[room.state] || 'Waiting', w); if (cfg.backupLink && room.state !== 'connecting') { const a = el('a', 'Backup link', w); a.href = cfg.backupLink; a.target = '_blank'; a.rel = 'noopener'; } }
+  if (!ok) { el('span', { waiting: RT('waiting-for', 'Waiting for {{name}}', { name: peerName() }), connecting: RT('connecting', 'Connecting'), reconnecting: RT('reconnecting', 'Reconnecting') }[room.state] || RT('waiting', 'Waiting'), w); if (cfg.backupLink && room.state !== 'connecting') { const a = el('a', RT('backup', 'Backup link'), w); a.href = cfg.backupLink; a.target = '_blank'; a.rel = 'noopener'; } }
   $$('.hername').forEach((n) => { n.hidden = !p; n.textContent = p ? p.name : ''; if (p && !peerM.mic) { const m = el('span', '', n, 'mute'); m.innerHTML = I.micno; m.style.cssText = 'position:static;background:none;padding:0'; } }); $('#cur span').textContent = peerName(); $('#cur').className = peerRole();
-  const sh = !!(p && peerM.screen && ok); if (sh !== $('#faces').classList.contains('share')) { $('#faces').classList.toggle('share', sh); faces(sh); if (sh) say(`${peerName()} is sharing their screen.`); } where();
+  const sh = !!(p && peerM.screen && ok); if (sh !== $('#faces').classList.contains('share')) { $('#faces').classList.toggle('share', sh); faces(sh); if (sh) say(RT('sharing', '{{name}} is sharing their screen.', { name: peerName() })); } where();
 }
 function net(k, t) { document.body.classList.toggle('weak', k === 'weak'); document.body.classList.toggle('lost', k === 'lost'); $('#nett').textContent = t; }
-function onState(s) { if (s === 'connected') { net('', 'Good'); if (!joinedAt) joinedAt = Date.now(); } else if (s === 'reconnecting') net('lost', 'Reconnecting'); else net('lost', s === 'waiting' ? 'Waiting' : s === 'connecting' ? 'Connecting' : 'Left'); if (s !== 'left') remote(); }
-setInterval(async () => { if (view !== 'lesson' || room?.state !== 'connected') return; const s = await room.stats().catch(() => null); if (s && room.state === 'connected') net(s.rtt > .4 ? 'weak' : '', s.rtt > .4 ? 'Weak' : 'Good'); }, 4000);
+function onState(s) { if (s === 'connected') { net('', RT('good', 'Good')); if (!joinedAt) joinedAt = Date.now(); } else if (s === 'reconnecting') net('lost', RT('reconnecting', 'Reconnecting')); else net('lost', s === 'waiting' ? RT('waiting', 'Waiting') : s === 'connecting' ? RT('connecting', 'Connecting') : RT('left', 'Left')); if (s !== 'left') remote(); }
+setInterval(async () => { if (view !== 'lesson' || room?.state !== 'connected') return; const s = await room.stats().catch(() => null); if (s && room.state === 'connected') net(s.rtt > .4 ? 'weak' : '', s.rtt > .4 ? RT('weak', 'Weak') : RT('good', 'Good')); }, 4000);
 function onEvent(t, d) {
   switch (t) {
     case 'remote-stream': for (const v of ['#remoteVideo', '#bigRemote']) { const n = $(v); if (n.srcObject !== d) n.srcObject = d; n.play?.().catch(() => {}); } if (view === 'lesson') remote(); break;
     case 'media': case 'screen': controls(); break;
     case 'local-stream': for (const v of ['#selfVideo', '#bigSelf', '#preVideo']) $(v).srcObject = null; controls(); break;
     case 'peer-media': Object.assign(peerM, d); remote(); break;
-    case 'peer-joined': Object.assign(peerM, { mic: true, cam: true, screen: false }); sys(d.name + ' joined'); remote(); break;
-    case 'peer-left': peerAt = null; sys(d.name + ' left'); remote(); break;
+    case 'peer-joined': Object.assign(peerM, { mic: true, cam: true, screen: false }); sys(RT('joined', '{{name}} joined', { name: d.name })); remote(); break;
+    case 'peer-left': peerAt = null; sys(RT('has-left', '{{name}} left', { name: d.name })); remote(); break;
     case 'chat': { const p = el('p', d.text, msgs, d.mine ? 'me' : ''); p.dir = 'auto'; if (!d.mine) bump(); bottom(); break; }
     case 'file-progress': card(d); break; case 'file': cardDone(d); break;
-    case 'file-failed': { const c = cards.get(d.id); if (c) { c.p.remove(); c.s.textContent = (d.mine ? 'Not sent' : 'Not received') + ', the connection dropped. Please try again.'; } break; }
+    case 'file-failed': { const c = cards.get(d.id); if (c) { c.p.remove(); c.s.textContent = d.mine ? RT('not-sent', 'Not sent, the connection dropped. Please try again.') : RT('not-received', 'Not received, the connection dropped. Please try again.'); } break; }
     case 'error': if (view === 'before') { $('#jalert').textContent = d.message; $('#jalert').hidden = false; } else say(d.message, 6000); break;
     case 'state': onState(d); break;
   }
@@ -408,7 +408,7 @@ let att = null;
 const beat = () => { if (cfg.mode === 'supabase') cfg.sb.rpc('classroom_heartbeat', { p_session_id: cfg.sessionId, p_connected: room.state === 'connected' }).then(({ error }) => { if (error) console.warn('attendance:', error.message); }); };
 setInterval(() => {
   if (view !== 'lesson') return; const end = Date.parse(cfg.lesson?.endsAt || ''), start = Date.parse(cfg.lesson?.startsAt || ''), t = Date.now(), n = $('#clock');
-  n.textContent = end && start ? (t < start ? 'Starts in ' + mmss((start - t) / 1000) : t < end ? mmss((end - t) / 1000) + ' left' : 'Time is up') : joinedAt ? mmss((t - joinedAt) / 1000) : '';
+  n.textContent = end && start ? (t < start ? RT('starts-in', 'Starts in {{time}}', { time: mmss((start - t) / 1000) }) : t < end ? RT('time-left', '{{time}} left', { time: mmss((end - t) / 1000) }) : RT('time-up', 'Time is up')) : joinedAt ? mmss((t - joinedAt) / 1000) : '';
   if (doc.get('t')) { turnShow(); if (turnLeft() <= 0 && (cfg.me.role === 'tutor' || turnLeft() < -5)) endTurn(); }
 }, 1000);
 
@@ -417,9 +417,9 @@ let keep = [];
 function redo2(p) { const i = keep.indexOf(p), c = i >= 0 && $$('#thumbs canvas')[i]; if (c) paint(c, p, 400); }
 function after() {
   refresh(); pages.forEach((p) => { p.loaded = true; load1(p); }); keep = pages.filter((p) => !p.f || p.n < 2 || p.items.length); const b = $('#thumbs'), more = pages.length - keep.length; b.textContent = '';
-  keep.forEach((p) => { const n = el('button', '', b); n.setAttribute('aria-label', 'Page ' + (num(p) + 1)); el('canvas', '', n); n.disabled = true; if (p.f) Pdf.want(p, false); redo2(p); });
-  $('#more').textContent = more ? `${more} more PDF page${more > 1 ? 's' : ''} without notes ${more > 1 ? 'are' : 'is'} in the download too.` : ''; $('#aftp').textContent = store ? 'Your pages are saved with this lesson. You can rejoin while the lesson is open.' : 'Your pages are kept on this device for 14 days. Download them to keep them longer. You can rejoin while the lesson is open.'; side();
-  if (cfg.mode === 'supabase' && cfg.me.role === 'student' && joinedAt && Date.now() - joinedAt > 3e5) { $('#rate').hidden = false; $('#rateq').textContent = `How was your lesson with ${peerName()}?`; $('#stars').textContent = ''; [1, 2, 3, 4, 5].forEach((n) => { const a = el('a', '☆', $('#stars')); a.href = 'rate-lesson.html?session=' + encodeURIComponent(cfg.sessionId) + '&stars=' + n; a.setAttribute('aria-label', n + (n > 1 ? ' stars' : ' star')); }); }
+  keep.forEach((p) => { const n = el('button', '', b); n.setAttribute('aria-label', RT('page-n', 'Page {{n}}', { n: num(p) + 1 })); el('canvas', '', n); n.disabled = true; if (p.f) Pdf.want(p, false); redo2(p); });
+  $('#more').textContent = more ? RT('more', { one: '{{count}} more PDF page without notes is in the download too.', other: '{{count}} more PDF pages without notes are in the download too.' }, { count: more }) : ''; $('#aftp').textContent = store ? RT('after-saved', 'Your pages are saved with this lesson. You can rejoin while the lesson is open.') : RT('after-device', 'Your pages are kept on this device for 14 days. Download them to keep them longer. You can rejoin while the lesson is open.'); side();
+  if (cfg.mode === 'supabase' && cfg.me.role === 'student' && joinedAt && Date.now() - joinedAt > 3e5) { $('#rate').hidden = false; $('#rateq').textContent = RT('rate', 'How was your lesson with {{name}}?', { name: peerName() }); $('#stars').textContent = ''; [1, 2, 3, 4, 5].forEach((n) => { const a = el('a', '☆', $('#stars')); a.href = 'rate-lesson.html?session=' + encodeURIComponent(cfg.sessionId) + '&stars=' + n; a.setAttribute('aria-label', RT('stars', { one: '{{count}} star', other: '{{count}} stars' }, { count: n })); }); }
 }
 /* A small PDF writer: every page as a picture, with everything both of you wrote on it. */
 async function download() {
@@ -428,14 +428,14 @@ async function download() {
     const enc = new TextEncoder(), parts = [], at = []; let len = 0; const put = (x) => { const u = typeof x === 'string' ? enc.encode(x) : x; parts.push(u); len += u.length; }, obj = (n, x, data) => { at[n] = len; put(`${n} 0 obj\n${x}\n`); if (data) { put('stream\n'); put(data); put('\nendstream\n'); } put('endobj\n'); };
     put('%PDF-1.4\n'); const N = pages.length;
     for (let i = 0; i < N; i++) {
-      b.textContent = `Page ${i + 1} of ${N}`; const p = pages[i], h = ht(p), s = Math.min(1.5, Math.sqrt(9e6 / (W * h))), c = document.createElement('canvas'); c.width = Math.round(W * s); c.height = Math.round(h * s); const g = c.getContext('2d'); g.scale(c.width / W, c.height / h); g.fillStyle = '#fff'; g.fillRect(0, 0, W, h);
+      b.textContent = RT('page-of', 'Page {{n}} of {{total}}', { n: i + 1, total: N }); const p = pages[i], h = ht(p), s = Math.min(1.5, Math.sqrt(9e6 / (W * h))), c = document.createElement('canvas'); c.width = Math.round(W * s); c.height = Math.round(h * s); const g = c.getContext('2d'); g.direction = 'ltr'; g.scale(c.width / W, c.height / h); g.fillStyle = '#fff'; g.fillRect(0, 0, W, h);
       if (p.f) { const m = await Pdf.picture(p, c.width); if (m) g.drawImage(m, 0, 0, W, h); } else if (p.bg === 'code') codePaper(g, p); else paper(g, p.bg); p.items.forEach((t) => item(g, t));
       const j = new Uint8Array(await (await new Promise((ok) => c.toBlob(ok, 'image/jpeg', .86))).arrayBuffer()), pw = 595, ph = Math.round(pw * h / W), o = 3 + i * 3, draw1 = `q ${pw} 0 0 ${ph} 0 0 cm /I Do Q`;
       obj(o, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /I ${o + 2} 0 R >> >> /Contents ${o + 1} 0 R >>`); obj(o + 1, `<< /Length ${draw1.length} >>`, draw1); obj(o + 2, `<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${j.length} >>`, j); c.width = c.height = 0;
     }
     obj(1, '<< /Type /Catalog /Pages 2 0 R >>'); obj(2, `<< /Type /Pages /Count ${N} /Kids [${pages.map((_, i) => 3 + i * 3 + ' 0 R').join(' ')}] >>`); const x = len, T = 3 + N * 3; put(`xref\n0 ${T}\n0000000000 65535 f \n` + Array.from({ length: T - 1 }, (_, i) => String(at[i + 1]).padStart(10, '0') + ' 00000 n \n').join('') + `trailer\n<< /Size ${T} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`);
-    const a = document.createElement('a'), u = URL.createObjectURL(new Blob(parts, { type: 'application/pdf' })); a.href = u; a.download = (cfg.lesson?.subject || 'Lesson').replace(/[^\p{L}\p{N} _-]/gu, '').trim() + ' pages.pdf'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000);
-  } catch (e) { console.error(e); say('The download did not work. Please try again.'); }
+    const a = document.createElement('a'), u = URL.createObjectURL(new Blob(parts, { type: 'application/pdf' })); a.href = u; a.download = RT('file-name', '{{subject}} pages', { subject: (cfg.lesson?.subject || RT('lesson', 'Lesson')).replace(/[^\p{L}\p{N} _-]/gu, '').trim() }) + '.pdf'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+  } catch (e) { console.error(e); say(RT('dl-fail', 'The download did not work. Please try again.')); }
   b.disabled = false; b.textContent = label;
 }
 $('#dl').onclick = download; $('#rejoin').onclick = () => location.reload();
@@ -443,21 +443,34 @@ $('#dl').onclick = download; $('#rejoin').onclick = () => location.reload();
 function show(v) { view = v; for (const k of ['before', 'lesson', 'after']) $('#' + k).hidden = k !== v; $('#right').style.visibility = v === 'lesson' ? '' : 'hidden'; for (const k of ['#gpop', '#mpop', '#turnpop']) $(k).hidden = true; $('#panel').classList.remove('up'); scrollTo(0, 0); }
 
 /* ── Who am I, which lesson (the same server check as the current classroom) ── */
+const OTHER_LANG = !!(window.I18N && I18N.lang !== 'en');
+const when = (d, weekday) => { d = new Date(d); return I18N.date(d, { weekday, day: 'numeric', month: weekday }) + '، ' + I18N.time(d, { hour: '2-digit', minute: '2-digit' }); };
+/* Stand-in names and the lesson time come from the server in English. */
+function localise(L) {
+  const own = { 'your tutor': 'your-tutor', 'your student': 'your-student', Tutor: 'tutor', Student: 'student' };
+  for (const p of [cfg.other, cfg.me]) if (p && Object.hasOwn(own, p.name)) p.name = I18N.t('classroom.js.' + own[p.name], p.name);
+  if (L.subject === 'Lesson') L.subject = RT('lesson', 'Lesson');
+  if (L.startsAt && L.endsAt && !isNaN(new Date(L.startsAt))) L.when = when(L.startsAt, 'short') + '، ' + I18N.t('classroom.js.minutes', '{{n}} min', { n: Math.round((new Date(L.endsAt) - new Date(L.startsAt)) / 60000) });
+}
 async function loadConfig() {
   const q = new URLSearchParams(location.search), local = ['localhost', '127.0.0.1'].includes(location.hostname);
   if (q.get('test') && local) return { mode: 'local', room: q.get('test'), me: { id: q.get('role') || 'student', name: q.get('name') || 'Test', role: q.get('role') === 'tutor' ? 'tutor' : 'student' }, other: { name: q.get('other') || '' }, lesson: { subject: 'Test lesson' }, iceServers: [], dashboard: '#' };
-  const id = q.get('session'); if (!id) throw Error('This classroom link is missing the lesson. Open it from your lessons.');
+  const id = q.get('session'); if (!id) throw Error(RT('no-lesson', 'This classroom link is missing the lesson. Open it from your lessons.'));
   const sb = window.supabase.createClient(USK_CONFIG.url, USK_CONFIG.anonKey), { data: s } = await sb.auth.getSession();
   if (!s.session) { location.href = 'signin.html?redirect=' + encodeURIComponent('classroom-next.html' + location.search); throw Error('redirect'); }
   const token = await window.usFreshToken(sb), res = await fetch(USK_CONFIG.url + '/functions/v1/classroom-join', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ session_id: id }) }), d = await res.json().catch(() => null);
-  if (!res.ok || !d || d.error) throw Error(d?.error || 'The classroom could not be opened. Please try again.'); sb.realtime.setAuth(token); return { mode: 'supabase', sb, ...d };
+  if (!res.ok || !d || d.error) {
+    // Other languages: the opening time in the reader's language and time zone; other server messages are looked up in common.json.
+    if (OTHER_LANG && d?.opens_at) throw Error(I18N.t('classroom.js.opens-at', 'The classroom opens 10 minutes before your lesson, at {{time}}.', { time: when(d.opens_at, 'long') }));
+    const m = d?.error || 'The classroom could not be opened. Please try again.'; throw Error(OTHER_LANG ? I18N.server(m) : m);
+  } sb.realtime.setAuth(token); return { mode: 'supabase', sb, ...d };
 }
 function meter(stream) { const t = stream.getAudioTracks()[0]; if (!t) return; try { const c = new (window.AudioContext || window.webkitAudioContext)(), a = c.createAnalyser(); a.fftSize = 256; c.createMediaStreamSource(new MediaStream([t])).connect(a); const b = new Uint8Array(a.frequencyBinCount), bars = $$('#lvl i'); $('#lvl').hidden = false; (function f() { if (view !== 'before') { c.close(); return; } a.getByteFrequencyData(b); const l = (t.enabled ? b.reduce((x, y) => x + y, 0) / b.length : 0) / 60; bars.forEach((n, i) => n.style.height = Math.max(3, Math.min(16, (l - i * .18) * 30)) + 'px'); requestAnimationFrame(f); })(); } catch (e) { /* no level meter in this browser */ } }
 
 async function start() {
-  try { cfg = await loadConfig(); } catch (e) { if (e.message === 'redirect') return; $('#jt').textContent = 'The classroom is not open'; $('#jp').textContent = e.message; $('#precam').hidden = $('#joinb').hidden = $('#jnote').hidden = true; $('.join').style.gridTemplateColumns = '1fr'; $('.join').style.maxWidth = '560px'; $('#jlinks').hidden = false; return; }
-  const L = cfg.lesson || {}; $('#ttl').textContent = L.subject || 'Lesson'; $('#sub').textContent = cfg.other?.name ? 'with ' + cfg.other.name : ''; $('#jt').textContent = cfg.other?.name ? 'Your lesson with ' + cfg.other.name : 'Ready to join?';
-  [['Subject', L.subject], ['Time', L.when], ['You join as', cfg.me.role === 'tutor' ? 'Tutor' : 'Student']].forEach(([a, b]) => { if (!b) return; const r = el('div', '', $('#meta')); el('dt', a, r); el('dd', b, r); }); $('#meta').hidden = false;
+  try { cfg = await loadConfig(); } catch (e) { if (e.message === 'redirect') return; $('#jt').textContent = RT('closed', 'The classroom is not open'); $('#jp').textContent = e.message; $('#precam').hidden = $('#joinb').hidden = $('#jnote').hidden = true; $('.join').style.gridTemplateColumns = '1fr'; $('.join').style.maxWidth = '560px'; $('#jlinks').hidden = false; return; }
+  const L = cfg.lesson || {}; if (OTHER_LANG) localise(L); $('#ttl').textContent = L.subject || RT('lesson', 'Lesson'); $('#sub').textContent = cfg.other?.name ? RT('with', 'with {{name}}', { name: cfg.other.name }) : ''; $('#jt').textContent = cfg.other?.name ? RT('lesson-with', 'Your lesson with {{name}}', { name: cfg.other.name }) : RT('ready', 'Ready to join?');
+  [[RT('subject', 'Subject'), L.subject], [RT('time', 'Time'), L.when], [RT('join-as', 'You join as'), cfg.me.role === 'tutor' ? RT('tutor', 'Tutor') : RT('student', 'Student')]].forEach(([a, b]) => { if (!b) return; const r = el('div', '', $('#meta')); el('dt', a, r); el('dd', b, r); }); $('#meta').hidden = false;
   if (cfg.dashboard) $('#dash').href = cfg.dashboard; follow = cfg.me.role !== 'tutor';
   const lesson = cfg.sessionId || cfg.room; doc = new PaperSync.Doc(uid()); doc.onchange = onDoc;
   if (window.indexedDB) { device = PaperLink.deviceStore(lesson + ':' + cfg.me.id); const d = await device.load(); if (d?.doc) doc.apply(d.doc); }
@@ -470,8 +483,8 @@ async function start() {
   await room.startMedia(); controls(); meter(room.local); $('#joinb').disabled = false;
 }
 $('#joinf').onsubmit = async (e) => {
-  e.preventDefault(); if (!room) return; const b = $('#joinb'); b.disabled = true; b.textContent = 'Joining';
-  try { await room.join(); } catch (x) { b.disabled = false; b.textContent = 'Join lesson'; $('#jalert').textContent = 'Could not connect to the classroom. Check your internet connection and try again.'; $('#jalert').hidden = false; return; }
+  e.preventDefault(); if (!room) return; const b = $('#joinb'); b.disabled = true; b.textContent = RT('joining', 'Joining');
+  try { await room.join(); } catch (x) { b.disabled = false; b.textContent = RT('join', 'Join lesson'); $('#jalert').textContent = RT('join-failed', 'Could not connect to the classroom. Check your internet connection and try again.'); $('#jalert').hidden = false; return; }
   show('lesson'); $('#bigSelf').srcObject = $('#selfVideo').srcObject = room.local; beat(); clearInterval(att); att = setInterval(beat, 30000);
   controls(); remote(); tools(); hist(); side(); tabs(); turnShow(); thumbs(); go(pageId); if (document.fonts) document.fonts.load('600 40px Caveat').then(() => { draw(); pages.forEach((p) => thumb(p.id)); });
 };
