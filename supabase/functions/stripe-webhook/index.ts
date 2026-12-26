@@ -85,6 +85,16 @@ async function recordForReview(supabase: any, args: {
   return 'error';
 }
 
+// A late or second payment: the student hears that the money comes back. Runs after the payment is
+// recorded, once per payment, and can never stop the webhook.
+async function tellPayer(supabase: any, supabaseUrl: string, userId: string | null | undefined, reason: PaymentDecision | 'not_awaiting_payment', paidCents: number, ref: Record<string, unknown>) {
+  if (!userId || (reason !== 'already_paid' && reason !== 'not_awaiting_payment')) return;
+  try {
+    const { data: u } = await supabase.from('users').select('email').eq('id', userId).maybeSingle();
+    if (u?.email) await sendEmail(supabaseUrl, 'payment_under_review', u.email, { ...ref, reason, amountPaid: paidCents / 100, role: 'student' });
+  } catch (e) { console.error('Late payment email failed (non-critical):', e); }
+}
+
 function safeEqual(a: string, b: string): boolean {
   if (!a || !b || a.length !== b.length) return false;
   let d = 0;
@@ -231,6 +241,7 @@ Deno.serve(withSentry('stripe-webhook', async (req: Request) => {
         if (rec === 'duplicate') return ok({ received: true, already_processed: true });
         if (rec === 'error') return new Response(JSON.stringify({ error: 'Could not record payment' }), { status: 500, headers: cors });
         await alertAdminsForReview(supabase, '⚠️ Card payment needs a refund', `${reviewReason(decision, `group seat ${groupParticipantId}`)}. Stripe payment ${paymentIntentId}: refund it in the Stripe dashboard with "reverse transfer" ticked.`);
+        await tellPayer(supabase, supabaseUrl, participant?.student_id, decision, paidCents, { groupSessionId: participant?.group_sessions?.id, studentName: participant?.student_name || '', subject: participant?.group_sessions?.subject || '' });
         return ok({ received: true, needs_review: true, reason: decision });
       }
 
@@ -271,6 +282,7 @@ Deno.serve(withSentry('stripe-webhook', async (req: Request) => {
           flag_reason: reviewReason('not_awaiting_payment', `group seat ${groupParticipantId}`).slice(0, 250),
         }).eq('id', payRow.id);
         await alertAdminsForReview(supabase, '⚠️ Card payment needs a refund', `${reviewReason('not_awaiting_payment', `group seat ${groupParticipantId}`)}. Stripe payment ${paymentIntentId}: refund it in the Stripe dashboard with "reverse transfer" ticked.`);
+        await tellPayer(supabase, supabaseUrl, participant.student_id, 'not_awaiting_payment', paidCents, { groupSessionId: gs.id, studentName: participant.student_name || '', subject: gs.subject || '' });
         return ok({ received: true, needs_review: true, reason: 'not_awaiting_payment' });
       }
 
@@ -305,6 +317,7 @@ Deno.serve(withSentry('stripe-webhook', async (req: Request) => {
       if (rec === 'duplicate') return ok({ received: true, already_processed: true });
       if (rec === 'error') return new Response(JSON.stringify({ error: 'Could not record payment' }), { status: 500, headers: cors });
       await alertAdminsForReview(supabase, '⚠️ Card payment needs a refund', `${reviewReason(decision, `booking ${sessionId}`)}${session?.subject ? ` (${session.subject})` : ''}. Stripe payment ${paymentIntentId}: refund it in the Stripe dashboard with "reverse transfer" ticked.`);
+      await tellPayer(supabase, supabaseUrl, session?.student_id, decision, paidCents, { sessionId, subject: session?.subject || '' });
       return ok({ received: true, needs_review: true, reason: decision });
     }
 
@@ -352,6 +365,7 @@ Deno.serve(withSentry('stripe-webhook', async (req: Request) => {
         flag_reason: reviewReason('not_awaiting_payment', `booking ${sessionId}`).slice(0, 250),
       }).eq('id', payRow.id);
       await alertAdminsForReview(supabase, '⚠️ Card payment needs a refund', `${reviewReason('not_awaiting_payment', `booking ${sessionId}`)} (${session.subject}). Stripe payment ${paymentIntentId}: refund it in the Stripe dashboard with "reverse transfer" ticked.`);
+      await tellPayer(supabase, supabaseUrl, session.student_id, 'not_awaiting_payment', paidCents, { sessionId, subject: session.subject || '' });
       return ok({ received: true, needs_review: true, reason: 'not_awaiting_payment' });
     }
 

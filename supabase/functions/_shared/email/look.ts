@@ -11,5 +11,4 @@ export const SCENES: Record<string, Scene> = {
   payout_sent: LIB, referral_qualified: READ, unread_message: READ, study_morning: DAY, study_weekly: S('s-evening', 240, 'A library in the evening light'),
 };
 export const sceneFor = (t: string): Scene => t in SCENES ? SCENES[t] : t.startsWith('admin_') || t.endsWith('_admin') ? null : QUIET;
-export const STEPS = ['Requested', 'Accepted', 'Paid', 'Lesson'];
 export const STEP: Record<string, number> = { booking_request_sent: 1, booking_request: 1, request_nudge_tutor: 1, awaiting_payment: 2, booking_accepted_tutor: 2, payment_reminder: 2, booking_confirmed: 3, payment_received: 3, session_reminder: 3, rate_lesson: 4 };

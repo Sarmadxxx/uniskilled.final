@@ -14,7 +14,7 @@ export async function send(m: Mail | null, o: Opts): Promise<Outcome> {
   if (!m) return done({ ok: false, tries: 0, error: 'incomplete email refused' });
   if (!/^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]+$/.test(o.to)) return done({ ok: false, tries: 0, error: 'invalid address' });
   const plain = (s: string) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/[\r\n]+/g, ' ');
-  const body = JSON.stringify({ from: `${o.brand.senderName.replace(/[<>"\r\n]/g, '')} <${o.brand.from}>`, to: [o.to], reply_to: o.brand.replyTo, subject: plain(m.subject), html: renderHtml(m, o.brand, o.lang, o.dir), text: renderText(m, o.brand),
+  const body = JSON.stringify({ from: `${o.brand.senderName.replace(/[<>"\r\n]/g, '')} <${o.brand.from}>`, to: [o.to], reply_to: o.brand.replyTo, subject: plain(m.subject), html: renderHtml(m, o.brand, o.lang, o.dir), text: renderText(m, o.brand, o.lang),
     ...(o.unsubscribe ? { headers: { 'List-Unsubscribe': `<${o.unsubscribe}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } } : {}) });
   const wait = o.wait || ((ms) => new Promise((r) => setTimeout(r, ms))); let error = '';
   for (let i = 1; i <= 3; i++) {

@@ -9,21 +9,21 @@ exact text pasted into the dashboard, kept so changes are reviewed and can be re
 | Confirm sign up    | `confirm-signup.subject.txt`    | `confirm-signup.html`|
 | Magic link         | `magic-link.subject.txt`        | `magic-link.html`    |
 | Reset password     | `reset-password.subject.txt`    | `reset-password.html`|
+| Password changed (security notification, must be switched on) | `password-changed.subject.txt` | `password-changed.html` |
 
 ## Languages
 
-One template serves every language. The website saves the visitor's language in the account at
-sign-up (`user_metadata.ui_locale`, only on non-English pages), and the template picks the version:
+One template serves English and Arabic. Both halves come from the shared email design
+(`supabase/functions/_shared/email`, texts in `copy.ts` and `copy-ar.ts`). Never edit the files here by hand; run
 
-    {{ if eq (printf "%v" .Data.ui_locale) "ar" }} …Arabic… {{ else }} …English, unchanged… {{ end }}
+    node --experimental-strip-types scripts/build-auth-emails.mts
 
-`printf "%v"` keeps this safe when an account has no language saved (it renders English).
-The English half of all three comes from the shared email design (`supabase/functions/_shared/email`):
-`node --experimental-strip-types scripts/build-auth-emails.mts`. The Arabic half of `confirm-signup` and
-`magic-link` comes from `scripts/build-email-templates.py`; after running that, always run the first script too. Their
-language follows the page the code was asked for on, not the saved account language: Arabic pages use the return
-address `auth-callback.html?lang=ar`, which must be on the allowed redirect list. The English picture is
-`email/s-night.jpg`, the Arabic one `email-campus.jpg`.
+and paste the result into the dashboard. A test fails when these files are out of date.
+
+- `reset-password` and `password-changed` follow the language saved in the account at sign-up
+  (`user_metadata.ui_locale`). `printf "%v"` keeps this safe when none is saved (it renders English).
+- `confirm-signup` and `magic-link` follow the page the code was asked for on: Arabic pages use the return
+  address `auth-callback.html?lang=ar`, which must be on the allowed redirect list.
 
 Sign-up and sign-in use a 6-digit code (`{{ .Token }}`): new addresses get "Confirm sign up", existing
 accounts get "Magic link". Authentication → Emails must keep the code length at 6.

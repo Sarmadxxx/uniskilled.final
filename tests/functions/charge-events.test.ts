@@ -110,6 +110,6 @@ test('tutor is notified (in-app + email) after every successful payout', () => {
   assert.equal((job.match(/await notifyTutorOfPayout\(/g) || []).length, 2, 'one-to-one and group loops');
   assert.ok(job.includes("if (!r?.success) return;"), 'only on success');
   const email = readFileSync(new URL('../../supabase/functions/send-email/index.ts', import.meta.url), 'utf8');
-  assert.ok(email.includes("case 'payout_sent':"));
+  for (const f of ['copy.ts', 'copy-ar.ts']) assert.ok(readFileSync(new URL('../../supabase/functions/_shared/email/' + f, import.meta.url), 'utf8').includes("case 'payout_sent':"), f);
   assert.ok(!/USER_SENDABLE_TYPES = \[[^\]]*payout_sent/.test(email), 'browsers must not be able to send it');
 });

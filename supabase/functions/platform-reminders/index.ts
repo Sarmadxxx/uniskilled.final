@@ -10,6 +10,7 @@ import { withSentry } from './sentry.ts';
 //     accept up to 70 minutes before the start, so the student still has time to pay).
 //  3. Course requests: one summary email to admins for new requests, and one email to the student
 //     when a tutor who teaches the requested course joins.
+//  4. Welcome: one email per new account, after the address is confirmed and sign-up had time to finish.
 //
 // Every step "claims" its row first (sets the *_sent_at / *_notified_at column only if it is still
 // empty), so a slow or repeated run can never send the same email twice.
@@ -22,6 +23,9 @@ const NUDGE_AFTER_HOURS = 12;          // nudge the tutor this long after the re
 const NUDGE_BEFORE_RELEASE_HOURS = 6;  // …or this long before it would be released, whichever is first
 const RELEASE_AFTER_HOURS = 48;        // unanswered requests are released after this
 const ACCEPT_CUTOFF_MIN = 70;          // matches the database rule in a_guard_sessions
+const WELCOME_AFTER_MIN = 15;         // leaves time to finish the last sign-up screen
+const WELCOME_TUTOR_WAIT_HOURS = 24;  // a tutor without a profile yet gets the welcome (with the open steps) after this
+const WELCOME_LOOKBACK_DAYS = 7;      // never welcome older accounts
 const MATCH_LOOKBACK_DAYS = 60;        // course requests older than this don't get "tutor found" emails
 
 function safeEqual(a: string, b: string): boolean {
@@ -97,7 +101,7 @@ Deno.serve(withSentry('platform-reminders', async (req: Request) => {
 
   const now = Date.now();
   const iso = (ms: number) => new Date(ms).toISOString();
-  const summary = { reminders_1h: 0, reminders_24h: 0, nudges: 0, released: 0, released_quietly: 0, admin_digest: 0, course_matches: 0 };
+  const summary = { reminders_1h: 0, reminders_24h: 0, nudges: 0, released: 0, released_quietly: 0, admin_digest: 0, course_matches: 0, welcomes: 0 };
 
   // ── 1a. One-hour reminders ──
   const { data: soon, error: soonErr } = await supabase.from('sessions')
@@ -213,6 +217,32 @@ Deno.serve(withSentry('platform-reminders', async (req: Request) => {
       await notify(supabase, [{ user_id: r.student_id, type: 'course_request_match', title: `🎓 A tutor for ${r.subject} just joined`, body: `You asked for help with ${r.subject}. A tutor who teaches it is now available.`, link: `find-tutors.html?q=${encodeURIComponent(r.subject || '')}` }]);
       await sendEmail('course_request_match', r.student_id, { subject: r.subject, studentName: r.student_name });
       summary.course_matches++;
+    }
+  }
+
+  // ── 4. Welcome ──
+  const { data: fresh4 } = await supabase.from('users').select('id, full_name, role, avatar_url, created_at')
+    .in('role', ['student', 'tutor']).gte('created_at', iso(now - WELCOME_LOOKBACK_DAYS * 24 * HOUR)).lte('created_at', iso(now - WELCOME_AFTER_MIN * MIN)).limit(200);
+  if (fresh4 && fresh4.length > 0) {
+    const { data: done } = await supabase.from('welcome_emails').select('user_id').in('user_id', fresh4.map((u: any) => u.id));
+    const already = new Set((done || []).map((r: any) => r.user_id));
+    for (const u of fresh4) {
+      if (already.has(u.id)) continue;
+      const { data: au } = await supabase.auth.admin.getUserById(u.id);
+      if (!au?.user?.email_confirmed_at) continue; // asked for a code but never confirmed: not a member yet
+      const tutor = u.role === 'tutor';
+      const { data: tp } = tutor ? await supabase.from('tutor_profiles').select('subjects, teaching_hours, university_verified_at, bio, avatar_url').eq('user_id', u.id).maybeSingle() : { data: null };
+      if (tutor && !tp && now - new Date(u.created_at).getTime() < WELCOME_TUTOR_WAIT_HOURS * HOUR) continue;
+      const { data: sp } = tutor ? { data: null } : await supabase.from('student_profiles').select('university').eq('user_id', u.id).maybeSingle();
+      // Claim first: the table allows one row per person, so nobody is ever welcomed twice.
+      const { error: claimErr } = await supabase.from('welcome_emails').insert({ user_id: u.id });
+      if (claimErr) continue;
+      const hours = tp?.teaching_hours;
+      const sent = await sendEmail(tutor ? 'welcome_tutor' : 'welcome_student', u.id, tutor
+        ? { name: u.full_name || '', hasCourses: !!tp?.subjects?.length, hasHours: !!hours && Object.values(hours).some((v: any) => Array.isArray(v) ? v.length > 0 : !!v), verified: !!tp?.university_verified_at, hasPhoto: !!((tp?.avatar_url || u.avatar_url) && tp?.bio) }
+        : { name: u.full_name || '', university: sp?.university || '' });
+      if (sent) summary.welcomes++;
+      else await supabase.from('welcome_emails').delete().eq('user_id', u.id); // not sent: the next run tries again
     }
   }
 
