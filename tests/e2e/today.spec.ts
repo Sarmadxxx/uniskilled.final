@@ -119,6 +119,38 @@ test('A new student gets three first steps, not an empty page', async ({ page })
   await noOverflow(page);
 });
 
+// Reported 25 Dec 2026: after "Your list is clear", adding an exam still said nothing was waiting, and Note opened an unrelated bookshelf.
+test('A clear list: an added exam is shown with its next step, and a note never leaves the student on another shelf', async ({ page }) => {
+  await page.route(/studyhq-demo\.js/, async (route) => {
+    const r = await route.fetch(); const body = await r.text();
+    await route.fulfill({ response: r, body: body + `\n;(function(){var b=StudyHQDemo.build;StudyHQDemo.build=function(n){return Object.assign(b(n),{exams:[],planner:[],tasksByExam:{},timetable:[],sessions:[],follows:[{id:'f1',course_code:'STAT 201',course_key:'stat201',exam_date:null}],items:[{id:'z',kind:'task',title:'Old',status:'done',done_at:'2026-12-01T10:00:00Z',created_at:'2026-12-01T10:00:00Z',course_key:''}]})}})();` });
+  });
+  await open(page);
+  await expect(page.locator('.focus h2')).toHaveText('Your list is clear.');
+  await page.locator('.focus [data-act="td-add"]').click();
+  await expect(page.locator('#tdOr')).toBeVisible();
+  await page.locator('#tdText').fill('I have an exam due to 15 Jan');
+  await expect(page.locator('#tdSay')).toContainText('Which exam is it?'); await expect(page.locator('#dlgSave')).toBeDisabled();
+  await expect(page.locator('#tdOr')).toBeHidden();                        // a typed line cannot be thrown away by "Note"
+  await page.locator('#tdText').fill('I have an exam in biology');
+  await expect(page.locator('#tdSay')).toHaveText('Choose a date to save it.');
+  await page.locator('#tdDate').fill('2027-01-15'); await page.locator('#tdDate').dispatchEvent('change');
+  await expect(page.locator('#tdSay')).toContainText('Exam: Biology');
+  await page.locator('#dlgSave').click();
+  await expect(page).toHaveURL(/#\/today/);
+  await expect(page.locator('#tdFocus')).toHaveText('Biology');
+  await expect(page.locator('.focus')).toContainText('In 37 days'); await expect(page.locator('.focus')).toContainText('No revision plan yet');
+  await expect(page.locator('.focus a.btn')).toHaveAttribute('href', 'exam-planner.html?course=Biology&date=2027-01-15');
+  await page.locator('.focus [data-act="td-add"]').click(); await page.locator('[data-qc="note"]').click();
+  await page.locator('#fTitle').fill('My biology note'); await page.locator('#dlgSave').click();
+  await expect(page).toHaveURL(/#\/today/);
+  await expect(page.locator('#tdToast')).toContainText('Saved in your library');
+  await page.locator('#tdToast button').click();
+  await expect(page).toHaveURL(/#\/library/);
+  await expect(page.locator('.sl')).toContainText('My biology note', { timeout: 20000 });
+  await noOverflow(page);
+});
+
 for (const [name, time] of [['morning', '08:40'], ['afternoon', '13:20'], ['evening', '18:30'], ['night', '22:10']]) {
   test(`Library picture: ${name}`, async ({ page }) => {
     await open(page, `2026-12-09T${time}:00`);
@@ -175,7 +207,7 @@ test('Signed in: ticks and new work are saved to the student\'s own rows, and a 
   broken = false; await page.locator('.focus [data-act="td-done"]').click();
   await expect(page.locator('#tdFocus')).toHaveText('Revise: Regression');
   await page.locator('.focus [data-act="td-done"]').click();
-  await expect(page.locator('.focus h2')).toHaveText('That was the last one.');
+  await expect(page.locator('.focus .why')).toHaveText('Done for today. Your next exam'); await expect(page.locator('.focus')).toContainText('All your revision steps are done.');
   await page.locator('#tdToast button').click(); await expect(page.locator('#tdFocus')).toHaveText('Revise: Regression');
   await page.locator('[data-act="quick-capture"]').click(); await page.locator('#tdText').fill('STAT essay due 11 Dec'); await page.locator('#dlgSave').click();
   await expect(page.locator('.ahead')).toContainText('Essay');
