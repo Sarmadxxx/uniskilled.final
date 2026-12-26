@@ -47,17 +47,32 @@ test('Find a Tutor: "Teaches in" filter and the chosen tutor\'s details', async 
   await expect(rows).toHaveCount(3);
 });
 
+test('Find a Tutor: two tutors per row beside a chat panel, one on a phone, and no "today" once it is too late to book', async ({ page, isMobile }) => {
+  await fakeDatabase(page);
+  if (!isMobile) await page.setViewportSize({ width: 700, height: 900 });
+  await page.clock.setFixedTime(new Date(2026, 0, 5, 19, 5));   // a Monday evening
+  await page.goto('/find-tutors.html');
+  const rows = page.locator('#tutorGrid .row');
+  await expect(rows).toHaveCount(3);
+  await expect(rows.filter({ hasText: 'Lena K' }).locator('.nx')).toHaveText('Teaches Monday');
+  await expect(rows.filter({ hasText: 'Omar H' }).locator('.nx')).toHaveText('Teaches tomorrow');
+  const a = (await rows.nth(0).boundingBox())!, b = (await rows.nth(1).boundingBox())!;
+  expect(a.y === b.y).toBe(!isMobile);
+  await page.locator('#shelfCourse').fill('BIO 340 Immunology');
+  await expect(page.locator('footer .mir .spine')).toContainText('Immunology');
+});
+
 test('Find a Tutor: days, price and search change the list, and Book leads to the right tutor', async ({ page, isMobile }) => {
   await fakeDatabase(page);
   await page.goto('/find-tutors.html');
   const rows = page.locator('#tutorGrid .row'), details = page.locator('#tutorDetail');
   await expect(rows).toHaveCount(3);
   if (isMobile) await page.locator('#filterToggle').click();
-  await page.locator('#dayPicks [data-day="mon"]').click();
+  await page.locator('#filterDay').selectOption('mon');
   await expect(rows).toHaveCount(1);
-  await expect(page.locator('#filterDay')).toHaveValue('mon');
-  await page.locator('#dayPicks [data-day="tue"]').click();
-  await expect(rows).toHaveCount(2);
+  await page.locator('#filterDay').selectOption('tue');
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText('Omar H');
   await page.locator('#clearFilters').click();
   await expect(rows).toHaveCount(3);
   await page.locator('#filterPrice').fill('20');
