@@ -66,7 +66,6 @@ a{color:inherit}button,input,select,textarea{font-family:inherit}
 .f select{appearance:none;-webkit-appearance:none;padding:0 36px 0 14px;max-width:210px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2314294f' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;background-size:17px}
 .f select:hover,.mine:hover{border-color:var(--blue)}.f select.is-set,.mine:has(:checked){border-color:var(--blue);background-color:var(--wash);color:#0a5688}
 .mine{display:inline-flex;align-items:center;gap:8px;padding:0 14px}.mine input{width:18px;height:18px;accent-color:var(--blue)}
-.days{display:flex;border:1px solid var(--line-2);border-radius:10px;overflow:hidden;background:#fff}.days button{min-width:34px;height:38px;padding:0 4px;border:0;border-inline-end:1px solid var(--line);background:none;font-size:.8125rem;font-weight:700;color:var(--mute);cursor:pointer}.days button:last-child{border:0}.days button:hover{background:#f3f7fb}.days button[aria-pressed="true"]{background:var(--blue);color:#fff}.days button:focus-visible{outline-offset:-3px;border-radius:10px}
 .range{display:flex;align-items:center;gap:10px;font-size:.875rem;font-weight:650;color:var(--ink);white-space:nowrap;margin:0 6px}.range input{width:108px;height:40px;accent-color:var(--blue);cursor:pointer}.range output{min-width:74px}
 .ftog{display:none}.fx{display:contents}
 .clear{height:40px;border:0;background:none;color:var(--blue);font-weight:700;font-size:.9375rem;cursor:pointer;padding:0 8px}
@@ -85,8 +84,9 @@ a{color:inherit}button,input,select,textarea{font-family:inherit}
 /* subjects: the same books as on the shelf beside the list, lying flat */
 .te{display:flex;align-items:center;gap:5px;min-height:28px;margin-top:9px;font-size:.9063rem;font-weight:650;color:var(--mute);white-space:nowrap}.te em{font-style:normal;color:#0a5688;overflow:hidden;text-overflow:ellipsis}
 .fb{flex:0 1 168px;min-width:0;height:28px;padding:0 12px;text-align:center;border-radius:3px;color:var(--k);font:600 .875rem/27px 'Source Serif 4',Georgia,serif;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(90deg,transparent 6px,currentColor 6px 7.5px,transparent 7.5px calc(100% - 7.5px),currentColor calc(100% - 7.5px) calc(100% - 6px),transparent calc(100% - 6px)),linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,0) 35%,rgba(0,0,0,.22)),var(--c)}
+.pf{display:flex;align-items:center;gap:6px;margin-top:9px;min-width:0;font-size:.9063rem;font-weight:650;color:var(--ink)}.pf>span{min-width:0;line-height:1.35;overflow-wrap:anywhere}.pf svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--blue);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.pf small{font-size:.8125rem;color:var(--mute)}
 .wk{display:flex;gap:4px}.wk i{width:23px;height:26px;display:grid;place-items:center;border-radius:6px;font-style:normal;font-size:.7813rem;font-weight:700;background:#f0f3f8;color:#5f6d86}.wk i.on{background:var(--navy);color:#fff}.row[aria-expanded="true"] .wk i:not(.on){background:#fff}
-:lang(ar) .wk{flex-wrap:wrap}:lang(ar) .wk i{width:auto;padding:0 8px}:lang(ar) .days button{padding:0 9px}
+:lang(ar) .wk{flex-wrap:wrap}:lang(ar) .wk i{width:auto;padding:0 8px}
 .nx{display:block;margin-top:8px;font-size:.875rem;font-weight:700;color:var(--mute)}.nx.soon{color:var(--ok)}
 .price{text-align:end}.price b{display:block;font-size:1.75rem;line-height:1.1;font-weight:800;letter-spacing:-.03em;color:var(--ink)}.price small{display:block;font-size:.8125rem;color:var(--mute)}
 /* the chosen tutor */
@@ -105,32 +105,41 @@ a{color:inherit}button,input,select,textarea{font-family:inherit}
 .rec li.hit{margin:4px -10px;padding:8px 10px;border:0;border-radius:10px;background:var(--wash)}.rec li.hit a,.rec li.hit .c{color:#0a5688;font-weight:700}
 .foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}.foot .price{text-align:start;margin-inline-end:auto}.foot .price b{display:inline;font-size:1.5rem}.foot .price small{display:inline;font-size:.875rem;margin-inline-start:4px}.foot .btn{height:44px;font-size:.9375rem}
 .hs{margin-top:10px;font-size:.8125rem;color:var(--mute)}
-@media (min-width:821px){.row[aria-expanded="true"]::after{content:"";position:absolute;inset-inline-end:-9px;top:50%;width:15px;height:15px;margin-top:-8px;background:var(--wash);border:2px solid var(--blue);transform:rotate(45deg);clip-path:polygon(0 0,100% 0,100% 100%)}}
-@media (min-width:821px){[dir="rtl"] .row[aria-expanded="true"]::after{clip-path:polygon(0 0,100% 0,0 100%)}}
+@media (min-width:1161px){.row[aria-expanded="true"]::after{content:"";position:absolute;inset-inline-end:-9px;top:50%;width:15px;height:15px;margin-top:-8px;background:var(--wash);border:2px solid var(--blue);transform:rotate(45deg);clip-path:polygon(0 0,100% 0,100% 100%)}}
+@media (min-width:1161px){[dir="rtl"] .row[aria-expanded="true"]::after{clip-path:polygon(0 0,100% 0,0 100%)}}
 .btn{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 15px;border-radius:9px;border:1px solid transparent;font-size:.875rem;font-weight:700;text-decoration:none;white-space:nowrap;cursor:pointer}
 .btn.p{background:var(--blue);color:#fff;padding:0 20px}.btn.p:hover{background:var(--blue-2)}.btn.s{background:#fff;border-color:var(--line-2);color:var(--ink)}.btn.s:hover{border-color:var(--blue)}
 .skel{height:116px;border-radius:18px;background:#eef2f7}.skel+.skel{grid-column:1}
 .empty{grid-column:1/-1;padding:26px 0 44px;display:grid;gap:10px;justify-items:start}.empty h2{font-size:1.5rem;letter-spacing:-.03em;color:var(--ink)}.empty p{color:var(--mute);max-width:56ch}.empty-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
-/* the missing book */
-.shelf{position:relative;height:304px;margin:28px 0 48px;border-radius:20px;overflow:hidden;background:linear-gradient(90deg,#0f1c50,#17296a 60%);color:#fff}
+/* The footer: ask for a missing course; the books stand on polished stone and mirror in it,
+   with the links and company details below on the same surface. --w is the width of the picture. */
+.grid{margin-bottom:56px}
+.fend{--w:clamp(960px,69vw,1120px);position:relative;overflow:hidden;color:#c9d5ee;background:linear-gradient(#17265c,#15235a calc(var(--w)*.2),#0b1742 calc(var(--w)*.42))}
+.shelf{height:calc(var(--w)*.3232);color:#fff}.shelf .wrap{height:100%}
 /*rtl:begin:ignore*/
-.shot{position:absolute;right:0;top:0;height:100%;aspect-ratio:2160/800;container-type:inline-size;direction:ltr;-webkit-mask:linear-gradient(90deg,transparent 4%,#000 40%);mask:linear-gradient(90deg,transparent 4%,#000 40%)}
+.shot{position:absolute;right:0;top:0;width:var(--w);aspect-ratio:2160/1100;container-type:inline-size;direction:ltr;-webkit-mask:linear-gradient(90deg,transparent 4%,#000 40%);mask:linear-gradient(90deg,transparent 4%,#000 40%)}
 .shot img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .shot .full,.spine{opacity:0;transition:opacity .7s ease}.has .full{opacity:1}.has .spine{opacity:1;transition-delay:.25s}
 /* the empty place: an outline where the visitor's own book will stand */
-.slot{position:absolute;z-index:1;left:70.35%;top:13.57%;width:5.81%;height:74.1%;border:1.5px dashed rgba(255,255,255,.6);border-radius:3px;display:grid;place-items:center;color:#fff;font:600 2cqw/1 'Source Serif 4',Georgia,serif;transition:opacity .3s}.slot span{writing-mode:vertical-rl;white-space:nowrap}.has .slot{opacity:0}
-.spine{position:absolute;z-index:1;left:70.35%;top:13.57%;width:5.81%;height:74.1%;overflow:hidden;color:#e3ca97;font-family:'Source Serif 4',Georgia,serif;text-shadow:0 1px 1px rgba(0,20,50,.45)}
+.slot{position:absolute;z-index:1;left:70.35%;top:9.87%;width:5.81%;height:53.4%;border:1.5px dashed rgba(255,255,255,.6);border-radius:3px;display:grid;place-items:center;color:#fff;font:600 2cqw/1 'Source Serif 4',Georgia,serif;transition:opacity .3s}.slot span{writing-mode:vertical-rl;white-space:nowrap}.has .slot{opacity:0}
+.spine{position:absolute;z-index:1;left:70.35%;top:9.87%;width:5.81%;height:53.89%;overflow:hidden;color:#e3ca97;font-family:'Source Serif 4',Georgia,serif;text-shadow:0 1px 1px rgba(0,20,50,.45)}
 .spine b{position:absolute;inset:11% 0 15%;display:flex;flex-direction:column;align-items:center;justify-content:center;writing-mode:vertical-rl;font-weight:600;font-size:2.75cqw;line-height:1;white-space:nowrap}
 .spine i{font-style:normal;flex:none}.spine small{position:absolute;left:0;right:0;bottom:4.2%;text-align:center;font:700 .86cqw/1 'Manrope',sans-serif}
-.shelf form{position:absolute;z-index:2;left:44px;top:0;bottom:0;width:min(590px,52%);display:flex;flex-direction:column;justify-content:center}
+/* the outline and the typed name, mirrored in the surface like the books */
+.mir{position:absolute;z-index:1;inset:0;transform:scaleY(-1);transform-origin:0 63.45%;opacity:.42;filter:blur(.6px);-webkit-mask:linear-gradient(0deg,#000 36.5%,transparent 62%);mask:linear-gradient(0deg,#000 36.5%,transparent 62%)}
+.shelf form{position:relative;z-index:2;width:min(590px,48%);height:100%;display:flex;flex-direction:column;justify-content:center}
+.fbase{position:relative;z-index:2;display:grid;align-content:start;justify-items:start;gap:16px;padding-top:30px;padding-bottom:32px;min-height:calc(var(--w)*.186)}
+.fbase>*{max-width:48%}
+/* the picture keeps its side in Arabic, so the text keeps the free side and only reads right to left */
+.fend .wrap{direction:ltr}[dir="rtl"] .fend .wrap>*{direction:rtl}[dir="rtl"] .fbase>*{width:min(590px,48%)}
 /*rtl:end:ignore*/
-.shelf h2{font-size:clamp(1.4rem,2.1vw,1.75rem);line-height:1.1;font-weight:800;letter-spacing:-.035em;text-wrap:balance}
-.shelf p{margin:6px 0 16px;font-size:.9375rem;color:#dce5f8}
+.shelf h2{font-size:clamp(1.5rem,2.3vw,2rem);line-height:1.1;font-weight:800;letter-spacing:-.035em;text-wrap:balance}
+.shelf p{margin:8px 0 18px;font-size:1rem;color:#dce5f8}
 .ask{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px}.shelf label{grid-column:1/-1;font-size:.875rem;font-weight:700}
-.shelf input{width:100%;height:50px;border:1px solid var(--line-2);border-radius:10px;padding:0 14px;background:#fff;color:var(--ink);font-size:1rem;font-weight:650}.shelf input::placeholder{color:#5c6b85;font-weight:500}.shelf input:focus{outline:3px solid var(--sky);outline-offset:1px}
-.shelf button{height:50px;padding:0 22px;border:0;border-radius:10px;background:var(--sky);color:#06182f;font-size:1rem;font-weight:800;cursor:pointer}.shelf button:hover{background:#5cc0ea}
-/* closing strip */
-.fend{background:var(--navy);color:#c9d5ee;font-size:.875rem;padding:30px 0}.fend .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px 40px}.fend nav{display:flex;flex-wrap:wrap;gap:8px 24px}.fend a{color:#fff;text-decoration:none;padding:4px 0}.fend a:hover{text-decoration:underline}.fend p{max-width:640px;font-size:.8125rem}
+.shelf input{width:100%;height:52px;border:1px solid var(--line-2);border-radius:10px;padding:0 14px;background:#fff;color:var(--ink);font-size:1rem;font-weight:650}.shelf input::placeholder{color:#5c6b85;font-weight:500}.shelf input:focus{outline:3px solid var(--sky);outline-offset:1px}
+.shelf button{height:52px;padding:0 22px;border:0;border-radius:10px;background:var(--sky);color:#06182f;font-size:1rem;font-weight:800;cursor:pointer}.shelf button:hover{background:#5cc0ea}
+.fend nav{display:grid;grid-template-columns:repeat(3,max-content);gap:2px 36px}.fend a{display:flex;align-items:center;min-height:36px;color:#fff;font-size:.9375rem;font-weight:700;text-decoration:none}.fend a:hover{text-decoration:underline;text-underline-offset:4px}
+.fbase p{font-size:.8125rem}
 
 /* Post-a-request form  */
 .req-modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:1000;display:none;align-items:center;justify-content:center;padding:1rem}
@@ -157,35 +166,44 @@ select.req-form-input,input.req-form-input{height:44px;padding:0 12px}
 :focus-visible{outline:3px solid var(--sky);outline-offset:2px;border-radius:8px}
 .two :focus-visible{outline:0}
 
-@media (max-width:1160px){.grid{grid-template-columns:minmax(0,1fr) 360px;gap:20px}.row{grid-template-columns:88px minmax(0,1fr) auto;gap:10px 16px;padding-inline-end:16px}.row .who{grid-column:2/-1}.row .av{grid-column:1/3;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.row .nx{margin:0}.row .price{align-self:end}.sp:nth-child(3){display:none}}
+/* narrower windows and tablets: still two side by side, the chosen tutor's details open below the pair */
+@media (max-width:1160px){.grid{display:block}.list+.de{margin-top:12px}.de{position:static}.row .nx{margin-top:8px}}
+@media (min-width:560px) and (max-width:1160px){.de{grid-column:1/-1;border-color:var(--blue);box-shadow:none}.de .hd{min-height:112px}.de .sp{height:98px}.skel{display:inline-block;width:calc(50% - 6px);height:220px}.skel+.skel{margin-inline-start:12px}}
+@media (min-width:560px) and (max-width:820px){.row .ph,.row .in{width:68px;height:68px;font-size:1.25rem}.row .nm{font-size:1.125rem}.row .st{font-size:.8438rem}.row .price b{font-size:1.5rem}.wk{gap:3px}.wk i{width:20px;height:24px;font-size:.75rem}.fb{padding:0 5px;font-size:.7813rem}}
+@media (min-width:560px) and (max-width:660px){.te{flex-wrap:wrap}.fb{flex-basis:168px}}
 /* desktop: two tutors side by side; the pointer to the details only on the card next to them */
-@media (min-width:1161px){
+@media (min-width:560px){
   .list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  .row{grid-template-columns:88px minmax(0,1fr) auto;grid-template-rows:auto auto 1fr auto;gap:0 14px;padding:14px}
+  .row{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto auto 1fr auto;gap:0 14px;padding:14px}
   .row .who{display:contents}.row .ph,.row .in{grid-area:1/1/3/2}
   .row .nm{grid-area:1/2/2/4;align-self:end}.row .st{grid-area:2/2/3/4;align-self:start}.row .nm:nth-last-child(2){grid-row:1/3;align-self:center}
   .row .te{grid-area:3/1/4/4;align-self:start;margin-top:12px}
-  .row .av{grid-area:4/1/5/3;margin-top:14px}.row .price{grid-area:4/3/5/4;align-self:end}
+  .row .pf{grid-area:4/1/5/4;align-self:start}
+  .row .av{grid-area:5/1/6/3;margin-top:14px}.row .price{grid-area:5/3/6/4;align-self:end}
   .row:nth-child(odd)::after{display:none}
 }
-@media (min-width:901px) and (max-width:1160px){.shelf form{width:41%}.ask{grid-template-columns:minmax(0,1fr);gap:8px}.ask button{justify-self:start}}
-@media (max-width:820px){
+@media (min-width:901px) and (max-width:1160px){.shelf form{width:40%}.fbase>*{max-width:40%}[dir="rtl"] .fbase>*{width:40%}.fend nav{grid-template-columns:repeat(2,max-content)}.shelf p{margin-bottom:10px;font-size:.9375rem}.ask{grid-template-columns:minmax(0,1fr);gap:8px}.ask button{justify-self:start}}
+@media (max-width:559px){
+  .row{min-height:0}
   .grid,.skel+.skel{display:block}.skel{margin-bottom:10px}
-  .row{grid-template-columns:72px minmax(0,1fr) auto;gap:10px 12px;padding:12px}.row .ph,.row .in{width:72px;height:72px;font-size:1.375rem}.row .nm{font-size:1.1875rem}.row .price b{font-size:1.5rem}
+  .row{grid-template-columns:72px minmax(0,1fr) auto;gap:10px 12px;padding:12px}.row .who{grid-column:2/-1}.row .av{grid-column:1/3;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.row .nx{margin:0}.row .price{align-self:end}.row .ph,.row .in{width:72px;height:72px;font-size:1.375rem}.row .nm{font-size:1.1875rem}.row .price b{font-size:1.5rem}
   .te{flex-wrap:wrap;margin-top:7px}
   /* the tapped tutor opens into one card: the facts straight below, nothing shown twice */
   .de{position:static;box-shadow:none;margin-top:-10px;border:2px solid var(--blue);border-top:0;border-radius:0 0 18px 18px}
   .row[aria-expanded="true"]{border-radius:18px 18px 0 0;border:2px solid var(--blue);border-bottom:0;padding:11px 11px 13px;box-shadow:none}
   .de .hd,.de .foot .price{display:none}.de .foot .btn{flex:1;height:48px}.de .bd{padding:8px 16px 16px}.de .li{display:flex;padding:11px 0;font-size:.9375rem}
+}
+@media (max-width:820px){
   .ftog[aria-expanded="false"]~.f:has(.clear[hidden]){display:none}.f{width:auto;flex:1 0 100%}.ftog{display:block;height:44px;padding:0 16px;border:1px solid var(--line-2);border-radius:10px;background:#fff;font-size:.9375rem;font-weight:700;color:var(--ink);cursor:pointer}.ftog[aria-expanded="true"]{background:var(--navy);color:#fff}
-  .fx{display:none}.ftog[aria-expanded="true"]~.f .fx{display:contents}.days{flex:1 0 100%}.days button{flex:1;height:44px}:lang(ar) .days button{flex:auto;min-width:0;padding:0 2px;font-size:.75rem}.range{flex:1 0 100%;margin:0}.range input{flex:1;height:44px}
+  .fx{display:none}.ftog[aria-expanded="true"]~.f .fx{display:contents}.range{flex:1 0 100%;margin:0}.range input{flex:1;height:44px}
 }
 @media (max-width:900px){
   .two button{flex:1 0 100%;margin-top:8px;height:56px}
   /*rtl:begin:ignore*/
-  .shelf{height:auto}.shot{position:relative;height:auto;width:152%;margin-left:-52%;-webkit-mask:none;mask:none}
+  .fend{--w:130vw;background:#0b1742}.shelf{height:auto}.shot{position:relative;right:auto;margin-left:-30vw;-webkit-mask:none;mask:none}
+  .shelf form{width:auto;height:auto;margin-top:calc(var(--w)*-.09)}.fbase{min-height:0;padding-top:22px}.fbase>*{max-width:none}[dir="rtl"] .fbase>*{width:100%}
   /*rtl:end:ignore*/
-  .shelf form{position:static;width:auto;padding:24px 20px 28px}.ask{grid-template-columns:minmax(0,1fr);gap:8px}
+  .fend a{min-height:44px}
 }
 @media (max-width:760px){
   .fh{min-height:470px}.fh .wrap{padding-bottom:64px}.fh p{margin-top:8px;font-size:1rem}
@@ -194,7 +212,7 @@ select.req-form-input,input.req-form-input{height:44px;padding:0 12px}
   .two input,.two select,.f select,.req-form-input{font-size:16px}
   .bar{padding:26px 0 14px;gap:12px}.f select{flex:1 1 140px;max-width:none}
   .f select,.mine{height:46px}
-  .shelf{margin-inline:-20px;border-radius:0;margin-bottom:0}
+  .fend{--w:152vw}.shot{/*rtl:ignore*/margin-left:-52vw}.ask{grid-template-columns:minmax(0,1fr);gap:8px}.fend nav{display:grid;grid-template-columns:repeat(2,max-content);gap:0 36px}
   .req-modal-overlay{align-items:flex-end;padding:0}.req-modal{border-radius:16px 16px 0 0;max-height:92vh}
 }
 @media (prefers-reduced-motion:no-preference){.hd>*,.bd{animation:show .22s ease-out}@keyframes show{from{opacity:0;transform:translateY(5px)}}}
@@ -233,7 +251,6 @@ select.req-form-input,input.req-form-input{height:44px;padding:0 12px}
   <div class="bar" id="results"><h2 data-i18n="find-tutors.loading-tutors" id="resultsCount" role="status" aria-live="polite">Loading tutors…</h2>
     <button data-i18n="find-tutors.filters" type="button" class="ftog" id="filterToggle" aria-expanded="false" aria-controls="filterBox">Filters</button>
     <div class="f" id="filterBox"><div class="fx">
-      <div data-i18n-attr="aria-label:find-tutors.available-on.arialabel" class="days" id="dayPicks" role="group" aria-label="Available on"></div>
       <label data-i18n="find-tutors.only-tutors-from-my" class="mine" id="mineWrap" hidden><input type="checkbox" id="mine">Only tutors from my university</label>
       <label class="range" id="priceWrap" hidden><span data-i18n="find-tutors.up-to">Up to</span><input data-i18n-attr="aria-label:find-tutors.maximum-price.arialabel" id="filterPrice" type="range" step="1" aria-label="Maximum price"><output id="priceOut" for="filterPrice"></output></label>
       <select data-i18n-attr="aria-label:find-tutors.teaches-in.arialabel" id="filterLang" aria-label="Teaches in" hidden><option data-i18n="find-tutors.any-language" value="">Any language</option></select>
@@ -243,22 +260,24 @@ select.req-form-input,input.req-form-input{height:44px;padding:0 12px}
     </div>
   </div>
   <section data-i18n-attr="aria-label:find-tutors.tutors.arialabel" class="grid" id="tutorGrid" aria-label="Tutors"><div class="skel" aria-hidden="true"></div><div class="skel" aria-hidden="true"></div></section>
+</div>
+</main>
+<footer class="fend">
   <section class="shelf" id="courseShelf" aria-labelledby="shelfH">
-    <div class="shot"><img data-i18n-attr="alt:find-tutors.shelf-alt" src="media/find/shelf-gap.webp" alt="A shelf of course books with one book missing" width="2160" height="800" loading="lazy"><img class="full" src="media/find/shelf-full.webp" alt="" width="2160" height="800" loading="lazy"><span class="slot" aria-hidden="true"><span data-i18n="find-tutors.your-course">Your course</span></span><span class="spine" aria-hidden="true"><b></b><small></small></span></div>
-    <form id="shelfForm" novalidate>
+    <div class="shot"><img data-i18n-attr="alt:find-tutors.shelf-alt" src="media/find/mirror-gap.webp" alt="A shelf of course books with one book missing" width="2160" height="1100" loading="lazy"><img class="full" src="media/find/mirror-full.webp" alt="" width="2160" height="1100" loading="lazy"><span class="slot" aria-hidden="true"><span data-i18n="find-tutors.your-course">Your course</span></span><span class="spine" aria-hidden="true"><b></b><small></small></span><span class="mir" aria-hidden="true"><span class="slot"></span><span class="spine"><b></b><small></small></span></span></div>
+    <div class="wrap"><form id="shelfForm" novalidate>
       <h2 data-i18n="find-tutors.shelf-title" id="shelfH">Nobody for your exact course yet?</h2>
       <p data-i18n="find-tutors.shelf-text">Tell us the course. Students who passed it get your request and can answer you.</p>
       <div class="ask"><label data-i18n="find-tutors.course" for="shelfCourse">Course</label>
       <input data-i18n-attr="placeholder:find-tutors.course-placeholder" id="shelfCourse" type="text" maxlength="80" autocomplete="off" placeholder="For example BIO 340 Immunology">
       <button data-i18n="find-tutors.request-this-course" type="submit">Request this course</button></div>
-    </form>
+    </form></div>
   </section>
-</div>
-</main>
-<footer class="fend"><div class="wrap">
-  <p data-i18n="find-tutors.company-details">UniSkilled is operated by UNISKILLED LTD, registered in England and Wales, company number 17574736. Registered office: <span dir="ltr">65 London Wall, London EC2M 5TU, United Kingdom</span>.</p>
-  <nav data-i18n-attr="aria-label:find-tutors.more-links" aria-label="More links"><a data-i18n="find-tutors.ft-campus" href="study-campus">Study Campus</a><a data-i18n="find-tutors.ft-become" href="onboarding?role=tutor">Become a tutor</a><a data-i18n="find-tutors.ft-terms" href="legal">Terms of Service</a><a data-i18n="find-tutors.ft-privacy" href="legal#privacy">Privacy Policy</a><a data-i18n="find-tutors.ft-contact" href="mailto:info@uniskilled.com">Contact</a></nav>
-</div></footer>
+  <div class="wrap fbase">
+    <nav data-i18n-attr="aria-label:find-tutors.more-links" aria-label="More links"><a data-i18n="find-tutors.ft-campus" href="study-campus">Study Campus</a><a data-i18n="find-tutors.ft-become" href="onboarding?role=tutor">Become a tutor</a><a data-i18n="find-tutors.ft-terms" href="legal">Terms of Service</a><a data-i18n="find-tutors.ft-privacy" href="legal#privacy">Privacy Policy</a><a data-i18n="find-tutors.ft-refund" href="legal#refund">Refund Policy</a><a data-i18n="find-tutors.ft-contact" href="mailto:info@uniskilled.com">Contact</a></nav>
+    <p data-i18n="find-tutors.company-details">UniSkilled is operated by UNISKILLED LTD, registered in England and Wales, company number 17574736. Registered office: <span dir="ltr">65 London Wall, London EC2M 5TU, United Kingdom</span>.</p>
+  </div>
+</footer>
 
 
 <!-- POST SUBJECT REQUEST MODAL -->
@@ -382,7 +401,6 @@ async function loadTutors() {
     // Verified tutors first (nobody is hidden); original order otherwise
     allTutors.sort((a, b) => ((b.university_verified_at ? 1 : 0) - (a.university_verified_at ? 1 : 0)) || (b.rankScore - a.rankScore) || (b.reviewCount - a.reviewCount));
     buildFilterOptions();
-    drawDays();
   } catch (e) {
     console.error(e);
     grid.innerHTML = '<div class="empty"><h2>' + T('error.title', 'Could not load tutors') + '</h2><p>' + T('error.text', 'Please refresh the page or try again in a moment.') + '</p></div>';
@@ -442,20 +460,17 @@ function __rankByCourse(list, q) {
 function maxPrice() { const el = document.getElementById('filterPrice'); return el.dataset.sym && Number(el.value) < Number(el.max) ? el.value : ''; }
 function showPrice() { const el = document.getElementById('filterPrice'); document.getElementById('priceOut').textContent = el.dataset.sym + el.value + ' ' + T('perHour', '/ hour'); }
 
-// Days: pick one in the search box, or as many as you like in the week above the list
-const pickedDays = new Set();
 const AR = !!window.I18N && I18N.lang === 'ar';   // Arabic has no usual one-letter day names, so days are written out
 const dayLetter = d => AR ? d[1] : d[1][0];
-function drawDays() {
-  const box = document.getElementById('dayPicks');
-  if (!box.children.length) box.innerHTML = DAYS.map(d => `<button type="button" data-day="${d[0]}" aria-label="${__esc(dayName(d[0]))}">${__esc(dayLetter(d))}</button>`).join('');
-  [...box.children].forEach(b => b.setAttribute('aria-pressed', pickedDays.has(b.dataset.day)));
-  document.getElementById('filterDay').value = pickedDays.size === 1 ? [...pickedDays][0] : '';
-}
 // Full day names in the visitor's language (5 January 2026 was a Monday)
 const dayName = k => new Intl.DateTimeFormat(document.documentElement.lang || 'en', { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, 0, 5 + DAYS.findIndex(d => d[0] === k))));
-// How many days until this tutor teaches next (0 = today); Infinity when no days are set
-function daysUntil(t) { const today = (new Date().getDay() + 6) % 7; return Math.min(Infinity, ...DAYS.map((d, i) => t.availability.includes(d[0]) ? (i - today + 7) % 7 : Infinity)); }
+// How many days until this tutor can teach next (0 = today); Infinity when no days are set.
+// Lessons run until 22:00 and need 2 hours' notice, so from 19:00 a one-hour lesson no longer fits today.
+const LAST_HOUR_FOR_TODAY = 19;
+function daysUntil(t) {
+  const now = new Date(), today = (now.getDay() + 6) % 7, late = now.getHours() >= LAST_HOUR_FOR_TODAY;
+  return Math.min(Infinity, ...DAYS.map((d, i) => { if (!t.availability.includes(d[0])) return Infinity; const n = (i - today + 7) % 7; return n === 0 && late ? 7 : n; }));
+}
 function nextLabel(t) {
   const n = daysUntil(t);
   if (n === Infinity) return T('noDays', 'No days set yet');
@@ -468,12 +483,12 @@ function currentUniFilter() { return document.getElementById('mine').checked ? '
 function filterTutors() {
   const q = document.getElementById('searchInput').value.toLowerCase().trim();
   const price = maxPrice();
-  const day = [...pickedDays].join(',');
+  const day = document.getElementById('filterDay').value;
   const uniFilter = currentUniFilter();
   const countryFilter = document.getElementById('filterCountry').value;
   const langFilter = document.getElementById('filterLang').value;
   const sort = document.getElementById('sortBy').value;
-  drawDays(); if (document.getElementById('filterPrice').dataset.sym) showPrice();
+  if (document.getElementById('filterPrice').dataset.sym) showPrice();
   let any = !!q || !!price || !!day;
   FILTER_IDS.forEach(id => { const el = document.getElementById(id); const on = !!el.value; el.classList.toggle('is-set', on); if (on) any = true; });
   if (uniFilter === 'same') any = true;
@@ -488,7 +503,7 @@ function filterTutors() {
   let list = __rankByCourse(allTutors.filter(t => {
     const matchesCourse = t.courses.some(c => __courseMatches(c, q));
     if (q && !t.subjects.some(s => s.toLowerCase().includes(q)) && !matchesCourse && !(t.fullName || '').toLowerCase().includes(q) && !(t.location || '').toLowerCase().includes(q)) return false;
-    if (day && !t.availability.some(d => pickedDays.has(d))) return false;
+    if (day && !t.availability.includes(day)) return false;
     if (price && Number(t.hourly_rate || 0) > Number(price)) return false;
     if (uniFilter === 'same') { if (!currentStudentUni || !__sameUni(t.location || '', currentStudentUni)) return false; }
     else if (uniFilter && (t.location || '') !== uniFilter) return false;
@@ -508,7 +523,7 @@ function clearFilters() {
   document.getElementById('searchInput').value = '';
   FILTER_IDS.forEach(id => { document.getElementById(id).value = ''; });
   document.getElementById('mine').checked = false;
-  pickedDays.clear();
+  document.getElementById('filterDay').value = '';
   const p = document.getElementById('filterPrice'); p.value = p.max;
   filterTutors();
 }
@@ -546,7 +561,7 @@ function renderTutors(tutors, q) {
 
 // ── The list: one row per tutor, the chosen tutor's details beside it (under the row on phones) ──
 let shown = [], shownQ = '', chosenId = null;
-const narrow = matchMedia('(max-width:820px)');
+const narrow = matchMedia('(max-width:1160px)');   // no room for the details beside the list: they open under the tapped tutor
 const COVERS = [['#5d2d68', '#ecd6a6'], ['#1f5b4c', '#ecd6a6'], ['#b9432c', '#f6e3bd'], ['#0f6fb0', '#f3e2b8'], ['#6b4423', '#f0dcb4']];   // cloth and lettering of the subject books
 const cover = (t, i) => { const [c, k] = COVERS[(i + t.fullName.length) % COVERS.length]; return `--c:${c};--k:${k}`; };
 // the subject that was searched for comes first; its book keeps its colour
@@ -570,13 +585,22 @@ function teachesHtml(t, q) {
   return list.slice(0, n).map(x => `<span class="fb" style="${cover(t, x.i)}">${__esc(x.s)}</span>`).join('') + (list.length > n ? `<span dir="ltr">+${list.length - n}</span>` : '');
 }
 
+// One course the tutor says they passed. Nothing is shown when no course was entered,
+// or when the search already put the matching course in the line above.
+function passedHtml(t, q) {
+  if (!t.courses.length || (q && t.courses.some(c => __courseMatches(c, q)))) return '';
+  const c = t.courses[0], course = c.course_name || c.course_code; if (!course) return '';
+  const text = c.university && !__sameUni(c.university, t.location || '') ? T('why.passedAt', 'Passed {{course}} at {{university}}', { course, university: c.university }) : T('why.passed', 'Passed {{course}}', { course });
+  return `<span class="pf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>${__esc(text)}</span>${t.courses.length > 1 ? `<small dir="ltr">+${t.courses.length - 1}</small>` : ''}</span>`;
+}
+
 function rowHtml(t, q) {
   const week = AR ? (t.availability.length === 7 ? [daysLabel(t)] : DAYS.filter(d => t.availability.includes(d[0])).map(dayLetter)).map(x => `<i class="on">${__esc(x)}</i>`).join('')
     : DAYS.map(d => `<i class="${t.availability.includes(d[0]) ? 'on' : ''}">${__esc(dayLetter(d))}</i>`).join('');
   return `<button type="button" class="row" data-id="${__esc(t.user_id)}" aria-controls="tutorDetail" aria-expanded="false">${photoHtml(t)}
     <span class="who"><span class="nm">${__esc(t.fullName)}${verifiedHtml(t)}${ratingHtml(t)}</span>
       ${t.location || isSameUni(t) ? `<span class="st">${isSameUni(t) ? `<b>${T('sameUni', 'Your university')}</b> ` : ''}${__esc(t.location || '')}</span>` : ''}
-      <span class="te">${teachesHtml(t, q)}</span></span>
+      <span class="te">${teachesHtml(t, q)}</span>${passedHtml(t, q)}</span>
     <span class="av"><span class="wk" role="img" aria-label="${H('available', 'Available: <b>{{days}}</b>', { days: daysLabel(t) || T('notSet', 'not set yet') }).replace(/<[^>]+>/g, '')}">${week}</span><span class="nx${daysUntil(t) < 2 ? ' soon' : ''}">${__esc(nextLabel(t))}</span></span>
     ${priceHtml(t)}</button>`;
 }
@@ -613,7 +637,11 @@ function showDetail() {
   de.hidden = !t; if (!t) return;
   de.setAttribute('aria-label', t.fullName);
   de.innerHTML = detailHtml(t, shownQ);
-  if (narrow.matches) grid.querySelector('.row[aria-expanded="true"]').after(de); else grid.append(de);
+  if (!narrow.matches) return void grid.append(de);
+  // under the tapped tutor, or under the pair when two stand side by side
+  de.remove();
+  const list = grid.querySelector('.list'), rows = [...list.children], cols = getComputedStyle(list).gridTemplateColumns.split(' ').length;
+  const i = rows.findIndex(r => r.dataset.id === chosenId); rows[Math.min(rows.length - 1, i - i % cols + cols - 1)].after(de);
 }
 function chooseTutor(row) {
   const before = row.getBoundingClientRect().top;
@@ -628,13 +656,8 @@ function chooseTutor(row) {
 document.getElementById('sf').addEventListener('submit', e => { e.preventDefault(); filterTutors(); showResults(); });
 function showResults() { document.getElementById('results').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
 document.getElementById('searchInput').addEventListener('input', () => { if (allTutors.length) filterTutors(); });
-['filterCountry', 'filterLang', 'sortBy'].forEach(id => document.getElementById(id).addEventListener('change', filterTutors));
+['filterDay', 'filterCountry', 'filterLang', 'sortBy'].forEach(id => document.getElementById(id).addEventListener('change', filterTutors));
 document.getElementById('filterPrice').addEventListener('input', filterTutors);
-document.getElementById('filterDay').addEventListener('change', e => { pickedDays.clear(); if (e.target.value) pickedDays.add(e.target.value); filterTutors(); });
-document.getElementById('dayPicks').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  pickedDays.has(b.dataset.day) ? pickedDays.delete(b.dataset.day) : pickedDays.add(b.dataset.day); filterTutors();
-});
 document.getElementById('filterToggle').addEventListener('click', e => { const b = e.currentTarget; b.setAttribute('aria-expanded', b.getAttribute('aria-expanded') !== 'true'); });
 document.getElementById('tutorGrid').addEventListener('click', e => { const r = e.target.closest('.row'); if (r) chooseTutor(r); });
 document.getElementById('tutorGrid').addEventListener('keydown', e => {   // arrow keys walk through the list
@@ -645,7 +668,7 @@ document.getElementById('tutorGrid').addEventListener('keydown', e => {   // arr
   const all = [...document.querySelectorAll('#tutorGrid .row')], r = all[all.indexOf(e.target) + step];
   if (r) { r.focus(); if (r.dataset.id !== chosenId) chooseTutor(r); }
 });
-narrow.addEventListener('change', () => { if (!shown.length) return; if (!narrow.matches && !chosenId) chosenId = shown[0].user_id; showDetail(); });
+[narrow, matchMedia('(max-width:559px)')].forEach(m => m.addEventListener('change', () => { if (!shown.length) return; if (!narrow.matches && !chosenId) chosenId = shown[0].user_id; showDetail(); }));
 document.getElementById('filterUniversity').addEventListener('change', () => { document.getElementById('mine').checked = false; filterTutors(); });
 document.getElementById('mine').addEventListener('change', filterTutors);
 document.getElementById('clearFilters').addEventListener('click', clearFilters);
@@ -770,6 +793,7 @@ function drawSpine(){
     put(w.slice(0, best).join(' '), w.slice(best).join(' ')); k = Math.min(ratio(), .74);
   }
   if (k < 1) b.style.fontSize = parseFloat(getComputedStyle(b).fontSize) * k * .97 + 'px';
+  shelf.querySelector('.mir .spine').innerHTML = shelf.querySelector('.spine').innerHTML;
 }
 shelfInput.addEventListener('input', drawSpine); window.addEventListener('resize', drawSpine);
 document.getElementById('shelfForm').addEventListener('submit', e => { e.preventDefault(); openRequestModal(shelfInput.value.trim()); });
