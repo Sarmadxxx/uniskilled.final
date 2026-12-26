@@ -382,3 +382,16 @@ test('translations: placeholders and labels inside translated text are translate
     }
   }
 });
+
+test('new classroom: every text its scripts write is in the dictionary, with the same English', () => {
+  const en = readArea('en', 'page.classroom-next.json'), used = new Set();
+  for (const f of ['text.js', 'sync.js', 'link.js', 'pdf.js', 'draw.js', 'room.js']) {
+    const code = readFileSync(join(ROOT, 'classroom-paper', f), 'utf8');
+    for (const m of code.matchAll(/\bRT\('([\w-]+)', (?:'((?:[^'\\]|\\.)*)'|\{ one: '([^']*)', other: '([^']*)' \})/g)) {
+      const key = 'classroom-next.js.' + m[1]; used.add(key);
+      assert.deepEqual(en[key], m[2] != null ? m[2].replace(/\\'/g, "'") : { one: m[3], other: m[4] }, `${f}: ${key}`);
+    }
+    assert.equal((code.match(/\bRT\(/g) || []).length, [...code.matchAll(/\bRT\('[\w-]+', (?:'|\{ one: ')/g)].length, `${f}: write the English next to every key`);
+  }
+  assert.deepEqual(Object.keys(en).filter(k => k.startsWith('classroom-next.js.') && !used.has(k)), [], 'unused texts');
+});

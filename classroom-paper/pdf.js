@@ -13,7 +13,7 @@ const Pdf = (() => {
   // Makes a file usable on the paper; returns its page heights.
   async function register(hash, bytes, name) {
     if (!isPdf(bytes)) {
-      let b; try { b = await createImageBitmap(new Blob([bytes])); } catch (e) { throw fail(`${name} is not a PDF or a photo I can open.`); }
+      let b; try { b = await createImageBitmap(new Blob([bytes])); } catch (e) { throw fail(RT('f-type', '{{name}} is not a PDF or a photo I can open.', { name })); }
       const k = Math.min(1, 2200 / b.width, Math.sqrt(12e6 / (b.width * b.height))), c = document.createElement('canvas');
       c.width = Math.max(1, b.width * k); c.height = Math.max(1, b.height * k); c.getContext('2d').drawImage(b, 0, 0, c.width, c.height);
       imgs.set(hash, c); lost.delete(hash); return { pages: [{ n: 0, h: tall(c.height / c.width) }], total: 1, type: 'image' };
@@ -22,7 +22,7 @@ const Pdf = (() => {
       try { const l = await load(); docs.set(hash, await l.getDocument({ data: bytes.slice(), enableXfa: false, isEvalSupported: false, useWorkerFetch: false, BinaryDataFactory: Data, cMapPacked: true, cMapUrl: 'x/', standardFontDataUrl: 'x/', wasmUrl: 'x/' }).promise); }
       catch (e) {
         console.warn('PDF open failed:', e?.name, e?.message);
-        throw fail(e?.name === 'PasswordException' ? `${name} has a password. Save a copy without it and add that.` : e?.name === 'InvalidPDFException' ? `${name} is damaged and cannot be opened.` : `${name} could not be opened. Reason: ${String(e?.message || e).slice(0, 140)}`);
+        throw fail(e?.name === 'PasswordException' ? RT('f-locked', '{{name}} has a password. Save a copy without it and add that.', { name }) : e?.name === 'InvalidPDFException' ? RT('f-damaged', '{{name}} is damaged and cannot be opened.', { name }) : RT('f-reason', '{{name}} could not be opened. Reason: {{reason}}', { name, reason: String(e?.message || e).slice(0, 140) }));
       }
     }
     lost.delete(hash); const doc = docs.get(hash), pages = [];
@@ -30,7 +30,7 @@ const Pdf = (() => {
     return { pages, total: doc.numPages, type: 'pdf' };
   }
   const tall = (r) => Math.max(60, Math.min(60000, 1200 * r));
-  function check(file) { if (!file.size) throw fail(`${file.name} is empty.`); if (file.size > MAX) throw fail(`${file.name} is over 25 MB. Try a smaller version.`); }
+  function check(file) { if (!file.size) throw fail(RT('f-empty', '{{name}} is empty.', { name: file.name })); if (file.size > MAX) throw fail(RT('f-big', '{{name}} is over 25 MB. Try a smaller version.', { name: file.name })); }
 
   const key = (p) => p.f + ':' + p.n;
   async function render(p, w) {
@@ -55,10 +55,10 @@ const Pdf = (() => {
   function note(g, text, W, H) { g.fillStyle = '#53628c'; g.font = '600 34px Manrope,sans-serif'; g.textAlign = 'center'; g.fillText(text, W / 2, Math.min(H / 2, 300)); g.textAlign = 'left'; }
   function paper(g, p, W, H, full) {
     if (imgs.has(p.f)) { g.drawImage(imgs.get(p.f), 0, 0, W, H); return; }
-    if (!docs.has(p.f)) { const l = lost.get(p.f); if (l === undefined) { lost.set(p.f, 0); ask(p.f); } note(g, l === 'none' ? 'This file is not available right now' : l ? 'Getting the file, ' + l + '%' : 'Getting the file', W, H); return; }
+    if (!docs.has(p.f)) { const l = lost.get(p.f); if (l === undefined) { lost.set(p.f, 0); ask(p.f); } note(g, l === 'none' ? RT('f-none', 'This file is not available right now') : l ? RT('f-pct', 'Getting the file, {{pct}}%', { pct: l }) : RT('f-get', 'Getting the file'), W, H); return; }
     const k = key(p); if (full) { cur = p; const b = big.get(k); if (b) { big.delete(k); big.set(k, b); } else want(p, true); }
     const c = (full && big.get(k)) || th.get(k) || big.get(k);
-    if (c) g.drawImage(c, 0, 0, W, H); else note(g, bad.has(k) ? 'This page could not be shown' : 'Loading page', W, H);
+    if (c) g.drawImage(c, 0, 0, W, H); else note(g, bad.has(k) ? RT('f-page', 'This page could not be shown') : RT('f-load', 'Loading page'), W, H);
   }
   async function picture(p, w) { if (imgs.has(p.f)) return imgs.get(p.f); if (!docs.has(p.f)) return null; try { return await render(p, w); } catch (e) { return null; } }
   return { register, check, paper, want, picture, PAGES, has: (h) => docs.has(h) || imgs.has(h), state: (h, v) => lost.set(h, v), forget: (h) => lost.delete(h), ready: (p) => !p.f || imgs.has(p.f) || big.has(key(p)), set onready(f) { done = f; }, set onask(f) { ask = f; } };

@@ -89,6 +89,12 @@
     },
     "page.coming-soon": {
       "ar": "reviewed"
+    },
+    "page.study-campus": {
+      "ar": "draft"
+    },
+    "page.classroom-next": {
+      "ar": "draft"
     }
   },
   "reviewers": {

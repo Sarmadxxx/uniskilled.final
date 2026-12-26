@@ -162,7 +162,9 @@ export function pageScriptKeys(lang, page, html, root = ROOT) {
   const inHtml = new Set();
   for (const m of html.matchAll(/\sdata-i18n="([^"]+)"/g)) inHtml.add(m[1]);
   for (const m of html.matchAll(/\sdata-i18n-attr="([^"]+)"/g)) for (const pair of m[1].split(';')) inHtml.add(pair.split(':')[1]);
-  return [...Object.keys(read('common.json')), ...Object.keys(read(`page.${name}.json`))]
+  // The new classroom shares classroom.js (camera and connection messages) with the old one.
+  const also = name === 'classroom-next' ? Object.keys(read('page.classroom.json')).filter(k => k.startsWith('classroom.js.')) : [];
+  return [...Object.keys(read('common.json')), ...Object.keys(read(`page.${name}.json`)), ...also]
     .filter(k => !k.startsWith('_') && !inHtml.has(k));
 }
 

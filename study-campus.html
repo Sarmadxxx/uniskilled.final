@@ -10,8 +10,8 @@ try { if (localStorage.getItem('sb-orghkbbohnabcietidiv-auth-token')) location.r
 <script src="clean-url.js"></script>
 <script src="sentry.js"></script>
 <script src="i18n.js"></script>
-<title>Study Campus: library, sources and semester plan | UniSkilled</title>
-<meta name="description" content="Search more than 250 million academic works, keep your books and notes in one library, and plan the semester. Free for university students.">
+<title data-i18n="study-campus.title">Study Campus: library, sources and semester plan | UniSkilled</title>
+<meta data-i18n-attr="content:study-campus.meta.description" name="description" content="Search more than 250 million academic works, keep your books and notes in one library, and plan the semester. Free for university students.">
 <link rel="canonical" href="https://uniskilled.com/study-campus">
 <link rel="icon" href="favicon.ico?v=20261101" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261101">
@@ -112,6 +112,7 @@ footer.desk{position:relative;isolation:isolate;overflow:hidden;background:#0f24
 @media (max-width:600px){.dk-btn{font-size:1rem;padding:0 8px;white-space:nowrap}}
 @media (max-width:340px){.dk-ctas{grid-template-columns:1fr}}
 @media (min-width:901px){[dir=rtl] .dk-copy{align-items:flex-end}}
+[dir=rtl] :is(h1,h2){letter-spacing:0;line-height:1.28}
 [dir=rtl] .desk .fcol a[dir=ltr]{text-align:end}
 [dir=rtl] .desk .fb p a{color:#c5d1ec!important}
 @media (max-width:380px){.dk-btn{font-size:.9375rem;padding:0 4px}}
@@ -126,7 +127,7 @@ footer.desk{position:relative;isolation:isolate;overflow:hidden;background:#0f24
 <script src="analytics.js" defer></script>
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to content</a>
+<a data-i18n="study-campus.skip" class="skip-link" href="#main">Skip to content</a>
 <header id="site-nav" data-overlay></header>
 <script src="site-nav.js"></script>
 <main id="main">
@@ -134,72 +135,72 @@ footer.desk{position:relative;isolation:isolate;overflow:hidden;background:#0f24
   <div class="sky" id="sky"><picture><source media="(max-width:760px)" srcset="media/campus/stars-phone.webp"><img src="media/campus/stars.webp" alt="" width="2400" height="1650" fetchpriority="high"></picture></div>
   <div class="over">
     <section class="first" aria-labelledby="t1">
-      <h1 id="t1">Your courses, library and sources on one campus</h1>
-      <p>Study Campus is free for university students, with or without a tutor.</p>
-      <div class="go"><a class="b" href="join">Start free</a><a class="t" href="studyhq?demo=1">Walk through a sample campus</a></div>
-      <a class="down" id="down" href="#sources" aria-label="Scroll down to see Find sources"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v14M4 11l6 6 6-6"/></svg></a>
+      <h1 data-i18n="study-campus.h1" id="t1">Your courses, library and sources on one campus</h1>
+      <p data-i18n="study-campus.free">Study Campus is free for university students, with or without a tutor.</p>
+      <div class="go"><a data-i18n="study-campus.start" class="b" href="join">Start free</a><a data-i18n="study-campus.walk" class="t" href="studyhq?demo=1">Walk through a sample campus</a></div>
+      <a data-i18n-attr="aria-label:study-campus.down" class="down" id="down" href="#sources" aria-label="Scroll down to see Find sources"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v14M4 11l6 6 6-6"/></svg></a>
     </section>
     <section class="show" id="sources" aria-labelledby="t2">
-      <div class="say"><h2 id="t2">Search more than 250 million academic works</h2><div><p>Type a topic or your whole essay question. Filter for books, papers or free full text, copy the citation and add the source to your library.</p></div></div>
-      <a class="win" href="join" aria-label="Start free and search for sources"><picture><source media="(max-width:860px)" srcset="media/campus/sources-phone.webp" width="824" height="1452"><img src="media/campus/sources.webp" alt="Find sources in Study Campus: a search for History of Europe with books and papers in the results, each with an Add to library button" width="2160" height="1215" loading="lazy" decoding="async"></picture></a>
+      <div class="say"><h2 data-i18n="study-campus.sources-h" id="t2">Search more than 250 million academic works</h2><div><p data-i18n="study-campus.sources-p">Type a topic or your whole essay question. Filter for books, papers or free full text, copy the citation and add the source to your library.</p></div></div>
+      <a data-i18n-attr="aria-label:study-campus.sources-link" class="win" href="join" aria-label="Start free and search for sources"><picture><source media="(max-width:860px)" srcset="media/campus/sources-phone.webp" width="824" height="1452"><img data-i18n-attr="alt:study-campus.sources-alt" src="media/campus/sources.webp" alt="Find sources in Study Campus: a search for History of Europe with books and papers in the results, each with an Add to library button" width="2160" height="1215" loading="lazy" decoding="async"></picture></a>
     </section>
     <section class="show" id="library" aria-labelledby="t3">
-      <div class="say"><h2 id="t3">Every book opens where you stopped</h2><div><p>Your PDFs, articles, slides and notes stand on one shelf, sorted by course. Read and highlight them here, and only you can open them.</p></div></div>
-      <a class="win" href="studyhq?demo=1#/library" aria-label="Open the sample library"><picture><source media="(max-width:860px)" srcset="media/campus/library-phone.webp" width="824" height="1452"><img src="media/campus/library.webp" alt="The library in Study Campus: course books on a 3D shelf, one of them turned to show its cover, last read at page 186" width="2160" height="1215" loading="lazy" decoding="async"></picture></a>
+      <div class="say"><h2 data-i18n="study-campus.library-h" id="t3">Every book opens where you stopped</h2><div><p data-i18n="study-campus.library-p">Your PDFs, articles, slides and notes stand on one shelf, sorted by course. Read and highlight them here, and only you can open them.</p></div></div>
+      <a data-i18n-attr="aria-label:study-campus.library-link" class="win" href="studyhq?demo=1#/library" aria-label="Open the sample library"><picture><source media="(max-width:860px)" srcset="media/campus/library-phone.webp" width="824" height="1452"><img data-i18n-attr="alt:study-campus.library-alt" src="media/campus/library.webp" alt="The library in Study Campus: course books on a 3D shelf, one of them turned to show its cover, last read at page 186" width="2160" height="1215" loading="lazy" decoding="async"></picture></a>
     </section>
     <section class="show" id="more" aria-labelledby="t4">
-      <div class="say"><h2 id="t4">Know what to study next</h2><div><p>Your courses, your practice questions and your day each have a page of their own.</p></div></div>
-      <div class="pick" role="tablist" aria-label="Pages of Study Campus"><button type="button" role="tab" id="b1" aria-controls="p1" aria-selected="true">My courses</button><button type="button" role="tab" id="b2" aria-controls="p2" aria-selected="false" tabindex="-1">Quiz me</button><button type="button" role="tab" id="b3" aria-controls="p3" aria-selected="false" tabindex="-1">Today</button></div>
-      <div class="pane" id="p1" role="tabpanel" aria-labelledby="b1"><p>Every course is a planet. Its ring shows how much you have finished, and its moons are deadlines that move closer.</p><a class="win" href="studyhq?demo=1#/courses" aria-label="Open My courses in the sample"><picture><source media="(max-width:860px)" srcset="media/campus/courses-phone.webp" width="824" height="1452"><img src="media/campus/courses.webp" alt="My courses: four courses shown as planets around a bright centre" width="2160" height="1215" loading="lazy" decoding="async"></picture></a></div>
-      <div class="pane" id="p2" role="tabpanel" aria-labelledby="b2" hidden><p>Practice questions from your own books and notes, with the source shown after each answer.</p><a class="win" href="studyhq?demo=1#/learn" aria-label="Open Quiz me in the sample"><picture><source media="(max-width:860px)" srcset="media/campus/learn-phone.webp" width="824" height="1452"><img src="media/campus/learn.webp" alt="Quiz me: a practice question with four answers and the material it comes from" width="2160" height="1215" loading="lazy" decoding="async"></picture></a></div>
-      <div class="pane" id="p3" role="tabpanel" aria-labelledby="b3" hidden><p>What is due, what is late and how long it should take, next to your timetable.</p><a class="win" href="studyhq?demo=1#/today" aria-label="Open Today in the sample"><picture><source media="(max-width:860px)" srcset="media/campus/today-phone.webp" width="824" height="1452"><img src="media/campus/today.webp" alt="Today: the next hand-in, overdue tasks and the timetable beside a picture of a library" width="2160" height="1215" loading="lazy" decoding="async"></picture></a></div>
-      <p class="note">These are pictures of the real pages. The student, courses and books in them are examples.</p>
+      <div class="say"><h2 data-i18n="study-campus.next-h" id="t4">Know what to study next</h2><div><p data-i18n="study-campus.next-p">Your courses, your practice questions and your day each have a page of their own.</p></div></div>
+      <div data-i18n-attr="aria-label:study-campus.tabs" class="pick" role="tablist" aria-label="Pages of Study Campus"><button data-i18n="study-campus.tab-courses" type="button" role="tab" id="b1" aria-controls="p1" aria-selected="true">My courses</button><button data-i18n="study-campus.tab-quiz" type="button" role="tab" id="b2" aria-controls="p2" aria-selected="false" tabindex="-1">Quiz me</button><button data-i18n="study-campus.tab-today" type="button" role="tab" id="b3" aria-controls="p3" aria-selected="false" tabindex="-1">Today</button></div>
+      <div class="pane" id="p1" role="tabpanel" aria-labelledby="b1"><p data-i18n="study-campus.courses-p">Every course is a planet. Its ring shows how much you have finished, and its moons are deadlines that move closer.</p><a data-i18n-attr="aria-label:study-campus.courses-link" class="win" href="studyhq?demo=1#/courses" aria-label="Open My courses in the sample"><picture><source media="(max-width:860px)" srcset="media/campus/courses-phone.webp" width="824" height="1452"><img data-i18n-attr="alt:study-campus.courses-alt" src="media/campus/courses.webp" alt="My courses: four courses shown as planets around a bright centre" width="2160" height="1215" loading="lazy" decoding="async"></picture></a></div>
+      <div class="pane" id="p2" role="tabpanel" aria-labelledby="b2" hidden><p data-i18n="study-campus.quiz-p">Practice questions from your own books and notes, with the source shown after each answer.</p><a data-i18n-attr="aria-label:study-campus.quiz-link" class="win" href="studyhq?demo=1#/learn" aria-label="Open Quiz me in the sample"><picture><source media="(max-width:860px)" srcset="media/campus/learn-phone.webp" width="824" height="1452"><img data-i18n-attr="alt:study-campus.quiz-alt" src="media/campus/learn.webp" alt="Quiz me: a practice question with four answers and the material it comes from" width="2160" height="1215" loading="lazy" decoding="async"></picture></a></div>
+      <div class="pane" id="p3" role="tabpanel" aria-labelledby="b3" hidden><p data-i18n="study-campus.today-p">What is due, what is late and how long it should take, next to your timetable.</p><a data-i18n-attr="aria-label:study-campus.today-link" class="win" href="studyhq?demo=1#/today" aria-label="Open Today in the sample"><picture><source media="(max-width:860px)" srcset="media/campus/today-phone.webp" width="824" height="1452"><img data-i18n-attr="alt:study-campus.today-alt" src="media/campus/today.webp" alt="Today: the next hand-in, overdue tasks and the timetable beside a picture of a library" width="2160" height="1215" loading="lazy" decoding="async"></picture></a></div>
+      <p data-i18n="study-campus.note" class="note">These are pictures of the real pages. The student, courses and books in them are examples.</p>
     </section>
   </div>
 </div>
 
 <section class="sem" aria-labelledby="t5"><div class="wrap">
-  <div class="top"><h2 id="t5">See the heavy weeks before they arrive</h2><p>Add your lecturer's syllabus as a PDF or Word file. Study Campus picks out the weeks, exams and hand-ins, and you check them before they are saved. The planner points out your busiest week.</p></div>
-  <div class="line" id="line" role="radiogroup" aria-label="Weeks of an example course"></div><div class="nums" id="nums" aria-hidden="true"></div>
+  <div class="top"><h2 data-i18n="study-campus.weeks-h" id="t5">See the heavy weeks before they arrive</h2><p data-i18n="study-campus.weeks-p">Add your lecturer's syllabus as a PDF or Word file. Study Campus picks out the weeks, exams and hand-ins, and you check them before they are saved. The planner points out your busiest week.</p></div>
+  <div data-i18n-attr="aria-label:study-campus.weeks-label" class="line" id="line" role="radiogroup" aria-label="Weeks of an example course"></div><div class="nums" id="nums" aria-hidden="true"></div>
   <div id="now" aria-live="polite"></div>
 </div></section>
 
 <section class="help" aria-labelledby="t6">
-  <img src="media/home/lesson.webp" alt="A student with headphones in an online lesson with her tutor on a laptop" width="1400" height="788" loading="lazy">
-  <div><h2 id="t6">Still stuck? Ask someone who passed the course</h2>
-    <p>Send a request for free. When a tutor accepts, you pay and meet online in your browser. Lessons start at €15.</p>
-    <a class="t" href="find-tutors">Find a tutor</a>
-    <p class="teach"><b>Passed it already?</b> Set your own hourly rate, choose which requests you accept and keep 80% of every one-to-one booking.</p>
-    <a class="t" href="onboarding?role=tutor">Become a tutor</a></div>
+  <img data-i18n-attr="alt:study-campus.help-alt" src="media/home/lesson.webp" alt="A student with headphones in an online lesson with her tutor on a laptop" width="1400" height="788" loading="lazy">
+  <div><h2 data-i18n="study-campus.help-h" id="t6">Still stuck? Ask someone who passed the course</h2>
+    <p data-i18n="study-campus.help-p">Send a request for free. When a tutor accepts, you pay and meet online in your browser. Lessons start at €15.</p>
+    <a data-i18n="index.find-a-tutor" class="t" href="find-tutors">Find a tutor</a>
+    <p data-i18n="study-campus.teach" class="teach"><b>Passed it already?</b> Set your own hourly rate, choose which requests you accept and keep 80% of every one-to-one booking.</p>
+    <a data-i18n="index.ft.become" class="t" href="onboarding?role=tutor">Become a tutor</a></div>
 </section>
 
 <section class="mine" aria-labelledby="t7"><div class="wrap">
-  <h2 id="t7">Your library is private</h2>
-  <div><p><b>Only you can open your library.</b> Tutors and other students can't, even after you book a lesson. A tutor sees your name and what you write to them.</p>
-  <p><b>Your syllabus file stays on your device.</b> Only its topics and dates are saved. You decide whether to share them with your course.</p></div>
+  <h2 data-i18n="study-campus.private-h" id="t7">Your library is private</h2>
+  <div><p data-i18n="study-campus.private-1"><b>Only you can open your library.</b> Tutors and other students can't, even after you book a lesson. A tutor sees your name and what you write to them.</p>
+  <p data-i18n="study-campus.private-2"><b>Your syllabus file stays on your device.</b> Only its topics and dates are saved. You decide whether to share them with your course.</p></div>
 </div></section>
 </main>
 <footer class="desk">
   <div class="dk-copy">
-    <h2>Your desk is ready.</h2>
-    <p>Plan your week in Study Campus, or sit down online with a student who passed your exact course.</p>
-    <div class="dk-ctas"><a class="dk-btn" href="join">Get started free</a><a class="dk-btn ghost" href="find-tutors">Find a tutor</a></div>
-    <p class="dk-note">Study Campus is free for university students. You pay for a lesson only after your tutor accepts.</p>
+    <h2 data-i18n="index.desk.title">Your desk is ready.</h2>
+    <p data-i18n="index.desk.text">Plan your week in Study Campus, or sit down online with a student who passed your exact course.</p>
+    <div class="dk-ctas"><a data-i18n="index.ws.start" class="dk-btn" href="join">Get started free</a><a data-i18n="index.find-a-tutor" class="dk-btn ghost" href="find-tutors">Find a tutor</a></div>
+    <p data-i18n="index.desk.note" class="dk-note">Study Campus is free for university students. You pay for a lesson only after your tutor accepts.</p>
   </div>
   <div class="dk-scene"><div class="dk-in">
-    <picture><source media="(max-width:900px)" srcset="media/desk/campus-phone.webp?v=2" type="image/webp"><img class="campus" src="media/desk/campus.webp?v=2" alt="A library desk at night. A laptop shows the Study Campus courtyard with its windows lit, next to a lamp, course books and a notebook, all mirrored in the polished table." width="2400" height="1320" loading="lazy" decoding="async"></picture>
+    <picture><source media="(max-width:900px)" srcset="media/desk/campus-phone.webp?v=2" type="image/webp"><img data-i18n-attr="alt:index.desk.alt" class="campus" src="media/desk/campus.webp?v=2" alt="A library desk at night. A laptop shows the Study Campus courtyard with its windows lit, next to a lamp, course books and a notebook, all mirrored in the polished table." width="2400" height="1320" loading="lazy" decoding="async"></picture>
   </div></div>
   <div class="ft ft6">
-    <div class="ft-brand"><div class="fl"><img class="fl-icon" src="uniskilled-logo-icon-white.png?v=20261101" alt="" width="28" height="28">UniSkilled</div><p class="fd">Study your exact course, with Study Campus and peers who passed it.</p></div>
-    <div class="fcol"><h5>Study Campus</h5><a href="studyhq#/companion">Companion (AI)</a><a href="studyhq#/learn">Quiz me and review</a><a href="studyhq#/assignments">Exams and deadlines</a><a href="studyhq?demo=1">Explore with sample data</a></div>
-    <div class="fcol"><h5>Peer tutoring</h5><a href="find-tutors">Find a tutor</a><a href="onboarding?role=tutor">Become a tutor</a></div>
-    <div class="fcol"><h5>Company</h5><a href="about">About</a><a href="about">Partner with us</a><a href="mailto:info@uniskilled.com">Contact</a></div>
-    <div class="fcol"><h5>Legal</h5><a href="legal">Terms of Service</a><a href="legal#privacy">Privacy Policy</a><a href="legal#cookies">Cookie Policy</a><a href="legal#refund">Refund Policy</a><a href="legal#impressum">Impressum</a></div>
-    <div class="fcol"><h5>Get in touch</h5><a href="mailto:info@uniskilled.com">info@uniskilled.com</a><a href="https://www.instagram.com/uni.skilled/" target="_blank" rel="noopener noreferrer" dir="ltr">Instagram</a><a href="https://www.linkedin.com/company/145492362/" target="_blank" rel="noopener noreferrer" dir="ltr">LinkedIn</a></div>
+    <div class="ft-brand"><div class="fl"><img class="fl-icon" src="uniskilled-logo-icon-white.png?v=20261101" alt="" width="28" height="28">UniSkilled</div><p data-i18n="index.ft.tagline" class="fd">Study your exact course, with Study Campus and peers who passed it.</p></div>
+    <div class="fcol"><h5 data-i18n="index.ft.campus">Study Campus</h5><a data-i18n="index.ft.companion" href="studyhq#/companion">Companion (AI)</a><a data-i18n="index.ft.quiz" href="studyhq#/learn">Quiz me and review</a><a data-i18n="index.ft.exams" href="studyhq#/assignments">Exams and deadlines</a><a data-i18n="index.ws.demo" href="studyhq?demo=1">Explore with sample data</a></div>
+    <div class="fcol"><h5 data-i18n="index.ft.tutoring">Peer tutoring</h5><a data-i18n="index.find-a-tutor" href="find-tutors">Find a tutor</a><a data-i18n="index.ft.become" href="onboarding?role=tutor">Become a tutor</a></div>
+    <div class="fcol"><h5 data-i18n="index.company">Company</h5><a data-i18n="index.about" href="about">About</a><a data-i18n="index.partner-with-us" href="about">Partner with us</a><a data-i18n="index.contact" href="mailto:info@uniskilled.com">Contact</a></div>
+    <div class="fcol"><h5 data-i18n="index.legal">Legal</h5><a data-i18n="index.terms-of-service" href="legal">Terms of Service</a><a data-i18n="index.privacy-policy" href="legal#privacy">Privacy Policy</a><a data-i18n="index.cookie-policy" href="legal#cookies">Cookie Policy</a><a data-i18n="index.refund-policy" href="legal#refund">Refund Policy</a><a data-i18n="index.impressum" href="legal#impressum">Impressum</a></div>
+    <div class="fcol"><h5 data-i18n="index.get-in-touch">Get in touch</h5><a data-i18n="index.infouniskilledcom" href="mailto:info@uniskilled.com">info@uniskilled.com</a><a href="https://www.instagram.com/uni.skilled/" target="_blank" rel="noopener noreferrer" dir="ltr">Instagram</a><a href="https://www.linkedin.com/company/145492362/" target="_blank" rel="noopener noreferrer" dir="ltr">LinkedIn</a></div>
   </div>
   <div class="fb">
-    <p>© 2026 UniSkilled. All rights reserved. · <a href="legal" style="color:rgba(255,255,255,0.75);text-decoration:underline;text-underline-offset:2px;">Legal & Privacy</a></p>
-    <p class="fco">UniSkilled is operated by UNISKILLED LTD, registered in England and Wales, company number 17574736. Registered office: <span dir="ltr">65 London Wall, London EC2M 5TU, United Kingdom</span>.</p>
+    <p data-i18n="index.2026-uniskilled-all-rights">© 2026 UniSkilled. All rights reserved. · <a href="legal" style="color:rgba(255,255,255,0.75);text-decoration:underline;text-underline-offset:2px;">Legal & Privacy</a></p>
+    <p data-i18n="index.company-details" class="fco">UniSkilled is operated by UNISKILLED LTD, registered in England and Wales, company number 17574736. Registered office: <span dir="ltr">65 London Wall, London EC2M 5TU, United Kingdom</span>.</p>
   </div>
 </footer>
 <script>
@@ -210,13 +211,17 @@ addEventListener('scroll', () => { if (!due) due = requestAnimationFrame(dim); }
 $('down').onclick = (e) => { e.preventDefault(); $('sources').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); };
 /* the three smaller pages */
 const tabs = [...document.querySelectorAll('.pick button')], open = (i, focus) => tabs.forEach((b, k) => { const on = k === i; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $(b.getAttribute('aria-controls')).hidden = !on; if (on && focus) b.focus(); });
-tabs.forEach((b, i) => { b.onclick = () => open(i); b.onkeydown = (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); open((i + d + tabs.length) % tabs.length, true); } }; });
+tabs.forEach((b, i) => { b.onclick = () => open(i); b.onkeydown = (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key] * (document.dir === 'rtl' ? -1 : 1); if (d) { e.preventDefault(); open((i + d + tabs.length) % tabs.length, true); } }; });
 
 /* week, topic, work that week (% of the tallest bar), what is due, share of the grade */
-const W = [['Describing data', 18], ['Probability refresher', 24], ['Random variables', 30], ['The normal distribution', 52, 'Problem set 1', 10], ['Sampling distributions', 34], ['The central limit theorem', 38], ['Confidence intervals', 60, 'Problem set 2', 10], ['Hypothesis tests', 58], ['Midterm review', 82, 'Midterm', 30], ['Regression', 36]];
-$('line').innerHTML = W.map((w, i) => `<label class="${w[2] ? 'due' : ''}" style="--h:${w[1]}"><input type="radio" name="week" value="${i}" aria-label="Week ${i + 1}: ${w[0]}"${i === 6 ? ' checked' : ''}><em>${w[2] || ''}</em><i></i></label>`).join('');
+const W = [[I18N.t('study-campus.js.w1', 'Describing data'), 18], [I18N.t('study-campus.js.w2', 'Probability refresher'), 24], [I18N.t('study-campus.js.w3', 'Random variables'), 30], [I18N.t('study-campus.js.w4', 'The normal distribution'), 52, I18N.t('study-campus.js.set1', 'Problem set 1'), 10], [I18N.t('study-campus.js.w5', 'Sampling distributions'), 34], [I18N.t('study-campus.js.w6', 'The central limit theorem'), 38], [I18N.t('study-campus.js.w7', 'Confidence intervals'), 60, I18N.t('study-campus.js.set2', 'Problem set 2'), 10], [I18N.t('study-campus.js.w8', 'Hypothesis tests'), 58], [I18N.t('study-campus.js.w9', 'Midterm review'), 82, I18N.t('study-campus.js.midterm', 'Midterm'), 30], [I18N.t('study-campus.js.w10', 'Regression'), 36]];
+$('line').innerHTML = W.map((w, i) => `<label class="${w[2] ? 'due' : ''}" style="--h:${w[1]}"><input type="radio" name="week" value="${i}" aria-label="${I18N.t('study-campus.js.week', 'Week {{n}}: {{topic}}', { n: i + 1, topic: w[0] })}"${i === 6 ? ' checked' : ''}><em>${w[2] || ''}</em><i></i></label>`).join('');
 $('nums').innerHTML = W.map((w, i) => `<span>${i + 1}</span>`).join('');
-const show = (i) => { const x = W.findIndex((w, k) => k >= i && w[2]), k = x - i; $('now').innerHTML = `<b>Week ${i + 1}: ${W[i][0]}</b><p>${x < 0 ? 'No more exams or hand-ins in this example course.' : `Next: ${W[x][2]}, ${k === 0 ? 'this week' : k === 1 ? 'next week' : `in ${k} weeks`}. It counts for ${W[x][3]}% of the grade.`}</p>`; };
+const nextDue = (k, v) => k === 0 ? I18N.t('study-campus.js.due-0', 'Next: {{what}}, this week. It counts for {{pct}}% of the grade.', v)
+  : k === 1 ? I18N.t('study-campus.js.due-1', 'Next: {{what}}, next week. It counts for {{pct}}% of the grade.', v)
+  : k === 2 ? I18N.t('study-campus.js.due-2', 'Next: {{what}}, in 2 weeks. It counts for {{pct}}% of the grade.', v)
+  : I18N.t('study-campus.js.due-n', 'Next: {{what}}, in {{n}} weeks. It counts for {{pct}}% of the grade.', v);
+const show = (i) => { const x = W.findIndex((w, k) => k >= i && w[2]), k = x - i; $('now').innerHTML = `<b>${I18N.h('study-campus.js.week', 'Week {{n}}: {{topic}}', { n: i + 1, topic: W[i][0] })}</b><p>${x < 0 ? I18N.t('study-campus.js.none', 'No more exams or hand-ins in this example course.') : nextDue(k, { what: W[x][2], n: k, pct: W[x][3] })}</p>`; };
 $('line').onchange = (e) => show(+e.target.value); show(6);
 </script>
 </body>

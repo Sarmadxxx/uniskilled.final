@@ -141,3 +141,11 @@ textarea,input[type=text]{width:100%;border:1.5px solid #b9c5e2;border-radius:12
 @media(min-width:1081px){#call{flex-wrap:nowrap}}
 @media(max-width:640px){#top .title span{display:none}#call .rb[data-c]{flex:0 0 44px}#call #scr{display:none}#mode{margin-right:0}.hasturn #mode{margin-right:112px}}
 .wait span{position:static;background:none;padding:0;font-size:inherit}
+
+/* Right-to-left pages (Arabic). The paper, its tools, code and formulas keep their left-to-right order. */
+[dir=rtl] :is(#desk,#tray,canvas,#gpop input,#mpop input){direction:ltr}[dir=rtl] :is(#gpop,#mpop) input{text-align:left}
+[dir=rtl] .mom button{text-align:right}[dir=rtl] .meta dd{text-align:left}
+[dir=rtl] #hw li button{margin-left:0;margin-right:auto}[dir=rtl] .tile .mute{margin-left:0;margin-right:5px}
+[dir=rtl] .msgs p{border-radius:14px 14px 4px 14px}[dir=rtl] .msgs .me{border-radius:14px 14px 14px 4px}
+[dir=rtl] h1{letter-spacing:0;line-height:1.25}
+@media(max-width:640px){[dir=rtl] .hasturn #mode{margin-right:0;margin-left:112px}}
