@@ -1418,8 +1418,13 @@
     var d = new Date();
     openItem('note', null, { course_label: course || '', title: (course ? course + ' · ' : '') + T('lecture-on', 'Lecture, {{d}}', { d: fmt(d, { day: 'numeric', month: 'short' }) }), body: 'Q: \nA: \n' });
   }
-  // After Quick add, show the student where their note, photo or PDF went.
-  function goLibrary() { window.scrollTo(0, 0); go('#/library'); }
+  // After Quick add, show the student where their note, photo or PDF went. On Today they stay on Today, with a button
+  // that opens it; elsewhere the library opens with the new item in front, not on whatever shelf was open last.
+  function goLibrary(key) { if (key && window.StudyLibrary) window.StudyLibrary.next(key); window.scrollTo(0, 0); go('#/library'); }
+  function quickSaved(key, text) {
+    if (route().today && todayPage()) { render(); window.StudyToday.say(text, function () { goLibrary(key); }, T('td.see', 'See it')); }
+    else { goLibrary(key); toast(text); }
+  }
   function val(id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; }
   function weekdaySelect(cur) { return '<select id="fWd">' + WD().map(function (d, i) { return '<option value="' + (i + 1) + '"' + (cur === i + 1 ? ' selected' : '') + '>' + esc(d) + '</option>'; }).join('') + '</select>'; }
   function openClass() {
@@ -1519,11 +1524,11 @@
   }
   async function saveToday() {
     var o = window.StudyToday.read(), save = document.getElementById('dlgSave'), back = null;
-    if (!o.title || !o.date) return;
+    if (!o.ok) return;
     save.disabled = true;
     try {
       if (o.kind === 'exam') {
-        var label = o.course || o.title, key = H.courseKey(label), mine = function () { return S.follows.filter(function (x) { return (x.course_key || H.courseKey(x.course_code)) === key; })[0]; };
+        var label = o.label, key = H.courseKey(label), mine = function () { return S.follows.filter(function (x) { return (x.course_key || H.courseKey(x.course_code)) === key; })[0]; };
         var f = mine(), old = f ? f.exam_date : null, fresh = !f;
         if (fresh) { await store.follow(label); f = mine(); }
         await store.setExam(f.id, o.date);
@@ -1535,7 +1540,7 @@
         var x = await store.addItem(row); back = function () { return store.deleteItem(x.id); };
       }
       track('studyhq_quick_add', { kind: o.kind }); dlg.close(); render();
-      window.StudyToday.say(T('td.added', 'Added: {{t}}', { t: o.kind === 'exam' ? o.course || o.title : o.title }), back);
+      window.StudyToday.say(T('td.added', 'Added: {{t}}', { t: o.kind === 'exam' ? o.label : o.title }), back);
     } catch (ex) { err.textContent = T('e.save', 'That didn’t save. Please try again.'); save.disabled = false; }
   }
   function openQuick() {
@@ -1662,7 +1667,8 @@
       if (usedBytes() + blob.size > 1073741824) { toast(T('e.full', 'Your 1 GB of Study Campus storage is full. Delete some files first.')); return; }
       var added = await store.addFile(blob, meta); if (t) await keepCover(added, t); await store.log({ type: 'file' });
       track('studyhq_file_added', { kind: kind, searchable: !!meta.text });
-      if (pendingQuick) { pendingQuick = false; goLibrary(); } else render(); toast(kind === 'pdf' ? (meta.text ? T('pdf-ok', 'PDF saved and searchable.') : T('pdf-ok2', 'PDF saved.')) : T('photo-ok', 'Photo saved.'));
+      var msg = kind === 'pdf' ? (meta.text ? T('pdf-ok', 'PDF saved and searchable.') : T('pdf-ok2', 'PDF saved.')) : T('photo-ok', 'Photo saved.');
+      if (pendingQuick) { pendingQuick = false; quickSaved('file:' + added.id, msg); } else { render(); toast(msg); }
     } catch (ex) { toast(navigator.onLine === false ? T('e.offline-file', 'You are offline. Files upload once you are back online.') : T('e.save', 'That didn’t save. Please try again.')); }
   }
   ['photo', 'pdf'].forEach(function (k) { var i = fileInput(k); if (i) i.addEventListener('change', function () { handleFile(k, i.files && i.files[0]); }); });
@@ -1766,12 +1772,13 @@
     if (document.getElementById('fBody')) row.body = val('fBody') || null;
     var save = document.getElementById('dlgSave'); save.disabled = true;
     try {
+      var made = null;
       if (editing.item) await store.updateItem(editing.item.id, row);
-      else { await store.addItem(row); track('studyhq_item_added', { kind: k }); if (k === 'note') await store.log({ type: 'note' }); }
+      else { made = await store.addItem(row); track('studyhq_item_added', { kind: k }); if (k === 'note') await store.log({ type: 'note' }); }
       var toLib = editing.fromQuick && !editing.item;
-      dlg.close(); if (toLib) goLibrary(); else render(); toast(T('saved', 'Saved'));
+      dlg.close(); if (toLib) quickSaved(made && k + ':' + made.id, T('td.in-lib', 'Saved in your library')); else { render(); toast(T('saved', 'Saved')); }
     } catch (ex) {
-      if (k === 'note' && !editing.item && !DEMO) { var toLib2 = editing.fromQuick; queueNote(row); dlg.close(); if (toLib2) goLibrary(); else render(); toast(T('saved-local', 'Saved on this device. It syncs when you are back online.')); }
+      if (k === 'note' && !editing.item && !DEMO) { var toLib2 = editing.fromQuick; queueNote(row); dlg.close(); var off = T('saved-local', 'Saved on this device. It syncs when you are back online.'); if (toLib2) quickSaved('note:' + S.items[S.items.length - 1].id, off); else { render(); toast(off); } }
       else err.textContent = T('e.save', 'That didn’t save. Please try again.');
     }
     finally { save.disabled = false; }

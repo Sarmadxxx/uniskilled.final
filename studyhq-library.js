@@ -817,6 +817,7 @@ html[data-theme="dark"] .slc-k{border-color:rgba(155,227,255,.12)}html[data-them
     picture: function (it, then) { if (covers[it.key]) return; wantCover(it); var n = 0, t = setInterval(function () { if (covers[it.key]) { clearInterval(t); then(); } else if (++n > 40) clearInterval(t); }, 250); },
     openAt: function (a, key, at) { ready(a); all = gather(); if (!page) create(); root.StudyReader.leave = leaveReader; var it = byKey(key); if (it && it.file) readIt(it, at); return !!(it && it.file); },
     courseShelf: courseShelf, coursesShelf: coursesShelf, fill: fill, act: actOutside,
+    next: function (key) { pendingShow = key; }, // in front when the library opens next
     show: function (key) { pendingShow = key; if (location.hash === '#/library') { load(); showItem(key); pendingShow = null; } else location.hash = '#/library'; }
   });
   var pendingShow = null;
