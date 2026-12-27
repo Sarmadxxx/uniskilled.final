@@ -272,6 +272,120 @@ a.pf-day.on:hover{color:white}
 .pf-proof.checked{background:#e5f7ef;color:#075b40;border-radius:6px;padding:3px 8px;font-weight:700}
 #nextAppointment{border-left:3px solid #5ccdf7;padding-inline-start:12px;margin-bottom:16px;font-size:.9rem;color:#cceaff}
 #nextAppointment a,#nextAppointment time{display:block;color:white;font-size:1.04rem;font-weight:700;line-height:1.5}</style>
+<style>
+/* A compact academic information layout. Four consistently styled panels,
+   not a dashboard of competing mini cards. Scoped to tutor details only. */
+.pf .pf-main{container-type:inline-size;min-width:0}
+.pf #courses>section:has(#subjectsBody),
+.pf #teaching,
+.pf #languages,
+.pf #education>section:first-child{
+  padding:20px 22px;
+  margin-top:16px;
+  border:1px solid #dce5ef;
+  border-radius:14px;
+  background:#fff;
+  box-shadow:0 2px 6px rgba(20,41,79,.025);
+}
+.pf #courses>section:has(#subjectsBody){background:#f6f9fd;border-color:#d6e3f0;margin-top:30px}
+.pf #courses>section:has(#subjectsBody)>.card-head,
+.pf #teaching>.card-head,
+.pf #languages>.card-head,
+.pf #education>section:first-child>.card-head{margin:0 0 15px;align-items:center}
+.pf #courses>section:has(#subjectsBody) .card-title,
+.pf #teaching .card-title,
+.pf #languages .card-title,
+.pf #education>section:first-child .card-title{
+  font-size:1rem;font-weight:650;line-height:1.4;letter-spacing:0;color:#52617b;
+}
+.pf #subjectsBody .pf-rows{display:grid;gap:12px;border:0}
+.pf #subjectsBody .pf-rows li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:20px;align-items:center;padding:0;min-height:44px;border:0;background:transparent}
+.pf #subjectsBody .subject-identity{display:flex;align-items:center;gap:13px;min-width:0}
+.pf #subjectsBody .subject-icon{display:grid;place-items:center;flex:none;width:42px;height:42px;background:#e4edf8;color:#175d98;border-radius:10px}
+.pf #subjectsBody .subject-icon svg{width:24px;height:24px}
+.pf #subjectsBody .pf-rows h3{font-size:1.1875rem;font-weight:700;letter-spacing:-.025em;line-height:1.35;color:#14294f}
+.pf #subjectsBody .pf-num{display:flex;align-items:baseline;gap:5px;color:#52617b;font-size:.875rem;line-height:1.4;text-align:start}
+.pf #subjectsBody .pf-num b{font-size:1.125rem;font-weight:700;color:#14294f}
+.pf #subjectsBody .tp-course-book{background:#0b6faf;color:#fff;border:1px solid #0b6faf;min-width:86px;font-size:.875rem;min-height:42px;border-radius:9px}
+.pf #subjectsBody .tp-course-book:hover{background:#095d93;border-color:#095d93}
+.pf #teaching .pf-facts{background:transparent;border:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;align-items:stretch}
+.pf #teaching .pf-facts>div{display:grid;grid-template-columns:24px minmax(0,1fr);grid-template-rows:auto auto;gap:3px 12px;align-content:center;align-items:center;padding:2px 22px;min-width:0;border-inline-start:1px solid #e2e8f0}
+.pf #teaching .pf-facts>div:first-child{padding-inline-start:0;border:0}
+.pf #teaching .pf-facts>div:last-child{padding-inline-end:0}
+.pf #teaching .pf-facts svg{display:block;width:23px;height:23px;grid-row:1/3;align-self:start;margin:5px 0 0;color:#17629f;stroke-width:1.7}
+.pf #teaching .pf-facts b{grid-column:2;grid-row:1;font-size:1.125rem;font-weight:700;line-height:1.35;color:#14294f;letter-spacing:-.02em}
+.pf #teaching .pf-facts span{grid-column:2;grid-row:2;font-size:.875rem;line-height:1.4;color:#52617b;overflow-wrap:anywhere}
+.pf .pf-credentials{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:16px;align-items:stretch;margin-top:16px}
+.pf #languages,.pf #education>section:first-child{height:100%;margin-top:0;display:flex;flex-direction:column}
+.pf #levelsBody,.pf #academicBody{flex:1;display:grid;align-content:stretch}
+.pf #languages .pf-langs{display:grid;gap:12px;border:0;padding:0}
+.pf #languages .pf-langs>div{display:grid;grid-template-columns:24px minmax(0,1fr);grid-template-rows:auto auto;align-content:start;align-items:center;gap:4px 12px;padding:0}
+.pf #languages .language-icon{display:grid;place-items:center;grid-row:1/3;align-self:start;width:24px;height:24px;margin-top:4px;color:#17629f}
+.pf #languages .language-icon svg{width:23px;height:23px}
+.pf #languages .pf-langs b{font-size:1.125rem;font-weight:700;color:#14294f;line-height:1.35;letter-spacing:-.02em}
+.pf #languages .language-level{font-size:.875rem;line-height:1.45;color:#52617b;font-weight:400}
+.pf #education .pf-edu{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px 12px;align-items:start;padding:0;border:0;background:transparent}
+.pf #education .pf-edu>svg{width:24px;height:24px;padding:0;background:transparent;color:#17629f;border-radius:0;margin-top:4px}
+.pf #education .pf-edu h3{font-size:1.125rem;font-weight:700;line-height:1.35;color:#14294f;letter-spacing:-.02em}
+.pf #education .pf-edu p{font-size:.875rem;line-height:1.45;margin-top:3px;color:#52617b}
+.pf #education .pf-edu dl{grid-column:2;display:flex;justify-content:start;gap:18px;margin:0;text-align:start}
+.pf #education .pf-edu dl>div{display:flex;flex-direction:row;align-items:baseline;gap:6px}
+.pf #education .pf-edu dt{font-size:.8125rem;color:#52617b}
+.pf #education .pf-edu dd{font-size:.9375rem;font-weight:700;color:#14294f}
+@container(max-width:630px){
+ .pf #teaching .pf-facts{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .pf #teaching .pf-facts>div{padding-inline:12px;grid-template-columns:1fr;grid-template-rows:auto auto auto;gap:3px}
+ .pf #teaching .pf-facts svg{grid-row:1;margin:0 0 4px;align-self:center}
+ .pf #teaching .pf-facts b{grid-column:1;grid-row:2}
+ .pf #teaching .pf-facts span{grid-column:1;grid-row:3}
+ .pf .pf-credentials{grid-template-columns:1fr;gap:12px;margin-top:12px}
+ .pf #languages .pf-langs{display:flex;flex-wrap:wrap;gap:18px}
+}
+@container(max-width:420px){
+ .pf #courses>section:has(#subjectsBody),.pf #teaching,.pf #languages,.pf #education>section:first-child{padding:16px; border-radius:12px}
+ .pf #subjectsBody .pf-rows li{grid-template-columns:minmax(0,1fr) auto;gap:5px 12px}
+ .pf #subjectsBody .subject-icon{width:32px;height:32px}
+ .pf #subjectsBody .subject-icon svg{width:20px;height:20px}
+ .pf #subjectsBody .subject-identity{gap:9px}
+ .pf #subjectsBody .pf-rows h3{font-size:1rem}
+ .pf #subjectsBody .pf-num{grid-column:1;grid-row:2;margin-inline-start:41px;font-size:.8125rem}
+ .pf #subjectsBody .pf-num b{font-size:.9375rem;margin:0}
+ .pf #subjectsBody .tp-course-book{grid-column:2;grid-row:1/3;min-width:65px;padding-inline:12px}
+ .pf #teaching .pf-facts>div{padding-inline:10px}
+ .pf #teaching .pf-facts b{font-size:1rem}
+ .pf #teaching .pf-facts span{font-size:.8125rem}
+}
+/* Dynamic data: maintain the approved arrangement for all tutors, not just
+   the sample profile. Leave certificates and existing edit controls intact. */
+.pf #subjectsBody .pf-rows li+li{border-top:1px solid #dce5ef;padding-top:12px}
+.pf #subjectsBody .subject-identity h3{min-width:0;overflow-wrap:anywhere}
+.pf #subjectsBody .pf-num:empty{display:none}
+.pf #subjectsBody .tp-course-book{grid-column:3}
+.pf #teaching .pf-facts:has(>div:only-child){grid-template-columns:1fr}
+.pf #teaching .pf-facts:has(>div:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+.pf #teaching .pf-facts>div:nth-child(3n+1){border-inline-start:0;padding-inline-start:0}
+.pf #teaching .pf-facts:has(>div:nth-child(4)){row-gap:16px}
+.pf #teaching .pf-facts>div:nth-child(n+4){border-top:1px solid #e2e8f0;padding-top:14px}
+.pf #teaching .pf-facts b,.pf #education .pf-edu h3,.pf #education .pf-edu p,.pf #languages .pf-langs b,.pf #languages .language-level{overflow-wrap:anywhere;min-width:0}
+.pf #education .pf-edu dl{flex-wrap:wrap}
+.pf #languages .pf-langs{align-content:start}
+.pf #languages .pf-langs>div+div{padding-top:10px;border-top:1px solid #e2e8f0}
+.pf .pf-credentials:has(> #languages[style*="display: none"]),
+.pf .pf-credentials:has(#education>section:first-child[style*="display: none"]),
+.pf .pf-credentials:has(#certificates:not([hidden]):not([style*="display: none"])){grid-template-columns:1fr}
+.pf #education:has(#certificates:not([hidden]):not([style*="display: none"]))>section:first-child{height:auto}
+.pf #education:has(>section:first-child[style*="display: none"]):has(#certificates[style*="display: none"]){display:none}
+.pf .pf-credentials:has(> #languages[style*="display: none"]):has(> #education>section:first-child[style*="display: none"]):has(#certificates[style*="display: none"]){display:none}
+@container(max-width:630px){
+ .pf #languages .pf-langs{display:grid;grid-template-columns:1fr;gap:12px}
+}
+@container(max-width:420px){
+ .pf #subjectsBody .tp-course-book{grid-column:2}
+ .pf #subjectsBody .pf-rows li:not(:has(.tp-course-book)){grid-template-columns:minmax(0,1fr)}
+ .pf #teaching .pf-facts>div{align-content:start}
+}
+
+</style>
 </head>
 <body>
 
@@ -362,6 +476,7 @@ a.pf-day.on:hover{color:white}
       </div>
     </section>
 
+    <div class="pf-credentials">
     <section class="card tp-sec" id="languages">
       <div class="card-head">
         <h2 data-i18n="tutor-profile.languages" class="card-title">Languages</h2>
@@ -393,6 +508,8 @@ a.pf-day.on:hover{color:white}
       <div class="card-body owner-only" id="certsAccess" style="display:none;margin-top:16px"></div>
     </section>
     </div>
+
+    </div><!-- /.pf-credentials -->
 
     <section class="card tp-sec" id="availability">
       <div class="card-head">
@@ -1011,7 +1128,7 @@ async function loadProfile() {
   const inCourses = new Set(courses.map(c => norm(c.course_name)));
   const subjectRows = isOwner ? subjects : subjects.filter(s => !inCourses.has(norm(s)));
   document.getElementById('subjectsBody').innerHTML = subjectRows.length > 0
-    ? `<ul class="pf-rows">${subjectRows.map(s => `<li><h3>${__esc(s)}</h3>${countHtml(s)}${bookBtn(s)}</li>`).join('')}</ul>`
+    ? `<ul class="pf-rows">${subjectRows.map(s => `<li><div class="subject-identity"><span class="subject-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v15M3 4h3c3 0 5 1 6 2 1-1 3-2 6-2h3v15h-3c-3 0-5 1-6 2-1-1-3-2-6-2H3z"/></svg></span><h3>${__esc(s)}</h3></div>${countHtml(s)}${bookBtn(s)}</li>`).join('')}</ul>`
     : '<span class="empty">' + H('no-subjects', 'No subjects added yet.') + '</span>';
 
   // Courses the tutor has passed (students can book a lesson for a course straight from here)
@@ -1046,7 +1163,7 @@ async function loadProfile() {
   // Languages
   const levelLabels = {high_school:T('level.high_school', 'High School'), undergrad:T('level.undergrad', 'Undergrad'), graduate:T('level.graduate', 'Graduate'), professional:T('level.professional', 'Professional / Adult')};
   document.getElementById('levelsBody').innerHTML = teachLanguages.length > 0
-    ? `<div class="pf-langs">${teachLanguages.map(l => `<div><b>${__esc(USKLangs.name(l.code))}</b><span>${__esc(USKLangs.levelLabel(l.level))}</span></div>`).join('')}</div>`
+    ? `<div class="pf-langs">${teachLanguages.map(l => `<div><span class="language-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 4.5 6.2 4.5 9S15 17.8 12 21c-3-3.2-4.5-6.2-4.5-9S9 6.2 12 3Z"/></svg></span><b>${__esc(USKLangs.name(l.code))}</b><span class="language-level">${__esc(USKLangs.levelLabel(l.level))}</span></div>`).join('')}</div>`
     : '<span class="empty">' + H('not-set', 'Not set yet.') + '</span>';
 
   // Teaching style: the tutor's own words, then how a lesson runs
