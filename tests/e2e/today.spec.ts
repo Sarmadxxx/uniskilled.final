@@ -182,3 +182,24 @@ test('Signed in: ticks and new work are saved to the student\'s own rows, and a 
   await page.locator('#tdToast button').click(); await expect(page.locator('.ahead')).not.toContainText('Essay');
   expect(writes).toEqual([`PATCH study_items i1 eq.${UID}`, `PATCH exam_plan_tasks t1 eq.${UID}`, `PATCH exam_plan_tasks t1 eq.${UID}`, `add assignment ${UID}`, `DELETE study_items new1 eq.${UID}`]);
 });
+
+test('The quiet study room: the live picture replaces the still one, rain and view can be changed, sound waits for a press', async ({ page }) => {
+  await page.goto('studyhq.html?demo=1#/today');
+  await page.locator('.td-welcome [data-act="td-studio"]').click();
+  const d = page.locator('#tdStudio'); await expect(d).toHaveClass(/td-live/, { timeout: 60000 }); await expect(d.locator('canvas')).toHaveCount(1);
+  const rain = d.locator('[data-act="td-rain"]'); await expect(rain).toHaveText('Gentle rain'); await rain.click(); await expect(rain).toHaveText('Heavy rain'); await rain.click(); await expect(rain).toHaveText('No rain'); await rain.click(); await expect(rain).toHaveText('Gentle rain');
+  await d.locator('[data-act="td-scene-in"]').click(); await expect(d).toHaveAttribute('data-scene', 'tokyo');
+  const sound = d.locator('[data-act="td-sound"]'); await expect(sound).not.toHaveAttribute('aria-pressed', 'true'); await sound.click(); await expect(sound).toHaveAttribute('aria-pressed', 'true'); await sound.click(); await expect(sound).toHaveAttribute('aria-pressed', 'false');
+  await d.locator('[data-act="td-play"]').click(); await expect(d.locator('#tdTimer')).not.toHaveText('25:00', { timeout: 5000 });
+  expect(await d.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
+  await d.locator('[data-act="td-studio-close"]').first().click(); await expect(d).toBeHidden(); await expect(d.locator('canvas')).toHaveCount(0);
+  await page.locator('.td-studio-banner [data-act="td-studio"]').click(); await expect(d).toHaveClass(/td-live/, { timeout: 60000 });
+});
+
+test('Without 3D graphics the study room still opens, with the still picture', async ({ page }) => {
+  await page.addInitScript(() => { const o = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, k: string, ...r: unknown[]) { return /webgl/.test(k) ? null : (o as any).call(this, k, ...r); } as any; });
+  await page.goto('studyhq.html?demo=1#/today');
+  await page.locator('.td-welcome [data-act="td-studio"]').click();
+  const d = page.locator('#tdStudio'); await expect(d.locator('#tdTimer')).toHaveText('25:00'); await page.waitForTimeout(1500);
+  await expect(d).not.toHaveClass(/td-live/); expect(await d.evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('forest-s.webp');
+});
