@@ -1163,7 +1163,7 @@
     // for Quiz me (studyhq-quiz.js)
     upload: function (kind, course) { pickFile(kind, course); },
     // for the AI companion page (studyhq-companion.js)
-    allCards: allCards, render: function () { render(); }, addItem: function (row) { return store.addItem(row); }, newNote: function (d) { openItem('note', null, d); },
+    allCards: allCards, track: track, render: function () { render(); }, addItem: function (row) { return store.addItem(row); }, newNote: function (d) { openItem('note', null, d); },
     reviewCards: function (ids) { ui.review = ids.length ? { ids: ids.slice(), i: 0, shown: false, n: 0, right: 0, graded: {}, again: {} } : null; if (location.hash !== '#/learn') location.hash = '#/learn'; else render(); track('studyhq_review_start', { cards: ids.length, from: 'mistakes' }); }
   };
 
@@ -1172,7 +1172,8 @@
     item: async function (id, patch, kind) { await store.updateItem(id, patch); if (kind) { track('studyhq_item_done', { kind: kind }); brainNote('task'); } },
     step: function (id, done) { return store.tickStep(id, done); },
     follow: async function (label) { await store.follow(label); track('studyhq_course_added', {}); },
-    queue: function () { return queueNow(allCards()); }
+    queue: function () { return queueNow(allCards()); },
+    focus: function (minutes) { track('studyhq_focus_done', { minutes: minutes }); return store.log({ type: 'focus', minutes: minutes }); }
   };
   (function () {
     var away = 0;
