@@ -506,7 +506,7 @@ test('tutor: accept and decline a booking request', async ({ page }) => {
   await expect(page.locator('.bk-tab')).toHaveCount(0);                       // one request left: nothing to choose
   await card('Ben Two').getByRole('button', { name: 'Accept request' }).click();
   await expect(page.locator('#page-sessions')).toBeVisible();
-  await expect(page.locator('#awaitingPaymentList')).toContainText('Ben Two');
+  await expect(page.locator('#sessionsList')).toContainText('Ben Two');
   expect(sent).toEqual([['r0', 'declined'], ['r1', 'awaiting_payment']]);
 });
 

@@ -404,6 +404,56 @@ html[data-theme=dark] .en-bars{--d-bar:#3d5c96}
   .en-box,.en-side .en-box,.en-side .uv-card{padding:22px 18px}.en-bars{gap:8px;height:158px}.en-bars div,.en-bars b{font-size:.8125rem}
   .en-list li{grid-template-columns:40px minmax(0,1fr) auto;gap:4px 12px}.en-list em{max-width:15ch;margin-inline-start:auto}
 }
+/* ===== Sessions (27 Dec 2026): the next lesson, the coming seven days, then every lesson ===== */
+.ss-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 32px;max-width:none}
+.ss-head a{display:inline-flex;align-items:center;min-height:44px;color:var(--d-link,#1550d4);font-weight:700;text-decoration:none}.ss-head a:hover{text-decoration:underline}
+.ss{--act:#1a6bff;display:grid;gap:16px;color:var(--d-ink,#0f2460);container:ss/inline-size}
+.ss-top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px}
+.ss-next{display:flex;flex-direction:column;padding:24px;border-radius:16px;background:#0f2460;color:#fff}html[data-theme=dark] .ss-next{background:#1c3f86}
+.ss-next>p{font-weight:700;color:#cfe0ff}.ss-next.live>p{color:#8ff0c4}
+.ss-next h2{margin-top:4px;font-size:1.75rem;line-height:1.2;font-weight:800;letter-spacing:-.02em}
+.ss-next h2+div{margin-top:2px;font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums}
+.ss-next dl{margin:20px 0 24px;display:grid;gap:2px}.ss-next dt{font-size:1.125rem;font-weight:800;overflow-wrap:anywhere}.ss-next dd{margin:0;color:#dbe4f7;overflow-wrap:anywhere}
+.ss-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:auto}
+.ss .btn-join,.ss-b{display:inline-flex!important;align-items:center;justify-content:center;min-height:44px;margin:0!important;padding:0 16px!important;border:1px solid var(--d-line,#b9c5d8)!important;border-radius:10px;background:none!important;color:var(--d-ink,#0f2460)!important;font:700 .9375rem Manrope,'IBM Plex Sans Arabic',sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer}
+.ss-b.go{padding:0 24px!important;border-color:var(--act)!important;background:var(--act)!important;color:#fff!important}
+.ss-next .btn-join,.ss-next .ss-b:not(.go){border-color:rgba(255,255,255,.45)!important;color:#fff!important}
+@media(hover:hover){.ss .btn-join:hover,.ss-b:hover{background:var(--d-tint,#eaf1ff)!important}.ss-next .btn-join:hover,.ss-next .ss-b:not(.go):hover{background:rgba(255,255,255,.12)!important}.ss-b.go:hover{background:#0f56dd!important}}
+.ss :focus-visible{outline:3px solid #28a9e0;outline-offset:2px}
+.ss-box{padding:24px;border:1px solid var(--d-line,#d5dce7);border-radius:16px;background:var(--d-card,#fff)}
+.ss-box h2{font-size:1.25rem;font-weight:800;letter-spacing:-.01em}
+.ss-next.no{justify-content:center;border:1px solid var(--d-line,#d5dce7);background:var(--d-card,#fff);color:inherit}.ss-next.no p{margin:8px 0 20px;font-weight:500;color:var(--d-ink2,#334155)}html[data-theme=dark] .ss-next.no{background:var(--d-card)}.ss-next.no h2{margin:0;font-size:1.375rem}.ss-next.no .ss-act{margin:0}
+.ss-next.no .ss-b:not(.go){border-color:var(--d-line,#b9c5d8)!important;color:var(--d-ink,#0f2460)!important}
+.ss-how{list-style:none;counter-reset:n;margin:16px 0 0;padding:0;display:grid;gap:16px}.ss-how li{counter-increment:n;position:relative;padding-inline-start:44px;font-size:.9375rem;line-height:1.5;color:var(--d-ink2,#334155)}.ss-how li::before{content:counter(n);position:absolute;inset-inline-start:0;top:2px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--d-tint,#e4edfc);color:var(--d-ink,#0f2460);font-weight:800}.ss-how b{display:block;font-size:1rem;color:var(--d-ink,#0f2460)}
+/* seven days */
+.ss-wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;margin-top:16px;min-height:178px;border:1px solid var(--d-line,#d5dce7);border-radius:12px;overflow:hidden;background:var(--d-line,#d5dce7)}
+.ss-wk>div{padding:8px 4px;background:var(--d-card,#fff);text-align:center;font-size:.8125rem;font-weight:600;color:var(--d-mid,#52617b)}.ss-wk>.off{background:var(--d-side,#f5f7fa)}html[data-theme=dark] .ss-wk{--d-side:#0d1c3f}
+.ss-wk b{display:grid;place-items:center;width:30px;height:30px;margin:2px auto 8px;border-radius:50%;font-size:1rem;font-weight:800;color:var(--d-ink,#0f2460)}.ss-wk .now b{background:var(--act);color:#fff}
+.ss-wk i{display:block;margin-top:4px;padding:6px 2px;border-radius:8px;background:var(--d-chip,#dce8ff);color:var(--d-chipt,#123f9c);font-style:normal;font-weight:700;line-height:1.3;overflow:hidden;text-overflow:ellipsis}
+.ss-wk i.wait{background:var(--d-amb-bg,#fdeccb);color:var(--d-amb,#7a4206)}html[data-theme=dark] .ss-wk{--d-chip:#24499a;--d-chipt:#eaf1ff}
+/* lessons */
+.ss-list{list-style:none;margin:8px 0 0;padding:0}
+.ss-list h3{padding:20px 0 4px;font-size:.9375rem;font-weight:700;color:var(--d-mid,#52617b)}
+.ss-l{display:grid;grid-template-columns:56px minmax(0,1fr) auto auto;gap:8px 20px;align-items:center;padding:16px 0;border-top:1px solid var(--d-line,#e1e7f0)}.ss-list>.ss-l:first-child{border:0}.ss-list h3+.ss-l{border:0}
+.ss-l time{border-radius:10px;overflow:hidden;background:var(--d-soft,#eef2f9);text-align:center;font-size:.8125rem;font-weight:700;color:var(--d-mid,#52617b);padding:6px 0}.ss-l time b{display:block;font-size:1.25rem;line-height:1.15;font-weight:800;color:var(--d-ink,#0f2460)}
+.ss-l h4{font-size:1.0625rem;font-weight:800;line-height:1.35;overflow-wrap:anywhere}.ss-l p{margin-top:2px;font-size:.9375rem;color:var(--d-ink2,#334155);overflow-wrap:anywhere}
+.ss-st{padding:4px 10px;border-radius:7px;font-size:.875rem;font-weight:700;background:var(--d-soft,#eef1f6);color:var(--d-mid,#52617b)}.ss-st.ok{background:var(--d-grn-bg,#dcf2e7);color:var(--d-grn,#0b5f41)}.ss-st.wait{background:var(--d-amb-bg,#fdeccb);color:var(--d-amb,#7a4206)}
+.ss-l .ss-act:empty{display:none}.ss-l:has(.ss-act:empty) .ss-st{grid-column:3/-1}
+.ss-l .ss-act{margin:0;flex-wrap:nowrap;justify-content:flex-end}
+.ss-more{position:relative}.ss-more summary{list-style:none}.ss-more summary::-webkit-details-marker{display:none}
+.ss-more>div{position:absolute;z-index:20;top:calc(100% + 6px);inset-inline-end:0;display:grid;min-width:220px;padding:6px;border:1px solid var(--d-line,#d5dce7);border-radius:12px;background:var(--d-card,#fff);box-shadow:0 12px 32px rgba(10,25,60,.22)}
+.ss-more>div>*{display:flex;align-items:center;min-height:44px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--d-ink,#0f2460);font:600 .9375rem Manrope,'IBM Plex Sans Arabic',sans-serif;text-align:start;text-decoration:none;cursor:pointer}.ss-more>div>*:hover{background:var(--d-tint,#eaf1ff)}.ss-more>div>.red{color:var(--d-red,#b42318)}
+.ss .us-rs-note{grid-column:1/-1;flex-basis:100%;margin:0;padding:12px 16px;border-radius:12px;font-size:.9375rem}.ss .us-rs-btn{min-height:44px;padding:0 16px;font-size:.9375rem;border-radius:10px}
+.ss-next .us-rs-note{margin-bottom:12px}
+.ss-all{min-height:44px;margin-top:8px;padding:0;border:0;background:none;color:var(--d-link,#1550d4);font:700 1rem Manrope,'IBM Plex Sans Arabic',sans-serif;cursor:pointer}.ss-all:hover{text-decoration:underline}
+@container ss (max-width:819px){.ss-top{grid-template-columns:minmax(0,1fr)}}
+@container ss (max-width:699px){
+  .ss-box,.ss-next{padding:20px 16px}.ss-l{grid-template-columns:52px minmax(0,1fr) auto;gap:8px 12px}.ss-l .ss-st,.ss-l:has(.ss-act:empty) .ss-st{grid-column:2;justify-self:start;grid-row:2}.ss-l .ss-act{grid-column:3;grid-row:1/3}.ss-l>.ss-act>.btn-join{display:none!important}.ss-l .ss-more .rs{display:flex}
+  .ss-l.old .ss-act{grid-column:2;grid-row:3;justify-self:start}
+  .ss-next .ss-b.go{flex:1 1 100%}.ss-wk{min-height:0}.ss-wk>div{padding:8px 1px}.ss-wk i{padding:6px 0;letter-spacing:-.03em;text-overflow:clip}.ss-wk :is(br,i span){display:none}
+}
+.ss-more .btn-join{border:0!important;justify-content:flex-start;padding:0 12px!important;color:var(--d-ink,#0f2460)!important;font-weight:600}
+.ss-more .rs{display:none;padding:0;min-height:0}.ss-more .rs .btn-join{width:100%}
 /* ===== Open subject requests and group sessions (25 Dec 2026) ===== */
 .gf{position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center;padding:16px;background:rgba(9,18,43,.62)}
 .gf>div{width:100%;max-width:540px;max-height:92vh;overflow-y:auto;padding:30px 32px 32px;border-radius:18px;background:var(--d-card,#fff);color:var(--d-ink,#0f2460);font-family:Manrope,'IBM Plex Sans Arabic',sans-serif}
@@ -683,16 +733,12 @@ document.body.dataset.tab = tabInAddress();
 
     <!-- SESSIONS PAGE -->
     <div id="page-sessions">
-      <div class="card" id="awaitingPaymentCard" style="display:none;margin-bottom:1rem;background:var(--d-amb-bg,#fffbeb);border:1.5px solid var(--d-amb-ln,#fcd34d);">
-        <div class="card-head"><h2 data-i18n="tutor-dashboard.waiting-for-student-payment" class="card-title">⏳ Waiting for Student Payment</h2></div>
-        <div class="card-body" id="awaitingPaymentList"></div>
-      </div>
-      <div class="card">
-        <div class="card-head"><h2 data-i18n="tutor-dashboard.all-sessions" class="card-title">All Sessions</h2></div>
-        <div class="card-body" id="sessionsList">
-          <div class="td-sk" aria-hidden="true"><i></i><i></i><i></i></div>
-        </div>
-      </div>
+      <header class="bk-head ss-head">
+        <div><h1 data-i18n="tutor-dashboard.sessions-title">Sessions</h1>
+        <p data-i18n="tutor-dashboard.sessions-lead">Join your lessons here, move them to another time or cancel them.</p></div>
+        <a href="calendar.html" data-i18n="tutor-dashboard.sessions-calendar">Open the full calendar</a>
+      </header>
+      <div class="ss" id="sessionsList"><div class="bk-sk" aria-hidden="true"></div></div>
     </div>
 
     <!-- GROUP SESSIONS PAGE -->
@@ -749,8 +795,6 @@ const H = (k, en, v) => window.I18N ? I18N.h('tutor-dashboard.js.' + k, en, v) :
 const SRV = m => window.I18N ? I18N.server(m) : m;   // known server messages in the reader's language
 const __D = (d, o) => window.I18N && I18N.lang !== 'en' ? I18N.date(d, o) : (o ? new Date(d).toLocaleDateString([], o) : new Date(d).toLocaleDateString());
 // Button labels
-const L_JOIN = H('btn.join', '🎥 Join Session'),
-  L_REPORT = H('btn.report', '⚠️ Report Issue');
 
 // Stop the browser from "helpfully" restoring the previous scroll position
 // when navigating between ?tab= variants of this same page (a known iOS
@@ -1136,7 +1180,7 @@ async function loadGroupSessions() {
 
   const { data: groupSessions } = await _sb.from('group_sessions')
     .select('*').eq('tutor_id', userId).order('scheduled_date', { ascending: true });
-  BK.groups = groupSessions || []; renderRequests(); renderEarnings();
+  BK.groups = groupSessions || []; renderRequests(); renderEarnings(); renderSessions();
 
   if (window.CampusMenu) CampusMenu.update({ groups: BK.groups.length > 0 });
   document.getElementById('navGroups').style.display = BK.groups.length ? '' : 'none';
@@ -1589,72 +1633,71 @@ async function loadSessions() {
   const __rr = await UsResched.loadPending(upcoming.concat(awaitingPayment).map(s => s.id));
   UsResched.onChange = () => loadAll();
 
-  const awaitingCard = document.getElementById('awaitingPaymentCard');
-  if (awaitingPayment.length > 0) {
-    awaitingCard.style.display = 'block';
-    document.getElementById('awaitingPaymentList').innerHTML = awaitingPayment.map(s => {
-      const ini = (s.student_name || 'S').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
-      const dueAt = s.payment_due_at ? new Date(s.payment_due_at) : null;
-      const hoursLeft = dueAt ? Math.max(0, Math.round((dueAt.getTime() - Date.now()) / 3600000)) : null;
-      const timeLeftText = hoursLeft !== null ? T('hours-left', '{{h}}h left to pay before this expires', { h: hoursLeft }) : T('waiting-payment', 'Waiting on payment');
-      return `<div class="session-row">
-        <div class="session-av">${__esc(ini)}</div>
-        <div class="session-info">
-          <div class="session-name">${__esc(s.student_name || T('student', 'Student'))}</div>
-          <div class="session-sub">${__esc(s.subject || '—')} ${__esc(s.scheduled_date ? '· ' + __D(s.scheduled_date, { month: 'short', day: 'numeric' }) : '')} ${__esc(s.scheduled_time ? '· ' + s.scheduled_time.slice(0,5) + __tzNote(s.timezone) : '')} — ${H('awaiting-note', 'you accepted this, now waiting on the student to pay')}</div>
-        </div>
-        <span class="badge badge-awaiting-payment" style="white-space:nowrap;">${__esc(timeLeftText)}</span>
-        <button class="btn-join" style="background:var(--d-card,#fff);color:var(--d-red,#b91c1c);border:1.5px solid var(--d-red-ln,#fecaca);margin-left:0.4rem;" onclick="openCancelModal('${s.id}', 'awaiting_payment')">${H('cancel-booking', 'Cancel booking')}</button>
-        ${UsResched.rowHtml(s, __rr[s.id], userId)}
-      </div>`;
-    }).join('');
-  } else {
-    awaitingCard.style.display = 'none';
-  }
-
-  const sessionHtml = s => {
-    const ini = (s.student_name || 'S').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
-    const date = s.scheduled_date ? __D(s.scheduled_date, { month: 'short', day: 'numeric' }) : '';
-    const badgeClass = s.status === 'confirmed' ? 'badge-confirmed'
-      : s.status === 'completed' ? 'badge-completed'
-      : s.status === 'awaiting_payment' ? 'badge-awaiting-payment'
-      : s.status === 'payment_expired' ? 'badge-expired'
-      : s.status === 'cancelled' ? 'badge-expired'
-      : __isReleased(s) ? 'badge-expired'
-      : 'badge-pending';
-    const badgeLabel = s.status === 'awaiting_payment' ? T('st.awaiting_payment', 'awaiting payment')
-      : s.status === 'payment_expired' ? T('st.payment_expired', 'payment expired')
-      : __isReleased(s) ? T('st.released', 'no answer · released')
-      : T('st.' + s.status, s.status);
-    const examNote = s.exam_date && (s.status === 'confirmed' || s.status === 'awaiting_payment') ? ' · ' + T('exam', 'Exam {{date}}', { date: __examDate(s.exam_date) }) : '';
-    const joinBtn = s.status === 'confirmed'
-      ? `<button class="btn-join" onclick="joinSession('${s.id}','${__jsStr(s.subject||'Session')}','${__jsStr(s.student_name||'Student')}')">${L_JOIN}</button>`
-      : '';
-    const cancelBtn = (s.status === 'confirmed' || s.status === 'awaiting_payment')
-      ? `<button class="btn-join" style="background:var(--d-card,#fff);color:var(--d-red,#b91c1c);border:1.5px solid var(--d-red-ln,#fecaca);margin-left:0.4rem;" onclick="openCancelModal('${s.id}', '${s.status}')">${H('cancel', 'Cancel')}</button>`
-      : '';
-    // Issues can be reported until 48h after the session ended (same window open-dispute enforces)
-    const reportOpen = s.status === 'confirmed'
-      || (s.status === 'completed' && (!s.completed_at || Date.now() - new Date(s.completed_at).getTime() <= 48 * 3600 * 1000));
-    const reportBtn = reportOpen
-      ? `<button class="btn-join" style="background:var(--d-card,#fff);color:var(--d-amb,#92400e);border:1.5px solid var(--d-amb-ln,#fcd34d);margin-left:0.4rem;" onclick="openReportModal('${s.id}')">${L_REPORT}</button>`
-      : '';
-    return `<div class="session-row">
-      <div class="session-av">${__esc(ini)}</div>
-      <div class="session-info">
-        <div class="session-name">${__esc(s.student_name || T('student', 'Student'))}</div>
-        <div class="session-sub">${__esc(s.subject || '—')} ${__esc(date ? '· ' + date : '')} ${__esc(s.scheduled_time ? '· ' + s.scheduled_time.slice(0,5) + __tzNote(s.timezone) : '')}${__esc(examNote)}</div>
-      </div>
-      <span class="badge ${__esc(badgeClass)}">${__esc(badgeLabel)}</span>
-      ${joinBtn}${cancelBtn}${reportBtn}${UsResched.rowHtml(s, __rr[s.id], userId)}
-    </div>`;
-  };
-
-  document.getElementById('sessionsList').innerHTML = sessions.length === 0
-    ? '<div class="empty-state"><div class="empty-icon">📅</div><div class="empty-text">' + H('no-sessions', 'No sessions yet') + '</div></div>'
-    : sessions.map(sessionHtml).join('');
-
+  SS.asked = __rr;
+  renderSessions();
 }
+
+// The Sessions page: the next paid lesson, the coming seven days, what else is ahead, then the past.
+const SS = { asked: null, all: false };
+function renderSessions() {
+  if (!BK.sessions || !SS.asked) return;
+  const box = document.getElementById('sessionsList'), now = Date.now(), list = BK.sessions;
+  const endOf = s => (s.ends_at ? new Date(s.ends_at).getTime() : __start(s).getTime() + __mins(s) * 60e3);
+  const ahead = list.filter(s => (s.status === 'confirmed' && endOf(s) + 30 * 60e3 > now) || s.status === 'awaiting_payment').sort((a, b) => __start(a) - __start(b));
+  const past = list.filter(s => !ahead.includes(s)).sort((a, b) => __start(b) - __start(a));
+  const next = ahead.find(s => s.status === 'confirmed'), rest = ahead.filter(s => s !== next);
+  const time = s => T('ss.time', '{{from}} to {{to}}', { from: __hm(__start(s)), to: __hm(new Date(endOf(s))) });
+  const booked = s => (s.timezone && s.timezone !== __viewerTz() && s.scheduled_time ? ', ' + T('bk.their-time', 'Booked as {{time}}', { time: s.scheduled_time.slice(0, 5) + __tzNote(s.timezone) }) : '');
+  const exam = s => (s.exam_date ? T('exam-on', 'Exam on {{date}}', { date: __examDate(s.exam_date) }) : '');
+  const name = s => s.student_name || T('student', 'Student'), day = d => __D(d, { weekday: 'long', day: 'numeric', month: 'long' });
+  const join = (s, cls) => `<button type="button" class="${cls}" onclick="joinSession('${s.id}','${__jsStr(s.subject || 'Session')}','${__jsStr(s.student_name || 'Student')}')">${H('ss.join', 'Join lesson')}</button>`;
+  // The shared reschedule part: a button, or a note when someone asked for another time
+  const move = s => UsResched.rowHtml(s, SS.asked[s.id], userId).replace(/(⏳|🔄) /u, ''), asked = s => !!SS.asked[s.id];
+  // Problems can be reported until 48 hours after the lesson (the same window open-dispute enforces)
+  const canReport = s => s.status === 'confirmed' || (s.status === 'completed' && (!s.completed_at || now - new Date(s.completed_at).getTime() <= HOLD_MS));
+  const report = (s, cls) => `<button type="button" class="${cls}" onclick="openReportModal('${s.id}')">${H('ss.report', 'Report a problem')}</button>`;
+  const more = (s, isNext) => `<details class="ss-more"><summary class="ss-b" aria-label="${H('ss.more-for', 'More for the lesson with {{name}}', { name: name(s) })}">${H('ss.more', 'More')}</summary><div>
+      ${!isNext && s.status === 'confirmed' ? join(s, '') : ''}${!isNext && s.student_id ? `<a href="messages.html?with=${encodeURIComponent(s.student_id)}">${H('ss.message', 'Message {{name}}', { name: __first(s.student_name) })}</a>` : ''}${!isNext && !asked(s) ? `<div class="rs">${move(s)}</div>` : ''}
+      ${canReport(s) ? report(s, '') : ''}<button type="button" class="red" onclick="openCancelModal('${s.id}', '${s.status}')">${s.status === 'awaiting_payment' ? H('cancel-booking', 'Cancel booking') : H('ss.cancel', 'Cancel lesson')}</button></div></details>`;
+  const status = s => s.status === 'awaiting_payment' ? ['wait', s.payment_due_at ? T('bk.st-wait', 'Waiting for payment, {{h}}h left', { h: Math.max(0, Math.round((new Date(s.payment_due_at) - now) / 3600e3)) }) : T('waiting-payment', 'Waiting on payment')]
+    : s.status === 'confirmed' ? (ahead.includes(s) ? ['ok', T('bk.st-ok', 'Confirmed')] : ['', T('ss.over', 'Lesson over')]) : s.status === 'payment_expired' ? ['', T('bk.st-unpaid', 'Not paid in time')]
+    : __isReleased(s) ? ['', T('bk.st-released', 'Released without an answer')] : s.status === 'declined' ? ['', T('bk.st-declined', 'Declined')] : s.status === 'completed' ? ['', T('ss.done', 'Completed')]
+    : s.status === 'cancelled' ? ['', s.cancelled_by === 'student' ? T('ss.by-student', 'Cancelled by the student') : s.cancelled_by === 'tutor' ? T('ss.by-you', 'Cancelled by you') : T('ss.cancelled', 'Cancelled')] : ['', T('st.' + s.status, s.status)];
+  const row = (s, act) => { const d = __start(s), [c, label] = status(s); return `<li class="ss-l${act ? '' : ' old'}"><time datetime="${__esc(d.toISOString())}">${__esc(__D(d, { month: 'short' }))}<b>${d.getDate()}</b></time>
+      <div><h4>${__esc(name(s))}</h4><p>${__esc([s.subject, __D(d, { weekday: 'long' }), time(s) + booked(s), act && exam(s)].filter(Boolean).join(T('ss.sep', ', ')))}</p></div>
+      <span class="ss-st ${c}">${__esc(label)}</span><div class="ss-act">${act ? (asked(s) ? '' : move(s)) + more(s) : canReport(s) ? report(s, 'ss-b') : ''}</div>${act && asked(s) ? move(s) : ''}</li>`; };
+
+  if (!list.length) {
+    box.innerHTML = `<div class="ss-top"><section class="ss-next"><h2>${H('ss.none', 'No lessons yet')}</h2><dl><dd>${H('ss.none-sub', 'Your lessons appear here with the date, the student and a button to join.')}</dd></dl>
+      <div class="ss-act"><a class="ss-b go" href="manage-availability.html">${H('ss.hours', 'Set your hours')}</a><a class="ss-b" href="tutor-dashboard.html?tab=requests">${H('ss.requests', 'See booking requests')}</a></div></section>
+      <section class="ss-box"><h2>${H('ss.how', 'How your first lesson gets here')}</h2><ol class="ss-how">
+        <li><b>${H('ss.how-1', 'Students see when you are free')}</b>${H('ss.how-1t', 'They pick a time from the weekly hours you set.')}</li>
+        <li><b>${H('ss.how-2', 'You accept the request')}</b>${H('ss.how-2t', 'The student then has up to 24 hours to pay.')}</li>
+        <li><b>${H('ss.how-3', 'You meet in the online classroom')}</b>${H('ss.how-3t', 'Once it is paid, the lesson is confirmed and you join from this page.')}</li></ol></section></div>`;
+    return;
+  }
+  let top;
+  if (next) {
+    const d = __start(next), left = Math.ceil((d - now) / 60e3), tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+    top = `<section class="ss-next${left <= 0 ? ' live' : ''}"><p>${left <= 0 ? H('ss.live', 'Your lesson is on now') : left <= 60 ? H('ss.soon', 'Your next lesson starts in {{n}} min', { n: left }) : H('ss.next', 'Your next lesson')}</p>
+      <h2>${__esc(__sameDay(d, new Date()) ? T('ss.today', 'Today') : __sameDay(d, tomorrow) ? T('ss.tomorrow', 'Tomorrow') : day(d))}</h2><div>${__esc(time(next))}</div>
+      <dl><dt>${__esc(name(next))}</dt><dd>${__esc(next.subject || '')}</dd>${[booked(next).slice(2), exam(next)].filter(Boolean).map(x => `<dd>${__esc(x)}</dd>`).join('')}</dl>
+      ${asked(next) ? move(next) : ''}<div class="ss-act">${join(next, 'ss-b go')}${next.student_id ? `<a class="ss-b" href="messages.html?with=${encodeURIComponent(next.student_id)}">${H('ss.write', 'Message')}</a>` : ''}${asked(next) ? '' : move(next)}${more(next, true)}</div></section>`;
+  } else top = `<section class="ss-next no"><h2>${H('ss.no-next', 'No paid lesson ahead')}</h2><p>${ahead.length ? H('ss.no-next-wait', 'A lesson is confirmed as soon as the student has paid.') : H('ss.no-next-sub', 'New lessons appear here once a student has booked and paid.')}</p><div class="ss-act"><a class="ss-b" href="tutor-dashboard.html?tab=requests">${H('ss.requests', 'See booking requests')}</a></div></section>`;
+
+  const groups = (BK.groups || []).filter(g => g.status !== 'cancelled' && g.status !== 'completed');
+  const week = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i);
+    const on = ahead.map(s => ({ s, t: __first(s.student_name), wait: s.status !== 'confirmed' })).concat(groups.map(s => ({ s, t: T('ss.group', 'Group') }))).filter(x => __sameDay(__start(x.s), d)).sort((a, b) => __start(a.s) - __start(b.s));
+    return `<div class="${i ? '' : 'now'}${on.length ? '' : ' off'}">${__esc(__D(d, { weekday: 'short' }))}<b>${d.getDate()}</b>${on.map(x => `<i${x.wait ? ' class="wait"' : ''}>${__hm(__start(x.s))}<br><span>${__esc(x.t)}</span></i>`).join('')}</div>`; }).join('');
+
+  const shown = SS.all ? past : past.slice(0, 6); let month = '';
+  const history = shown.map(s => { const m = __D(__start(s), { month: 'long', year: 'numeric' }), h = m === month ? '' : `<li><h3>${__esc(m)}</h3></li>`; month = m; return h + row(s, false); }).join('');
+  box.innerHTML = `<div class="ss-top">${top}<section class="ss-box"><h2>${H('ss.week', 'The next seven days')}</h2><div class="ss-wk">${week}</div></section></div>
+    ${rest.length ? `<section class="ss-box"><h2>${next ? H('ss.later', 'After that') : H('ss.ahead', 'Coming up')}</h2><ul class="ss-list">${rest.map(s => row(s, true)).join('')}</ul></section>` : ''}
+    ${past.length ? `<section class="ss-box"><h2>${H('ss.past', 'Past lessons')}</h2><ul class="ss-list">${history}</ul>${past.length > shown.length ? `<button type="button" class="ss-all" onclick="SS.all=true;renderSessions()">${H('ss.all', 'Show all {{n}}', { n: past.length })}</button>` : ''}</section>` : ''}`;
+}
+document.addEventListener('click', e => document.querySelectorAll('.ss-more[open]').forEach(d => { if (!d.contains(e.target) || e.target.closest('.ss-more>div')) d.open = false; }));
+document.addEventListener('keydown', e => { const d = e.key === 'Escape' && document.querySelector('.ss-more[open]'); if (d) { d.open = false; d.querySelector('summary').focus(); } });
 
 // ── REVIEWS ── (display + public replies: reviews-ui.js)
 async function loadReviews() {
