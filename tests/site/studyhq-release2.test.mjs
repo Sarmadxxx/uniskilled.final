@@ -137,6 +137,8 @@ test('parseQuickAdd understands everyday phrases and never guesses a missing dat
   same(P('Presentation next tuesday 15%'), [true, 'assignment', 'Presentation', null, '2026-12-01', null, 15]);
   same(P('oral exam EUS 21 Jan'), [true, 'exam', 'Oral exam', 'EUS 140', '2027-01-21', null, null]);
   same(P('Klausur MATH 101 am 12.02.'), [true, 'exam', 'Klausur', 'MATH 101', '2027-02-12', null, null]);
+  same(P('I have an exam in STAT 201 due to 15 Jan'), [true, 'exam', 'Exam in', 'STAT 201', '2027-01-15', null, null]);
+  same(P('I have a lab report due 18 Dec'), [true, 'assignment', 'Lab report', null, '2026-12-18', null, null]);
   const none = H.parseQuickAdd('Essay', { now: NOW, courses: COURSES });
   assert.equal(none.ok, false);
   same(none.missing, ['date']);

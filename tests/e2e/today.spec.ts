@@ -20,7 +20,7 @@ async function open(page: Page, time = '2026-12-09T13:20:00') {
   await expect(page.locator('.tdy h1')).toBeVisible({ timeout: 20000 });
 }
 const noOverflow = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
-const progress = (page: Page) => page.locator('.tdy .prog b');
+const progress = (page: Page) => page.locator('.td-metric').filter({ hasText: 'Tasks completed' }).locator('b, strong').first();
 
 test('Deadline order: due by tomorrow first, then overdue, then today', async ({ page }) => {
   await open(page);
@@ -40,14 +40,14 @@ test('Ticking updates everything at once and can be undone, revision steps too',
   await page.locator('.focus [data-act="td-done"]').click();
   await expect(page.locator('#tdToast')).toContainText('Done: Reading response, week 7');
   await expect(page.locator('#tdFocus')).not.toHaveText('Reading response, week 7');
-  await expect(progress(page)).toHaveText(/^1 of /);
-  await expect(page.locator('.ahead')).not.toContainText('Reading response');
+  await expect(progress(page)).toHaveText(/^1 \/ /);
+  await expect(page.locator('.td-upcoming')).not.toContainText('Reading response');
   await page.locator('#tdToast button').click();
   await expect(page.locator('#tdFocus')).toHaveText('Reading response, week 7');
   await expect(progress(page)).toHaveText(start!);
   const step = page.locator('.tdy .grp [data-step]').first(), name = await step.getAttribute('aria-label');
   await step.click();
-  await expect(progress(page)).toHaveText(/^1 of /);
+  await expect(progress(page)).toHaveText(/^1 \/ /);
   await expect(page.locator('.tdy .grp').getByLabel(name!)).toHaveCount(0);
   await page.locator('#tdToast button').click();
   await expect(page.locator('.tdy .grp').getByLabel(name!)).toHaveCount(1);
@@ -79,7 +79,7 @@ test('Quick add reads one line: deadline, task, exam; Undo removes it', async ({
   await add('STAT essay due 15 Dec 20%');
   await expect(page.locator('#tdSay')).toContainText('Assignment: Essay');
   await page.locator('#dlgSave').click();
-  await expect(page.locator('.ahead')).toContainText('Essay');
+  await expect(page.locator('.td-upcoming')).toContainText('Essay');
   await page.locator('#tdToast button').click();
   await expect(page.locator('#tdToast')).toContainText('Undone');
   await add('Read chapter 8');
@@ -89,7 +89,7 @@ test('Quick add reads one line: deadline, task, exam; Undo removes it', async ({
   await expect(page.locator('.tdy .g2')).toContainText('Read chapter 8');
   await add('CS exam 20 Dec');
   await page.locator('#dlgSave').click();
-  await expect(page.locator('.ahead > div').first()).toContainText('CS 102');
+  await expect(page.locator('.td-upcoming')).toContainText('CS 102');
   await add('STAT exam 20 Dec');
   await expect(page.locator('#tdSay')).toContainText('This replaces the exam date you saved for STAT 201');
   await page.locator('#dlgCancel').click();
@@ -99,8 +99,8 @@ test('Quick add reads one line: deadline, task, exam; Undo removes it', async ({
 
 test('Continue studying opens the book in the library', async ({ page }) => {
   await open(page);
-  await expect(page.locator('.shelf')).toContainText('Page 186 of 412');
-  await page.locator('.shelf button', { hasText: 'Inference from Samples' }).click();
+  await expect(page.locator('.tdy')).toContainText('Page 186 of 412');
+  await page.locator('.td-courses button', { hasText: 'Inference from Samples' }).click();
   await expect(page).toHaveURL(/#\/library/);
 });
 
@@ -119,11 +119,43 @@ test('A new student gets three first steps, not an empty page', async ({ page })
   await noOverflow(page);
 });
 
+// Reported 25 Dec 2026: after "Your list is clear", adding an exam still said nothing was waiting, and Note opened an unrelated bookshelf.
+test('A clear list: an added exam is shown with its next step, and a note never leaves the student on another shelf', async ({ page }) => {
+  await page.route(/studyhq-demo\.js/, async (route) => {
+    const r = await route.fetch(); const body = await r.text();
+    await route.fulfill({ response: r, body: body + `\n;(function(){var b=StudyHQDemo.build;StudyHQDemo.build=function(n){return Object.assign(b(n),{exams:[],planner:[],tasksByExam:{},timetable:[],sessions:[],follows:[{id:'f1',course_code:'STAT 201',course_key:'stat201',exam_date:null}],items:[{id:'z',kind:'task',title:'Old',status:'done',done_at:'2026-12-01T10:00:00Z',created_at:'2026-12-01T10:00:00Z',course_key:''}]})}})();` });
+  });
+  await open(page);
+  await expect(page.locator('.focus h2')).toHaveText('Your list is clear.');
+  await page.locator('.focus [data-act="td-add"]').click();
+  await expect(page.locator('#tdOr')).toBeVisible();
+  await page.locator('#tdText').fill('I have an exam due to 15 Jan');
+  await expect(page.locator('#tdSay')).toContainText('Which exam is it?'); await expect(page.locator('#dlgSave')).toBeDisabled();
+  await expect(page.locator('#tdOr')).toBeHidden();                        // a typed line cannot be thrown away by "Note"
+  await page.locator('#tdText').fill('I have an exam in biology');
+  await expect(page.locator('#tdSay')).toHaveText('Choose a date to save it.');
+  await page.locator('#tdDate').fill('2027-01-15'); await page.locator('#tdDate').dispatchEvent('change');
+  await expect(page.locator('#tdSay')).toContainText('Exam: Biology');
+  await page.locator('#dlgSave').click();
+  await expect(page).toHaveURL(/#\/today/);
+  await expect(page.locator('#tdFocus')).toHaveText('Biology');
+  await expect(page.locator('.focus')).toContainText('In 37 days'); await expect(page.locator('.focus')).toContainText('No revision plan yet');
+  await expect(page.locator('.focus a.btn')).toHaveAttribute('href', 'exam-planner.html?course=Biology&date=2027-01-15');
+  await page.locator('.focus [data-act="td-add"]').click(); await page.locator('[data-qc="note"]').click();
+  await page.locator('#fTitle').fill('My biology note'); await page.locator('#dlgSave').click();
+  await expect(page).toHaveURL(/#\/today/);
+  await expect(page.locator('#tdToast')).toContainText('Saved in your library');
+  await page.locator('#tdToast button').click();
+  await expect(page).toHaveURL(/#\/library/);
+  await expect(page.locator('.sl')).toContainText('My biology note', { timeout: 20000 });
+  await noOverflow(page);
+});
+
 for (const [name, time] of [['morning', '08:40'], ['afternoon', '13:20'], ['evening', '18:30'], ['night', '22:10']]) {
   test(`Library picture: ${name}`, async ({ page }) => {
     await open(page, `2026-12-09T${time}:00`);
-    const img = page.locator('.tdy .ph img');
-    await expect(img).toHaveAttribute('src', `media/today/read-${name}.webp`);
+    const img = page.locator('.td-campus-image');
+    await expect(img).toHaveAttribute('src', `media/today/v3-campus${{ morning: '', afternoon: '-afternoon', evening: '-night', night: '-night' }[name]}.webp`);
     await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(900);
   });
 }
@@ -175,10 +207,10 @@ test('Signed in: ticks and new work are saved to the student\'s own rows, and a 
   broken = false; await page.locator('.focus [data-act="td-done"]').click();
   await expect(page.locator('#tdFocus')).toHaveText('Revise: Regression');
   await page.locator('.focus [data-act="td-done"]').click();
-  await expect(page.locator('.focus h2')).toHaveText('That was the last one.');
+  await expect(page.locator('.focus .why')).toHaveText('Done for today. Your next exam'); await expect(page.locator('.focus')).toContainText('All your revision steps are done.');
   await page.locator('#tdToast button').click(); await expect(page.locator('#tdFocus')).toHaveText('Revise: Regression');
   await page.locator('[data-act="quick-capture"]').click(); await page.locator('#tdText').fill('STAT essay due 11 Dec'); await page.locator('#dlgSave').click();
-  await expect(page.locator('.ahead')).toContainText('Essay');
-  await page.locator('#tdToast button').click(); await expect(page.locator('.ahead')).not.toContainText('Essay');
+  await expect(page.locator('.td-upcoming')).toContainText('Essay');
+  await page.locator('#tdToast button').click(); await expect(page.locator('.td-upcoming')).not.toContainText('Essay');
   expect(writes).toEqual([`PATCH study_items i1 eq.${UID}`, `PATCH exam_plan_tasks t1 eq.${UID}`, `PATCH exam_plan_tasks t1 eq.${UID}`, `add assignment ${UID}`, `DELETE study_items new1 eq.${UID}`]);
 });
