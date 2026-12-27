@@ -437,8 +437,8 @@ document.getElementById('exams').addEventListener('click', async (e) => {
   me = session.user.id;
   document.getElementById('addBtn').hidden = false;
   await loadAll();
-  const pre = new URLSearchParams(location.search).get('course');
-  if (pre) openForm({ title: NON_EN ? T('exam-title', '{{subject}} exam', { subject: pre }) : pre + ' exam', course_code: pre });
+  const from = new URLSearchParams(location.search), pre = from.get('course'), on = /^\d{4}-\d{2}-\d{2}$/.test(from.get('date') || '') ? from.get('date') : '';
+  if (pre) openForm({ title: NON_EN ? T('exam-title', '{{subject}} exam', { subject: pre }) : pre + ' exam', course_code: pre, exam_date: on });
 })();
 </script>
 </body>
