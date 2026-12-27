@@ -1,4 +1,4 @@
-/* The rooms. Skyline: three aligned photos (day, sunset, night) and one map. Tokyo and Forest: one photo and one map each.
+/* The rooms. Tokyo and Forest pictures enlarged with 4xNomosWebPhoto_RealPLKSR by Philip Hofmann (CC BY 4.0). Skyline: three aligned photos (day, sunset, night) and one map. Tokyo and Forest: one photo and one map each.
    Time blends the photos; weather is added only behind the glass; the room itself never moves.
    Without WebGL2, or if it fails, the photos cross-fade as plain pictures. */
 (function (root) {
@@ -121,7 +121,7 @@ void main(){
     const cv = document.createElement('canvas'); cv.setAttribute('role', 'img'); host.appendChild(cv);
     const back = document.createElement('div'); back.className = 'plain'; host.appendChild(back);
     const self = { cv, name: (opt && opt.name) || 'tokyo', time: 'midnight', sky: 'rain', low: false, still: matchMedia('(prefers-reduced-motion: reduce)').matches, ok: false, fps: 0, lampSet: null };
-    const U = n => (opt && opt.base || '') + 'img/' + n + '.webp';
+    const U = n => (opt && opt.base || '') + 'img/' + n + '.webp?v=2';
     let gl = null, loc = {}, cur = null, to = null, cam = { x: .5, y: .5, z: 1 }, camTo = { x: .5, y: .5, z: 1 }, clock = 0, last = 0, raf = 0, scale = 1, slow = 0, eco = 0, frames = 0, stamp = 0, ptr = [0, 0], pp = [0, 0];
     const goal = () => { const R = ROOMS[self.name]; if (R.time) { const T = R.time[self.time], k = WET[self.sky]; return { w: [0, 0, 1], tint: [1, 1, 1], inside: [1, 1, 1], glow: T.glow, gain: T.gain, cloud: 0, grey: 0, rain: k.rain, snow: 0, fog: k.fog, lamp: self.lampSet ?? T.lamp, ev: 1, out_: T.out, move: self.still ? 0 : 1, zoom: 1 }; } const T = TIME[self.time], k = SKY[self.sky]; const wet = Math.max(k.grey, 0); return { glow: [0, 0, 0], gain: 0, w: T.w.slice(), tint: T.tint.map((c, i) => c + (([.985, 1, 1.02][i]) - c) * wet * .55), inside: [1, 1, 1], cloud: k.cloud, grey: k.grey, rain: k.rain, snow: k.snow, fog: k.fog, lamp: self.lampSet ?? Math.min(1, T.lamp + wet * .15), ev: T.ev, out_: T.out || 1, move: self.still ? 0 : 1, zoom: 1 }; };
     const plain = () => { const R = ROOMS[self.name]; if (R.time) { back.innerHTML = '<img alt="' + R.label + '" src="' + U(self.name) + '" style="filter:brightness(' + (R.time[self.time].out * (1 + R.time[self.time].gain * .3)) + ')">'; return; } const T = TIME[self.time].w, n = T[2] > .5 ? 'night' : T[1] > .5 ? 'sunset' : 'day'; back.innerHTML = ['day', 'sunset', 'night'].map(x => '<img alt="" src="' + U(x) + '" style="opacity:' + (x === n ? 1 : 0) + '">').join(''); };
