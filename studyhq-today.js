@@ -130,26 +130,76 @@ window.StudyToday = (function () {
   }
   function focusCard(s, more) {
     const est = s.ref.estimate_min;
-    return '<section class="focus" data-row="' + esc(s.id) + '" aria-labelledby="tdFocus"><p class="why">' + esc(TIERS()[s.tier]) + '</p><h2 id="tdFocus" tabindex="-1">' + esc(s.label) + '</h2><p class="fx">' + dot(s.color) + esc([s.course].concat(s.why).filter(Boolean).join(' · ')) + '</p><p class="fx">' + esc(est > s.minutes ? T('aside-of', 'Set aside about {{m}} today, of {{t}} in total.', { m: a.mins(s.minutes), t: a.mins(est) }) : T('aside', 'Set aside about {{m}}.', { m: a.mins(s.minutes) })) + '</p><div class="acts"><button type="button" class="btn big" data-act="td-done" data-id="' + esc(s.id) + '"' + (s.type === 'exam_task' ? ' data-step="1"' : '') + '>' + ic('check') + esc(T('mark', 'Mark as done')) + '</button>' + (more ? '<button type="button" class="btn two big" data-act="td-later" data-id="' + esc(s.id) + '">' + esc(T('not-now', 'Not now')) + '</button>' : '') + '</div></section>';
+    return '<section class="focus" data-row="' + esc(s.id) + '" aria-labelledby="tdFocus"><p class="why">' + esc(TIERS()[s.tier]) + '</p><h2 id="tdFocus" tabindex="-1">' + esc(s.label) + '</h2><p class="fx">' + dot(s.color) + esc([s.course].concat(s.why).filter(Boolean).join(' · ')) + '</p><p class="fx">' + esc(est > s.minutes ? T('aside-of', 'Set aside about {{m}} today, of {{t}} in total.', { m: a.mins(s.minutes), t: a.mins(est) }) : T('aside', 'Set aside about {{m}}.', { m: a.mins(s.minutes) })) + '</p><div class="acts"><button type="button" class="btn big" data-act="td-studio" data-id="' + esc(s.id) + '">' + ic('arrow') + esc(T('start-focus', 'Start focus')) + '</button><button type="button" class="btn two big" data-act="td-done" data-id="' + esc(s.id) + '"' + (s.type === 'exam_task' ? ' data-step="1"' : '') + '>' + ic('check') + esc(T('mark', 'Mark as done')) + '</button>' + (more ? '<button type="button" class="btn two big" data-act="td-later" data-id="' + esc(s.id) + '">' + esc(T('not-now', 'Not now')) + '</button>' : '') + '</div></section>';
   }
   const col = (title, rows, none) => '<div><h2>' + esc(title) + '</h2>' + (rows.length ? '<ul>' + rows.slice(0, 4).map(e => '<li><b>' + esc(e.title) + '</b><small>' + esc((days(e.d) > 6 ? a.fmt(e.d, { weekday: 'short', day: 'numeric', month: 'short' }) : cap(rel(e.d))) + (e.time ? ', ' + clock(e.d) : '')) + '</small>' + (e.sub ? '<small>' + dot(a.colorOf(e.key)) + esc(e.sub) + '</small>' : '') + '</li>').join('') + '</ul>' : '<p class="calm">' + none + '</p>') + '</div>';
 
+  // V3 lives exclusively inside the existing Study Campus view; nothing here owns the shell.
+  let campusMode = 'auto', studioScene = 'forest', studioTimer = 0, studioEnd = 0, studioLeft = 25 * 60, studioDuration = 25;
+  function preference(key, value) {
+    try { if (value !== undefined) localStorage.setItem('shq_today_v3_' + key, value); return localStorage.getItem('shq_today_v3_' + key); } catch (e) { return null; }
+  }
+  campusMode = preference('campus') || 'auto'; studioScene = preference('scene') === 'tokyo' ? 'tokyo' : 'forest';
+  const campusPeriod = () => { const p = H.skyPeriod(now().getHours()); return ['morning','afternoon','night'].includes(campusMode) ? campusMode : p === 'morning' ? 'morning' : p === 'afternoon' ? 'afternoon' : 'night'; };
+  const campusImage = p => 'media/today/v3-campus' + (p === 'morning' ? '' : '-' + p) + '.webp';
+  const sceneName = () => studioScene === 'forest' ? T('forest', 'Forest Pavilion') : T('city', 'City Library');
+  const btn = (act, label, cls, id = '') => '<button type="button" class="' + cls + '" data-act="' + act + '" data-id="' + esc(id) + '">' + label + '</button>';
+  function welcome(list, q, first, greet, wk, fresh) {
+    const period = campusPeriod(), upcomingClass = dayModel(today()).rows.find(r => r.kind !== 'due' && r.state !== 'past');
+    return '<section class="td-welcome" aria-label="' + esc(T('welcome', 'Campus welcome')) + '"><img class="td-campus-image" src="' + campusImage(period) + '" alt="" fetchpriority="high"><div class="td-welcome-copy"><p class="dt">' + esc(a.fmt(now(), {weekday:'long',day:'numeric',month:'long'}) + wk) + '</p><h1>' + esc(greet + (first ? ', ' + first : '') + '.') + '</h1><p class="brief">' + (fresh ? esc(T('b-new', 'Your briefing is written from your own courses and dates. Add a few and it starts here.')) : briefing(list, q)) + '</p><div class="acts">' + btn('td-plan', esc(T('study-plan', 'My study plan')), 'btn td-white') + btn('td-studio', ic('arrow') + esc(T('studio', 'Focus Studio')), 'btn td-glass') + btn('td-add', ic('plus') + esc(T('quick-add', 'Quick add')), 'btn td-glass') + '</div></div>' +
+      '<div class="td-sky"><span class="td-time">' + esc(clock(now())) + ' · ' + esc(T('sky-'+period, cap(period))) + '</span><div class="td-sky-options" role="group" aria-label="' + esc(T('sky-title','Campus time of day')) + '">' + ['auto','morning','afternoon','night'].map(p => '<button type="button" data-act="td-sky" data-id="' + p + '" aria-pressed="' + (campusMode === p) + '">' + esc(T('sky-'+p,cap(p))) + '</button>').join('') + '</div></div>' +
+      (upcomingClass ? '<div class="td-next-class"><small>' + esc(upcomingClass.state === 'now' ? T('on-now','Happening now') : T('next-class','Next in your day')) + '</small><b>' + esc(upcomingClass.title) + '</b><small>' + esc(at(upcomingClass.a) + '–' + at(upcomingClass.b)) + '</small></div>' : '') + '</section>';
+  }
+  function metrics(list, done) {
+    const pending = list.filter(s => s.tier < 3), minutes = pending.reduce((n,s) => n+s.minutes,0), total = done + pending.length, late = work().filter(i => i.status !== 'done' && i.due_at && new Date(i.due_at) < now()).length;
+    return '<section class="td-metrics" aria-label="' + esc(T('summary','Today’s progress')) + '">' +
+      [['later','blue', T('remain','Study remaining'), a.mins(minutes), T('estimate','Estimated from your tasks')], ['check','green',T('completed','Tasks completed'), done + ' / ' + total,T('done-today','done today')], ['late','amber',T('overdue','Overdue tasks'), String(late), late ? T('review-overdue','Review your deadlines') : T('no-overdue','You’re up to date')]].map(m => '<div class="td-metric"><span class="td-metric-icon '+m[1]+'">' + ic(m[0],22) + '</span><div><small>' + esc(m[2]) + '</small><strong>' + esc(m[3]) + '</strong><small>' + esc(m[4]) + '</small></div></div>').join('') + '</section>';
+  }
+  function studioBanner() {
+    return '<section class="td-studio-banner" data-scene="' + studioScene + '"><div><p class="td-studio-eyebrow">' + esc(T('studio','Focus Studio')) + '</p><h2>' + esc(T('quiet','Your quiet study room')) + '</h2><p>' + esc(T('quiet-sub','Forest or city — choose your view.')) + '</p><div class="acts">' + btn('td-studio',ic('arrow')+esc(T('enter','Enter studio')),'btn td-white') + btn('td-scene',esc(T('change-view','Change view')),'btn td-glass') + '</div></div><span class="td-scene-label">' + esc(sceneName()) + '</span></section>';
+  }
+  function studioOpen(id) {
+    const d = document.getElementById('tdStudio'); if (!d || d.open) return;
+    const task = ranked().find(s => String(s.id) === id); studioDuration = 25; studioLeft = studioDuration*60; studioEnd = 0; clearInterval(studioTimer);
+    d.dataset.scene = studioScene;
+    d.innerHTML = '<header class="td-studio-top">' + btn('td-studio-close',ic('left') + esc(T('back-today','Back to Today')),'btn td-glass') + '<div><small>' + esc(T('studio','Focus Studio')) + '</small><b>' + esc(task ? task.label : T('free-study','Free study')) + '</b></div><a class="btn td-glass" href="#/library">' + esc(T('materials','Materials')) + '</a></header><div class="td-studio-center"><div id="tdTimer" class="td-timer" role="timer">25:00</div><p id="tdTimerStatus">' + esc(T('ready-focus','Ready to focus')) + '</p><div class="td-time-choices">' + [25,50,90].map(n=> '<button type="button" class="btn td-glass" data-act="td-duration" data-id="'+n+'" aria-pressed="'+(n===25)+'">'+n+' min</button>').join('') + '</div></div><div class="td-studio-actions">' + btn('td-play',esc(T('start','Start')),'btn td-white') + btn('td-scene-in',esc(T('change-view','Change view')),'btn td-glass') + btn('td-rain',esc(T('rain','Rain')),'btn td-glass') + btn('td-studio-close',esc(T('finish','Finish')),'btn td-glass') + '</div><div class="td-rain" hidden aria-hidden="true"></div>';
+    d.addEventListener('close', studioStop, { once:true }); d.showModal(); studioTimer = setInterval(studioUpdate,250);
+  }
+  function studioStop(){clearInterval(studioTimer); studioEnd=0;}
+  function studioUpdate(){
+    const d=document.getElementById('tdStudio'); if(!d || !d.open){studioStop();return;}
+    if(studioEnd) {studioLeft=Math.max(0, Math.ceil((studioEnd-Date.now())/1000)); if(!studioLeft) studioEnd=0;}
+    d.querySelector('#tdTimer').textContent=pad(Math.floor(studioLeft/60))+':'+pad(studioLeft%60);
+    d.querySelector('#tdTimerStatus').textContent=studioEnd ? T('focusing','Time to focus') : studioLeft===0 ? T('session-complete','Session complete') : studioLeft===studioDuration*60 ? T('ready-focus','Ready to focus') : T('paused','Paused');
+    d.querySelector('[data-act="td-play"]').textContent=studioEnd ? T('pause','Pause') : studioLeft===0 ? T('restart','Restart') : T('start','Start');
+  }
+  function studioAction(act,id,b) {
+    const d=document.getElementById('tdStudio');
+    if(act==='td-studio') return studioOpen(id);
+    if(!d || !d.open)return;
+    if(act==='td-studio-close'){ d.close(); return; }
+    if(act==='td-play'){if(studioEnd){studioLeft=Math.max(0,Math.ceil((studioEnd-Date.now())/1000)); studioEnd=0;}else{if(!studioLeft)studioLeft=studioDuration*60;studioEnd=Date.now()+studioLeft*1000;}}
+    if(act==='td-duration'){studioDuration=Number(id);studioLeft=studioDuration*60;studioEnd=0;d.querySelectorAll('[data-act="td-duration"]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.id===id)));}
+    if(act==='td-scene-in'){studioScene=studioScene==='forest'?'tokyo':'forest'; preference('scene',studioScene); d.dataset.scene=studioScene; const banner=document.querySelector('.td-studio-banner'); if(banner){banner.dataset.scene=studioScene; banner.querySelector('.td-scene-label').textContent=sceneName();}}
+    if(act==='td-rain'){const rain=d.querySelector('.td-rain');rain.hidden=!rain.hidden;b.setAttribute('aria-pressed',String(!rain.hidden));}
+    studioUpdate();
+  }
   function view(api) {
-    a = api; H = a.H; S = a.S; clearInterval(timer); timer = setInterval(clockTick, 60000);
+    a = api; H = a.H; S = a.S; clearInterval(timer); timer = setInterval(clockTick, 60000); seen=H.iso(now())+H.skyPeriod(now().getHours());
     const list = ranked(), q = S.dailyReady ? a.today.queue() : { total: 0, minutes: 0 }, cs = S.courses.list, empty = !cs.length && !work().length && !S.exams.length, fresh = !work().length && !S.exams.length, first = String(S.user.full_name || '').trim().split(/\s+/)[0], per = H.skyPeriod(now().getHours());
     const greet = per === 'morning' ? a.T('morning', 'Good morning') : per === 'afternoon' ? a.T('afternoon', 'Good afternoon') : a.T('evening', 'Good evening');
     const line = list.filter(s => !a.ui.skipped.includes(String(s.id))).concat(list.filter(s => a.ui.skipped.includes(String(s.id)))), main = line.find(s => String(s.id) === cur) || line[0], rest = line.filter(s => s !== main).sort((x, y) => x.tier - y.tier), done = doneToday(), near = rest.filter(s => s.tier < 3), shown = all || !near.length ? rest : near, up = upcoming(), res = resume(), t = a.term();
-    const more = rest.length - shown.length, groups = [0, 1, 2, 3, 4].map(i => [shown.filter(s => s.tier === i), i]).filter(g => g[0].length);
+    const groups = [0,1,2,3,4].map(i=>[shown.filter(s=>s.tier===i), i]).filter(g=>g[0].length);
     const wk = t && !t.before && !t.after ? ' · ' + a.T('week-of-n', 'Week {{w}} of {{n}}', { w: t.week, n: t.weeks }) : '';
     const quiz = q.total ? '<a class="qz" href="#/learn"><i>' + ic('arrow', 16) + '</i><span><b>' + esc(a.T('review-n', 'Quiz me: {{n}} questions', { n: q.total })) + '</b><small>' + esc(T('quiz-sub', 'Short practice from your own notes')) + '</small></span><span class="mn">' + esc(a.mins(q.minutes)) + '</span></a>' : '';
-    const pic = 'media/today/read-' + per;
-    return '<div class="tdy"><div class="split"><div class="lead"><p class="dt">' + esc(a.fmt(now(), { weekday: 'long', day: 'numeric', month: 'long' }) + wk) + '</p><h1>' + esc(greet + (first ? ', ' + first : '') + '.') + '</h1><p class="brief">' + (fresh ? esc(T('b-new', 'Your briefing is written from your own courses and dates. Add a few and it starts here.')) : briefing(list, q)) + '</p>' +
-      (fresh ? setup() : '') + (fresh ? '' : (main ? focusCard(main, rest.length) : '<section class="focus"><h2>' + esc(done ? T('last', 'That was the last one.') : T('clear', 'Your list is clear.')) + '</h2><p class="fx">' + esc(T('last-s', 'Nothing is waiting for you.')) + '</p><div class="acts"><button type="button" class="btn big" data-act="td-add" data-id="">' + esc(T('add-some', 'Add something')) + '</button></div></section>') +
-      '<section class="then" aria-label="' + esc(T('tasks', 'Your tasks')) + '">' + progress(list, done) + groups.map(g => group(g[0], g[1])).join('') + quiz + (more || (all && near.length && rest.length > near.length) ? '<button type="button" class="more" data-act="td-all" data-id="1" aria-expanded="' + all + '">' + esc(all ? T('only-today', 'Show only today') : T('show-later', 'Show this week and later ({{n}})', { n: more })) + '</button>' : '') + '</section>') + '</div>' +
-      '<aside class="room"><picture class="ph"><source media="(max-width:760px)" srcset="' + pic + '-m.webp"><img src="' + pic + '.webp" alt="" width="1256" height="1368" fetchpriority="high"></picture>' + agenda(empty) + '</aside></div>' +
-      (empty ? '' : '<section class="ahead" aria-label="' + esc(a.T('coming-up', 'Coming up')) + '">' + col(T('exams', 'Exams'), up.filter(e => e.kind === 'exam'), esc(T('no-exams', 'No exam dates saved.'))) + col(T('assignments', 'Assignments'), up.filter(e => e.kind === 'assignment'), esc(T('no-asg', 'No open assignments.'))) + col(T('tutoring', 'Tutoring'), up.filter(e => e.kind === 'session'), esc(T('no-les', 'No lessons booked.')) + ' <a href="find-tutors.html">' + esc(a.T('find-a-tutor', 'Find a tutor')) + '</a>') + '</section>') +
-      (res.length || cs.length ? '<div class="shelf">' + (res.length ? '<section><h2>' + esc(T('continue', 'Continue studying')) + '</h2><ul>' + res.map(r => '<li><button type="button" data-act="lib-open" data-id="file:' + esc(r.id) + '"><b>' + esc(r.title) + '</b><small>' + esc(r.line + ', ' + T('opened', 'opened {{d}}', { d: rel(r.at) })) + '</small></button></li>').join('') + '</ul></section>' : '') +
-        (cs.length ? '<section><h2>' + esc(T('courses', 'Your courses')) + '</h2><ul>' + cs.map(c => '<li><a href="' + esc(a.courseHref(c.key)) + '"><b>' + dot(a.colorOf(c.key)) + esc(c.label) + '</b><small>' + esc(soonest(c)) + '</small></a></li>').join('') + '</ul></section>' : '') + '</div>' : '') + '</div>';
+    const courses = '<section class="td-panel td-courses"><div class="td-panel-head"><h2>' + esc(T('courses','Your courses')) + '</h2><a href="#/courses">' + esc(T('all-courses','All courses')) + '</a></div>' + (cs.length ? '<ul>' + cs.map(c=>'<li><a href="'+esc(a.courseHref(c.key))+'"><span class="td-course-icon" style="--course:'+esc(a.colorOf(c.key))+'">'+ic('cal')+'</span><span><b>'+esc(c.label)+'</b><small>'+esc(soonest(c))+'</small></span>'+ic('right')+'</a></li>').join('')+'</ul>' : '<p class="calm">'+esc(T('s1','Add the courses you take'))+'</p>') + '</section>';
+    return '<div class="tdy td-v3">' + welcome(list,q,first,greet,wk,fresh) + metrics(list,done) + '<div class="td-columns"><div class="td-stack"><section class="td-panel" id="tdPlan" tabindex="-1"><div class="td-panel-head"><div><h2>' + esc(T('your-next','Your next step')) + '</h2><p>'+esc(T('based-on','Based on your deadlines and workload'))+'</p></div>' + (rest.length ? btn('td-all',esc(all?T('only-today','Show only today'):T('all-tasks','See all')),'more') : '') + '</div>' +
+      (fresh ? setup() : main ? focusCard(main,rest.length) : '<div class="focus"><h2>'+esc(T('clear','Your list is clear.'))+'</h2><p class="fx">'+esc(T('last-s','Nothing is waiting for you.'))+'</p>'+btn('td-add',esc(T('add-some','Add something')),'btn')+'</div>') +
+      '<section class="then">' + groups.map(g=>group(g[0],g[1])).join('') + quiz + '</section></section>' + studioBanner() +
+      '<section class="td-panel td-upcoming"><div class="td-panel-head"><h2>' + esc(a.T('coming-up','Coming up')) + '</h2><a href="#/planner">'+esc(T('view-planner','View planner'))+'</a></div>' +
+      (up.length ? '<ul>'+up.slice(0,6).map(e=>'<li><time>'+esc(a.fmt(e.d,{day:'numeric',month:'short'}))+'</time><div><b>'+esc(e.title)+'</b><small>'+esc([cap(rel(e.d)),e.time?clock(e.d):'',e.sub].filter(Boolean).join(' · '))+'</small></div></li>').join('')+'</ul>' : '<p class="calm">'+esc(T('no-events','No upcoming exams, assignments or tutoring sessions.'))+'</p>')+'</section></div>'+
+      '<div class="td-stack"><section class="td-panel td-timeline"><div class="td-panel-head"><div><h2>'+esc(T('your-timeline','Your timeline'))+'</h2><p>'+esc(T('fixed-events','Classes, tutoring and deadlines'))+'</p></div></div>'+agenda(empty)+'<div class="td-capacity"><div><b>'+esc(T('daily-goal','Daily study goal'))+'</b><b>'+esc(a.mins(a.ui.capacity||120))+'</b></div><div class="track"><i style="width:'+Math.min(100,list.filter(s=>s.tier<3).reduce((n,s)=>n+s.minutes,0)/(a.ui.capacity||120)*100)+'%"></i></div><p>'+esc(T('est-planned','Estimated task time compared with your goal.'))+'</p><a class="btn two" href="#/planner">'+esc(T('adjust-day','Adjust my day'))+'</a></div></section>'+courses+
+      (res.length ? '<section class="td-panel td-courses"><div class="td-panel-head"><h2>'+esc(T('continue','Continue studying'))+'</h2></div><ul>'+res.map(r=>'<li><button type="button" data-act="lib-open" data-id="file:'+esc(r.id)+'"><span><b>'+esc(r.title)+'</b><small>'+esc(r.line)+'</small></span>'+ic('right')+'</button></li>').join('')+'</ul></section>' : '')+'</div></div><dialog class="td-studio-dialog" id="tdStudio" aria-label="'+esc(T('studio','Focus Studio'))+'"></dialog></div>';
   }
 
   /* ---------- the clock: the "Now" line moves by itself; at a new day or time of day the page is drawn again ---------- */
@@ -158,6 +208,7 @@ window.StudyToday = (function () {
     const g = document.querySelector('.tdy .ag'); if (!g) { clearInterval(timer); return; }
     if (document.hidden || document.querySelector('dialog[open]') || g.contains(document.activeElement) || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName)) return;
     const k = H.iso(now()) + H.skyPeriod(now().getHours()); if (seen && k !== seen) { seen = k; a.render(); return; } seen = k;
+    const label=document.querySelector('.tdy .td-time'); if(label) label.textContent=clock(now())+' · '+T('sky-'+campusPeriod(),cap(campusPeriod()));
     g.outerHTML = agenda(!S.courses.list.length && !work().length && !S.exams.length);
   }
 
@@ -184,6 +235,10 @@ window.StudyToday = (function () {
     a = api; H = a.H; S = a.S; const id = b.dataset.id;
     const focus = () => { const h = document.getElementById('tdFocus'); if (h) { h.focus({ preventScroll: true }); const r = h.getBoundingClientRect(); if (r.top < 80 || r.bottom > innerHeight) h.closest('.focus').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); } };
     switch (b.dataset.act) {
+      case 'td-sky': campusMode = ['auto','morning','afternoon','night'].includes(id) ? id : 'auto'; preference('campus', campusMode); return a.render();
+      case 'td-plan': { const p=document.getElementById('tdPlan'); if(p){p.focus({preventScroll:true});p.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});} return; }
+      case 'td-scene': studioScene=studioScene==='forest'?'tokyo':'forest';preference('scene',studioScene);return a.render();
+      case 'td-studio': case 'td-studio-close': case 'td-play': case 'td-duration': case 'td-scene-in': case 'td-rain': return studioAction(b.dataset.act,id,b);
       case 'td-done': return complete(b);
       case 'td-cur': cur = id; a.render(); return focus();
       case 'td-later': cur = null; if (!a.ui.skipped.includes(id)) a.ui.skipped.push(id); else { a.ui.skipped.splice(a.ui.skipped.indexOf(id), 1); a.ui.skipped.push(id); }
