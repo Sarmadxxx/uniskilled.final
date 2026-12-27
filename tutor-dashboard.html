@@ -404,6 +404,19 @@ html[data-theme=dark] .en-bars{--d-bar:#3d5c96}
   .en-box,.en-side .en-box,.en-side .uv-card{padding:22px 18px}.en-bars{gap:8px;height:158px}.en-bars div,.en-bars b{font-size:.8125rem}
   .en-list li{grid-template-columns:40px minmax(0,1fr) auto;gap:4px 12px}.en-list em{max-width:15ch;margin-inline-start:auto}
 }
+/* ===== Phones and tablets (27 Dec 2026): the sections are one row under the header, the page starts right below ===== */
+@media(max-width:1000px){
+  .layout{grid-template-columns:minmax(0,1fr);grid-template-rows:none;background:none}.main{border-left:0;padding:20px 5% 40px}
+  .sidebar{grid-row:auto;position:sticky;top:58px;z-index:40;display:block;width:auto;max-height:none;padding:0;overflow:visible;background:var(--d-card,#fff);border-bottom:1px solid var(--d-line,#d5dce7)}
+  .sidebar .profile-card,.sidebar-nav .nav-group,.sidebar-nav svg.ico,.sidebar-nav .td-grp:first-child{display:none}
+  .sidebar .sidebar-nav{display:flex;flex-direction:row;gap:4px;padding:8px 5%;border:0!important;border-radius:0!important;background:none;overflow-x:auto;scrollbar-width:none;scroll-padding-inline:5%}.sidebar .sidebar-nav::-webkit-scrollbar{display:none}
+  .sidebar .sidebar-nav::after{content:"";flex:0 0 1px;order:4}
+  .sidebar-nav .td-grp{display:contents}
+  .sidebar-nav .nav-item{flex:none;order:2;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;font-size:.9375rem;font-weight:700;color:var(--d-ink2,#334155);white-space:nowrap}
+  .sidebar-nav .td-grp:nth-child(3) .nav-item{order:1}.sidebar-nav .td-grp:nth-child(2) .nav-item{order:3}
+  .sidebar-nav .nav-item.active{background:#0f2460;color:#fff}html[data-theme=dark] .sidebar-nav .nav-item.active{background:#eef5ff;color:#0f2460}
+  .sidebar-nav .nav-badge,.sidebar-nav .nav-badge.green{background:#1a6bff;color:#fff}
+}
 /* ===== Sessions (27 Dec 2026): the next lesson, the coming seven days, then every lesson ===== */
 .ss-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 32px;max-width:none}
 .ss-head a{display:inline-flex;align-items:center;min-height:44px;color:var(--d-link,#1550d4);font-weight:700;text-decoration:none}.ss-head a:hover{text-decoration:underline}
@@ -827,18 +840,19 @@ let _accessToken = null;
 function showPage(id) {
   if (!TABS.includes(id)) id = 'earnings';
   document.body.dataset.tab = id;
-  document.querySelectorAll('.nav-item').forEach(i => i.classList.toggle('active', (i.getAttribute('href') || '').endsWith('?tab=' + id)));
-  // On phones the sidebar sits above the content, so a section scrolled "to the top" opens
-  // out of sight and the tap looks like it did nothing. Bring the opened section into view
-  // instead, just below the sticky header.
-  if (window.matchMedia('(max-width: 900px)').matches) {
-    const header = document.getElementById('site-nav');
-    const offset = (header ? header.getBoundingClientRect().height : 0) + 12;
-    window.scrollTo(0, Math.max(0, document.querySelector('.td-back').getBoundingClientRect().top + window.scrollY - offset));
-  } else {
-    window.scrollTo(0, 0);
-  }
+  document.querySelectorAll('.nav-item').forEach(i => {
+    const on = (i.getAttribute('href') || '').endsWith('?tab=' + id);
+    i.classList.toggle('active', on); if (on) i.setAttribute('aria-current', 'page'); else i.removeAttribute('aria-current');
+  });
+  window.scrollTo(0, 0);
+  showTabInRow();
 }
+// Phones: the open section is always in view in the row under the header (again once the counts and the font are there)
+function showTabInRow() {
+  const row = document.querySelector('.sidebar-nav'), at = row.querySelector('.active');
+  if (at && row.scrollWidth > row.clientWidth) row.scrollLeft += at.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - at.offsetWidth) / 2;
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(showTabInRow);
 
 // The sections are all on this page, so moving between them needs no new page: the section changes at
 // once and its list is refreshed behind it. The address changes too, so Back, reload and shared links work.
@@ -904,7 +918,7 @@ async function init() {
     tutorCurrency = tp?.currency || 'EUR';
     tutorRate = Number(tp?.hourly_rate) || 0;
   }).catch(() => {});
-  const lists = loadAll().then(() => document.body.classList.add('td-ready'));
+  const lists = loadAll().then(() => { document.body.classList.add('td-ready'); showTabInRow(); });
   startNotifications(document.body.dataset.tab);
   const { data: existingSp } = await profileRows[0];
   if (existingSp) {
