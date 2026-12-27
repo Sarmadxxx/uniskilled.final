@@ -177,6 +177,38 @@ test('tutor: Earnings & payouts keeps the numbers from the old home', async ({ p
   await expect(page.locator('#statEarnings')).toHaveText('€16');
 });
 
+test('tutor: Earnings shows where each payment is, and leaves out lessons nobody paid for', async ({ page }) => {
+  await asTutor(page);
+  const h = 3600e3, now = Date.now(), row = (id: string, end: number, status: string, more = {}) => ({ id, tutor_id: UID, student_id: 'u', student_name: `Student ${id} <b>x</b>`, subject: 'Statistics II', status, payment_status: 'paid', price: 20, currency: 'EUR', duration_minutes: 60, starts_at: new Date(now + end - h).toISOString(), ends_at: new Date(now + end).toISOString(), completed_at: status === 'completed' ? new Date(now + end).toISOString() : null, ...more });
+  const rows = [row('ahead', 30 * h, 'confirmed'), row('hold', -5 * h, 'completed'), row('out', -100 * h, 'completed'), row('dispute', -60 * h, 'completed'), row('unpaid', -200 * h, 'completed', { payment_status: 'unpaid' }), row('refunded', -300 * h, 'completed')];
+  const pay = (id: string, status: string, released: string | null = null) => ({ session_id: id, group_session_id: null, status, tutor_payout: 16, currency: 'EUR', released_at: released });
+  await page.route(/rest\/v1\/sessions/, (r) => r.request().method() === 'HEAD' ? r.fulfill({ status: 200, headers: { 'content-range': '*/6', 'access-control-expose-headers': 'content-range' } }) : r.fulfill({ json: r.request().url().includes('student_id=eq') || r.request().url().includes('status=eq.pending') ? [] : rows }));
+  await page.route(/rest\/v1\/payments/, (r) => r.fulfill({ json: [pay('ahead', 'paid'), pay('hold', 'paid'), pay('out', 'released', new Date(now - 50 * h).toISOString()), pay('dispute', 'paid'), pay('refunded', 'refunded')] }));
+  await page.route(/rest\/v1\/disputes/, (r) => r.fulfill({ json: [{ session_id: 'dispute' }] }));
+  await page.route(/rpc\/get_my_tutor_private/, (r) => r.fulfill({ json: { stripe_account_id: 'a', stripe_account_status: 'active' } }));
+  await page.goto('tutor-dashboard.html?tab=earnings');
+  await expect(page.locator('#enAhead')).toHaveText('€16');
+  await expect(page.locator('#enHold')).toHaveText('€32');
+  await expect(page.locator('#enOut')).toHaveText('€16');
+  await expect(page.locator('#statEarnings')).toHaveText('€48');
+  const list = page.locator('.en-list li');
+  await expect(list).toHaveCount(4);
+  await expect(list.filter({ hasText: 'Student hold <b>x</b>' })).toContainText('On hold until');
+  await expect(list.filter({ hasText: 'Student dispute' })).toContainText('Problem being looked at');
+  await expect(page.locator('#payoutTitle')).toHaveText('Bank account connected');
+  await expect(page.locator('#payoutSetupBtn')).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test('tutor: before the first lesson, Earnings says what a lesson would pay', async ({ page }) => {
+  await asTutor(page);
+  await page.route(/rest\/v1\/tutor_profiles/, (r) => r.fulfill({ json: [{ user_id: UID, currency: 'EUR', hourly_rate: 20 }] }));
+  await page.goto('tutor-dashboard.html?tab=earnings');
+  await expect(page.locator('.en-ex tbody tr').first()).toContainText('€16.00');
+  await expect(page.locator('#payoutSetupBtn')).toBeHidden();
+  await expect(page.locator('#payoutNote')).toContainText('booking request');
+});
+
 test('tutor: every tutor page has a way back to Study Campus', async ({ page, isMobile }) => {
   await asTutor(page);
   for (const path of ['messages.html', 'calendar.html', 'manage-availability.html', 'feed.html', 'tutor-dashboard.html?tab=notifications', 'tutor-dashboard.html?tab=sessions', 'tutor-dashboard.html?tab=earnings', 'tutor-dashboard.html?tab=referrals']) {
@@ -238,7 +270,7 @@ test('tutor: Messages and the Teaching pages have the menu, open at their own en
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
   }
   await page.goto('tutor-dashboard.html?tab=earnings');
-  await expect(page.locator('#page-earnings > .profile-card')).toContainText('Edit Profile');   // the old side panel's card moved here
+  await expect(page.locator('#page-earnings')).toContainText('Edit tutor profile');
   await page.locator('[data-quad=study] summary').hover();
   await page.locator('[data-quad=study]').getByRole('link', { name: 'My courses' }).click();
   await expect(page).toHaveURL(/studyhq(\.html)?#\/courses/);

@@ -11,202 +11,187 @@
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#1a6bff">
 <meta name="robots" content="noindex, nofollow">
-<title data-i18n="manage-availability.title">Manage Availability — UniSkilled</title>
+<title data-i18n="manage-availability.title">My availability — UniSkilled</title>
 <script>/* Dark mode before the first paint, so opening this page never flashes white. */try{if(JSON.parse(localStorage.getItem('shq_theme')||'null')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <link rel="stylesheet" href="fonts/fonts.css">
 <script src="vendor/supabase-js/2.39.3/supabase.js"></script>
 <script src="supabase-config.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--blue:#1a6bff;--ink:#0f172a;--ink2:#334155;--mid:#64748b;--light:#94a3b8;--border:#e2e8f0;--white:#fff;--off:#f8fafc;--green:#059669;--green-bg:#ecfdf5;--red:#dc2626;--red-bg:#fef2f2;}
-body{font-family:'Manrope',sans-serif;background:var(--d-soft,#f1f5f9);color:var(--ink);min-height:100vh;display:flex;flex-direction:column;}
-.logo-icon{width:32px;height:32px;background:var(--blue);border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;}
-
+:root{--blue:#1a63ea;--ink:#0f2460;--ink2:#334155;--mid:#52617b;--border:#dde3ec;--off:#f1f4f9}
+body{font-family:Manrope,'IBM Plex Sans Arabic',sans-serif;background:var(--d-soft,#f5f6f3);color:var(--d-ink,#0f2460);min-height:100vh;display:flex;flex-direction:column}
 .pg-back{margin-bottom:1.1rem}
-.page{max-width:1000px;margin:0 auto;width:100%;padding:1.8rem 5% 3rem;}
-.page-head{margin-bottom:0.4rem;}
-.page-title{font-size:1.5rem;font-weight:800;}
-.page-sub{font-size:0.86rem;color:var(--mid);margin-top:0.3rem;margin-bottom:1.5rem;line-height:1.5;}
-
-.layout{display:grid;grid-template-columns:1fr 340px;gap:1.5rem;align-items:start;}
-
-.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;}
-.cal-title{font-size:1.1rem;font-weight:800;}
-.cal-nav{display:flex;align-items:center;gap:0.5rem;}
-.cal-nav-btn{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:var(--d-card,#fff);font-size:0.95rem;cursor:pointer;color:var(--ink2);}
-.cal-nav-btn:hover{background:var(--off);}
-
-.cal-grid{background:var(--d-card,#fff);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
-.cal-weekdays{display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid var(--border);}
-.cal-weekday{padding:0.6rem 0;text-align:center;font-size:0.68rem;font-weight:700;color:var(--light);text-transform:uppercase;}
-.cal-days{display:grid;grid-template-columns:repeat(7,1fr);}
-.cal-day{min-height:74px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:0.4rem;cursor:pointer;transition:background .12s;}
-.cal-day:nth-child(7n){border-right:none;}
-.cal-day:hover{background:var(--off);}
-.cal-day.other-month{background:var(--d-soft,#fafbfc);color:var(--light);cursor:default;}
-.cal-day.other-month:hover{background:var(--d-soft,#fafbfc);}
-.cal-day.past{color:var(--light);cursor:default;background:var(--d-soft,#fafbfc);}
-.cal-day.past:hover{background:var(--d-soft,#fafbfc);}
-.cal-day.today .day-num{background:var(--blue);color:#fff;}
-.cal-day.blocked-full{background:var(--red-bg);}
-.cal-day.blocked-partial{background:var(--d-amb-bg,#fffbeb);}
-.day-num{font-size:0.78rem;font-weight:700;width:22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:50%;margin-bottom:0.25rem;}
-.day-tag{font-size:0.6rem;font-weight:700;padding:1px 5px;border-radius:100px;display:inline-block;}
-.day-tag.full{background:var(--d-red-bg,#fee2e2);color:var(--d-red,#b91c1c);}
-.day-tag.partial{background:var(--d-amb-bg,#fef3c7);color:var(--d-amb,#92400e);}
-
-.legend{display:flex;gap:1rem;margin-top:0.9rem;font-size:0.74rem;color:var(--mid);flex-wrap:wrap;}
-.legend-item{display:flex;align-items:center;gap:0.4rem;}
-.legend-dot{width:10px;height:10px;border-radius:3px;}
-
-.side-panel{background:var(--d-card,#fff);border:1px solid var(--border);border-radius:14px;padding:1.2rem;}
-.side-title{font-size:0.95rem;font-weight:800;margin-bottom:0.9rem;}
-.side-empty{font-size:0.82rem;color:var(--mid);text-align:center;padding:1.5rem 0.5rem;}
-
-.block-form{display:none;flex-direction:column;gap:0.7rem;margin-bottom:1rem;padding-bottom:1rem;border-bottom:1px solid var(--border);}
-.block-form.active{display:flex;}
-.selected-date-label{font-size:0.88rem;font-weight:700;color:var(--ink);}
-.radio-row{display:flex;gap:0.6rem;}
-.radio-chip{flex:1;text-align:center;padding:0.5rem;border:1.5px solid var(--border);border-radius:8px;font-size:0.78rem;font-weight:600;cursor:pointer;color:var(--mid);}
-.radio-chip input{display:none;}
-.radio-chip:has(input:checked){border-color:var(--blue);background:rgba(26,107,255,0.06);color:var(--d-link,var(--blue));}
-.time-row{display:none;gap:0.5rem;}
-.time-row.active{display:flex;}
-.time-row input{flex:1;padding:0.5rem;border:1.5px solid var(--border);border-radius:8px;font-family:'Manrope',sans-serif;font-size:0.82rem;}
-.reason-input{padding:0.5rem 0.6rem;border:1.5px solid var(--border);border-radius:8px;font-family:'Manrope',sans-serif;font-size:0.8rem;}
-.block-save-btn{background:var(--blue);color:#fff;border:none;padding:0.6rem;border-radius:8px;font-family:'Manrope',sans-serif;font-size:0.82rem;font-weight:700;cursor:pointer;}
-.block-cancel-btn{background:none;border:none;color:var(--mid);font-size:0.78rem;cursor:pointer;text-decoration:underline;}
-
-.blocked-list-title{font-size:0.78rem;font-weight:700;color:var(--mid);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:0.6rem;}
-.blocked-item{display:flex;justify-content:space-between;align-items:flex-start;padding:0.6rem 0;border-bottom:1px solid var(--off);gap:0.6rem;}
-.blocked-item:last-child{border-bottom:none;}
-.blocked-item-date{font-size:0.8rem;font-weight:700;}
-.blocked-item-detail{font-size:0.74rem;color:var(--mid);margin-top:1px;}
-.blocked-remove{background:none;border:none;color:var(--d-red,var(--red));font-size:0.75rem;font-weight:700;cursor:pointer;white-space:nowrap;}
-
-/* weekly teaching hours */
-.wk{background:var(--d-card,#fff);border:1px solid var(--border);border-radius:14px;padding:1.4rem 1.5rem 1.5rem;margin-bottom:2.2rem;}
-.wk h2,.off-h{font-size:1.2rem;font-weight:800;letter-spacing:-.01em;}
-.wk-sub{font-size:.92rem;color:var(--mid);margin:.25rem 0 1rem;line-height:1.5;max-width:68ch;}
-.wk-day{display:grid;grid-template-columns:150px minmax(0,1fr) 220px;gap:.5rem 1.2rem;align-items:center;padding:.55rem 0;border-top:1px solid var(--border);min-height:62px;}
-.wk-on{display:flex;align-items:center;gap:.7rem;font-weight:700;font-size:.98rem;cursor:pointer;min-height:44px;}
-.wk-on input{appearance:none;-webkit-appearance:none;flex:none;width:42px;height:24px;border-radius:12px;background:var(--d-line,#8b98ad);position:relative;cursor:pointer;margin:0;transition:background .15s;}
-.wk-on input::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:inset-inline-start .15s;}
-.wk-on input:checked{background:var(--blue);}
-.wk-on input:checked::after{inset-inline-start:21px;}
-.wk :focus-visible{outline:3px solid #28a9e0;outline-offset:2px;}
-.wk-spans{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;}
-.wk-span{display:flex;align-items:center;gap:.45rem;}
-.wk select{min-height:44px;padding:0 .6rem;border:1.5px solid var(--border);border-radius:9px;background:var(--d-soft,#fff);color:var(--ink);font:600 1rem 'Manrope',sans-serif;}
-.wk-link{min-height:44px;border:0;background:none;color:var(--d-link,#1550d4);font:700 .9rem 'Manrope',sans-serif;cursor:pointer;padding:0 .2rem;text-decoration:underline;text-underline-offset:3px;}
-.wk-x{width:44px;height:44px;border:0;background:none;color:var(--mid);font-size:1.3rem;cursor:pointer;border-radius:9px;}
-.wk-off{color:var(--mid);font-size:.95rem;}
-.wk-bar{position:relative;height:14px;border-radius:7px;background:var(--d-soft,#e9eef6);overflow:hidden;}
-.wk-bar i{position:absolute;top:0;bottom:0;background:var(--blue);border-radius:3px;}
-.wk-foot{display:flex;flex-wrap:wrap;gap:.8rem 1.4rem;align-items:end;border-top:1px solid var(--border);padding-top:1.1rem;}
-.wk-foot label{font-weight:700;font-size:.9rem;display:grid;gap:.3rem;}
-.wk-foot select{max-width:280px;}
-.wk-save{min-height:48px;padding:0 1.6rem;border:0;border-radius:10px;background:var(--d-btn,var(--blue));color:#fff;font:800 1rem 'Manrope',sans-serif;cursor:pointer;}
-.wk-save:disabled{opacity:.5;cursor:default;}
-.wk-msg{font-weight:700;font-size:.95rem;flex-basis:100%;}
-.wk-msg:empty{margin-top:-.8rem;}
-.wk-msg.bad{color:var(--d-red,#b91c1c);}
-@media(max-width:800px){
-  .wk{padding:1.1rem 1rem 1.2rem;}
-  .wk-day{grid-template-columns:minmax(0,1fr);gap:.2rem;padding:.6rem 0 .8rem;}
-  .wk-day:not(:has(select)){grid-template-columns:minmax(0,1fr) auto;padding:.3rem 0;min-height:0;}
-  .wk-day:not(:has(select)) .wk-bar{display:none;}
-  .wk-save{width:100%;}
-  .layout{grid-template-columns:1fr;}
-  .cal-day{min-height:52px;}
+.page{max-width:1240px;margin:0 auto;width:100%;padding:1.8rem 5% 3rem}
+.serif,.av-head h1{font-family:'Source Serif 4',Georgia,'IBM Plex Sans Arabic',serif;font-weight:600;letter-spacing:-.015em}
+.av-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 40px;margin-bottom:22px}
+.av-head h1{font-size:2.125rem;line-height:1.15}
+.av-head p{margin-top:8px;max-width:64ch;font-size:.9375rem;line-height:1.55;color:var(--d-mid,#52617b)}
+.av-sum{font-size:1.125rem;font-weight:800;letter-spacing:-.01em;color:var(--d-ink,#0f2460)}
+.sheet{border:1px solid var(--d-line,#dde3ec);border-radius:18px;background:var(--d-card,#fff);overflow:hidden}
+.sheet h2{font-size:1.375rem;line-height:1.2}
+.sub{margin-top:6px;font-size:.9375rem;line-height:1.5;color:var(--d-ink2,#334155)}
+/* weekly hours: the list on the left, the same week to draw on at the right */
+.wk-2{display:grid;grid-template-columns:minmax(400px,.85fr) minmax(0,1fr)}
+.wk-l{padding:26px 28px 14px;min-width:0}
+.wk-day{display:grid;grid-template-columns:148px minmax(0,1fr);gap:4px 14px;align-items:start;padding:9px 0;border-top:1px solid var(--d-line,#e3e9f2)}
+#wkDays{margin-top:16px}
+.wk-on{display:flex;align-items:center;gap:12px;min-height:44px;font-size:1rem;font-weight:700;cursor:pointer}
+.wk-on input{appearance:none;-webkit-appearance:none;flex:none;width:42px;height:24px;border-radius:12px;background:var(--d-line,#8b98ad);position:relative;cursor:pointer;margin:0;transition:background .15s}
+.wk-on input::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:inset-inline-start .15s}
+.wk-on input:checked{background:#1a63ea}.wk-on input:checked::after{inset-inline-start:21px}
+.wk-spans{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;min-height:44px}
+.wk-span{display:flex;align-items:center;gap:8px;font-size:.9375rem;color:var(--d-mid,#52617b)}
+select,.off-form input{min-height:44px;padding:0 10px;border:1px solid var(--d-line,#8a96a8);border-radius:10px;background:var(--d-soft,#fff);color:var(--d-ink,#0f2460);font:600 1rem Manrope,'IBM Plex Sans Arabic',sans-serif}
+.wk-link{min-height:40px;border:0;background:none;color:var(--d-link,#1550d4);font:700 .9375rem Manrope,'IBM Plex Sans Arabic',sans-serif;cursor:pointer}.wk-link:hover{text-decoration:underline}
+.wk-x{width:40px;height:44px;border:0;background:none;color:var(--d-mid,#52617b);font-size:1.375rem;cursor:pointer;border-radius:9px}.wk-x:hover{background:var(--d-tint,#e9f0fa)}
+.wk-off{font-size:.9375rem;color:var(--d-mid,#52617b)}
+.wk-r{display:flex;flex-direction:column;min-width:0;padding:26px 28px 22px;background:var(--d-side,#f4f7fc);border-inline-start:1px solid var(--d-line,#dde3ec)}
+html[data-theme=dark] .wk-r{--d-side:#0c1a3b}
+.wk-r b{font-size:1.0625rem;font-weight:800}.wk-r>p{margin-top:2px;font-size:.9375rem;color:var(--d-mid,#52617b)}
+.dr-d{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:14px 0 0;margin-inline-start:44px;font-size:.875rem;font-weight:700;text-align:center;color:var(--d-mid,#52617b)}.dr-d span{padding:4px 0 8px}.dr-d .on{color:var(--d-ink,#0f2460)}
+.dr{position:relative;flex:none;height:576px;margin-inline-start:44px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--d-line,#d5deea);border-radius:10px;background:var(--d-card,#fff);cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none}
+.dr hr{position:absolute;inset-inline:0;top:var(--t);margin:0;border:0;border-top:1px solid var(--d-line,#e3e9f2);pointer-events:none}
+.dr time{position:absolute;inset-inline-end:calc(100% + 9px);top:var(--t);transform:translateY(-50%);font-size:.8125rem;color:var(--d-mid,#52617b);font-variant-numeric:tabular-nums}
+.dr>div{position:relative;min-width:0;border-inline-start:1px solid var(--d-line,#e3e9f2)}.dr>div:first-of-type{border-inline-start:0}.dr>div:hover{background:var(--d-tint,#eef4fd)}
+.dr i{position:absolute;inset-inline:3px;top:var(--t);height:var(--h);display:flex;flex-direction:column;justify-content:space-between;padding:4px 6px;border-radius:8px;background:#1a63ea;color:#fff;font:700 .8125rem/1.2 Manrope,sans-serif;text-align:center;overflow:hidden;font-variant-numeric:tabular-nums;cursor:grab}
+.dr i::before,.dr i::after{content:"";position:absolute;inset-inline:0;height:9px;cursor:ns-resize}.dr i::before{top:0}.dr i::after{bottom:0}
+.dr i.new{background:#4c86f2}.dr.busy,.dr.busy i{cursor:grabbing}
+.wk-foot{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;padding:16px 28px;border-top:1px solid var(--d-line,#dde3ec)}
+.wk-foot label{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:.9375rem;font-weight:700}.wk-foot select{max-width:260px}
+.wk-msg{flex:1 1 120px;text-align:end;font-size:.9375rem;font-weight:700;line-height:1.4;color:var(--d-grn,#047857)}.wk-msg.bad{color:var(--d-red,#b42318)}.wk-msg.todo{color:var(--d-amb,#8a4b08)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 26px;border:1px solid #1a63ea;border-radius:11px;background:#1a63ea;color:#fff;font:700 1rem Manrope,'IBM Plex Sans Arabic',sans-serif;cursor:pointer}.btn:hover{background:#1550d4}
+.btn:disabled{border-color:transparent;background:var(--d-soft,#e4eaf3);color:var(--d-mid,#52617b);cursor:default}
+.btn.two{background:none;border-color:var(--d-mid,#8a96a8);color:var(--d-ink,#0f2460)}.btn.two:hover{background:var(--d-tint,#e9f0fa)}
+/* time off */
+.off{display:grid;grid-template-columns:minmax(0,1fr) 380px;margin-top:22px}
+.off-l{padding:26px 28px;min-width:0}
+.off-r{padding:26px 28px;background:var(--d-side,#f4f7fc);border-inline-start:1px solid var(--d-line,#dde3ec)}html[data-theme=dark] .off-r{--d-side:#0c1a3b}
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin:18px 0 10px}.cal-title{font-size:1.125rem;font-weight:800}
+.cal-nav{display:flex;gap:8px}.cal-nav button{width:44px;height:44px;border:1px solid var(--d-line,#c3cedd);border-radius:11px;background:none;color:inherit;font-size:1.25rem;cursor:pointer}.cal-nav button:disabled{opacity:.4;cursor:default}[dir=rtl] .cal-nav button{transform:scaleX(-1)}.cal-nav button:not(:disabled):hover{background:var(--d-tint,#e9f0fa)}
+.cal-weekdays,.cal-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal-weekdays{padding-bottom:6px;font-size:.875rem;font-weight:700;text-align:center;color:var(--d-mid,#52617b)}
+.cal-day{position:relative;min-height:62px;padding:8px 9px;border:1px solid var(--d-line,#e3e9f2);border-radius:10px;background:none;color:var(--d-ink,#0f2460);font:700 .9375rem Manrope,sans-serif;text-align:start;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;overflow:hidden;user-select:none;-webkit-user-select:none}
+button.cal-day:hover{border-color:#1a63ea}
+.cal-day.past{border-color:transparent;color:var(--d-mid,#6b778c);font-weight:500;cursor:default}
+.cal-day.today{box-shadow:inset 0 0 0 1.5px var(--d-mid,#0f2460)}
+.cal-day s{font-size:.8125rem;text-decoration:none}
+.cal-day small{font-size:.75rem;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-day.full{background:repeating-linear-gradient(135deg,var(--d-line,#d3dcea) 0 1px,transparent 1px 6px),var(--d-soft,#eef2f8)}
+.cal-day.part{background:linear-gradient(0deg,var(--d-soft,#e4ebf6) 40%,transparent 40%)}
+.cal-day.pick{border-color:#1a63ea;background:#1a63ea;color:#fff}
+.cal-day u{position:absolute;top:12px;inset-inline-end:10px;width:9px;height:9px;border-radius:50%;background:#e0912f}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:14px;font-size:.875rem;color:var(--d-mid,#52617b)}.legend span{display:flex;align-items:center;gap:8px}
+.legend i{width:16px;height:16px;border-radius:5px;border:1px solid var(--d-line,#c3cedd)}.legend .f{background:repeating-linear-gradient(135deg,var(--d-mid,#a9b6c8) 0 1px,transparent 1px 4px)}.legend .p{background:linear-gradient(0deg,var(--d-line,#c9d6ea) 45%,transparent 45%)}.legend .b{width:9px;height:9px;border:0;border-radius:50%;background:#e0912f}
+.off-form{display:grid;gap:14px;margin-bottom:26px;padding-bottom:26px;border-bottom:1px solid var(--d-line,#dde3ec)}
+.off-form h3,.off-r h3{font-size:1.125rem;line-height:1.3;font-weight:800;letter-spacing:-.01em}
+.off-form label{display:grid;gap:6px;font-size:.875rem;font-weight:700}.off-form input{width:100%;background:var(--d-card,#fff);font-weight:500}
+.off-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--d-mid,#8a96a8);border-radius:11px;overflow:hidden}
+.off-form .seg label{display:grid;place-items:center;min-height:44px;font-size:.9375rem;cursor:pointer}.seg input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.seg label:has(input:checked){background:#0f2460;color:#fff}html[data-theme=dark] .seg label:has(input:checked){background:#eef5ff;color:#0f2460}.seg label:has(:focus-visible){outline:3px solid #28a9e0;outline-offset:-3px}
+.off-warn{padding:11px 14px;border-radius:11px;background:var(--d-amb-bg,#fdf1dc);color:var(--d-amb,#7a4206);font-size:.9375rem;font-weight:600;line-height:1.45}
+.off-list{list-style:none;margin-top:8px}
+.off-list li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--d-line,#dde3ec)}.off-list li:first-child{border:0}
+.off-list b{display:block;font-size:1rem;font-weight:800}.off-list span{font-size:.9375rem;color:var(--d-ink2,#334155);overflow-wrap:anywhere}
+.page :focus-visible{outline:3px solid #28a9e0;outline-offset:2px}
+.page [hidden]{display:none!important}
+@media(max-width:1280px){.dr i{padding:4px 0;font-size:.75rem;align-items:center}.wk-day{grid-template-columns:minmax(0,1fr)}.wk-day:not(:has(select)){grid-template-columns:148px minmax(0,1fr)}.off{grid-template-columns:minmax(0,1fr) 330px}.wk-2{grid-template-columns:minmax(330px,.8fr) minmax(0,1fr)}}
+@media(max-width:900px){
+  .wk-2,.off{grid-template-columns:minmax(0,1fr)}.wk-r{display:none}
+  .av-head h1{font-size:1.75rem}.wk-l,.off-l,.off-r{padding:22px 18px}.wk-foot{padding:16px 18px}
+  .wk-foot label,.wk-foot select,.wk-foot .btn{width:100%;max-width:none}.wk-msg{text-align:start}.wk-msg:empty{display:none}
+  .off-r{border:0;border-top:1px solid var(--d-line,#dde3ec)}
+  [dir=rtl] .cal-weekdays{font-size:.71875rem;letter-spacing:-.01em}.cal-day{min-height:52px;padding:6px 7px}.cal-day small{display:none}.cal-day s{display:block;margin-top:1px;font-size:.6875rem;white-space:nowrap}.cal-day u{top:8px;inset-inline-end:6px;width:8px;height:8px}
 }
+@media(prefers-reduced-motion:reduce){.wk-on input,.wk-on input::after{transition:none}}
 </style>
 <link rel="stylesheet" href="site.css">
-<link rel="stylesheet" href="quad.css?v=12">
+<link rel="stylesheet" href="quad.css?v=13">
 <script src="ui.js"></script>
 <script src="analytics.js" defer></script>
 </head>
 <body>
 <header id="site-nav" data-nav="app"></header>
 <script src="site-nav.js"></script>
-<script src="campus-menu.js?v=8" data-frame></script>
+<script src="campus-menu.js?v=9" data-frame></script>
 
 <div class="page">
   <a class="us-back pg-back" data-back href="tutor-dashboard"></a>
-  <div class="page-head">
-    <div data-i18n="manage-availability.manage-availability" class="page-title">🗓️ Manage Availability</div>
-    <div data-i18n="manage-availability.intro" class="page-sub">Students can only ask for times inside these hours. Times you already teach are taken off automatically.</div>
-  </div>
+  <header class="av-head">
+    <div><h1 data-i18n="manage-availability.manage-availability">My availability</h1>
+    <p data-i18n="manage-availability.intro">Students can only ask for times inside these hours. Times you already teach are taken off automatically.</p></div>
+    <div class="av-sum" id="wkSum"></div>
+  </header>
 
-  <form class="wk" id="week" novalidate hidden>
-    <h2 data-i18n="manage-availability.weekly-hours">Weekly teaching hours</h2>
-    <p class="wk-sub" id="wkState"></p>
-    <div id="wkDays"></div>
+  <form class="sheet" id="week" novalidate hidden>
+    <div class="wk-2">
+      <div class="wk-l">
+        <h2 data-i18n="manage-availability.weekly-hours" class="serif">Weekly teaching hours</h2>
+        <p class="sub" id="wkState"></p>
+        <div id="wkDays"></div>
+      </div>
+      <div class="wk-r" aria-hidden="true">
+        <b data-i18n="manage-availability.draw">Draw your week</b>
+        <p data-i18n="manage-availability.draw-sub">Drag down a day to add hours. Drag a block to move it, or its edge to change it.</p>
+        <div class="dr-d" id="drDays"></div>
+        <div class="dr" id="drGrid"></div>
+      </div>
+    </div>
     <div class="wk-foot">
       <label><span data-i18n="manage-availability.your-time-zone">Your time zone</span><select id="wkZone"></select></label>
-      <button data-i18n="manage-availability.save-hours" type="submit" class="wk-save" id="wkSave" disabled>Save hours</button>
       <p class="wk-msg" id="wkMsg" role="status"></p>
+      <button data-i18n="manage-availability.save-hours" type="submit" class="btn" id="wkSave" disabled>Save hours</button>
     </div>
   </form>
 
-  <h2 data-i18n="manage-availability.time-off" class="off-h">Time off</h2>
-  <div data-i18n="manage-availability.time-off-sub" class="page-sub">Pick a day to block it, or block a few hours. Blocked times use the time zone above.</div>
-
-  <div class="layout">
-    <div>
+  <section class="sheet off">
+    <div class="off-l">
+      <h2 data-i18n="manage-availability.time-off" class="serif">Time off</h2>
+      <p data-i18n="manage-availability.time-off-sub" class="sub">Pick a day, or drag across several, and students can no longer ask for it.</p>
       <div class="cal-header">
-        <div class="cal-title" id="monthTitle">—</div>
+        <div class="cal-title" id="monthTitle" aria-live="polite"></div>
         <div class="cal-nav">
-          <button class="cal-nav-btn" onclick="changeMonth(-1)">‹</button>
-          <button class="cal-nav-btn" onclick="changeMonth(1)">›</button>
+          <button data-i18n-attr="aria-label:manage-availability.prev.arialabel" type="button" data-month="-1" aria-label="Earlier weeks">‹</button>
+          <button data-i18n-attr="aria-label:manage-availability.next.arialabel" type="button" data-month="1" aria-label="Later weeks">›</button>
         </div>
       </div>
-      <div id="calGrid" class="cal-grid"></div>
-      <div class="legend">
-        <div data-i18n="manage-availability.fully-blocked" class="legend-item"><span class="legend-dot" style="background:var(--d-red-bg,#fee2e2);"></span>Fully blocked</div>
-        <div data-i18n="manage-availability.partially-blocked" class="legend-item"><span class="legend-dot" style="background:var(--d-amb-bg,#fef3c7);"></span>Partially blocked</div>
-      </div>
+      <div id="calGrid"></div>
+      <div class="legend"><span><i class="f"></i><em data-i18n="manage-availability.day-off" style="font-style:normal">Day off</em></span><span><i class="p"></i><em data-i18n="manage-availability.hours-off" style="font-style:normal">Some hours off</em></span><span><i class="b"></i><em data-i18n="manage-availability.booked" style="font-style:normal">You have a lesson</em></span></div>
     </div>
-
-    <div class="side-panel">
-      <div data-i18n="manage-availability.select-a-day-to" class="side-title" id="sidePanelTitle">Select a day to manage</div>
-
-      <div class="block-form" id="blockForm">
-        <div class="selected-date-label" id="selectedDateLabel"></div>
-
-        <div data-i18n="manage-availability.whole-day-specific-hours" class="radio-row">
-          <label class="radio-chip"><input type="radio" name="blockType" value="full" checked>Whole day</label>
-          <label class="radio-chip"><input type="radio" name="blockType" value="partial">Specific hours</label>
+    <div class="off-r">
+      <form class="off-form" id="blockForm" novalidate hidden>
+        <h3 id="selectedDateLabel"></h3>
+        <div class="seg">
+          <label><input type="radio" name="blockType" value="full" checked><span data-i18n="manage-availability.whole-days">Whole day</span></label>
+          <label><input type="radio" name="blockType" value="partial"><span data-i18n="manage-availability.some-hours">Some hours</span></label>
         </div>
-
-        <div class="time-row" id="timeRow">
-          <input type="time" id="blockStart" value="09:00">
-          <input type="time" id="blockEnd" value="12:00">
+        <label id="lastRow"><span data-i18n="manage-availability.last-day">Last day off</span><input type="date" id="blockLast"></label>
+        <div class="off-row" id="timeRow" hidden>
+          <label><span data-i18n="manage-availability.from">From</span><input type="time" id="blockStart" value="09:00"></label>
+          <label><span data-i18n="manage-availability.until">Until</span><input type="time" id="blockEnd" value="12:00"></label>
         </div>
-
-        <input data-i18n-attr="placeholder:manage-availability.reason-optional-eg-exams.placeholder" type="text" class="reason-input" id="blockReason" placeholder="Reason (optional, e.g. exams)">
-
-        <button data-i18n="manage-availability.block-this-day" class="block-save-btn" onclick="saveBlock()">Block this day</button>
-        <button data-i18n="manage-availability.cancel" class="block-cancel-btn" onclick="closeForm()">Cancel</button>
-      </div>
-
-      <div data-i18n="manage-availability.upcoming-blocked-times" class="blocked-list-title">Upcoming blocked times</div>
-      <div id="blockedList"><div data-i18n="manage-availability.nothing-blocked-yet" class="side-empty">Nothing blocked yet.</div></div>
+        <label><span data-i18n="manage-availability.note">Note, only for you (optional)</span><input data-i18n-attr="placeholder:manage-availability.reason-optional-eg-exams.placeholder" type="text" id="blockReason" maxlength="120" placeholder="For example: exams"></label>
+        <p class="off-warn" id="blockWarn" role="status" hidden></p>
+        <div class="off-row">
+          <button data-i18n="manage-availability.block" type="submit" class="btn" id="blockSave">Block</button>
+          <button data-i18n="manage-availability.cancel" type="button" class="btn two" id="blockCancel">Cancel</button>
+        </div>
+      </form>
+      <h3 data-i18n="manage-availability.upcoming">Coming up</h3>
+      <ul class="off-list" id="blockedList"></ul>
+      <p class="sub" id="offEmpty" hidden></p>
     </div>
-  </div>
+  </section>
 </div>
 
 <script>
 // ── XSS protection (security review Oct 2026) ──
 function __esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/`/g,'&#96;');}
-function __safeUrl(u){u=String(u==null?'':u).trim();if(!u)return '';if(/^(https?:)?\/\//i.test(u)||/^data:image\//i.test(u)||/^(?![a-z][a-z0-9+.-]*:)[^\s]*$/i.test(u))return __esc(u);return '#';}
 // Text shown by this page's script, in the page's language (English unchanged; locales/*/page.manage-availability.json).
-function T(k, en, v) { return window.I18N ? I18N.t('manage-availability.js.' + k, en, v) : en.replace(/\{\{(\w+)\}\}/g, function (m, x) { return v && x in v ? v[x] : m; }); }
+function T(k, en, v) { if (window.I18N) return I18N.t('manage-availability.js.' + k, en, v); if (typeof en === 'object') en = v && v.count === 1 ? en.one : en.other; return en.replace(/\{\{(\w+)\}\}/g, function (m, x) { return v && x in v ? v[x] : m; }); }
 function H(k, en, v) { return window.I18N ? I18N.h('manage-availability.js.' + k, en, v) : en.replace(/\{\{(\w+)\}\}/g, function (m, x) { return v && x in v ? __esc(v[x]) : m; }); }
+const I18N_COMMA = window.I18N && I18N.lang === 'ar' ? '، ' : ', ';
 const NON_EN = !!(window.I18N && I18N.lang && I18N.lang !== 'en');
-// Right-to-left pages: "previous month" sits on the right, so its arrow points right.
-if (document.documentElement.dir === 'rtl') document.addEventListener('DOMContentLoaded', () => { const b = document.querySelectorAll('.cal-nav-btn'); if (b.length === 2) { b[0].textContent = '›'; b[1].textContent = '‹'; } });
-function __jsStr(v){return __esc(JSON.stringify(String(v==null?'':v)).slice(1,-1).replace(/'/g,'\\x27'));}
 
 const _sb = window.supabase.createClient(
   USK_CONFIG.url,
@@ -214,30 +199,28 @@ const _sb = window.supabase.createClient(
 );
 
 let currentUser = null;
-let viewYear, viewMonth;
-let blockedByDate = {}; // 'YYYY-MM-DD' -> [block, ...]
-let selectedDateKey = null;
+let viewFrom;                // the Monday the calendar starts with; five weeks are shown
+let blockedByDate = {};      // 'YYYY-MM-DD' -> [block, ...]
+let lessons = {};            // 'YYYY-MM-DD' -> number of lessons still ahead, in the tutor's own time zone
+let pick = null;             // the days being blocked: { a, b } ('YYYY-MM-DD', a <= b)
 
-function dateKey(y, m, d) { return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`; }
+const pad = n => String(n).padStart(2, '0');
+const dateKey = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
+const keyOf = d => dateKey(d.getFullYear(), d.getMonth(), d.getDate());
+const dayOf = key => new Date(key + 'T12:00:00');
+const nextKey = (key, n) => { const d = dayOf(key); d.setDate(d.getDate() + n); return keyOf(d); };
+const thisMonday = () => nextKey(keyOf(new Date()), -((new Date().getDay() + 6) % 7));
+const fmt = (d, o) => NON_EN ? I18N.date(d, o) : d.toLocaleDateString('en-GB', o);
 
 async function init() {
   const { data: { session } } = await _sb.auth.getSession();
   if (!session) { window.location.href = 'signin.html?redirect=' + encodeURIComponent(window.location.href); return; }
   currentUser = session.user;
-
-  const today = new Date();
-  viewYear = today.getFullYear();
-  viewMonth = today.getMonth();
-
-  document.querySelectorAll('input[name="blockType"]').forEach(r => {
-    r.addEventListener('change', () => {
-      document.getElementById('timeRow').classList.toggle('active', document.querySelector('input[name="blockType"]:checked').value === 'partial');
-    });
-  });
-
-  await Promise.all([loadBlocks(), loadWeek()]);
+  viewFrom = thisMonday();
   render();
-  renderBlockedList();
+  await Promise.all([loadBlocks(), loadWeek()]);
+  render(); renderBlockedList();
+  await loadLessons(); render();
 }
 
 // ── Weekly teaching hours ──
@@ -247,7 +230,7 @@ let week = {}, wkSaved = false; // week: { mon: [['16:00','20:00']], … } for t
 const wkEl = id => document.getElementById(id);
 const wkMin = t => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 const wkTime = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
-const wkDay = (i, width) => { const d = new Date(2026, 10, 16 + i); return NON_EN ? I18N.date(d, { weekday: width }) : d.toLocaleDateString('en-GB', { weekday: width }); };
+const wkDay = (i, width) => fmt(new Date(2026, 10, 16 + i, 12), { weekday: width });
 
 async function loadWeek() {
   const { data } = await _sb.from('tutor_profiles').select('teaching_hours,hours_zone,teaching_zone,availability').eq('user_id', currentUser.id).maybeSingle();
@@ -279,20 +262,73 @@ function drawWeek() {
         + (spans.length < 3 && wkMin(spans[spans.length - 1][1]) <= 1380 ? `<button type="button" class="wk-link" data-add="${d}">${H('add-hours', 'Add hours')}</button>` : '')
         + (d === first && Object.keys(week).length > 1 ? `<button type="button" class="wk-link" data-copy="${d}">${H('copy', 'Use for all my days')}</button>` : '')
         : `<span class="wk-off">${H('not-teaching', 'Not teaching')}</span>`}</div>
-      <div class="wk-bar" aria-hidden="true">${(spans || []).map(x => `<i style="inset-inline-start:${wkMin(x[0]) / 14.4}%;width:${Math.max(0, wkMin(x[1]) - wkMin(x[0])) / 14.4}%"></i>`).join('')}</div></div>`;
+    </div>`;
   }).join('');
+  drawGrid();
 }
+// ── The same week to draw on (mouse; the list beside it does everything too, also by keyboard and on phones) ──
+let drag = null, gridLo = 360;
+const SNAP = 30, snap = m => Math.round(m / SNAP) * SNAP;
+function drawGrid() {
+  const all = WK.flatMap(d => week[d] || []), len = all.reduce((a, x) => a + Math.max(0, wkMin(x[1]) - wkMin(x[0])), 0) / 60, days = WK.filter(d => week[d]).length;
+  wkEl('wkSum').textContent = days ? T('sum', { one: '{{h}} hours a week, on {{count}} day', other: '{{h}} hours a week, on {{count}} days' }, { count: days, h: Math.round(len * 10) / 10 }) : '';
+  if (!drag) gridLo = all.some(x => wkMin(x[0]) < 360) ? 0 : 360;
+  const pc = m => ((m - gridLo) / (1440 - gridLo) * 100).toFixed(3) + '%', marks = []; for (let m = gridLo + 120; m < 1440; m += 120) marks.push(m);
+  wkEl('drDays').innerHTML = WK.map((d, n) => `<span${week[d] ? ' class="on"' : ''}>${__esc(wkDay(n, NON_EN ? 'long' : 'short'))}</span>`).join('');
+  wkEl('drGrid').innerHTML = [gridLo, ...marks].map(m => `<time style="--t:${pc(m)}">${wkTime(m)}</time>`).join('') + marks.map(m => `<hr style="--t:${pc(m)}">`).join('')
+    + WK.map(d => `<div data-col="${d}">${(week[d] || []).map((x, i) => { const a = wkMin(x[0]), b = wkMin(x[1]); return b > a ? `<i data-i="${i}" style="--t:${pc(a)};--h:${((b - a) / (1440 - gridLo) * 100).toFixed(3)}%"><span>${x[0]}</span>${b - a >= 90 ? `<span>${x[1]}</span>` : ''}</i>` : ''; }).join('')}</div>`).join('');
+}
+(function () {
+  const grid = document.getElementById('drGrid');
+  const at = e => { const r = grid.getBoundingClientRect(); return Math.max(gridLo, Math.min(1440, gridLo + (e.clientY - r.top) / r.height * (1440 - gridLo))); };
+  grid.addEventListener('pointerdown', e => {
+    const col = e.target.closest('[data-col]'); if (!col || e.button) return;
+    e.preventDefault();
+    const d = col.dataset.col, block = e.target.closest('i'), m = at(e), list = week[d] || [];
+    if (block) {
+      const i = +block.dataset.i, r = block.getBoundingClientRect(), x = list[i], from = wkMin(x[0]), to = wkMin(x[1]);
+      drag = { d, i, m, from, to, how: e.clientY - r.top < 10 ? 'top' : r.bottom - e.clientY < 10 ? 'bottom' : 'move' };
+    } else {
+      if (list.length >= 3) return wkMsg(T('max', '{{day}}: three stretches a day is the limit.', { day: wkDay(WK.indexOf(d), 'long') }), 'bad');
+      const from = Math.min(Math.floor(m / SNAP) * SNAP, 1380);
+      week[d] = [...list, [wkTime(from), wkTime(from + 60)]];
+      drag = { d, i: list.length, m, from, to: from + 60, how: 'new' };
+    }
+    drag.before = JSON.stringify(week[d].map(x => x.slice())); drag.was = list.map(x => x.slice());
+    grid.setPointerCapture(e.pointerId); grid.classList.add('busy'); drawGrid();
+  });
+  grid.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const by = snap(at(e) - drag.m), x = week[drag.d][drag.i]; let a = drag.from, b = drag.to;
+    if (drag.how === 'move') { const s = Math.max(gridLo - a, Math.min(1440 - b, by)); a += s; b += s; }
+    else if (drag.how === 'top') a = Math.max(gridLo, Math.min(b - 60, a + by));
+    else if (drag.how === 'bottom') b = Math.min(1440, Math.max(a + 60, b + by));
+    else b = Math.max(a + 60, Math.min(1440, Math.ceil(at(e) / SNAP) * SNAP));
+    x[0] = wkTime(a); x[1] = wkTime(b); drawGrid();
+  });
+  const end = e => {
+    if (!drag) return;
+    const { d, before, how, was } = drag; drag = null; grid.classList.remove('busy');
+    if (e.type === 'pointercancel') { if (was.length) week[d] = was; else delete week[d]; return drawWeek(); }
+    if (how !== 'new' && JSON.stringify(week[d]) === before) return drawGrid();
+    const joined = [];   // stretches that touch or overlap become one
+    week[d].map(x => [wkMin(x[0]), wkMin(x[1])]).sort((a, b) => a[0] - b[0]).forEach(x => { const l = joined[joined.length - 1]; if (l && x[0] <= l[1]) l[1] = Math.max(l[1], x[1]); else joined.push(x); });
+    week[d] = joined.map(x => x.map(wkTime));
+    wkChanged();
+  };
+  grid.addEventListener('pointerup', end); grid.addEventListener('pointercancel', end);
+})();
 function wkChanged(focus) {
-  wkEl('wkSave').disabled = false; wkMsg('');
+  wkEl('wkSave').disabled = false; wkMsg(T('unsaved', 'Not saved yet.'), 'todo');
   drawWeek();
   const el = focus && wkEl('week').querySelector(focus); if (el) el.focus();
 }
-function wkMsg(text, bad) { const m = wkEl('wkMsg'); m.textContent = text; m.className = 'wk-msg' + (bad ? ' bad' : ''); }
+function wkMsg(text, bad) { const m = wkEl('wkMsg'); m.textContent = text; m.className = 'wk-msg' + (bad ? ' ' + (bad === true ? 'bad' : bad) : ''); }
 document.getElementById('week').addEventListener('change', e => {
   const t = e.target, d = t.dataset;
   if (d.on) { if (t.checked) week[d.on] = [DEFAULT_SPAN.slice()]; else delete week[d.on]; return wkChanged(`[data-on=${d.on}]`); }
   if (d.day) { week[d.day][d.i][+d.end] = t.value; return wkChanged(`select[data-day=${d.day}][data-i="${d.i}"][data-end="${d.end}"]`); }
-  wkEl('wkSave').disabled = false; wkMsg('');
+  wkEl('wkSave').disabled = false; wkMsg(T('unsaved', 'Not saved yet.'), 'todo');
 });
 document.getElementById('week').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -316,138 +352,115 @@ document.getElementById('week').addEventListener('submit', async e => {
   wkSaved = true; drawWeek(); wkMsg(T('hours-saved', 'Saved. Students now see these hours.'));
 });
 
+// ── Time off ──
 async function loadBlocks() {
   const { data } = await _sb.from('tutor_blocked_slots').select('*').eq('tutor_id', currentUser.id).order('blocked_date', { ascending: true });
   blockedByDate = {};
-  (data || []).forEach(b => {
-    if (!blockedByDate[b.blocked_date]) blockedByDate[b.blocked_date] = [];
-    blockedByDate[b.blocked_date].push(b);
-  });
+  (data || []).forEach(b => (blockedByDate[b.blocked_date] = blockedByDate[b.blocked_date] || []).push(b));
 }
-
-function changeMonth(delta) {
-  viewMonth += delta;
-  if (viewMonth < 0) { viewMonth = 11; viewYear--; }
-  if (viewMonth > 11) { viewMonth = 0; viewYear++; }
-  render();
+async function loadLessons() {
+  const { data } = await _sb.from('sessions').select('starts_at,status').eq('tutor_id', currentUser.id).in('status', ['confirmed', 'awaiting_payment']).gte('starts_at', new Date().toISOString());
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: wkEl('wkZone').value || undefined, year: 'numeric', month: '2-digit', day: '2-digit' });
+  lessons = {};
+  (data || []).forEach(s => { if (!s.starts_at) return; const k = day.format(new Date(s.starts_at)); lessons[k] = (lessons[k] || 0) + 1; });
 }
 
 function render() {
-  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  document.getElementById('monthTitle').textContent = NON_EN ? I18N.date(new Date(viewYear, viewMonth, 1), { month: 'long', year: 'numeric' }) : `${monthNames[viewMonth]} ${viewYear}`;
-
-  const firstDay = new Date(viewYear, viewMonth, 1).getDay();
-  const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-  const daysInPrevMonth = new Date(viewYear, viewMonth, 0).getDate();
-  const todayStr = new Date().toISOString().slice(0, 10);
-
+  const today = keyOf(new Date()), last = nextKey(viewFrom, 34), first = viewFrom < today ? today : viewFrom, my = { month: 'long', year: 'numeric' };
+  const m1 = fmt(dayOf(first), my), m2 = fmt(dayOf(last), my);
+  document.getElementById('monthTitle').textContent = m1 === m2 ? m1 : T('range', '{{from}} to {{to}}', { from: fmt(dayOf(first), first.slice(0, 4) === last.slice(0, 4) ? { month: 'long' } : my), to: m2 });
+  document.querySelector('[data-month="-1"]').disabled = viewFrom <= thisMonday();
   let cells = '';
-  for (let i = firstDay - 1; i >= 0; i--) {
-    cells += `<div class="cal-day other-month"><div class="day-num">${__esc(daysInPrevMonth - i)}</div></div>`;
+  for (let i = 0; i < 35; i++) {
+    const key = nextKey(viewFrom, i), day = dayOf(key), n = day.getDate(), d = n + (n === 1 || !i ? ` <s>${__esc(fmt(day, { month: 'short' }))}</s>` : '');
+    const past = key < today, blocks = blockedByDate[key] || [], full = blocks.some(b => b.all_day), on = pick && key >= pick.a && key <= pick.b;
+    const what = full ? T('day-off', 'Day off') : blocks.length ? blocks.map(b => `${b.start_time.slice(0, 5)}–${b.end_time.slice(0, 5)}`).join(', ') : '';
+    const cls = 'cal-day' + (past ? ' past' : on ? ' pick' : full ? ' full' : blocks.length ? ' part' : '') + (key === today ? ' today' : '');
+    if (past) { cells += `<div class="${cls}"><span>${d}</span></div>`; continue; }
+    const said = [fmt(dayOf(key), { weekday: 'long', day: 'numeric', month: 'long' }), what, lessons[key] ? T('booked', 'You have a lesson') : ''].filter(Boolean).join(I18N_COMMA);
+    cells += `<button type="button" class="${cls}" data-key="${key}" aria-pressed="${!!on}" aria-label="${__esc(said)}"><span>${d}</span>${lessons[key] ? '<u></u>' : ''}${what ? `<small>${__esc(what)}</small>` : ''}</button>`;
   }
-  for (let d = 1; d <= daysInMonth; d++) {
-    const key = dateKey(viewYear, viewMonth, d);
-    const isToday = key === todayStr;
-    const isPast = key < todayStr;
-    const blocks = blockedByDate[key] || [];
-    const hasFullBlock = blocks.some(b => b.all_day);
-    const hasPartialBlock = blocks.some(b => !b.all_day);
-    let cls = 'cal-day';
-    if (isPast) cls += ' past';
-    if (isToday) cls += ' today';
-    if (hasFullBlock) cls += ' blocked-full';
-    else if (hasPartialBlock) cls += ' blocked-partial';
-
-    const tag = hasFullBlock ? '<span class="day-tag full">' + H('tag-blocked', 'Blocked') + '</span>' : hasPartialBlock ? '<span class="day-tag partial">' + H('tag-partial', 'Partial') + '</span>' : '';
-    const onclick = isPast ? '' : `onclick="selectDay('${key}')"`;
-    cells += `<div class="${__esc(cls)}" ${onclick}><div class="day-num">${__esc(d)}</div>${tag}</div>`;
-  }
-  const totalCells = firstDay + daysInMonth;
-  const trailing = (7 - (totalCells % 7)) % 7;
-  for (let d = 1; d <= trailing; d++) {
-    cells += `<div class="cal-day other-month"><div class="day-num">${__esc(d)}</div></div>`;
-  }
-
-  document.getElementById('calGrid').innerHTML = `
-    <div class="cal-weekdays">${(NON_EN ? [0,1,2,3,4,5,6].map(i => I18N.date(new Date(2026, 10, 15 + i), { weekday: 'short' })) : ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']).map(w => `<div class="cal-weekday">${__esc(w)}</div>`).join('')}</div>
-    <div class="cal-days">${cells}</div>
-  `;
+  const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.key : null, grid = document.getElementById('calGrid');
+  grid.innerHTML = `<div class="cal-weekdays" aria-hidden="true">${WK.map((d, i) => `<span>${__esc(NON_EN && window.innerWidth <= 900 ? wkDay(i, 'short') : wkDay(i, NON_EN ? 'long' : 'short'))}</span>`).join('')}</div><div class="cal-days">${cells}</div>`;
+  if (focused) { const b = grid.querySelector(`[data-key="${focused}"]`); if (b) b.focus({ preventScroll: true }); }
 }
 
-function selectDay(key) {
-  selectedDateKey = key;
-  const dateObj = new Date(key + 'T00:00:00');
-  document.getElementById('selectedDateLabel').textContent = NON_EN ? I18N.date(dateObj, { weekday: 'long', month: 'long', day: 'numeric' }) : dateObj.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
-  document.getElementById('sidePanelTitle').textContent = T('manage-day', 'Manage this day');
-  document.getElementById('blockForm').classList.add('active');
-  document.querySelector('input[name="blockType"][value="full"]').checked = true;
-  document.getElementById('timeRow').classList.remove('active');
-  document.getElementById('blockReason').value = '';
+const isPartial = () => document.querySelector('input[name="blockType"]:checked').value === 'partial';
+const el = id => document.getElementById(id);
+function pickDays(a, b) {
+  const fresh = !pick;
+  pick = a <= b ? { a, b } : { a: b, b: a };
+  if (fresh) { document.querySelector('input[name="blockType"][value="full"]').checked = true; el('blockReason').value = ''; }
+  if (pick.b > pick.a) document.querySelector('input[name="blockType"][value="full"]').checked = true;
+  drawForm(); render();
 }
+function drawForm() {
+  el('blockForm').hidden = !pick;
+  if (!pick) return;
+  const part = isPartial(), long = { weekday: 'long', day: 'numeric', month: 'long' };
+  if (part) pick.b = pick.a;
+  el('selectedDateLabel').textContent = pick.a === pick.b ? fmt(dayOf(pick.a), long) : T('range', '{{from}} to {{to}}', { from: fmt(dayOf(pick.a), { day: 'numeric', month: 'long' }), to: fmt(dayOf(pick.b), { day: 'numeric', month: 'long' }) });
+  el('timeRow').hidden = !part; el('lastRow').hidden = part;
+  el('blockLast').min = pick.a; el('blockLast').max = nextKey(pick.a, 92); el('blockLast').value = pick.b;
+  let n = 0; for (let k = pick.a; k <= pick.b; k = nextKey(k, 1)) n += lessons[k] || 0;
+  el('blockWarn').hidden = !n;
+  el('blockWarn').textContent = n ? T('warn', { one: 'You have {{count}} lesson then. Blocking does not cancel it.', other: 'You have {{count}} lessons then. Blocking does not cancel them.' }, { count: n }) : '';
+}
+function closeForm() { pick = null; drawForm(); render(); }
 
-function closeForm() {
-  document.getElementById('blockForm').classList.remove('active');
-  document.getElementById('sidePanelTitle').textContent = T('select-day', 'Select a day to manage');
-  selectedDateKey = null;
-}
+(function () {
+  const grid = el('calGrid'); let from = null, moved = false;
+  const keyAt = e => { const n = document.elementFromPoint(e.clientX, e.clientY), b = n && n.closest('button[data-key]'); return b ? b.dataset.key : null; };
+  grid.addEventListener('pointerdown', e => { const b = e.target.closest('button[data-key]'); if (b && e.pointerType === 'mouse' && !e.button) { from = b.dataset.key; moved = false; } });
+  document.addEventListener('pointermove', e => { if (!from) return; const k = keyAt(e); if (k && (k !== from || moved) && !(pick && moved && (k === pick.a || k === pick.b) && (from === pick.a || from === pick.b) && (k === from) === (pick.a === pick.b))) { moved = true; pickDays(from, k); } });
+  document.addEventListener('pointerup', () => { from = null; setTimeout(() => { moved = false; }, 0); });
+  grid.addEventListener('click', e => { const b = e.target.closest('button[data-key]'); if (b && !moved) { pickDays(b.dataset.key, b.dataset.key); if (window.innerWidth <= 900) el('blockForm').scrollIntoView({ block: 'center', behavior: 'smooth' }); } });
+  document.querySelector('.cal-nav').addEventListener('click', e => {
+    const b = e.target.closest('[data-month]'); if (!b) return;
+    viewFrom = nextKey(viewFrom, 35 * Number(b.dataset.month)); if (viewFrom < thisMonday()) viewFrom = thisMonday(); render();
+  });
+  document.querySelectorAll('input[name="blockType"]').forEach(r => r.addEventListener('change', () => { drawForm(); render(); }));
+  el('blockLast').addEventListener('change', () => { const v = el('blockLast').value; if (v && v >= pick.a && v <= el('blockLast').max) pickDays(pick.a, v); else drawForm(); });
+  el('blockCancel').addEventListener('click', closeForm);
+  el('blockForm').addEventListener('submit', e => { e.preventDefault(); saveBlock(); });
+  el('blockedList').addEventListener('click', e => { const b = e.target.closest('[data-ids]'); if (b) removeBlock(b); });
+  el('wkZone').addEventListener('change', () => loadLessons().then(() => { drawForm(); render(); }));
+})();
 
 async function saveBlock() {
-  if (!selectedDateKey) return;
-  const type = document.querySelector('input[name="blockType"]:checked').value;
-  const reason = document.getElementById('blockReason').value.trim();
-
-  const payload = {
-    tutor_id: currentUser.id,
-    blocked_date: selectedDateKey,
-    all_day: type === 'full',
-    start_time: type === 'partial' ? document.getElementById('blockStart').value : null,
-    end_time: type === 'partial' ? document.getElementById('blockEnd').value : null,
-    reason: reason || null,
-  };
-
-  if (type === 'partial' && payload.start_time >= payload.end_time) {
-    showToast(T('end-after-start', 'End time must be after the start time.'), 'error');
-    return;
+  if (!pick) return;
+  const part = isPartial(), start = el('blockStart').value, end = el('blockEnd').value, reason = el('blockReason').value.trim() || null, rows = [];
+  if (part && (!start || !end || start >= end)) { showToast(T('end-after-start', 'End time must be after the start time.'), 'error'); return; }
+  for (let k = pick.a; k <= pick.b; k = nextKey(k, 1)) {
+    if (!part && (blockedByDate[k] || []).some(b => b.all_day)) continue;   // already a day off
+    rows.push({ tutor_id: currentUser.id, blocked_date: k, all_day: !part, start_time: part ? start : null, end_time: part ? end : null, reason });
   }
-
-  const { error } = await _sb.from('tutor_blocked_slots').insert(payload);
-  if (error) { showToast(T('save-failed', 'Could not save this block. Please try again.'), 'error'); return; }
-
-  closeForm();
-  await loadBlocks();
-  render();
-  renderBlockedList();
+  if (rows.length) {
+    el('blockSave').disabled = true;
+    const { error } = await _sb.from('tutor_blocked_slots').insert(rows);
+    el('blockSave').disabled = false;
+    if (error) { showToast(T('save-failed', 'Could not save this block. Please try again.'), 'error'); return; }
+  }
+  await loadBlocks(); closeForm(); renderBlockedList();
 }
 
-async function removeBlock(id) {
-  await _sb.from('tutor_blocked_slots').delete().eq('id', id);
-  await loadBlocks();
-  render();
-  renderBlockedList();
+async function removeBlock(btn) {
+  btn.disabled = true;
+  const { error } = await _sb.from('tutor_blocked_slots').delete().in('id', btn.dataset.ids.split(','));
+  if (error) { btn.disabled = false; showToast(T('remove-failed', 'Could not remove it. Please try again.'), 'error'); return; }
+  await loadBlocks(); render(); renderBlockedList();
 }
 
+// Days off in a row with the same note are one line
 function renderBlockedList() {
-  const container = document.getElementById('blockedList');
-  const allBlocks = Object.values(blockedByDate).flat()
-    .filter(b => b.blocked_date >= new Date().toISOString().slice(0, 10))
-    .sort((a, b) => a.blocked_date.localeCompare(b.blocked_date));
-
-  if (allBlocks.length === 0) {
-    container.innerHTML = '<div class="side-empty">' + H('nothing', 'Nothing blocked yet.') + '</div>';
-    return;
-  }
-
-  container.innerHTML = allBlocks.map(b => {
-    const dateStr = NON_EN ? I18N.date(new Date(b.blocked_date + 'T00:00:00'), { month: 'short', day: 'numeric' }) : new Date(b.blocked_date + 'T00:00:00').toLocaleDateString([], { month: 'short', day: 'numeric' });
-    const detail = b.all_day ? T('whole-day', 'Whole day') : `${b.start_time.slice(0,5)} – ${b.end_time.slice(0,5)}`;
-    return `<div class="blocked-item">
-      <div>
-        <div class="blocked-item-date">${__esc(dateStr)}</div>
-        <div class="blocked-item-detail">${__esc(detail)}${__esc(b.reason ? ' · ' + b.reason : '')}</div>
-      </div>
-      <button class="blocked-remove" onclick="removeBlock('${b.id}')">${H('remove', 'Remove')}</button>
-    </div>`;
-  }).join('');
+  const today = keyOf(new Date()), runs = [];
+  Object.values(blockedByDate).flat().filter(b => b.blocked_date >= today).sort((a, b) => a.blocked_date.localeCompare(b.blocked_date)).forEach(b => {
+    const run = b.all_day && runs.find(r => r.all && r.reason === (b.reason || '') && nextKey(r.b, 1) === b.blocked_date);
+    if (run) { run.b = b.blocked_date; run.ids.push(b.id); } else runs.push({ a: b.blocked_date, b: b.blocked_date, all: b.all_day, reason: b.reason || '', time: b.all_day ? '' : T('range', '{{from}} to {{to}}', { from: b.start_time.slice(0, 5), to: b.end_time.slice(0, 5) }), ids: [b.id] });
+  });
+  const day = k => fmt(dayOf(k), { weekday: 'short', day: 'numeric', month: 'short' });
+  el('blockedList').innerHTML = runs.map(r => { const when = r.a === r.b ? day(r.a) : T('range', '{{from}} to {{to}}', { from: day(r.a), to: day(r.b) }); return `<li><div><b>${__esc(when)}</b><span>${__esc([r.time || T('day-off', 'Day off'), r.reason].filter(Boolean).join(I18N_COMMA))}</span></div><button type="button" class="wk-link" data-ids="${__esc(r.ids.join(','))}" aria-label="${__esc(T('remove', 'Remove') + ': ' + when)}">${H('remove', 'Remove')}</button></li>`; }).join('');
+  el('offEmpty').hidden = runs.length > 0; el('offEmpty').textContent = T('nothing', 'No time off planned.');
 }
 
 document.addEventListener('DOMContentLoaded', init);
