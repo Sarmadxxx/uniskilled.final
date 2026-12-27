@@ -27,240 +27,223 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--navy:#0f2460;--blue:#1a6bff;--blue-hover:#1558e0;--sky:#28a9e0;--text-2:#3d4659;--line:#d5deed;--pale:#e9f1ff;--ink:#0f2460;--gutter:clamp(20px,5vw,80px);--max:1240px}
+:root{--navy:#0f2460;--blue:#1a6bff;--blue-hover:#1558e0;--sky:#28a9e0;--text-2:#3d4659;--line:#d5deed;--pale:#e9f1ff;--ink:#0f2460;--night:#0b0d15;--gutter:clamp(20px,5vw,80px);--max:1240px}
 body{font-family:'Manrope',sans-serif;background:#fff;color:var(--navy);line-height:1.6;overflow-x:clip}
+h1,h2,h3{font-weight:800;letter-spacing:-.035em;text-wrap:balance}
 .w{max-width:var(--max);margin:0 auto;padding:0 var(--gutter)}
-.w>*,.day-in{min-width:0}
-h1,h2,h3{letter-spacing:-.03em;font-weight:800;text-wrap:balance}
-h2{font-size:clamp(1.875rem,3.4vw,2.75rem);line-height:1.12}
-.ab p{color:var(--text-2);font-size:1.0625rem;line-height:1.65;max-width:62ch;text-wrap:pretty}
-.ab a:not(.b){color:var(--blue-hover);font-weight:700;text-underline-offset:3px}
-.ab a:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
-.b{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:10px;font-weight:700;font-size:1rem;text-decoration:none;text-align:center;transition:background-color .15s ease-out,border-color .15s ease-out}
-.b1{background:var(--blue);color:#fff}.b2{color:#fff;border:1.5px solid rgba(255,255,255,.55)}.b3{background:#fff;color:var(--navy)}
-@media (hover:hover){.b1:hover{background:var(--blue-hover)}.b2:hover{border-color:#fff;background:rgba(255,255,255,.1)}.b3:hover{background:#dfe9ff}}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 26px;border-radius:12px;font-weight:700;font-size:1.0625rem;text-decoration:none;text-align:center;transition:background-color .15s ease-out,border-color .15s ease-out}
+.b1{background:var(--blue);color:#fff}.b2{color:#fff;border:1.5px solid rgba(255,255,255,.55);background:rgba(8,10,20,.35)}.b3{background:#fff;color:var(--navy)}
+@media (hover:hover){.b1:hover{background:var(--blue-hover)}.b2:hover{border-color:#fff;background:rgba(255,255,255,.14)}.b3:hover{background:#dfe9ff}}
+.ab a:focus-visible,.ab button:focus-visible,.ab input:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
 
-/* First screen: the student, and on her laptop someone who passed the course */
-.first{background:var(--navy);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);min-height:min(720px,calc(100svh - 64px))}
-.first-t{padding:clamp(48px,6vw,88px) clamp(28px,4.5vw,72px) clamp(48px,6vw,88px) max(var(--gutter),calc((100vw - var(--max))/2 + var(--gutter)));display:flex;flex-direction:column;justify-content:center;gap:24px}
-.first h1{font-size:clamp(2.375rem,4.3vw,3.75rem);line-height:1.06;letter-spacing:-.04em}
-.first p{color:#dbe5fb;font-size:1.125rem;max-width:44ch}
-.first .go{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
-.first picture{display:block;position:relative;min-height:100%}
-.first img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:58% 50%}
+/* ── The exam hall: one camera move from the back row to the one lit desk ── */
+.walk{background:var(--night);color:#fff;position:relative}
+.stage{position:relative;overflow:hidden}
+.shot,.shot img,.shot canvas{position:absolute;inset:0;width:100%;height:100%}
+.shot img{object-fit:cover}
+.first{position:relative;min-height:100svh;display:flex;align-items:flex-end}
+.first::before{content:"";position:absolute;inset:0;background:radial-gradient(90% 80% at 0 100%,rgba(9,10,18,.62),rgba(9,10,18,0)),linear-gradient(180deg,rgba(9,10,18,.35),rgba(9,10,18,0) 26%,rgba(9,10,18,0) 46%,rgba(9,10,18,.9))}
+.walk .first .w,.walk .mid .w{max-width:none;width:100%;padding-inline:max(var(--gutter),calc((100vw - 1480px)/2))}
+.first .w{position:relative;width:100%;padding-block:96px clamp(36px,6vh,72px)}
+.first h1{font-size:clamp(2.625rem,5.5vw,5.25rem);line-height:1.02;letter-spacing:-.05em;max-width:11em}
+.first .row{display:flex;flex-wrap:wrap;gap:24px 56px;align-items:end;justify-content:space-between;margin-top:26px}
+.first p{font-size:clamp(1.0625rem,1.35vw,1.25rem);line-height:1.55;color:#e6e7ee;max-width:30em;text-wrap:balance}
+.go{display:flex;flex-wrap:wrap;gap:12px}
+.stops{list-style:none;display:grid;gap:72px;padding-block:72px}
+.stops h2{font-size:clamp(2rem,3.5vw,3.25rem);line-height:1.06}
+.stops p{font-size:clamp(1.0625rem,1.25vw,1.1875rem);line-height:1.6;color:#d9dbe5;margin-top:18px;max-width:33em}
+.stops .pic{display:block;width:100%;max-width:820px;height:auto;margin-top:26px;border-radius:10px;background:#0b1433}
+.mid,.rail,.lap{display:none}
 
-/* Two ways */
-.two{padding-block:clamp(72px,9vw,128px)}
-.two>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(32px,6vw,88px);margin-top:40px}
-.two h3{font-size:1.375rem;line-height:1.3;margin-bottom:10px}
-.two section{border-top:3px solid var(--navy);padding-top:22px}
-.two a{display:inline-block;margin-top:14px}
-.two .lang{margin-top:36px}
+/* with scrolling: everything happens inside one pinned view */
+.on .stage{position:sticky;top:0;height:100svh}
+.on .first{position:absolute;inset:0;min-height:0}
+.on .first,.on .mid{transition:opacity .35s ease-out,visibility .35s}
+.on .mid{display:flex;position:absolute;inset:0;align-items:flex-end;background:linear-gradient(180deg,rgba(9,10,18,0) 45%,rgba(9,10,18,.82))}
+.on .mid p{font-size:clamp(1.75rem,3.5vw,3.25rem);font-weight:800;line-height:1.12;letter-spacing:-.04em;max-width:19em;padding-bottom:clamp(40px,8vh,88px);text-wrap:balance}
+.on .hid{opacity:0;visibility:hidden}
+.on .veil{position:absolute;inset:0;/*rtl:ignore*/background:linear-gradient(90deg,rgba(9,10,18,.86),rgba(9,10,18,.55) 38%,rgba(9,10,18,0) 56%);transition:opacity .4s ease-out}
+.on .lap{display:block;position:absolute;/*rtl:ignore*/left:0;top:0;width:1180px;height:779px;/*rtl:ignore*/transform-origin:0 0;background:#0a1130;overflow:hidden;filter:brightness(.95)}
+.lap img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .4s ease-out}.lap img.is{opacity:1}
+.on .stops{position:absolute;inset:0;padding:0;display:block;max-width:none;margin:0}
+.on .stops li{position:absolute;/*rtl:ignore*/left:max(var(--gutter),calc((100vw - 1480px)/2));top:50%;width:min(36vw,540px);transform:translateY(-58%);transition:opacity .35s ease-out,visibility .35s}
+.on .stops .pic{display:none}
+.on .rail{display:flex;gap:4px 22px;flex-wrap:wrap;position:absolute;/*rtl:ignore*/left:max(var(--gutter),calc((100vw - 1480px)/2));bottom:clamp(24px,5vh,48px);width:min(40vw,600px);transition:opacity .35s ease-out,visibility .35s}
+.rail button{font:inherit;font-size:.9375rem;font-weight:700;color:#b9bdcc;background:none;border:0;border-bottom:2px solid transparent;min-height:44px;cursor:pointer;padding:0}
+.rail button[aria-current=true]{color:#fff;border-color:var(--sky)}
+@media (hover:hover){.rail button:hover{color:#fff}}
+.note{font-size:.875rem!important;color:#aeb3c4!important}
 
-/* One day: the courtyard stays beside the text and its light follows the hour */
-.day{background:var(--pale);padding-block:clamp(72px,9vw,128px)}
-.day-in{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:clamp(40px,6vw,88px);margin-top:56px}
-.court{position:sticky;top:88px;height:min(720px,calc(100svh - 112px));border-radius:14px;overflow:hidden;isolation:isolate;background:#16264f}
-.court img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
-.court .nt{opacity:var(--n,0);transition:opacity .9s ease-out}
-.court::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(#ff9a4a,#ffcf8a);mix-blend-mode:multiply;opacity:var(--g,0);transition:opacity .9s ease-out}
-.court::after{content:"";position:absolute;inset:auto 0 0;height:46%;z-index:1;background:linear-gradient(transparent,rgba(6,14,42,.72))}
-.court time{position:absolute;z-index:2;inset-inline-start:28px;bottom:20px;color:#fff;font-size:clamp(3rem,5.4vw,5rem);font-weight:800;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}
-.stops{list-style:none;display:grid;gap:clamp(64px,9vw,120px)}
-.stops time{display:block;font-weight:800;font-size:1.0625rem;color:var(--blue-hover);font-variant-numeric:tabular-nums;margin-bottom:6px}
-.stops h3{font-size:clamp(1.5rem,2.3vw,1.875rem);line-height:1.2;margin-bottom:10px}
-.stops p+p{margin-top:10px}
-.stops picture{display:block;margin-top:24px}
-.stops img{display:block;width:100%;height:auto;border-radius:12px;border:1px solid #c3d2ee}
-.day .ex{margin-top:14px;font-size:.9375rem}
+/* ── All the lamps come on ── */
+.lamps{background:var(--night);color:#fff;height:240vh;position:relative}
+.lamps .pin{position:sticky;top:0;height:100svh;min-height:340px;overflow:hidden;display:flex;align-items:center}
+.lamps .pin>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:40% 50%}
+.lamps .lit{-webkit-mask-image:radial-gradient(circle at 40% 60%,#000 var(--a,130%),transparent var(--z,150%));mask-image:radial-gradient(circle at 40% 60%,#000 var(--a,130%),transparent var(--z,150%))}
+.lamps .pin::after{content:"";position:absolute;inset:0;/*rtl:ignore*/background:linear-gradient(270deg,rgba(9,10,18,.9),rgba(9,10,18,.74) 34%,rgba(9,10,18,0) 62%)}
+.lamps .txt{position:relative;z-index:1;/*rtl:ignore*/margin-left:auto;width:min(41vw,560px);/*rtl:ignore*/margin-right:max(var(--gutter),calc((100vw - 1480px)/2))}
+.lamps h2{font-size:clamp(2.25rem,4.2vw,4rem);line-height:1.03}
+.lamps p{font-size:clamp(1.0625rem,1.25vw,1.1875rem);line-height:1.6;color:#e6e7ee;margin-top:18px}
+.lamps .b{margin-top:30px}
 
-/* Tutors: the reading hall from the booking page */
-.teach{color:#fff;background:linear-gradient(90deg,rgba(7,14,40,.93) 0%,rgba(7,14,40,.84) 46%,rgba(7,14,40,.25) 100%),#0b1433 url(media/profile/reading.webp) 70% 50%/cover;padding-block:clamp(80px,10vw,144px)}
-.teach .w>*{max-width:640px}
-.teach p{color:#dfe8fb;margin-top:18px}
-.teach dl{margin:36px 0 40px;display:grid;gap:22px}
-.teach dt{font-weight:800;font-size:1.125rem}.teach dd{color:#dfe8fb;line-height:1.6}
+/* ── What happens to the money ── */
+.money{background:var(--night);color:#fff;padding-block:clamp(80px,10vw,152px)}
+.money h2,.uni h2{font-size:clamp(2.25rem,4.6vw,4.25rem);line-height:1.03;max-width:9.6em}
+.money .top{display:flex;flex-wrap:wrap;gap:32px 64px;align-items:flex-end;justify-content:space-between}
+.set{display:grid;grid-template-columns:1fr auto;gap:2px 20px;align-items:end;width:min(100%,360px);font-weight:700;color:#c9ccd9}
+.set output{font-size:1.5rem;line-height:1.2;color:#fff;font-variant-numeric:tabular-nums}
+.set input{grid-column:1/-1;width:100%;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
+.set input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#4a4f63}
+.set input::-moz-range-track{height:4px;border-radius:2px;background:#4a4f63}
+.set input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;margin-top:-12px}
+.set input::-moz-range-thumb{width:28px;height:28px;border:0;border-radius:50%;background:#fff}
+.path{list-style:none;display:grid;grid-template-columns:1fr 1fr 2.1fr 1fr;margin-top:clamp(56px,7vw,104px)}
+.path li{padding-inline-end:28px;position:relative;padding-top:52px}
+.path li::before{content:"";position:absolute;top:0;inset-inline:0;height:3px;background:#4a4f63}
+.path li::after{content:"";position:absolute;top:-7px;inset-inline-start:0;width:17px;height:17px;border-radius:50%;background:#6b7088}
+.path li.held::before{height:9px;top:-3px;background:linear-gradient(90deg,#ffc987,#ffe3bd);box-shadow:0 0 44px 6px rgba(255,190,110,.42)}
+.path li.held::after,.path li:last-child::after{background:#ffe9cc}
+.path li:last-child::before{background:none}
+.path b{display:block;font-size:clamp(2.5rem,5vw,4.75rem);line-height:.95;letter-spacing:-.06em;font-variant-numeric:tabular-nums;margin-bottom:18px;width:fit-content}
+.path li:first-child b{color:#8f94a9}.path .held b{color:#ffdcae}
+.path h3{font-size:1.25rem;line-height:1.3;letter-spacing:-.02em;margin-bottom:8px}
+.path p{color:#c9ccd9;font-size:1.0625rem;line-height:1.6;max-width:26em}
+.path a{color:#fff;font-weight:700;text-underline-offset:3px}
 
-/* Plain meanings */
-.mean{padding-block:clamp(72px,9vw,128px);display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:clamp(32px,6vw,88px)}
-.mean dl>div{padding:24px 0;border-top:1px solid var(--line)}.mean dl>div:last-child{border-bottom:1px solid var(--line)}
-.mean dt{font-weight:800;font-size:1.1875rem;letter-spacing:-.015em;margin-bottom:6px}
-.mean dd{color:var(--text-2);line-height:1.65;font-size:1.0625rem;max-width:62ch}
-.mean h2+p{margin-top:16px}
+/* ── Four questions, on an exam paper under the lamp ── */
+.exam{background:#a9774b url(media/about/paper-desk.webp) 50% 0/cover;padding:clamp(64px,8vw,120px) 20px clamp(72px,10vw,150px)}
+.paper{max-width:760px;margin:0 auto;background:#fdfcf9;color:#14171f;padding:clamp(30px,5.4vw,68px) clamp(22px,5.6vw,72px) clamp(40px,6vw,80px);box-shadow:0 1px 2px rgba(40,18,4,.4),0 10px 22px rgba(40,18,4,.26),0 40px 70px rgba(40,18,4,.28)}
+.paper header{border-bottom:2px solid #14171f;padding-bottom:22px;margin-bottom:34px}
+.paper h2{font-size:clamp(1.875rem,3.6vw,2.75rem);line-height:1.08}
+.paper header p{margin-top:8px;color:#4a4f5c;font-size:1.0625rem}
+.paper ol{list-style:none;counter-reset:q;display:grid;gap:34px}
+.paper li{counter-increment:q;display:grid;grid-template-columns:2.1rem 1fr;column-gap:12px}
+.paper li::before{content:counter(q) ".";font-weight:800;font-size:1.25rem;line-height:1.4;font-variant-numeric:tabular-nums}
+.paper h3{font-size:1.25rem;line-height:1.4;letter-spacing:-.02em}
+.paper li p{grid-column:2;color:#1a3fb0;font-size:1.0625rem;line-height:1.65;margin-top:6px}
+.paper a{color:inherit;font-weight:700;text-underline-offset:3px}
 
-/* Universities */
-.uni{background:var(--pale);padding-block:clamp(64px,8vw,104px)}
-.uni .w{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:20px clamp(32px,6vw,88px)}
-.uni .b{margin-top:24px}
+.uni{background:var(--navy);color:#fff;padding-block:clamp(80px,10vw,144px) clamp(56px,7vw,96px)}
+.uni .w{display:flex;flex-wrap:wrap;gap:32px 64px;align-items:flex-end;justify-content:space-between}
+.uni p{color:#dbe5fb;margin-top:18px;font-size:1.1875rem;max-width:32em}
+footer.desk{background:var(--navy);color:#fff;padding:0 var(--gutter)}
+.desk .ft{border-top:1px solid rgba(255,255,255,.18);padding-top:48px!important}
 
-@media (max-width:900px){
-  .first{grid-template-columns:1fr;min-height:0}.first-t{padding:40px var(--gutter) 44px;gap:20px}
-  .first picture{order:-1;min-height:0;aspect-ratio:16/10}
-  .two>div,.day-in,.mean,.uni .w{grid-template-columns:minmax(0,1fr)}
-  .court{top:64px;height:124px;z-index:5;border-radius:0;margin-inline:calc(var(--gutter)*-1)}
-  .court img{object-position:50% 34%}.court::after{height:100%;background:linear-gradient(90deg,rgba(6,14,42,.7),rgba(6,14,42,.1))}
-  .court time{font-size:2.5rem;bottom:50%;transform:translateY(50%);inset-inline-start:var(--gutter)}
-  .day-in{gap:36px;margin-top:36px}.stops{gap:60px}.stops li{scroll-margin-top:210px}
-  .teach{background:linear-gradient(rgba(7,14,40,.86),rgba(7,14,40,.9)),#0b1433 url(media/profile/reading.webp) 70% 50%/cover}
+@media (max-aspect-ratio:4/5){
+  .first h1{font-size:clamp(2.375rem,10.4vw,4.5rem)}
+  .first{align-items:stretch}.walk .first .w{display:flex;flex-direction:column;justify-content:space-between;padding-block:88px 26px}
+  .first::before{background:linear-gradient(180deg,rgba(9,10,18,.88),rgba(9,10,18,.7) 32%,rgba(9,10,18,0) 50%,rgba(9,10,18,0) 64%,rgba(9,10,18,.9) 82%)}
+  .first .row{margin-top:18px;gap:22px}
+  .on .veil{background:linear-gradient(180deg,rgba(9,10,18,.1) 50%,rgba(9,10,18,.94) 60%)}
+  .on .stops li{top:57%;transform:none;width:auto;/*rtl:ignore*/left:var(--gutter);/*rtl:ignore*/right:var(--gutter)}
+  .on .stops p{margin-top:10px;font-size:1.0625rem;line-height:1.5}.on .stops h2{font-size:clamp(1.625rem,6.6vw,2.75rem)}
+  .on .rail{width:auto;/*rtl:ignore*/left:var(--gutter);/*rtl:ignore*/right:var(--gutter);bottom:10px;gap:0;justify-content:space-between;flex-wrap:nowrap}
+  .rail button{font-size:0;flex:1;display:flex;align-items:center;border:0}.rail button::after{content:"";height:4px;width:calc(100% - 6px);border-radius:2px;background:rgba(255,255,255,.35)}.rail button[aria-current=true]::after{background:var(--sky)}
+  .go{width:100%}.lamps .pin{align-items:flex-end}.lamps .pin>img{height:66%}.lamps .txt{width:auto;/*rtl:ignore*/margin:0 var(--gutter) 32px}
+  .lamps .pin::after{background:linear-gradient(180deg,rgba(9,10,18,0) 38%,rgba(11,13,21,1) 64%)}
+  .lamps .b{width:100%}.first .go .b{flex:1 1 150px;padding:0 12px}
 }
-@media (max-width:480px){.first .go .b,.teach .b,.uni .b{width:100%}}
+@media (max-width:800px){
+  .path{grid-template-columns:1fr}.path li{padding:0 0 44px;padding-inline-start:38px}
+  .path li::before,.path li.held::before{inset-block:0;inset-inline:7px auto;width:3px;height:auto}.path li.held::before{width:9px;inset-inline-start:4px;background:linear-gradient(#ffc987,#ffe3bd)}
+  .path li::after{top:0}.path b{margin-bottom:10px}
+}
+@media (max-aspect-ratio:4/5) and (max-height:680px){.lamps h2{font-size:1.875rem}.first::before{background:rgba(9,10,18,.66)}.first .row{gap:14px}}
+@media (max-height:480px){.first::before{background:rgba(9,10,18,.5)}.first h1{font-size:2.25rem}.lamps h2,.on .stops h2{font-size:1.625rem}.on .stops p{margin-top:8px;font-size:1rem;line-height:1.45}.lamps p{margin-top:10px;font-size:1rem;line-height:1.45}.lamps .b{margin-top:14px}.first .w{padding-bottom:18px!important}.first .row{margin-top:12px}.on .stops li{transform:translateY(-50%)}.on .rail{display:none}}
+[dir=rtl] .ab :is(h1,h2,h3,.mid p,.path b){letter-spacing:0}[dir=rtl] .ab :is(h1,h2,.mid p){line-height:1.25}
+@media (prefers-reduced-motion:reduce){.lamps{height:auto}.ab *{transition:none!important}}
 .ft{display:grid}.ft6{grid-template-columns:1.6fr repeat(5,minmax(0,1fr));gap:2.5rem}.fl{display:flex;align-items:center;gap:9px;font-weight:800;color:#fff;margin-bottom:.7rem}.fcol a{display:block;text-decoration:none}.fb{border-top:1px solid;padding-top:1.8rem;display:flex;flex-wrap:wrap;gap:1rem}.fb p.fco{flex-basis:100%}
 @media (max-width:980px){.ft6{grid-template-columns:repeat(3,minmax(0,1fr))}.ft6 .ft-brand{grid-column:1/-1}}
 @media (max-width:720px){.ft6{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* ── Footer, the library desk (Dec 2026) ── */
-footer.desk{position:relative;isolation:isolate;overflow:hidden;background:#0f2460;padding:0 var(--gutter) 2rem;color:#fff}
-.dk-scene{position:absolute;z-index:-1;inset:0 0 auto;height:min(47vw,770px);-webkit-mask-image:linear-gradient(#000 70%,transparent 95%);mask-image:linear-gradient(#000 70%,transparent 95%)}
-.dk-in{position:absolute;/*rtl:ignore*/left:0;width:100%;aspect-ratio:2400/1320;top:min(0px,calc((900px - 55vw)*.25))}
-.dk-scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 1.1s ease}
-.dk-scene::after{content:"";pointer-events:none;position:absolute;inset:0;/*rtl:ignore*/background:linear-gradient(90deg,rgba(6,12,36,.82),rgba(6,12,36,.6) 30%,rgba(6,12,36,0) 52%)}
-.dk-copy{max-width:var(--max);margin:0 auto;min-height:min(41vw,670px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:20px;pointer-events:none;padding-bottom:3vw}
-.dk-copy>*{pointer-events:auto;max-width:min(430px,36vw)}
-.dk-copy h2{font-size:clamp(2.25rem,3.9vw,3.5rem);line-height:1.05;font-weight:800;letter-spacing:-.035em;text-wrap:balance}
-.dk-copy p{font-size:1.0625rem;line-height:1.6;color:#e3eaf9}
-.dk-ctas{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;margin-top:8px}
-.dk-btn{display:flex;align-items:center;justify-content:center;min-height:56px;padding:0 16px;border-radius:12px;font-weight:700;font-size:1.0625rem;text-align:center;text-decoration:none;color:#0f2460;background:#fff;border:1.5px solid #fff;transition:background .15s,border-color .15s}
-.dk-btn:hover{background:#dfe9ff;border-color:#dfe9ff}
-.dk-btn.ghost{color:#fff;background:rgba(10,20,52,.45);border-color:rgba(255,255,255,.55)}.dk-btn.ghost:hover{background:rgba(255,255,255,.14);border-color:#fff}
-.dk-copy .dk-note{font-size:.9rem;line-height:1.55;color:#c5d1ec;margin-top:-4px}
-.desk a:focus-visible,.desk button:focus-visible{outline:3px solid #28a9e0;outline-offset:3px}
 .desk .ft{max-width:var(--max);margin:0 auto;padding:34px 0 40px;position:relative}
 .desk .fl{font-size:1.2rem}.desk .fd{font-size:.94rem;color:#d3ddf3}
 .desk .fcol h5{font-size:.94rem;letter-spacing:0;text-transform:none;color:#fff;margin-bottom:.8rem}
 .desk .fcol a{font-size:.92rem;color:#c5d1ec;margin:0;padding:.3rem 0;overflow-wrap:anywhere}.desk .fcol a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
 .desk .fb{max-width:var(--max);margin:0 auto;border-top-color:rgba(255,255,255,.18)}.desk .fb p,.desk .fb p.fco{font-size:.82rem;color:#b9c6e4}
-@media (max-width:900px){
-  .dk-copy{min-height:0;padding:56px 0 0;align-items:stretch}.dk-copy>*{max-width:560px}
-  .dk-scene{position:relative;inset:auto;height:auto;aspect-ratio:1000/1080;max-height:860px;width:calc(100% + 2*var(--gutter));margin:-8px calc(var(--gutter)*-1) 0;-webkit-mask-image:linear-gradient(transparent,#000 20%,#000 70%,transparent 99%);mask-image:linear-gradient(transparent,#000 20%,#000 70%,transparent 99%)}
-  .dk-scene::after{content:none}.dk-in{inset:0;top:0;aspect-ratio:auto}.dk-scene img{object-position:50% 60%}
-  .desk .ft{margin-top:-6%;padding-top:0}
-}
-@media (max-width:600px){.dk-btn{font-size:1rem;padding:0 8px;white-space:nowrap}}
-@media (max-width:340px){.dk-ctas{grid-template-columns:1fr}}
-@media (min-width:901px){[dir=rtl] .dk-copy{align-items:flex-end}}
-[dir=rtl] :is(h1,h2){letter-spacing:0;line-height:1.28}
 [dir=rtl] .desk .fcol a[dir=ltr]{text-align:end}
 [dir=rtl] .desk .fb p a{color:#c5d1ec!important}
-@media (max-width:380px){.dk-btn{font-size:.9375rem;padding:0 4px}}
-[dir=rtl] .ab h3{letter-spacing:0;line-height:1.4}
 </style>
 <link rel="stylesheet" href="site.css">
+<link rel="preload" as="image" href="media/about/hall.webp" media="(min-aspect-ratio:4/5)" fetchpriority="high">
+<link rel="preload" as="image" href="media/about/hall-phone.webp" media="(max-aspect-ratio:4/5)" fetchpriority="high">
 <script src="analytics.js" defer></script>
 </head>
 <body>
 <a data-i18n="index.skip-to-content" class="skip-link" href="#main">Skip to content</a>
-<header id="site-nav"></header>
+<header id="site-nav" data-overlay></header>
 <script src="site-nav.js"></script>
 <main id="main" class="ab">
-<section class="first">
-  <div class="first-t">
-    <h1 data-i18n="about.first-h">Someone has already passed the exam you're studying for.</h1>
-    <p data-i18n="about.first-p">UniSkilled helps you find that student and stay on top of your own semester. We make free study tools and run online peer tutoring for university students.</p>
-    <div class="go"><a data-i18n="about.first-start" class="b b1" href="join">Start free</a><a data-i18n="about.first-find" class="b b2" href="find-tutors">Find a tutor</a></div>
-  </div>
-  <picture><img data-i18n-attr="alt:about.first-alt" src="media/home/lesson.webp" alt="A student with headphones in an online lesson with her tutor on a laptop" width="1400" height="788" fetchpriority="high"></picture>
-</section>
-
-<div class="w two">
-  <h2 data-i18n="about.two-h">Two ways to get through a course</h2>
-  <div>
-    <section><h3 data-i18n="about.two-campus-h">Study Campus is free</h3><p data-i18n="about.two-campus-p">Your courses, deadlines, books and practice questions share one workspace. You can use it all semester without booking a lesson.</p><a data-i18n="about.two-campus-a" href="study-campus">Look around Study Campus</a></section>
-    <section><h3 data-i18n="about.two-tutor-h">Tutoring is paid by the lesson</h3><p data-i18n="about.two-tutor-p">When a topic won't go in, ask a student who took the same course. Bookings start at €15, and you pay only after the tutor accepts.</p><a data-i18n="about.two-tutor-a" href="find-tutors">See the tutors</a></section>
-  </div>
-  <p data-i18n="about.two-lang" class="lang">The website works in English and Arabic. Each tutor chooses which languages to teach in.</p>
-</div>
-
-<section class="day" aria-labelledby="day-title">
-  <div class="w">
-    <h2 data-i18n="about.day-h" id="day-title">One day on UniSkilled</h2>
-    <div class="day-in">
-      <div class="court" aria-hidden="true"><img src="media/about/day.webp" alt="" width="666" height="887" loading="lazy" decoding="async"><img class="nt" src="media/about/night.webp" alt="" width="666" height="887" loading="lazy" decoding="async"><time>08:00</time></div>
-      <ol class="stops">
-      <li data-time="08:00" style="--n:0;--g:0.06">
-        <time datetime="08:00">08:00</time>
-        <h3 data-i18n="about.day.today-h">See what today needs</h3>
-        <p data-i18n="about.day.today-p">Today lists what is due, what is late and how long it should take, next to your timetable. When you are ready to start, Focus Studio opens a quiet room with a timer.</p>
-        <picture><source media="(max-width:640px)" srcset="media/about/today-phone.webp"><img data-i18n-attr="alt:about.day.today-alt" src="media/about/today.webp" alt="The Today page in the morning, with the next task and the timetable" width="1180" height="779" loading="lazy" decoding="async"></picture>
-      </li>
-      <li data-time="11:00" style="--n:0;--g:0">
-        <time datetime="11:00">11:00</time>
-        <h3 data-i18n="about.day.plan-h">Put the whole semester on one page</h3>
-        <p data-i18n="about.day.plan-p">Add your lecturer's syllabus as a PDF or Word file. Study Campus picks out the weeks, exams and hand-ins, and you check them before they are saved. Then you can see the crowded weeks coming.</p>
-        <picture><source media="(max-width:640px)" srcset="media/about/deadlines-phone.webp"><img data-i18n-attr="alt:about.day.plan-alt" src="media/about/deadlines.webp" alt="The deadlines page with exams, assignments and a chart of busy weeks" width="1180" height="779" loading="lazy" decoding="async"></picture>
-      </li>
-      <li data-time="13:30" style="--n:0;--g:0.1">
-        <time datetime="13:30">13:30</time>
-        <h3 data-i18n="about.day.library-h">Find a source and keep it</h3>
-        <p data-i18n="about.day.library-p">Search more than 250 million academic works and copy the citation. What you save stands in your library with your own books and notes, and opens on the page where you stopped.</p>
-        <picture><source media="(max-width:640px)" srcset="media/about/library-phone.webp"><img data-i18n-attr="alt:about.day.library-alt" src="media/about/library.webp" alt="The library with course books on a shelf" width="1180" height="779" loading="lazy" decoding="async"></picture>
-      </li>
-      <li data-time="16:00" style="--n:0.12;--g:0.42">
-        <time datetime="16:00">16:00</time>
-        <h3 data-i18n="about.day.skills-h">Learn what your degree leaves out</h3>
-        <p data-i18n="about.day.skills-p">Academic Skills has 30 free courses in AI, programming, languages and academic work, made by Microsoft, Harvard, Hugging Face and others. Some you study here. The rest open on the provider's own site.</p>
-        <picture><source media="(max-width:640px)" srcset="media/about/skills-phone.webp"><img data-i18n-attr="alt:about.day.skills-alt" src="media/about/skills.webp" alt="The Academic Skills page with a list of free courses" width="1180" height="779" loading="lazy" decoding="async"></picture>
-      </li>
-      <li data-time="18:00" style="--n:0.55;--g:0.5">
-        <time datetime="18:00">18:00</time>
-        <h3 data-i18n="about.day.lesson-h">Sit down with someone who passed it</h3>
-        <p data-i18n="about.day.lesson-p">You and your tutor talk by video and write on the same page: a whiteboard, your PDF or your code. It opens in the browser, and afterwards you can download every page.</p>
-        <p data-i18n="about.day.group">Stuck together? Two to four students can share one group lesson.</p>
-        <picture><source media="(max-width:640px)" srcset="media/home/room-board-phone.webp" width="858" height="1540"><img data-i18n-attr="alt:about.day.lesson-alt" src="media/home/room-board.webp" alt="The UniSkilled classroom: tutor and student on video beside a shared whiteboard" width="2000" height="1153" loading="lazy" decoding="async"></picture>
-      </li>
-      <li data-time="21:30" style="--n:1;--g:0">
-        <time datetime="21:30">21:30</time>
-        <h3 data-i18n="about.day.quiz-h">Check what stayed in your head</h3>
-        <p data-i18n="about.day.quiz-p">Quiz me makes practice questions from your own books and notes and shows the source after each answer. If you don't remember where you read something, Campus AI searches your notes for it.</p>
-        <picture><source media="(max-width:640px)" srcset="media/about/quiz-phone.webp"><img data-i18n-attr="alt:about.day.quiz-alt" src="media/about/quiz.webp" alt="Quiz me in dark mode with a practice question" width="1180" height="779" loading="lazy" decoding="async"></picture>
-      </li>
-      </ol>
+<section class="walk" id="walk">
+  <div class="stage">
+    <div class="first">
+      <div class="shot"><picture><source media="(max-aspect-ratio:4/5)" srcset="media/about/hall-phone.webp" width="720" height="1440"><img data-i18n-attr="alt:about.first-alt" src="media/about/hall.webp" alt="An empty exam hall in the evening with a lamp and a laptop on at one desk" width="1920" height="1080" fetchpriority="high"></picture></div>
+      <div class="w">
+        <h1 data-i18n="about.first-h">Someone has already passed the exam you're studying for.</h1>
+        <div class="row"><p data-i18n="about.first-p">UniSkilled helps you find that student, and gives you a place to study until exam day.</p>
+        <div class="go"><a data-i18n="about.first-start" class="b b1" href="join">Start free</a><a data-i18n="about.first-find" class="b b2" href="find-tutors">Find a tutor</a></div></div>
+      </div>
     </div>
-    <p data-i18n="about.day-note" class="ex">The screens show sample data.</p>
+    <div class="shot film" aria-hidden="true"></div>
+    <div class="mid hid"><div class="w"><p data-i18n="about.mid">Your desk is called Study Campus. It's free, and it's yours for the whole semester.</p></div></div>
+    <div class="veil hid"></div>
+    <div class="lap hid" aria-hidden="true"><img alt="" data-src="/media/about/today.webp"><img alt="" data-src="/media/about/deadlines.webp"><img alt="" data-src="/media/about/library.webp"><img alt="" data-src="/media/about/skills.webp"><img alt="" data-src="/media/about/quiz.webp"><img alt="" data-src="/media/home/room-board.webp"></div>
+    <ol class="stops w">
+      <li><h2 data-i18n="about.s-today-h">Know what today needs</h2><p data-i18n="about.s-today-p">Your next deadline, your timetable and how long the work should take. Focus Studio is one click away when you're ready to start.</p><img data-i18n-attr="alt:about.s-today-alt" class="pic" src="media/about/today.webp" alt="The Today page with the next task and the timetable" width="1180" height="779" loading="lazy" decoding="async"></li>
+      <li><h2 data-i18n="about.s-plan-h">Turn a syllabus into a plan</h2><p data-i18n="about.s-plan-p">Add the PDF or Word file from your lecturer. Study Campus picks out the exams and hand-ins, you check them, and the crowded weeks show up early.</p><img data-i18n-attr="alt:about.s-plan-alt" class="pic" src="media/about/deadlines.webp" alt="Exams and deadlines with a chart of busy weeks" width="1180" height="779" loading="lazy" decoding="async"></li>
+      <li><h2 data-i18n="about.s-library-h">Find the source, keep the page</h2><p data-i18n="about.s-library-p">Search more than 250 million academic works and copy the citation. Books open where you stopped reading.</p><img data-i18n-attr="alt:about.s-library-alt" class="pic" src="media/about/library.webp" alt="The library with course books on a shelf" width="1180" height="779" loading="lazy" decoding="async"></li>
+      <li><h2 data-i18n="about.s-skills-h">Learn what your degree leaves out</h2><p data-i18n="about.s-skills-p">Thirty free courses in AI, programming, languages and academic work, from Microsoft, Harvard, Hugging Face and others.</p><img data-i18n-attr="alt:about.s-skills-alt" class="pic" src="media/about/skills.webp" alt="Academic Skills with its list of free courses" width="1180" height="779" loading="lazy" decoding="async"></li>
+      <li><h2 data-i18n="about.s-quiz-h">Test yourself on your own notes</h2><p data-i18n="about.s-quiz-p">Quiz me writes practice questions from the books and notes you added and shows where each answer came from.</p><img data-i18n-attr="alt:about.s-quiz-alt" class="pic" src="media/about/quiz.webp" alt="Quiz me with a practice question" width="1180" height="779" loading="lazy" decoding="async"></li>
+      <li><h2 data-i18n="about.s-lesson-h">Still stuck? Ask someone who passed.</h2><p data-i18n="about.s-lesson-p">Meet by video and write on the same whiteboard, PDF or code. Lessons start at €15, and you pay only after the tutor accepts.</p><img data-i18n-attr="alt:about.s-lesson-alt" class="pic" src="media/home/room-board.webp" alt="The UniSkilled classroom with a tutor and student on video beside a shared whiteboard" width="2000" height="1153" loading="lazy" decoding="async"></li>
+    </ol>
+    <div class="rail hid"><button data-i18n="about.s-today-n" type="button">Today</button><button data-i18n="about.s-plan-n" type="button">Deadlines</button><button data-i18n="about.s-library-n" type="button">Library</button><button data-i18n="about.s-skills-n" type="button">Skills</button><button data-i18n="about.s-quiz-n" type="button">Quiz me</button><button data-i18n="about.s-lesson-n" type="button">Lesson</button></div>
   </div>
 </section>
 
-<section class="teach">
+<section class="lamps" id="lamps">
+  <div class="pin">
+    <img src="media/about/lamps-off.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">
+    <img data-i18n-attr="alt:about.lamps-alt" class="lit" src="media/about/lamps-on.webp" alt="The same exam hall with a lamp on above every desk" width="1600" height="900" loading="lazy" decoding="async">
+    <div class="txt">
+      <h2 data-i18n="about.teach-h">You passed. Now you're the one they're looking for.</h2>
+      <p data-i18n="about.teach-p">Teach the courses you've finished. You set your hourly rate and weekly hours, choose which requests to accept, and collect reviews and a certificate you can share.</p>
+      <a data-i18n="about.teach-a" class="b b3" href="onboarding?role=tutor">Become a tutor</a>
+    </div>
+  </div>
+</section>
+
+<section class="money" id="money">
   <div class="w">
-    <h2 data-i18n="about.teach-h">If you passed the course, you can teach it</h2>
-    <p data-i18n="about.teach-p">Our tutors are university students and recent graduates. You keep 80% of every one-to-one booking and 75% of a group lesson, paid out 48 hours after it ends.</p>
-    <dl>
-      <div><dt data-i18n="about.teach.requests-t">Students can come to you</dt><dd data-i18n="about.teach.requests-d">They post the course they need help with. You answer the ones you can teach.</dd></div>
-      <div><dt data-i18n="about.teach.hours-t">Your week stays yours</dt><dd data-i18n="about.teach.hours-d">You set your hourly rate and weekly hours, and you accept or decline every request.</dd></div>
-      <div><dt data-i18n="about.teach.proof-t">Your teaching adds up</dt><dd data-i18n="about.teach.proof-d">Completed lessons and reviews appear on your profile and on a certificate you can share.</dd></div>
-    </dl>
-    <a data-i18n="about.teach-a" class="b b3" href="onboarding?role=tutor">Become a tutor</a>
+    <div class="top"><h2 data-i18n="about.money-h">Follow the money for one lesson</h2>
+      <div class="set"><label data-i18n="about.money-price" for="price">Lesson price</label><output for="price" id="priceOut" dir="ltr">€20</output><input type="range" id="price" min="15" max="60" step="1" value="20" dir="ltr"></div></div>
+    <ol class="path">
+      <li><b dir="ltr">€0</b><h3 data-i18n="about.m-ask-h">You send a request</h3><p data-i18n="about.m-ask-p">The tutor can accept or decline.</p></li>
+      <li><b dir="ltr"><span class="full">€20</span></b><h3 data-i18n="about.m-pay-h">Accepted, so you pay</h3><p data-i18n="about.m-pay-p">By card or PayPal, before the lesson.</p></li>
+      <li class="held"><b dir="ltr"><span class="full">€20</span></b><h3 data-i18n="about.m-held-h">We hold it until 48 hours after the lesson</h3><p data-i18n="about.m-held-p">If something goes wrong, report it in that time. A person reviews it and can refund part or all of it. <a href="legal#refund">Refund policy</a></p></li>
+      <li><b dir="ltr"><span class="net">€16</span></b><h3 data-i18n="about.m-out-h">The tutor is paid</h3><p data-i18n="about.m-out-p">Tutors keep 80%, or 75% of a group lesson.</p></li>
+    </ol>
   </div>
 </section>
 
-<section class="w mean">
-  <div><h2 data-i18n="about.mean-h">What our words mean</h2><p data-i18n="about.mean-p">You will see these on profiles, at checkout and in Study Campus.</p></div>
-  <dl>
-      <div><dt data-i18n="about.mean.verified-t">Verified</dt><dd data-i18n="about.mean.verified-d">The tutor confirmed a university email address. Grades on a profile come from the tutor, and we say so next to them.</dd></div>
-      <div><dt data-i18n="about.mean.held-t">Payment held</dt><dd data-i18n="about.mean.held-d">You pay after the tutor accepts. We keep the money until 48 hours after the lesson. If you report a problem before then, a person reviews it and can refund part or all of it. <a href="legal#refund">Refund policy</a></dd></div>
-      <div><dt data-i18n="about.mean.private-t">Private library</dt><dd data-i18n="about.mean.private-d">Only you can open it. Tutors and other students can't, even after a lesson together.</dd></div>
-      <div><dt data-i18n="about.mean.ai-t">Campus AI</dt><dd data-i18n="about.mean.ai-d">Today it searches your own notes and files. Written AI answers are planned as an optional extra, and you will see the price before you switch them on.</dd></div>
-      <div><dt data-i18n="about.mean.data-t">Your data</dt><dd data-i18n="about.mean.data-d">Our database is in Stockholm, in the EU. We don't sell your data. <a href="legal#privacy">Privacy policy</a></dd></div>
-  </dl>
+<section class="exam">
+  <div class="paper">
+    <header><h2 data-i18n="about.keep-h">Four questions for UniSkilled</h2><p data-i18n="about.keep-p">Answer all of them honestly.</p></header>
+    <ol>
+      <li><h3 data-i18n="about.k-ver-h">Is the tutor really a student?</h3><p data-i18n="about.k-ver-p">A tutor marked Verified has confirmed a university email address. Grades are entered by the tutor, and the profile says so.</p></li>
+      <li><h3 data-i18n="about.k-lib-h">Who can open my library?</h3><p data-i18n="about.k-lib-p">Only you. A tutor can't see your files or notes, even after a lesson.</p></li>
+      <li><h3 data-i18n="about.k-ai-h">What does Campus AI do?</h3><p data-i18n="about.k-ai-p">Today it searches your own notes and files. Written answers are planned as an optional extra, with the price shown before you switch them on.</p></li>
+      <li><h3 data-i18n="about.k-data-h">Where is my data?</h3><p data-i18n="about.k-data-p">In a database in Stockholm, in the EU. We don't sell it. <a href="legal#privacy">Privacy policy</a></p></li>
+    </ol>
+  </div>
 </section>
 
 <section class="uni" id="universities">
   <div class="w">
-    <h2 data-i18n="about.uni-h">For universities</h2>
-    <div><p data-i18n="about.uni-p">Do you teach, run a student service or speak for a student association? We can show you Study Campus with sample data and talk about how your students would use it.</p>
-    <a data-i18n="about.uni-a" class="b b1" href="mailto:info@uniskilled.com">Email info@uniskilled.com</a></div>
+    <div><h2 data-i18n="about.uni-h">Want this for your university?</h2><p data-i18n="about.uni-p">Write to us and we'll show you Study Campus with sample data.</p></div>
+    <a data-i18n="about.uni-a" class="b b3" href="mailto:info@uniskilled.com">Email info@uniskilled.com</a>
   </div>
 </section>
 </main>
 <footer class="desk">
-  <div class="dk-copy">
-    <h2 data-i18n="index.desk.title">Your desk is ready.</h2>
-    <p data-i18n="index.desk.text">Plan your week in Study Campus, or sit down online with a student who passed your exact course.</p>
-    <div class="dk-ctas"><a data-i18n="index.ws.start" class="dk-btn" href="join">Get started free</a><a data-i18n="index.find-a-tutor" class="dk-btn ghost" href="find-tutors">Find a tutor</a></div>
-    <p data-i18n="index.desk.note" class="dk-note">Study Campus is free for university students. You pay for a lesson only after your tutor accepts.</p>
-  </div>
-  <div class="dk-scene"><div class="dk-in">
-    <picture><source media="(max-width:900px)" srcset="media/desk/campus-phone.webp?v=2" type="image/webp"><img data-i18n-attr="alt:index.desk.alt" class="campus" src="media/desk/campus.webp?v=2" alt="A library desk at night. A laptop shows the Study Campus courtyard with its windows lit, next to a lamp, course books and a notebook, all mirrored in the polished table." width="2400" height="1320" loading="lazy" decoding="async"></picture>
-  </div></div>
-  <div class="ft ft6">
+<div class="ft ft6">
     <div class="ft-brand"><div class="fl"><img class="fl-icon" src="uniskilled-logo-icon-white.png?v=20261101" alt="" width="28" height="28">UniSkilled</div><p data-i18n="index.ft.tagline" class="fd">Study your exact course, with Study Campus and peers who passed it.</p></div>
     <div class="fcol"><h5 data-i18n="index.ft.campus">Study Campus</h5><a data-i18n="index.ft.companion" href="studyhq#/companion">Companion (AI)</a><a data-i18n="index.ft.quiz" href="studyhq#/learn">Quiz me and review</a><a data-i18n="index.ft.exams" href="studyhq#/assignments">Exams and deadlines</a><a data-i18n="index.ws.demo" href="studyhq?demo=1">Explore with sample data</a></div>
     <div class="fcol"><h5 data-i18n="index.ft.tutoring">Peer tutoring</h5><a data-i18n="index.find-a-tutor" href="find-tutors">Find a tutor</a><a data-i18n="index.ft.become" href="onboarding?role=tutor">Become a tutor</a></div>
@@ -273,22 +256,6 @@ footer.desk{position:relative;isolation:isolate;overflow:hidden;background:#0f24
     <p data-i18n="index.company-details" class="fco">UniSkilled is operated by UNISKILLED LTD, registered in England and Wales, company number 17574736. Registered office: <span dir="ltr">65 London Wall, London EC2M 5TU, United Kingdom</span>.</p>
   </div>
 </footer>
-<script>
-// One day: the courtyard beside the text shows the hour of the stop being read, and its light follows.
-// Without this script the picture simply stays in the morning.
-(function () {
-  var court = document.querySelector('.court'), clock = court.querySelector('time'), stops = [].slice.call(document.querySelectorAll('.stops li')), now = null, busy = false;
-  function paint() {
-    busy = false;
-    var line = innerHeight * (innerWidth > 900 ? .55 : .6), s = stops[0];
-    stops.forEach(function (x) { if (x.getBoundingClientRect().top < line) s = x; });
-    if (s === now) return; now = s;
-    clock.textContent = s.dataset.time;
-    ['--n', '--g'].forEach(function (p) { court.style.setProperty(p, s.style.getPropertyValue(p)); });
-  }
-  function ask() { if (!busy) { busy = true; requestAnimationFrame(paint); } }
-  addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); paint();
-})();
-</script>
+<script src="about-hall.js"></script>
 </body>
 </html>
