@@ -18,7 +18,7 @@ function calendar(days: string[] | null, hours: [string, string], blocks: Block[
   }
   return { zone: 'Europe/Berlin', hours_set: set, open, free };
 }
-async function open(page: Page, tutor: Record<string, unknown> = {}, extra: { session?: unknown; slot?: string; blocks?: Block[]; hours?: [string, string]; refuse?: string; query?: string } = {}) {
+async function open(page: Page, tutor: Record<string, unknown> = {}, extra: { session?: unknown; slot?: string; blocks?: Block[]; hours?: [string, string]; refuse?: string; query?: string; title?: string } = {}) {
   const sent: Record<string, any> = {};
   await page.clock.setFixedTime(new Date('2026-12-23T19:35:00Z'));
   await page.addInitScript((id) => localStorage.setItem('sb-orghkbbohnabcietidiv-auth-token', JSON.stringify({
