@@ -244,6 +244,8 @@
     return text;
   }
   window.USKNotifyText = tr;   // for tests
+  // The stored titles begin with an emoji; the icon beside them already says what it is about.
+  function plain(text) { return String(text || '').replace(/^(?:\p{Extended_Pictographic}[\uFE0F\u200D]*)+\s*/u, ''); }
 
   // ── State ────────────────────────────────────────────────────────────────────────────────
   var S = { sb: null, userId: null, role: 'student', items: [], unread: 0, filter: 'all', open: false, onSectionCounts: null, baseTitle: document.title, fulls: [], pageSize: 30, exhausted: false };
@@ -375,9 +377,9 @@
   function itemHtml(n) {
     var c = CAT[classify(n.type).cat];
     var act = actionLabel(n, S.role);
-    return '<div class="usk-item' + (n.read ? '' : ' unread') + '" role="link" tabindex="0" data-id="' + esc(n.id) + '">' +
+    return '<div class="usk-item' + (n.read ? '' : ' unread') + '" role="link" tabindex="0" data-cat="' + classify(n.type).cat + '" data-id="' + esc(n.id) + '">' +
       '<div class="usk-ico" style="background:' + c.bg + ';color:' + c.color + '">' + svg(c.icon) + '</div>' +
-      '<div class="usk-main"><div class="usk-title">' + esc(tr(n.title) || T('notification', 'Notification')) + '</div>' +
+      '<div class="usk-main"><div class="usk-title">' + esc(plain(tr(n.title)) || T('notification', 'Notification')) + '</div>' +
       (n.body ? '<div class="usk-body">' + esc(tr(n.body)) + '</div>' : '') +
       '<div class="usk-meta"><span class="usk-tag" style="background:' + c.bg + ';color:' + c.color + '">' + esc(c.label) + '</span>' +
       '<time datetime="' + esc(n.created_at) + '" title="' + esc(NON_EN ? I18N.dateTime(n.created_at) : new Date(n.created_at).toLocaleString()) + '">' + esc(ago(n.created_at)) + '</time></div></div>' +

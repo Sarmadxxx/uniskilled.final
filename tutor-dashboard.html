@@ -467,6 +467,31 @@ html[data-theme=dark] .en-bars{--d-bar:#3d5c96}
 }
 .ss-more .btn-join{border:0!important;justify-content:flex-start;padding:0 12px!important;color:var(--d-ink,#0f2460)!important;font-weight:600}
 .ss-more .rs{display:none;padding:0;min-height:0}.ss-more .rs .btn-join{width:100%}
+/* ===== Reviews and Notifications (27 Dec 2026) ===== */
+.rv{--act:#1a6bff;--star:#f2a71b;display:grid;gap:16px;color:var(--d-ink,#0f2460);container:ss/inline-size}
+.rv-score{display:flex;flex-direction:column;justify-content:center;padding:28px;border-radius:16px;background:#0f2460;color:#fff}html[data-theme=dark] .rv-score{background:#1c3f86}
+.rv-score>p{color:#dbe4f7}.rv-score strong{display:block;font-size:3.5rem;line-height:1.1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.rv-score h2{font-size:1.75rem;line-height:1.2;font-weight:800;letter-spacing:-.02em}
+.rv-score h2+p,.rv-score .rv-s+p{margin-top:8px}.rv-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:20px 0 8px}.rv-steps i{height:8px;border-radius:4px;background:rgba(255,255,255,.22)}.rv-steps .on{background:#28a9e0}
+.rv-s{display:inline-flex;gap:2px;line-height:0}.rv-s svg{width:20px;height:20px;fill:var(--d-line,#d5dce7)}.rv-s .on{fill:var(--star)}.rv-score .rv-s svg{width:26px;height:26px;fill:rgba(255,255,255,.25)}.rv-score .rv-s .on{fill:#ffc247}
+.rv-bars{display:grid;gap:10px;margin-top:16px}.rv-bars div{display:grid;grid-template-columns:62px minmax(0,1fr) 28px;gap:12px;align-items:center;font-size:.9375rem;font-weight:600;color:var(--d-ink2,#334155);font-variant-numeric:tabular-nums}.rv-bars i{height:10px;border-radius:5px;background:var(--d-tint,#e4eaf4);overflow:hidden}.rv-bars i::after{content:"";display:block;height:100%;width:var(--v);border-radius:5px;background:var(--star)}.rv-bars b{text-align:end}
+.rv-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--d-line,#e1e7f0)}.rv-tags span{display:inline-flex;gap:8px;padding:5px 12px;border-radius:8px;background:var(--d-tint,#e4edfc);font-size:.9375rem;font-weight:700}.rv-tags b{font-weight:600;color:var(--d-mid,#52617b)}
+.rv-l{padding:24px 0;border-top:1px solid var(--d-line,#e1e7f0)}.rv-l:first-of-type{border:0;padding-top:16px}.rv-l:last-child{padding-bottom:0}
+.rv-l header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}.rv-l h3{font-size:1.0625rem;font-weight:800;overflow-wrap:anywhere}.rv-l time{margin-inline-start:auto;font-size:.875rem;color:var(--d-mid,#52617b)}.rv-l header em{font-style:normal;font-size:.875rem;font-weight:700;color:var(--d-grn,#0b5f41)}
+.rv-l>p{margin-top:10px;max-width:72ch;font-size:1.0625rem;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--d-ink2,#24324f)}
+.rv-l .rv-tags{margin-top:10px;padding:0;border:0}.rv-l .rv-tags span{padding:3px 10px;font-size:.875rem}
+.rv-a{margin-top:16px;padding:14px 16px;max-width:76ch;border-radius:12px;background:var(--d-soft,#f1f5fb)}.rv-a b{font-size:.875rem}.rv-a p{margin-top:4px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--d-ink2,#334155)}
+.rv .us-reply{margin-top:12px;max-width:76ch}.rv .us-reply textarea{display:block;box-sizing:border-box;width:100%;min-height:110px;margin:12px 0;padding:12px 14px;border:1px solid var(--d-line,#8a96a8);border-radius:12px;background:var(--d-card,#fff);color:inherit;font:500 1rem/1.5 Manrope,'IBM Plex Sans Arabic',sans-serif;resize:vertical}.rv .us-reply-form>div{display:flex;flex-wrap:wrap;gap:8px}.rv .us-reply-err{color:var(--d-red,#b42318);font-weight:700}.rv .us-reply-err:not(:empty){margin-top:10px}
+.rv .us-reply-del{color:var(--d-red,#b42318)!important}.rv :focus-visible{outline:3px solid #28a9e0;outline-offset:2px}
+.nt-head button{min-height:44px;padding:0 16px;border:1px solid var(--d-line,#b9c5d8);border-radius:10px;background:none;color:var(--d-ink,#0f2460);font:700 .9375rem Manrope,'IBM Plex Sans Arabic',sans-serif;cursor:pointer}.nt-head button:hover{background:var(--d-tint,#eaf1ff)}
+#notifsList .usk-chips{gap:8px;padding:3px 0 16px;margin:0 -3px;padding-inline:3px}#notifsList .usk-chip{min-height:44px;padding:0 16px;border-radius:10px;font-size:.9375rem;font-family:Manrope,'IBM Plex Sans Arabic',sans-serif}#notifsList .usk-chip[aria-pressed=true]{border-color:#0f2460;background:#0f2460}html[data-theme=dark] #notifsList .usk-chip[aria-pressed=true]{background:#eef5ff;color:#0f2460}
+#notifsList .usk-list{overflow:hidden;border:1px solid var(--d-line,#d5dce7);border-radius:16px;background:var(--d-card,#fff);color:var(--d-ink,#0f2460);font-family:Manrope,'IBM Plex Sans Arabic',sans-serif}
+#notifsList .usk-group{position:static;padding:20px 24px 10px;border:0;background:none;font-size:1.0625rem;font-weight:800;letter-spacing:0;text-transform:none;color:inherit}#notifsList .usk-group:not(:first-child){border-top:1px solid var(--d-line,#e1e7f0)}
+#notifsList .usk-item{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:4px 16px;align-items:center;padding:16px 24px;border:0;border-top:1px solid var(--d-line,#e8edf4)}#notifsList .usk-group+.usk-item{border:0}#notifsList .usk-item.unread{background:var(--d-tint,#eff5ff)}#notifsList .usk-item.unread::before{display:none}#notifsList .usk-item:hover{background:var(--d-soft,#e9f0fb)}#notifsList .usk-item:focus-visible{outline:3px solid #28a9e0;outline-offset:-3px}
+#notifsList .usk-ico{width:44px;height:44px;border-radius:12px;background:var(--d-soft,#eaf0f9)!important;color:var(--d-ink,#0f2460)!important}#notifsList .unread .usk-ico{background:#1a6bff!important;color:#fff!important}#notifsList [data-cat=alert] .usk-ico{background:var(--d-amb-bg,#fdeccb)!important;color:var(--d-amb,#8a4b08)!important}
+#notifsList .usk-title{font-size:1rem;color:inherit}#notifsList .usk-body{font-size:.9375rem;color:var(--d-ink2,#334155);-webkit-line-clamp:3}#notifsList .usk-meta{margin-top:4px;font-size:.875rem;font-weight:500;color:var(--d-mid,#52617b)}#notifsList .usk-tag{display:none}
+#notifsList .usk-act{min-height:44px;margin:0;padding:0 18px;border-radius:10px;font:700 .9375rem Manrope,'IBM Plex Sans Arabic',sans-serif}#notifsList .usk-item:not(.unread) .usk-act{border:1px solid var(--d-line,#b9c5d8);background:none;color:inherit}#notifsList .usk-read{width:44px;height:44px;color:var(--d-mid,#52617b)}
+#notifsList .usk-more{padding:18px;font-size:1rem;color:var(--d-link,#1550d4)}#notifsList .usk-empty{padding:56px 24px;font-size:1rem;color:var(--d-ink2,#334155)}#notifsList .usk-empty b{font-size:1.25rem;color:var(--d-ink,#0f2460)}
+@media(max-width:700px){#notifsList .usk-group{padding-inline:16px}#notifsList .usk-item{grid-template-columns:40px minmax(0,1fr) auto;gap:8px 12px;align-items:start;padding:14px 16px}#notifsList .usk-ico{width:40px;height:40px}#notifsList .usk-act{grid-column:2;grid-row:2;justify-self:start}#notifsList .usk-read{grid-column:3;grid-row:1;margin:-8px -10px 0 0}.rv-score{padding:24px 20px}}
 /* ===== Open subject requests and group sessions (25 Dec 2026) ===== */
 .gf{position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center;padding:16px;background:rgba(9,18,43,.62)}
 .gf>div{width:100%;max-width:540px;max-height:92vh;overflow-y:auto;padding:30px 32px 32px;border-radius:18px;background:var(--d-card,#fff);color:var(--d-ink,#0f2460);font-family:Manrope,'IBM Plex Sans Arabic',sans-serif}
@@ -530,7 +555,7 @@ html[data-theme=dark] .en-bars{--d-bar:#3d5c96}
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="quad.css?v=13">
 <script src="ui.js"></script>
-<script src="notifications.js?v=4"></script>
+<script src="notifications.js?v=5"></script>
 <script src="auth-guard.js"></script>
 <script src="reschedule.js"></script>
 <script src="reviews-ui.js?v=2"></script>
@@ -768,24 +793,22 @@ document.body.dataset.tab = tabInAddress();
 
     <!-- REVIEWS PAGE -->
     <div id="page-reviews">
-      <div class="card">
-        <div class="card-head">
-          <h2 data-i18n="tutor-dashboard.ratings-reviews" class="card-title">Ratings & Reviews</h2>
-          <div style="font-size:0.85rem;font-weight:700;" id="avgRatingDisplay"></div>
-        </div>
-        <div class="card-body" id="reviewsList">
-          <div class="td-sk" aria-hidden="true"><i></i><i></i><i></i></div>
-        </div>
-      </div>
+      <header class="bk-head ss-head">
+        <div><h1 data-i18n="tutor-dashboard.reviews-title">Reviews</h1>
+        <p data-i18n="tutor-dashboard.reviews-lead">What students said after a lesson. Your replies are public, next to the review.</p></div>
+        <a href="tutor-profile.html" data-i18n="tutor-dashboard.reviews-profile">See your public profile</a>
+      </header>
+      <div class="rv" id="reviewsList"><div class="bk-sk" aria-hidden="true"></div></div>
     </div>
 
     <!-- NOTIFICATIONS PAGE -->
     <div id="page-notifications">
-      <div class="card">
-        <div class="card-head"><h2 data-i18n="tutor-dashboard.notifications-2" class="card-title">Notifications</h2>
-          <button data-i18n="tutor-dashboard.mark-all-as-read" type="button" class="usk-link" onclick="USKNotify.markAllRead()" style="background:none;border:0;color:var(--d-link,var(--blue));font:700 0.8rem 'Manrope',sans-serif;cursor:pointer;">Mark all as read</button></div>
-        <div class="card-body" id="notifsList"><div class="spinner"></div></div>
-      </div>
+      <header class="bk-head ss-head nt-head">
+        <div><h1 data-i18n="tutor-dashboard.notifications-2">Notifications</h1>
+        <p data-i18n="tutor-dashboard.notifications-lead">Bookings, payments, messages and reviews. Open one to go straight to it.</p></div>
+        <button data-i18n="tutor-dashboard.mark-all-as-read" type="button" onclick="USKNotify.markAllRead()">Mark all as read</button>
+      </header>
+      <div id="notifsList"><div class="bk-sk" aria-hidden="true"></div></div>
     </div>
 
   </main>
@@ -1719,16 +1742,35 @@ async function loadReviews() {
   const reviews = data || [];
   const sum = UsReviews.summary(reviews);
   document.getElementById('statReviews').textContent = reviews.length ? T('ov.from-reviews', { one: 'from {{count}} review', other: 'from {{count}} reviews' }, { count: reviews.length }) : T('ov.no-reviews', 'no reviews yet');
-  if (reviews.length > 0) {
-    document.getElementById('statRating').textContent = sum.rating;
-    document.getElementById('avgRatingDisplay').textContent = sum.label;
-    const list = document.getElementById('reviewsList');
-    list.innerHTML = (sum.isNew ? '<div style="padding:0.8rem 1.4rem;font-size:0.8rem;color:var(--mid);background:var(--d-soft,#f8fafc);border-bottom:1px solid var(--border)">' + H('new-tutor-note', 'Students see you as a <b>New tutor</b> until you have 3 reviews. Then your average rating is shown.') + '</div>' : '')
-      + UsReviews.listHtml(reviews, { replyable: true });
-    UsReviews.bindReplies(list, _sb, loadReviews);
-  } else {
-    document.getElementById('reviewsList').innerHTML = '<div class="empty-state"><div class="empty-icon">⭐</div><div class="empty-text">' + H('no-reviews', 'No reviews yet') + '</div></div>';
+  if (reviews.length) document.getElementById('statRating').textContent = sum.rating;
+  const list = document.getElementById('reviewsList');
+  if (!reviews.length) {
+    list.innerHTML = `<div class="ss-top"><section class="rv-score"><h2>${H('rv.none', 'No reviews yet')}</h2><p>${H('rv.none-sub', 'Until you have 3 reviews, students see you as a new tutor.')}</p></section>
+      <section class="ss-box"><h2>${H('rv.how', 'How reviews work')}</h2><ol class="ss-how">
+        <li><b>${H('rv.how-1', 'You teach a lesson')}</b>${H('rv.how-1t', 'Only students who booked and paid can review you.')}</li>
+        <li><b>${H('rv.how-2', 'The student rates it')}</b>${H('rv.how-2t', 'We remind them after the lesson. It takes about 20 seconds.')}</li>
+        <li><b>${H('rv.how-3', 'You can reply')}</b>${H('rv.how-3t', 'Thank them or add context. Everyone who visits your profile can read it.')}</li></ol></section></div>`;
+    return;
   }
+  const C = (k, en, v) => window.I18N ? I18N.t('reviews.' + k, en, v) : en.replace('{{n}}', v && v.n);   // shared review words (common.json)
+  const star = '<path d="m12 2.6 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/>';
+  const stars = n => `<span class="rv-s" role="img" aria-label="${__esc(C('stars', '{{n}} out of 5', { n }))}">${[1, 2, 3, 4, 5].map(i => `<svg viewBox="0 0 24 24" aria-hidden="true"${i <= Math.round(n) ? ' class="on"' : ''}>${star}</svg>`).join('')}</span>`;
+  const day = d => __D(d, { day: 'numeric', month: 'long', year: 'numeric' }), many = document.getElementById('statReviews').textContent;
+  const tags = {}; reviews.forEach(r => (r.tags || []).forEach(t => { tags[t] = (tags[t] || 0) + 1; }));
+  const top = Object.entries(tags).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  list.innerHTML = `<div class="ss-top">${sum.isNew
+      ? `<section class="rv-score"><h2>${H('rv.new', 'You show as a new tutor')}</h2><p>${H('rv.new-sub', 'Your average rating appears on your profile once you have 3 reviews.')}</p><div class="rv-steps" aria-hidden="true">${[1, 2, 3].map(i => `<i${i <= sum.count ? ' class="on"' : ''}></i>`).join('')}</div><p>${H('rv.of-3', '{{n}} of 3 reviews', { n: sum.count })}</p></section>`
+      : `<section class="rv-score"><strong>${sum.rating}</strong>${stars(sum.avg)}<p>${__esc(many)}</p></section>`}
+    <section class="ss-box"><h2>${H('rv.split', 'How students rated you')}</h2><div class="rv-bars">${[5, 4, 3, 2, 1].map(n => { const c = reviews.filter(r => r.rating === n).length; return `<div>${H('rv.stars', { one: '{{count}} star', other: '{{count}} stars' }, { count: n })}<i style="--v:${c / reviews.length * 100}%"></i><b>${c}</b></div>`; }).join('')}</div>
+      ${top.length ? `<div class="rv-tags">${top.map(([t, n]) => `<span>${__esc(t)}<b>${n}</b></span>`).join('')}</div>` : ''}</section></div>
+    <section class="ss-box"><h2>${H('rv.all', 'All reviews')}</h2>${reviews.map(r => `<article class="rv-l"><header><h3><bdi>${__esc(UsReviews.shortName(r.student_name))}</bdi></h3>${stars(r.rating)}${r.session_id ? `<em>${__esc(C('verified-lesson', 'Verified lesson'))}</em>` : ''}<time datetime="${__esc(r.created_at)}">${__esc(day(r.created_at))}${r.updated_at ? ' (' + __esc(C('edited', 'edited')) + ')' : ''}</time></header>
+      ${r.comment ? `<p dir="auto">${__esc(r.comment)}</p>` : ''}${(r.tags || []).length ? `<div class="rv-tags">${r.tags.map(t => `<span>${__esc(t)}</span>`).join('')}</div>` : ''}
+      ${r.tutor_reply ? `<div class="rv-a"><b>${H('rv.your-reply', 'Your reply')}${r.tutor_reply_at ? __esc(T('ss.sep', ', ') + day(r.tutor_reply_at)) : ''}</b><p dir="auto">${__esc(r.tutor_reply)}</p></div>` : ''}
+      <div class="us-reply" data-id="${__esc(r.id)}"><button type="button" class="ss-b us-reply-open">${r.tutor_reply ? __esc(C('edit-reply', 'Edit your reply')) : __esc(C('reply-publicly', 'Reply publicly'))}</button>
+        <div class="us-reply-form" style="display:none"><textarea maxlength="1000" aria-label="${H('rv.your-reply', 'Your reply')}" placeholder="${__esc(C('reply-placeholder', 'Thank the student or add context. Your reply is public.'))}">${__esc(r.tutor_reply || '')}</textarea>
+          <div><button type="button" class="ss-b go us-reply-save">${__esc(C('publish-reply', 'Publish reply'))}</button>${r.tutor_reply ? `<button type="button" class="ss-b us-reply-del">${__esc(C('remove-reply', 'Remove reply'))}</button>` : ''}<button type="button" class="ss-b us-reply-cancel">${__esc(C('cancel', 'Cancel'))}</button></div>
+          <div class="us-reply-err" role="alert"></div></div></div></article>`).join('')}</section>`;
+  UsReviews.bindReplies(list, _sb, loadReviews);
 }
 
 // ── NOTIFICATIONS ── (bell, panel, live alerts and section badges: notifications.js)
@@ -1747,6 +1789,7 @@ async function startNotifications(requestedTab) {
         d.textContent = n > 9 ? '9+' : n;
         d.title = n ? T('n-new', '{{n}} new', { n }) : '';
       });
+      showTabInRow();
     },
   });
   USKNotify.renderFull(document.getElementById('notifsList'));

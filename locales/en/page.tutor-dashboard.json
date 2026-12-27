@@ -53,7 +53,6 @@
   "tutor-dashboard.group-sessions-2": "Group sessions",
   "tutor-dashboard.create-group-session": "Open a group lesson",
   "tutor-dashboard.group-sessions-let-up": "Up to 4 students share one lesson and each pays their own share. If fewer than 2 have paid 12 hours before the start, the lesson is cancelled and refunded.",
-  "tutor-dashboard.ratings-reviews": "Ratings & Reviews",
   "tutor-dashboard.notifications-2": "Notifications",
   "tutor-dashboard.mark-all-as-read": "Mark all as read",
   "tutor-dashboard.browse-as-student-2": "🎓 Browse as Student",
@@ -161,7 +160,6 @@
   "tutor-dashboard.js.waiting-payment": "Waiting on payment",
   "tutor-dashboard.js.cancel-booking": "Cancel booking",
   "tutor-dashboard.js.no-upcoming": "No upcoming sessions",
-  "tutor-dashboard.js.new-tutor-note": "Students see you as a <b>New tutor</b> until you have 3 reviews. Then your average rating is shown.",
   "tutor-dashboard.js.n-new": "{{n}} new",
   "tutor-dashboard.js.error": "Error: {{message}}",
   "tutor-dashboard.js.bs.created": "✓ Student profile created! Redirecting...",
@@ -276,7 +274,6 @@
   "tutor-dashboard.js.bk.st-declined": "Declined",
   "tutor-dashboard.js.bk.answered": "Already answered",
   "tutor-dashboard.js.bk.all": "All sessions",
-  "tutor-dashboard.js.no-reviews": "No reviews yet",
   "tutor-dashboard.js.bk.in-days": {
     "one": "In {{count}} day",
     "other": "In {{count}} days"
@@ -400,5 +397,28 @@
   "tutor-dashboard.js.ss.how-2": "You accept the request",
   "tutor-dashboard.js.ss.how-2t": "The student then has up to 24 hours to pay.",
   "tutor-dashboard.js.ss.how-3": "You meet in the online classroom",
-  "tutor-dashboard.js.ss.how-3t": "Once it is paid, the lesson is confirmed and you join from this page."
+  "tutor-dashboard.js.ss.how-3t": "Once it is paid, the lesson is confirmed and you join from this page.",
+  "tutor-dashboard.reviews-title": "Reviews",
+  "tutor-dashboard.reviews-lead": "What students said after a lesson. Your replies are public, next to the review.",
+  "tutor-dashboard.reviews-profile": "See your public profile",
+  "tutor-dashboard.notifications-lead": "Bookings, payments, messages and reviews. Open one to go straight to it.",
+  "tutor-dashboard.js.rv.none": "No reviews yet",
+  "tutor-dashboard.js.rv.none-sub": "Until you have 3 reviews, students see you as a new tutor.",
+  "tutor-dashboard.js.rv.how": "How reviews work",
+  "tutor-dashboard.js.rv.how-1": "You teach a lesson",
+  "tutor-dashboard.js.rv.how-1t": "Only students who booked and paid can review you.",
+  "tutor-dashboard.js.rv.how-2": "The student rates it",
+  "tutor-dashboard.js.rv.how-2t": "We remind them after the lesson. It takes about 20 seconds.",
+  "tutor-dashboard.js.rv.how-3": "You can reply",
+  "tutor-dashboard.js.rv.how-3t": "Thank them or add context. Everyone who visits your profile can read it.",
+  "tutor-dashboard.js.rv.new": "You show as a new tutor",
+  "tutor-dashboard.js.rv.new-sub": "Your average rating appears on your profile once you have 3 reviews.",
+  "tutor-dashboard.js.rv.of-3": "{{n}} of 3 reviews",
+  "tutor-dashboard.js.rv.split": "How students rated you",
+  "tutor-dashboard.js.rv.all": "All reviews",
+  "tutor-dashboard.js.rv.your-reply": "Your reply",
+  "tutor-dashboard.js.rv.stars": {
+    "one": "{{count}} star",
+    "other": "{{count}} stars"
+  }
 }
