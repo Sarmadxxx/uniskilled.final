@@ -108,8 +108,6 @@ window.CampusMenu = (function () {
     const m = shown = Object.assign({}, seen, { cur: cur, base: 'studyhq.html', isTutor: seen.isTutor || page !== 'messages' || (me.user_metadata || {}).role === 'tutor' });
     if (page === 'messages') m.unread = 0;                                                       // they are being read right now
     document.body.classList.add('cf');
-    // The card from the old side panel (payout method, edit profile, student mode) now opens the Earnings & payouts page.
-    if (page === 'tutor-dashboard') document.addEventListener('DOMContentLoaded', () => { const c = document.querySelector('.profile-card'), e = document.getElementById('page-earnings'); if (c && e && matchMedia('(min-width:1001px)').matches) e.prepend(c); });
     document.getElementById('site-nav').insertAdjacentHTML('afterend', '<div class="quad-bg" aria-hidden="true"><div class="quad-art"></div></div><aside class="quad-side cf-side">' + menu() + '</aside>');
     let night = false; try { night = JSON.parse(localStorage.getItem('shq_theme')) === 'dark'; } catch (e) { /* light */ }
     paint(night);
