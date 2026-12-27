@@ -57,7 +57,7 @@ test('a lesson that is on now says so, and a new tutor sees how the first lesson
   await open(page, [lesson('now', -10 * 60e3, 'confirmed', 'Now One')]);
   await expect(page.locator('.ss-next')).toContainText('Your lesson is on now'); await expect(page.locator('.ss-next h2')).toHaveText(/Today|day/);
   await page.unrouteAll({ behavior: 'ignoreErrors' }); await open(page, []);
-  await expect(page.locator('.ss-next')).toContainText('No lessons yet'); await expect(page.locator('.ss-how li')).toHaveCount(3); await fits(page);
+  await expect(page.locator('.ss-next')).toContainText('No lessons yet'); await expect(page.locator('#sessionsList .ss-how li')).toHaveCount(3); await fits(page);
 });
 
 test('phones: the sections are one row under the header, the open one in view, and the page starts right below', async ({ page, isMobile }) => {
@@ -71,4 +71,35 @@ test('phones: the sections are one row under the header, the open one in view, a
     const b = (await at.boundingBox())!; expect(b.x).toBeGreaterThanOrEqual(0); expect(b.x + b.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   }
   await fits(page);
+});
+
+// Reviews and Notifications (27 Dec 2026)
+const review = (id: string, rating: number, name: string, more = {}) => ({ id, rating, student_name: name, comment: '', tags: [], session_id: 's', created_at: new Date(Date.now() - 3 * D).toISOString(), ...more });
+test('reviews: new tutor until three, then the average; a reply can be published and removed', async ({ page }) => {
+  await open(page, [], { reviews: [review('a', 5, 'Ada Lovelace', { comment: 'Great <i>help</i>', tags: ['Clear'] }), review('b', 4, 'Ben Two')] });
+  await page.goto('tutor-dashboard.html?tab=reviews');
+  await expect(page.locator('.rv-score')).toContainText('You show as a new tutor'); await expect(page.locator('.rv-score')).toContainText('2 of 3 reviews');
+  await expect(page.locator('.rv-l').first()).toContainText('Ada L.'); await expect(page.locator('.rv-l').first()).toContainText('Great <i>help</i>');
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
+  await open(page, [], { reviews: [review('a', 5, 'Ada Lovelace'), review('b', 4, 'Ben Two', { tutor_reply: 'Thanks!', tutor_reply_at: new Date().toISOString() }), review('c', 3, 'Cem')] });
+  const sent: any[] = []; await page.route(/rpc\/reply_to_review/, (r) => { sent.push(r.request().postDataJSON()); return r.fulfill({ json: null }); });
+  await page.goto('tutor-dashboard.html?tab=reviews');
+  await expect(page.locator('.rv-score strong')).toHaveText('4.0'); await expect(page.locator('.rv-a')).toContainText('Thanks!');
+  const first = page.locator('.rv-l').first();
+  await first.getByRole('button', { name: 'Reply publicly' }).click(); await first.locator('textarea').fill('Good luck!'); await first.getByRole('button', { name: 'Publish reply' }).click();
+  await expect.poll(() => sent[0]).toEqual({ p_review_id: 'a', p_reply: 'Good luck!' });
+  const second = page.locator('.rv-l').nth(1); page.once('dialog', (d) => d.accept());
+  await second.getByRole('button', { name: 'Edit your reply' }).click(); await second.getByRole('button', { name: 'Remove reply' }).click();
+  await expect.poll(() => sent[1]).toEqual({ p_review_id: 'b', p_reply: '' }); await fits(page);
+});
+
+test('notifications: grouped by day, without emoji, filtered, and each opens its page', async ({ page }) => {
+  const note = (id: string, type: string, title: string, ago: number, read = false) => ({ id, type, title, body: 'Body', read, link: '', created_at: new Date(Date.now() - ago).toISOString() });
+  await open(page, [], { notifications: [note('a', 'new_message', 'New message from Omar', 60e3), note('b', 'payment_received', '💰 Payment received!', 3 * D, true), note('c', 'session_cancelled', '❌ Session cancelled', 9 * D, true)] });
+  await page.goto('tutor-dashboard.html?tab=notifications');
+  const box = page.locator('#notifsList'), rows = box.locator('.usk-item');
+  await expect(rows).toHaveCount(3); await expect(box.locator('.usk-group')).toHaveCount(3);
+  await expect(rows.nth(1).locator('.usk-title')).toHaveText('Payment received!'); await expect(rows.nth(2).locator('.usk-title')).toHaveText('Session cancelled');
+  await box.getByRole('button', { name: 'Payments' }).click(); await expect(rows).toHaveCount(1); await box.getByRole('button', { name: 'All', exact: true }).click(); await fits(page);
+  await rows.first().getByRole('button', { name: 'Reply' }).click(); await expect(page).toHaveURL(/messages/);
 });
