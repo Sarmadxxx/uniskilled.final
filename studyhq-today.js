@@ -158,7 +158,7 @@ window.StudyToday = (function () {
   /* The room behind the timer: study-room/room.js draws the picture and the rain, sound.js makes the sound of it. Both load on the
    * first visit only; if the device cannot draw it, the still picture in the style sheet stays. */
   let room = null, roomTurn = 0, sound = null, soundTimer = 0, loading = null;
-  const roomLoad = () => loading = loading || ['rain', 'room', 'sound'].reduce((p, n) => p.then(() => new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'study-room/' + n + '.js?v=2'; e.onload = ok; e.onerror = () => { loading = null; no(new Error(n)); }; document.head.appendChild(e); })), Promise.resolve());
+  const roomLoad = () => loading = loading || ['rain', 'room', 'sound'].reduce((p, n) => p.then(() => new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'study-room/' + n + '.js?v=3'; e.onload = ok; e.onerror = () => { loading = null; no(new Error(n)); }; document.head.appendChild(e); })), Promise.resolve());
   const roomShot = () => { const tall = innerHeight > innerWidth; return studioScene === 'tokyo' ? tall ? [.155, .5, 1] : [.5, .48, 1.04] : tall ? [.765, .5, 1] : [.5, .5, 1.03]; };
   const roomLook = () => { if (room) room.look(...roomShot(), true); };
   const roomTime = () => studioScene === 'tokyo' ? 'midnight' : 'evening';

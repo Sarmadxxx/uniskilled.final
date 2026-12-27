@@ -1,4 +1,4 @@
-/* The rooms. Tokyo and Forest pictures enlarged with 4xNomosWebPhoto_RealPLKSR by Philip Hofmann (CC BY 4.0). Skyline: three aligned photos (day, sunset, night) and one map. Tokyo and Forest: one photo and one map each.
+/* The rooms. Tokyo and Forest pictures enlarged with 4xNomosWebPhoto_RealPLKSR by Philip Hofmann (CC BY 4.0); painted rain reduced with Restormer (MIT). Skyline: three aligned photos (day, sunset, night) and one map. Tokyo and Forest: one photo and one map each.
    Time blends the photos; weather is added only behind the glass; the room itself never moves.
    Without WebGL2, or if it fails, the photos cross-fade as plain pictures. */
 (function (root) {
@@ -105,7 +105,7 @@ void main(){
     forest: { label: 'A student works at a long wooden table beside tall windows. Outside, rain falls on a pond between giant trees.', who: [.113, .665], near: x => .7 + .65 * Math.min(1, Math.max(0, (x - .28) / .7)), pond: 1, sky: ['overcast', 'rain', 'heavy'], time: { morning: { gain: 1.35, glow: [.10, .125, .13], lamp: .42, out: 1 }, evening: { gain: .32, glow: [.02, .03, .045], lamp: .5, out: 1 }, midnight: { gain: 0, glow: [0, 0, 0], lamp: .52, out: .74 } } },
     skyline: { label: 'A student writes at a wooden desk high above a city, beside tall windows.', who: [0, 0], pond: 0 }
   };
-  const WET = { overcast: { rain: 0, fog: .55 }, rain: { rain: .55, fog: .42 }, heavy: { rain: 1, fog: .85 } };
+  const WET = { overcast: { rain: 0, fog: .16 }, rain: { rain: .55, fog: .2 }, heavy: { rain: 1, fog: .45 } };
   // Six times of day from three photos, and six kinds of weather.
   const TIME = {
     sunrise: { w: [.38, .62, 0], tint: [1.05, .985, 1.03], ev: 1.07, lamp: .35 }, morning: { w: [1, 0, 0], tint: [.985, 1, 1.03], ev: 1.02, lamp: .3 }, afternoon: { w: [.94, .06, 0], tint: [1.035, 1.005, .96], ev: 1.0, lamp: .3 },
@@ -121,7 +121,7 @@ void main(){
     const cv = document.createElement('canvas'); cv.setAttribute('role', 'img'); host.appendChild(cv);
     const back = document.createElement('div'); back.className = 'plain'; host.appendChild(back);
     const self = { cv, name: (opt && opt.name) || 'tokyo', time: 'midnight', sky: 'rain', low: false, still: matchMedia('(prefers-reduced-motion: reduce)').matches, ok: false, fps: 0, lampSet: null };
-    const U = n => (opt && opt.base || '') + 'img/' + n + '.webp?v=2';
+    const U = n => (opt && opt.base || '') + 'img/' + n + '.webp?v=3';
     let gl = null, loc = {}, cur = null, to = null, cam = { x: .5, y: .5, z: 1 }, camTo = { x: .5, y: .5, z: 1 }, clock = 0, last = 0, raf = 0, scale = 1, slow = 0, eco = 0, frames = 0, stamp = 0, ptr = [0, 0], pp = [0, 0];
     const goal = () => { const R = ROOMS[self.name]; if (R.time) { const T = R.time[self.time], k = WET[self.sky]; return { w: [0, 0, 1], tint: [1, 1, 1], inside: [1, 1, 1], glow: T.glow, gain: T.gain, cloud: 0, grey: 0, rain: k.rain, snow: 0, fog: k.fog, lamp: self.lampSet ?? T.lamp, ev: 1, out_: T.out, move: self.still ? 0 : 1, zoom: 1 }; } const T = TIME[self.time], k = SKY[self.sky]; const wet = Math.max(k.grey, 0); return { glow: [0, 0, 0], gain: 0, w: T.w.slice(), tint: T.tint.map((c, i) => c + (([.985, 1, 1.02][i]) - c) * wet * .55), inside: [1, 1, 1], cloud: k.cloud, grey: k.grey, rain: k.rain, snow: k.snow, fog: k.fog, lamp: self.lampSet ?? Math.min(1, T.lamp + wet * .15), ev: T.ev, out_: T.out || 1, move: self.still ? 0 : 1, zoom: 1 }; };
     const plain = () => { const R = ROOMS[self.name]; if (R.time) { back.innerHTML = '<img alt="' + R.label + '" src="' + U(self.name) + '" style="filter:brightness(' + (R.time[self.time].out * (1 + R.time[self.time].gain * .3)) + ')">'; return; } const T = TIME[self.time].w, n = T[2] > .5 ? 'night' : T[1] > .5 ? 'sunset' : 'day'; back.innerHTML = ['day', 'sunset', 'night'].map(x => '<img alt="" src="' + U(x) + '" style="opacity:' + (x === n ? 1 : 0) + '">').join(''); };
