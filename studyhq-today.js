@@ -135,18 +135,17 @@ window.StudyToday = (function () {
   const col = (title, rows, none) => '<div><h2>' + esc(title) + '</h2>' + (rows.length ? '<ul>' + rows.slice(0, 4).map(e => '<li><b>' + esc(e.title) + '</b><small>' + esc((days(e.d) > 6 ? a.fmt(e.d, { weekday: 'short', day: 'numeric', month: 'short' }) : cap(rel(e.d))) + (e.time ? ', ' + clock(e.d) : '')) + '</small>' + (e.sub ? '<small>' + dot(a.colorOf(e.key)) + esc(e.sub) + '</small>' : '') + '</li>').join('') + '</ul>' : '<p class="calm">' + none + '</p>') + '</div>';
 
   // V3 lives exclusively inside the existing Study Campus view; nothing here owns the shell.
-  let campusMode = 'auto', studioScene = 'forest', studioTimer = 0, studioEnd = 0, studioLeft = 25 * 60, studioDuration = 25;
+  let campusMode = 'auto';
   function preference(key, value) {
     try { if (value !== undefined) localStorage.setItem('shq_today_v3_' + key, value); return localStorage.getItem('shq_today_v3_' + key); } catch (e) { return null; }
   }
-  campusMode = preference('campus') || 'auto'; studioScene = preference('scene') === 'tokyo' ? 'tokyo' : 'forest';
+  campusMode = preference('campus') || 'auto';
   const campusPeriod = () => { const p = H.skyPeriod(now().getHours()); return ['morning','afternoon','night'].includes(campusMode) ? campusMode : p === 'morning' ? 'morning' : p === 'afternoon' ? 'afternoon' : 'night'; };
   const campusImage = p => 'media/today/v3-campus' + (p === 'morning' ? '' : '-' + p) + '.webp';
-  const sceneName = () => studioScene === 'forest' ? T('forest', 'Forest Pavilion') : T('city', 'City Library');
   const btn = (act, label, cls, id = '') => '<button type="button" class="' + cls + '" data-act="' + act + '" data-id="' + esc(id) + '">' + label + '</button>';
   function welcome(list, q, first, greet, wk, fresh) {
     const period = campusPeriod(), upcomingClass = dayModel(today()).rows.find(r => r.kind !== 'due' && r.state !== 'past');
-    return '<section class="td-welcome" aria-label="' + esc(T('welcome', 'Campus welcome')) + '"><img class="td-campus-image" src="' + campusImage(period) + '" alt="" fetchpriority="high"><div class="td-welcome-copy"><p class="dt">' + esc(a.fmt(now(), {weekday:'long',day:'numeric',month:'long'}) + wk) + '</p><h1>' + esc(greet + (first ? ', ' + first : '') + '.') + '</h1><p class="brief">' + (fresh ? esc(T('b-new', 'Your briefing is written from your own courses and dates. Add a few and it starts here.')) : briefing(list, q)) + '</p><div class="acts">' + btn('td-plan', esc(T('study-plan', 'My study plan')), 'btn td-white') + btn('td-studio', ic('arrow') + esc(T('studio', 'Focus Studio')), 'btn td-glass') + btn('td-add', ic('plus') + esc(T('quick-add', 'Quick add')), 'btn td-glass') + '</div></div>' +
+    return '<section class="td-welcome" aria-label="' + esc(T('welcome', 'Campus welcome')) + '"><img class="td-campus-image" src="' + campusImage(period) + '" alt="" fetchpriority="high"><div class="td-welcome-copy"><p class="dt">' + esc(a.fmt(now(), {weekday:'long',day:'numeric',month:'long'}) + wk) + '</p><h1>' + esc(greet + (first ? ', ' + first : '') + '.') + '</h1><p class="brief">' + (fresh ? esc(T('b-new', 'Your briefing is written from your own courses and dates. Add a few and it starts here.')) : briefing(list, q)) + '</p><div class="acts">' + btn('td-plan', esc(T('study-plan', 'My study plan')), 'btn td-white') + btn('td-studio', ic('arrow') + esc(T('room', 'Study room')), 'btn td-glass') + btn('td-add', ic('plus') + esc(T('quick-add', 'Quick add')), 'btn td-glass') + '</div></div>' +
       '<div class="td-sky"><span class="td-time">' + esc(clock(now())) + ' · ' + esc(T('sky-'+period, cap(period))) + '</span><div class="td-sky-options" role="group" aria-label="' + esc(T('sky-title','Campus time of day')) + '">' + ['auto','morning','afternoon','night'].map(p => '<button type="button" data-act="td-sky" data-id="' + p + '" aria-pressed="' + (campusMode === p) + '">' + esc(T('sky-'+p,cap(p))) + '</button>').join('') + '</div></div>' +
       (upcomingClass ? '<div class="td-next-class"><small>' + esc(upcomingClass.state === 'now' ? T('on-now','Happening now') : T('next-class','Next in your day')) + '</small><b>' + esc(upcomingClass.title) + '</b><small>' + esc(at(upcomingClass.a) + '–' + at(upcomingClass.b)) + '</small></div>' : '') + '</section>';
   }
@@ -155,34 +154,9 @@ window.StudyToday = (function () {
     return '<section class="td-metrics" aria-label="' + esc(T('summary','Today’s progress')) + '">' +
       [['later','blue', T('remain','Study remaining'), a.mins(minutes), T('estimate','Estimated from your tasks')], ['check','green',T('completed','Tasks completed'), done + ' / ' + total,T('done-today','done today')], ['late','amber',T('overdue','Overdue tasks'), String(late), late ? T('review-overdue','Review your deadlines') : T('no-overdue','You’re up to date')]].map(m => '<div class="td-metric"><span class="td-metric-icon '+m[1]+'">' + ic(m[0],22) + '</span><div><small>' + esc(m[2]) + '</small><strong>' + esc(m[3]) + '</strong><small>' + esc(m[4]) + '</small></div></div>').join('') + '</section>';
   }
+  // The study room itself is studyhq-room.js: timer, tasks, files, quiz, notes and sound beside one picture.
   function studioBanner() {
-    return '<section class="td-studio-banner" data-scene="' + studioScene + '"><div><p class="td-studio-eyebrow">' + esc(T('studio','Focus Studio')) + '</p><h2>' + esc(T('quiet','Your quiet study room')) + '</h2><p>' + esc(T('quiet-sub','Forest or city — choose your view.')) + '</p><div class="acts">' + btn('td-studio',ic('arrow')+esc(T('enter','Enter studio')),'btn td-white') + btn('td-scene',esc(T('change-view','Change view')),'btn td-glass') + '</div></div><span class="td-scene-label">' + esc(sceneName()) + '</span></section>';
-  }
-  function studioOpen(id) {
-    const d = document.getElementById('tdStudio'); if (!d || d.open) return;
-    const task = ranked().find(s => String(s.id) === id); studioDuration = 25; studioLeft = studioDuration*60; studioEnd = 0; clearInterval(studioTimer);
-    d.dataset.scene = studioScene;
-    d.innerHTML = '<header class="td-studio-top">' + btn('td-studio-close',ic('left') + esc(T('back-today','Back to Today')),'btn td-glass') + '<div><small>' + esc(T('studio','Focus Studio')) + '</small><b>' + esc(task ? task.label : T('free-study','Free study')) + '</b></div><a class="btn td-glass" href="#/library">' + esc(T('materials','Materials')) + '</a></header><div class="td-studio-center"><div id="tdTimer" class="td-timer" role="timer">25:00</div><p id="tdTimerStatus">' + esc(T('ready-focus','Ready to focus')) + '</p><div class="td-time-choices">' + [25,50,90].map(n=> '<button type="button" class="btn td-glass" data-act="td-duration" data-id="'+n+'" aria-pressed="'+(n===25)+'">'+n+' min</button>').join('') + '</div></div><div class="td-studio-actions">' + btn('td-play',esc(T('start','Start')),'btn td-white') + btn('td-scene-in',esc(T('change-view','Change view')),'btn td-glass') + btn('td-rain',esc(T('rain','Rain')),'btn td-glass') + btn('td-studio-close',esc(T('finish','Finish')),'btn td-glass') + '</div><div class="td-rain" hidden aria-hidden="true"></div>';
-    d.addEventListener('close', studioStop, { once:true }); d.showModal(); studioTimer = setInterval(studioUpdate,250);
-  }
-  function studioStop(){clearInterval(studioTimer); studioEnd=0;}
-  function studioUpdate(){
-    const d=document.getElementById('tdStudio'); if(!d || !d.open){studioStop();return;}
-    if(studioEnd) {studioLeft=Math.max(0, Math.ceil((studioEnd-Date.now())/1000)); if(!studioLeft) studioEnd=0;}
-    d.querySelector('#tdTimer').textContent=pad(Math.floor(studioLeft/60))+':'+pad(studioLeft%60);
-    d.querySelector('#tdTimerStatus').textContent=studioEnd ? T('focusing','Time to focus') : studioLeft===0 ? T('session-complete','Session complete') : studioLeft===studioDuration*60 ? T('ready-focus','Ready to focus') : T('paused','Paused');
-    d.querySelector('[data-act="td-play"]').textContent=studioEnd ? T('pause','Pause') : studioLeft===0 ? T('restart','Restart') : T('start','Start');
-  }
-  function studioAction(act,id,b) {
-    const d=document.getElementById('tdStudio');
-    if(act==='td-studio') return studioOpen(id);
-    if(!d || !d.open)return;
-    if(act==='td-studio-close'){ d.close(); return; }
-    if(act==='td-play'){if(studioEnd){studioLeft=Math.max(0,Math.ceil((studioEnd-Date.now())/1000)); studioEnd=0;}else{if(!studioLeft)studioLeft=studioDuration*60;studioEnd=Date.now()+studioLeft*1000;}}
-    if(act==='td-duration'){studioDuration=Number(id);studioLeft=studioDuration*60;studioEnd=0;d.querySelectorAll('[data-act="td-duration"]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.id===id)));}
-    if(act==='td-scene-in'){studioScene=studioScene==='forest'?'tokyo':'forest'; preference('scene',studioScene); d.dataset.scene=studioScene; const banner=document.querySelector('.td-studio-banner'); if(banner){banner.dataset.scene=studioScene; banner.querySelector('.td-scene-label').textContent=sceneName();}}
-    if(act==='td-rain'){const rain=d.querySelector('.td-rain');rain.hidden=!rain.hidden;b.setAttribute('aria-pressed',String(!rain.hidden));}
-    studioUpdate();
+    return '<section class="td-studio-banner"><div><h2>' + esc(T('room-h','Your study room')) + '</h2><p>' + esc(T('room-sub','A timer, your tasks, files, quiz and notes in one place.')) + '</p><div class="acts">' + btn('td-studio',esc(T('room-enter','Enter the study room')),'btn td-white') + '</div></div></section>';
   }
   function view(api) {
     a = api; H = a.H; S = a.S; clearInterval(timer); timer = setInterval(clockTick, 60000); seen=H.iso(now())+H.skyPeriod(now().getHours());
@@ -199,7 +173,7 @@ window.StudyToday = (function () {
       '<section class="td-panel td-upcoming"><div class="td-panel-head"><h2>' + esc(a.T('coming-up','Coming up')) + '</h2><a href="#/planner">'+esc(T('view-planner','View planner'))+'</a></div>' +
       (up.length ? '<ul>'+up.slice(0,6).map(e=>'<li><time>'+esc(a.fmt(e.d,{day:'numeric',month:'short'}))+'</time><div><b>'+esc(e.title)+'</b><small>'+esc([cap(rel(e.d)),e.time?clock(e.d):'',e.sub].filter(Boolean).join(' · '))+'</small></div></li>').join('')+'</ul>' : '<p class="calm">'+esc(T('no-events','No upcoming exams, assignments or tutoring sessions.'))+'</p>')+'</section></div>'+
       '<div class="td-stack"><section class="td-panel td-timeline"><div class="td-panel-head"><div><h2>'+esc(T('your-timeline','Your timeline'))+'</h2><p>'+esc(T('fixed-events','Classes, tutoring and deadlines'))+'</p></div></div>'+agenda(empty)+'<div class="td-capacity"><div><b>'+esc(T('daily-goal','Daily study goal'))+'</b><b>'+esc(a.mins(a.ui.capacity||120))+'</b></div><div class="track"><i style="width:'+Math.min(100,list.filter(s=>s.tier<3).reduce((n,s)=>n+s.minutes,0)/(a.ui.capacity||120)*100)+'%"></i></div><p>'+esc(T('est-planned','Estimated task time compared with your goal.'))+'</p><a class="btn two" href="#/planner">'+esc(T('adjust-day','Adjust my day'))+'</a></div></section>'+courses+
-      (res.length ? '<section class="td-panel td-courses"><div class="td-panel-head"><h2>'+esc(T('continue','Continue studying'))+'</h2></div><ul>'+res.map(r=>'<li><button type="button" data-act="lib-open" data-id="file:'+esc(r.id)+'"><span><b>'+esc(r.title)+'</b><small>'+esc(r.line)+'</small></span>'+ic('right')+'</button></li>').join('')+'</ul></section>' : '')+'</div></div><dialog class="td-studio-dialog" id="tdStudio" aria-label="'+esc(T('studio','Focus Studio'))+'"></dialog></div>';
+      (res.length ? '<section class="td-panel td-courses"><div class="td-panel-head"><h2>'+esc(T('continue','Continue studying'))+'</h2></div><ul>'+res.map(r=>'<li><button type="button" data-act="lib-open" data-id="file:'+esc(r.id)+'"><span><b>'+esc(r.title)+'</b><small>'+esc(r.line)+'</small></span>'+ic('right')+'</button></li>').join('')+'</ul></section>' : '')+'</div></div></div>';
   }
 
   /* ---------- the clock: the "Now" line moves by itself; at a new day or time of day the page is drawn again ---------- */
@@ -237,8 +211,7 @@ window.StudyToday = (function () {
     switch (b.dataset.act) {
       case 'td-sky': campusMode = ['auto','morning','afternoon','night'].includes(id) ? id : 'auto'; preference('campus', campusMode); return a.render();
       case 'td-plan': { const p=document.getElementById('tdPlan'); if(p){p.focus({preventScroll:true});p.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});} return; }
-      case 'td-scene': studioScene=studioScene==='forest'?'tokyo':'forest';preference('scene',studioScene);return a.render();
-      case 'td-studio': case 'td-studio-close': case 'td-play': case 'td-duration': case 'td-scene-in': case 'td-rain': return studioAction(b.dataset.act,id,b);
+      case 'td-studio': return window.StudyRoom && window.StudyRoom.open(a, id);
       case 'td-done': return complete(b);
       case 'td-cur': cur = id; a.render(); return focus();
       case 'td-later': cur = null; if (!a.ui.skipped.includes(id)) a.ui.skipped.push(id); else { a.ui.skipped.splice(a.ui.skipped.indexOf(id), 1); a.ui.skipped.push(id); }
