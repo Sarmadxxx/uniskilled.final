@@ -47,7 +47,6 @@
     "one": "{{count}} day to go",
     "other": "{{count}} days to go"
   },
-  "exam-planner.js.progress": "Plan progress",
   "exam-planner.js.done-of": "{{done}} of {{total}} tasks done",
   "exam-planner.js.catch-up": "Catch up",
   "exam-planner.js.nothing-today": "Nothing planned today.",
@@ -73,16 +72,15 @@
   "exam-planner.js.example-sub": "Yours is drawn here as soon as you enter a date and your topics.",
   "exam-planner.js.done": "done",
   "exam-planner.js.exam-word": "Exam",
-  "exam-planner.js.earlier": "Earlier days",
-  "exam-planner.js.later": "Later days",
-  "exam-planner.js.whole-plan": "The whole plan",
-  "exam-planner.js.map-caption": "Topics and the days you work on them",
-  "exam-planner.js.topic": "Topic",
+  "exam-planner.js.earlier": "Earlier weeks",
+  "exam-planner.js.later": "Later weeks",
   "exam-planner.js.done-key": "Done",
   "exam-planner.js.go-next": "See the next study day",
   "exam-planner.js.prev-day": "Previous study day",
   "exam-planner.js.next-day": "Next study day",
   "exam-planner.js.no-plan": "This exam has no plan yet. Add its topics to get one.",
   "exam-planner.js.your-exams": "Your exams",
-  "exam-planner.js.not-saved": "That didn’t save. Please try again."
+  "exam-planner.js.not-saved": "That didn’t save. Please try again.",
+  "exam-planner.js.more": "+{{count}} more",
+  "exam-planner.js.all-done": "All done for today."
 }

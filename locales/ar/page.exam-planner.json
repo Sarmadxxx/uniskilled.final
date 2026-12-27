@@ -51,7 +51,6 @@
     "many": "تبقّى {{count}} يومًا",
     "other": "تبقّى {{count}} يوم"
   },
-  "exam-planner.js.progress": "تقدّم الخطة",
   "exam-planner.js.done-of": "أُنجزت {{done}} من أصل {{total}} مهمة",
   "exam-planner.js.catch-up": "للتعويض",
   "exam-planner.js.nothing-today": "لا شيء مخطط له اليوم.",
@@ -78,15 +77,14 @@
   "exam-planner.js.done": "منجزة",
   "exam-planner.js.done-key": "منجزة",
   "exam-planner.js.exam-word": "الامتحان",
-  "exam-planner.js.earlier": "أيام سابقة",
-  "exam-planner.js.later": "أيام لاحقة",
-  "exam-planner.js.whole-plan": "الخطة كاملة",
-  "exam-planner.js.map-caption": "الموضوعات والأيام المخصصة لها",
-  "exam-planner.js.topic": "الموضوع",
+  "exam-planner.js.earlier": "الأسابيع السابقة",
+  "exam-planner.js.later": "الأسابيع التالية",
   "exam-planner.js.go-next": "عرض يوم الدراسة التالي",
   "exam-planner.js.prev-day": "يوم الدراسة السابق",
   "exam-planner.js.next-day": "يوم الدراسة التالي",
   "exam-planner.js.no-plan": "لا توجد خطة لهذا الامتحان بعد. أضف موضوعاته لإنشائها.",
   "exam-planner.js.your-exams": "امتحاناتك",
-  "exam-planner.js.not-saved": "لم يُحفظ التغيير. يُرجى المحاولة مرة أخرى."
+  "exam-planner.js.not-saved": "لم يُحفظ التغيير. يُرجى المحاولة مرة أخرى.",
+  "exam-planner.js.more": "+{{count}} أخرى",
+  "exam-planner.js.all-done": "أنجزت كل مهام اليوم."
 }
