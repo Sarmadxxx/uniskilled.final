@@ -155,6 +155,28 @@ window.StudyToday = (function () {
     return '<section class="td-metrics" aria-label="' + esc(T('summary','Today’s progress')) + '">' +
       [['later','blue', T('remain','Study remaining'), a.mins(minutes), T('estimate','Estimated from your tasks')], ['check','green',T('completed','Tasks completed'), done + ' / ' + total,T('done-today','done today')], ['late','amber',T('overdue','Overdue tasks'), String(late), late ? T('review-overdue','Review your deadlines') : T('no-overdue','You’re up to date')]].map(m => '<div class="td-metric"><span class="td-metric-icon '+m[1]+'">' + ic(m[0],22) + '</span><div><small>' + esc(m[2]) + '</small><strong>' + esc(m[3]) + '</strong><small>' + esc(m[4]) + '</small></div></div>').join('') + '</section>';
   }
+  /* The room behind the timer: study-room/room.js draws the picture and the rain, sound.js makes the sound of it. Both load on the
+   * first visit only; if the device cannot draw it, the still picture in the style sheet stays. */
+  let room = null, roomTurn = 0, sound = null, soundTimer = 0, loading = null;
+  const roomLoad = () => loading = loading || ['rain', 'room', 'sound'].reduce((p, n) => p.then(() => new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'study-room/' + n + '.js?v=1'; e.onload = ok; e.onerror = () => { loading = null; no(new Error(n)); }; document.head.appendChild(e); })), Promise.resolve());
+  const roomShot = () => { const tall = innerHeight > innerWidth; return studioScene === 'tokyo' ? tall ? [.155, .5, 1] : [.5, .48, 1.04] : tall ? [.15, .655, 1.45] : [.5, .5, 1.03]; };
+  const roomLook = () => { if (room) room.look(...roomShot(), true); };
+  const roomTime = () => studioScene === 'tokyo' ? 'midnight' : 'evening';
+  const roomSky = () => { const l = preference('rain'); return ['heavy', 'overcast'].includes(l) ? l : 'rain'; };
+  const rainName = () => ({ rain: T('rain-soft', 'Gentle rain'), heavy: T('rain-heavy', 'Heavy rain'), overcast: T('rain-off', 'No rain') })[roomSky()];
+  async function roomOpen(d) {
+    const my = ++roomTurn, host = d.querySelector('.td-room3');
+    try { await roomLoad(); if (my !== roomTurn || !d.open) return; room = window.Room(host, { base: 'study-room/', name: studioScene }); room.set({ time: roomTime(), sky: roomSky() }); roomLook(); await room.start(); if (my !== roomTurn) return; room.set({ now: true }); roomLook(); if (room.ok) d.classList.add('td-live'); addEventListener('resize', roomLook); } catch (e) { /* the still picture stays */ }
+  }
+  function roomClose() {
+    roomTurn++; removeEventListener('resize', roomLook); clearInterval(soundTimer); if (sound) { sound.ctx.close(); sound = null; }
+    if (!room) return; room.stop(); const g = room.ok && room.cv.getContext('webgl2'), x = g && g.getExtension('WEBGL_lose_context'); room.ok = false; if (x) x.loseContext(); room = null; const d = document.getElementById('tdStudio'); if (d) d.classList.remove('td-live');
+  }
+  const soundSet = () => { if (sound) { sound.mix.set('rain', { rain: .5, heavy: .85, overcast: 0 }[roomSky()]); sound.mix.set(studioScene === 'tokyo' ? 'city' : 'library', .12); sound.mix.set(studioScene === 'tokyo' ? 'library' : 'city', 0); sound.mix.pump(sound.ctx.currentTime + 2.5); } };
+  function soundPress() { // sound starts with a press, never by itself
+    if (sound) { clearInterval(soundTimer); sound.ctx.close(); sound = null; return; }
+    const C = window.AudioContext || window.webkitAudioContext; if (!C || !window.StudioSound) return; const ctx = new C(); sound = { ctx, mix: window.StudioSound(ctx) }; sound.mix.master(.8); soundSet(); soundTimer = setInterval(() => { if (sound && ctx.state === 'running') sound.mix.pump(ctx.currentTime + 2.5); }, 700); if (ctx.state === 'suspended') ctx.resume();
+  }
   function studioBanner() {
     return '<section class="td-studio-banner" data-scene="' + studioScene + '"><div><p class="td-studio-eyebrow">' + esc(T('studio','Focus Studio')) + '</p><h2>' + esc(T('quiet','Your quiet study room')) + '</h2><p>' + esc(T('quiet-sub','Forest or city — choose your view.')) + '</p><div class="acts">' + btn('td-studio',ic('arrow')+esc(T('enter','Enter studio')),'btn td-white') + btn('td-scene',esc(T('change-view','Change view')),'btn td-glass') + '</div></div><span class="td-scene-label">' + esc(sceneName()) + '</span></section>';
   }
@@ -162,10 +184,10 @@ window.StudyToday = (function () {
     const d = document.getElementById('tdStudio'); if (!d || d.open) return;
     const task = ranked().find(s => String(s.id) === id); studioDuration = 25; studioLeft = studioDuration*60; studioEnd = 0; clearInterval(studioTimer);
     d.dataset.scene = studioScene;
-    d.innerHTML = '<header class="td-studio-top">' + btn('td-studio-close',ic('left') + esc(T('back-today','Back to Today')),'btn td-glass') + '<div><small>' + esc(T('studio','Focus Studio')) + '</small><b>' + esc(task ? task.label : T('free-study','Free study')) + '</b></div><a class="btn td-glass" href="#/library">' + esc(T('materials','Materials')) + '</a></header><div class="td-studio-center"><div id="tdTimer" class="td-timer" role="timer">25:00</div><p id="tdTimerStatus">' + esc(T('ready-focus','Ready to focus')) + '</p><div class="td-time-choices">' + [25,50,90].map(n=> '<button type="button" class="btn td-glass" data-act="td-duration" data-id="'+n+'" aria-pressed="'+(n===25)+'">'+n+' min</button>').join('') + '</div></div><div class="td-studio-actions">' + btn('td-play',esc(T('start','Start')),'btn td-white') + btn('td-scene-in',esc(T('change-view','Change view')),'btn td-glass') + btn('td-rain',esc(T('rain','Rain')),'btn td-glass') + btn('td-studio-close',esc(T('finish','Finish')),'btn td-glass') + '</div><div class="td-rain" hidden aria-hidden="true"></div>';
-    d.addEventListener('close', studioStop, { once:true }); d.showModal(); studioTimer = setInterval(studioUpdate,250);
+    d.innerHTML = '<header class="td-studio-top">' + btn('td-studio-close',ic('left') + esc(T('back-today','Back to Today')),'btn td-glass') + '<div><small>' + esc(T('studio','Focus Studio')) + '</small><b>' + esc(task ? task.label : T('free-study','Free study')) + '</b></div><a class="btn td-glass" href="#/library">' + esc(T('materials','Materials')) + '</a></header><div class="td-studio-center"><div id="tdTimer" class="td-timer" role="timer">25:00</div><p id="tdTimerStatus">' + esc(T('ready-focus','Ready to focus')) + '</p><div class="td-time-choices">' + [25,50,90].map(n=> '<button type="button" class="btn td-glass" data-act="td-duration" data-id="'+n+'" aria-pressed="'+(n===25)+'">'+n+' min</button>').join('') + '</div></div><div class="td-studio-actions">' + btn('td-play',esc(T('start','Start')),'btn td-white') + btn('td-scene-in',esc(T('change-view','Change view')),'btn td-glass') + btn('td-rain',esc(rainName()),'btn td-glass') + btn('td-sound',esc(T('sound','Sound')),'btn td-glass') + btn('td-studio-close',esc(T('finish','Finish')),'btn td-glass') + '</div><div class="td-room3" aria-hidden="true"></div>';
+    d.classList.remove('td-live'); d.addEventListener('close', studioStop, { once:true }); d.showModal(); roomOpen(d); studioTimer = setInterval(studioUpdate,250);
   }
-  function studioStop(){clearInterval(studioTimer); studioEnd=0;}
+  function studioStop(){roomClose(); clearInterval(studioTimer); studioEnd=0;}
   function studioUpdate(){
     const d=document.getElementById('tdStudio'); if(!d || !d.open){studioStop();return;}
     if(studioEnd) {studioLeft=Math.max(0, Math.ceil((studioEnd-Date.now())/1000)); if(!studioLeft) studioEnd=0;}
@@ -180,8 +202,9 @@ window.StudyToday = (function () {
     if(act==='td-studio-close'){ d.close(); return; }
     if(act==='td-play'){if(studioEnd){studioLeft=Math.max(0,Math.ceil((studioEnd-Date.now())/1000)); studioEnd=0;}else{if(!studioLeft)studioLeft=studioDuration*60;studioEnd=Date.now()+studioLeft*1000;}}
     if(act==='td-duration'){studioDuration=Number(id);studioLeft=studioDuration*60;studioEnd=0;d.querySelectorAll('[data-act="td-duration"]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.id===id)));}
-    if(act==='td-scene-in'){studioScene=studioScene==='forest'?'tokyo':'forest'; preference('scene',studioScene); d.dataset.scene=studioScene; const banner=document.querySelector('.td-studio-banner'); if(banner){banner.dataset.scene=studioScene; banner.querySelector('.td-scene-label').textContent=sceneName();}}
-    if(act==='td-rain'){const rain=d.querySelector('.td-rain');rain.hidden=!rain.hidden;b.setAttribute('aria-pressed',String(!rain.hidden));}
+    if(act==='td-scene-in'){studioScene=studioScene==='forest'?'tokyo':'forest'; preference('scene',studioScene); d.dataset.scene=studioScene; if(room&&room.ok) room.go(studioScene,{time:roomTime(),sky:roomSky()},roomShot); soundSet(); const banner=document.querySelector('.td-studio-banner'); if(banner){banner.dataset.scene=studioScene; banner.querySelector('.td-scene-label').textContent=sceneName();}}
+    if(act==='td-rain'){const l=['rain','heavy','overcast'];preference('rain',l[(l.indexOf(roomSky())+1)%3]);b.textContent=rainName();if(room)room.set({sky:roomSky()});soundSet();}
+    if(act==='td-sound'){soundPress();b.setAttribute('aria-pressed',String(!!sound));}
     studioUpdate();
   }
   function view(api) {
@@ -238,7 +261,7 @@ window.StudyToday = (function () {
       case 'td-sky': campusMode = ['auto','morning','afternoon','night'].includes(id) ? id : 'auto'; preference('campus', campusMode); return a.render();
       case 'td-plan': { const p=document.getElementById('tdPlan'); if(p){p.focus({preventScroll:true});p.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});} return; }
       case 'td-scene': studioScene=studioScene==='forest'?'tokyo':'forest';preference('scene',studioScene);return a.render();
-      case 'td-studio': case 'td-studio-close': case 'td-play': case 'td-duration': case 'td-scene-in': case 'td-rain': return studioAction(b.dataset.act,id,b);
+      case 'td-studio': case 'td-studio-close': case 'td-play': case 'td-duration': case 'td-scene-in': case 'td-rain': case 'td-sound': return studioAction(b.dataset.act,id,b);
       case 'td-done': return complete(b);
       case 'td-cur': cur = id; a.render(); return focus();
       case 'td-later': cur = null; if (!a.ui.skipped.includes(id)) a.ui.skipped.push(id); else { a.ui.skipped.splice(a.ui.skipped.indexOf(id), 1); a.ui.skipped.push(id); }
