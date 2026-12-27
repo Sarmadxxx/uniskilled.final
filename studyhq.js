@@ -56,6 +56,11 @@
     d.querySelector('.shq-inv-go').addEventListener('click', function () { try { window.usTrack && window.usTrack('studyhq_invite_accepted', {}, { now: true }); } catch (e) {} });
     var go = d.querySelector('.shq-inv-go'); if (go) go.focus({ preventScroll: true });
   }
+  // The Exam planner is a page of its own: from the sample it opens with the sample too, not on the sign-in page.
+  if (DEMO) document.addEventListener('click', function (ev) {
+    var l = ev.target.closest && ev.target.closest('a[href^="exam-planner.html"]'), h = l && l.getAttribute('href');
+    if (h && !/[?&]demo=1/.test(h)) l.setAttribute('href', h + (h.indexOf('?') < 0 ? '?' : '&') + 'demo=1');
+  }, true);
   // The sample takes no files: every file button, dropped file and pasted syllabus asks for an account instead.
   // (SHQ_TEST_FILES is set only by the browser tests that read files on the sample data. It opens no stored data.)
   if (DEMO && !window.SHQ_TEST_FILES) {
@@ -1922,7 +1927,7 @@
         render(); toast(was === 'done' ? T('reopened', 'Reopened') : T('nice', 'Done. Nice work.'));
       } else if (act === 'start') { await store.updateItem(id, { status: 'doing' }); render(); }
       else if (act === 'task-done') {
-        location.href = 'exam-planner.html'; // revision steps are ticked in the Exam planner
+        location.href = 'exam-planner.html' + (DEMO ? '?demo=1' : ''); // revision steps are ticked in the Exam planner
       } else if (act === 'skip') { ui.skipped.push(String(id)); lsSet('shq_skip_' + H.iso(new Date()), ui.skipped); render(); }
       else if (act === 'move-tomorrow') {
         var mv = findItem(id); if (!mv) return;

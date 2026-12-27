@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261101">
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#1a6bff">
+<script>/* Dark mode before the first paint, so opening this page never flashes white. */try{if(JSON.parse(localStorage.getItem('shq_theme')||'null')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <title data-i18n="exam-planner.title">Exam planner — UniSkilled</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <script src="vendor/supabase-js/2.39.3/supabase.js"></script>
@@ -18,80 +19,98 @@
 <script src="exam-plan.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--blue:#1a6bff;--blue-dark:#01367c;--blue-pale:#eef4ff;--ink:#0f172a;--ink2:#334155;--mid:#5b6474;--border:#e2e8f0;--off:#f8fafc;--green:#047857;--green-bg:#ecfdf5;--amber:#92400e;--amber-bg:#fffbeb;}
-body{font-family:'Manrope',sans-serif;background:var(--off);color:var(--ink);min-height:100vh;}
-.page{max-width:860px;margin:0 auto;padding:1.5rem 16px 4rem;}
-@media(min-width:700px){.page{padding:2rem 5% 4rem;}}
-.crumb{font-size:.85rem;margin-bottom:1rem;}
-.crumb a{color:var(--blue);text-decoration:none;font-weight:600;}
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:1.25rem;}
-.page-title{font-size:1.55rem;font-weight:800;letter-spacing:-.01em;}
-.page-sub{font-size:.92rem;color:var(--mid);line-height:1.55;max-width:560px;margin-top:.3rem;}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 1.1rem;border-radius:10px;font:inherit;font-size:.88rem;font-weight:700;text-decoration:none;cursor:pointer;border:1px solid transparent;white-space:nowrap;}
-.btn.primary{background:var(--blue);color:#fff;}
-.btn.primary:hover{background:#1559d6;}
-.btn.ghost{background:#fff;color:var(--blue-dark);border-color:#c9d8f5;}
-.btn.ghost:hover{background:var(--blue-pale);}
-.btn.danger{background:#fff;color:#b91c1c;border-color:#fecaca;}
-.btn:disabled{opacity:.6;cursor:wait;}
-.card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:1.25rem 1.3rem;margin-bottom:1rem;}
-.suggest{background:var(--blue-pale);border:1px solid #c9d8f5;border-radius:14px;padding:.9rem 1.1rem;margin-bottom:1rem;font-size:.88rem;color:var(--ink2);}
-.suggest b{color:var(--ink);}
-.suggest .chips{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem;}
-.chip{font:inherit;font-size:.8rem;font-weight:700;background:#fff;color:var(--blue-dark);border:1px solid #c9d8f5;border-radius:999px;padding:.45rem .8rem;cursor:pointer;min-height:36px;}
-/* form */
-form .row{display:grid;gap:.9rem;grid-template-columns:1fr;}
-@media(min-width:640px){form .row.two{grid-template-columns:1fr 1fr;}}
-.field{display:flex;flex-direction:column;gap:.35rem;margin-bottom:.9rem;}
-.field label,.field legend{font-size:.82rem;font-weight:700;color:var(--ink2);}
-.field .opt{font-weight:500;color:var(--mid);}
-.field input,.field textarea{font:inherit;font-size:.95rem;padding:.7rem .85rem;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--ink);width:100%;}
-.field textarea{min-height:150px;resize:vertical;line-height:1.5;}
-.field input:focus,.field textarea:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:transparent;}
-.help{font-size:.78rem;color:var(--mid);}
-fieldset{border:0;}
-.days{display:flex;gap:.4rem;flex-wrap:wrap;}
-.days label{position:relative;}
-.days input{position:absolute;opacity:0;width:1px;height:1px;}
-.days span{display:inline-grid;place-items:center;min-width:48px;min-height:40px;padding:0 .6rem;border:1px solid var(--border);border-radius:10px;font-size:.82rem;font-weight:700;color:var(--ink2);cursor:pointer;background:#fff;}
-.days input:checked+span{background:var(--blue);border-color:var(--blue);color:#fff;}
-.days input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px;}
-.form-actions{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
-.err{font-size:.85rem;color:#b91c1c;margin-top:.6rem;min-height:1.1em;}
-.preview{font-size:.84rem;color:var(--mid);}
-/* exams */
-.exam-head{display:flex;justify-content:space-between;gap:.75rem;flex-wrap:wrap;align-items:flex-start;}
-.exam-title{font-size:1.1rem;font-weight:800;}
-.exam-meta{font-size:.84rem;color:var(--mid);margin-top:.2rem;}
-.countdown{font-size:.78rem;font-weight:800;padding:.3rem .7rem;border-radius:999px;background:var(--blue-pale);color:var(--blue-dark);white-space:nowrap;}
-.countdown.soon{background:var(--amber-bg);color:var(--amber);}
-.bar{height:8px;background:#eef1f5;border-radius:999px;overflow:hidden;margin:.9rem 0 .35rem;}
-.bar>div{height:100%;background:var(--blue);border-radius:999px;}
-.bar-label{font-size:.78rem;color:var(--mid);}
-.group{margin-top:1rem;}
-.group h3{font-size:.78rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mid);margin-bottom:.4rem;}
-.task{display:flex;align-items:center;gap:.7rem;padding:.55rem 0;border-bottom:1px solid #f1f5f9;}
-.task:last-child{border-bottom:0;}
-.task input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue);flex-shrink:0;cursor:pointer;}
-.task .t{flex:1;min-width:0;font-size:.9rem;}
-.task .t small{display:block;font-size:.75rem;color:var(--mid);}
-.task.done .t>span{text-decoration:line-through;color:var(--mid);}
-.kind{font-size:.7rem;font-weight:800;padding:.15rem .5rem;border-radius:6px;margin-right:.35rem;vertical-align:1px;}
-.kind.learn{background:var(--blue-pale);color:var(--blue-dark);}
-.kind.review{background:#f1f5f9;color:var(--ink2);}
-.kind.practice{background:var(--green-bg);color:var(--green);}
-.unsure-btn{font:inherit;font-size:.74rem;font-weight:700;color:var(--mid);background:none;border:1px solid var(--border);border-radius:999px;padding:.3rem .65rem;cursor:pointer;white-space:nowrap;min-height:32px;}
-.unsure-btn[aria-pressed="true"]{color:var(--amber);border-color:#fcd34d;background:var(--amber-bg);}
-.help-box{margin-top:1rem;background:var(--amber-bg);border:1px solid #fde68a;border-radius:12px;padding:.85rem 1rem;font-size:.86rem;color:var(--ink2);line-height:1.5;}
-.help-box a{color:var(--blue-dark);font-weight:800;}
-.more{font:inherit;font-size:.82rem;font-weight:700;color:var(--blue);background:none;border:0;cursor:pointer;padding:.5rem 0;min-height:36px;}
-.exam-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem;padding-top:1rem;border-top:1px solid #f1f5f9;}
-.empty{background:#fff;border:1px dashed var(--border);border-radius:14px;padding:2rem 1.25rem;text-align:center;color:var(--mid);font-size:.92rem;line-height:1.6;}
-.note{font-size:.78rem;color:var(--mid);margin-top:1.5rem;line-height:1.55;}
-.spinner{width:28px;height:28px;border:3px solid rgba(26,107,255,.2);border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite;margin:3rem auto;}
-@keyframes spin{to{transform:rotate(360deg)}}
+:root{--blue:#1a6bff;--ink:#0f2460;--ink2:#334155;--mid:#52617b;--border:#dde3ec}
+body{font:500 16px/1.5 Manrope,'IBM Plex Sans Arabic',sans-serif;background:var(--d-soft,#f5f6f3);color:var(--d-ink,#0f2460);min-height:100vh}
+.page{--act:#1a6bff;--mk:#1a6bff;max-width:1240px;margin:0 auto;width:100%;padding:24px 16px 48px}
+html[data-theme=dark] .page{--mk:#6ea8ff}
+.page [hidden]{display:none!important}
+.page :is(h1,h2,h3){letter-spacing:-.02em;line-height:1.25}
+.pg-back{margin-bottom:16px}
+.ex-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px;margin-bottom:24px}
+.ex-head h1{font-size:2rem;font-weight:800}.ex-head p{margin-top:4px;max-width:62ch;color:var(--d-mid,#52617b)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border:1px solid var(--act);border-radius:12px;background:var(--act);color:#fff;font:700 1rem Manrope,'IBM Plex Sans Arabic',sans-serif;text-decoration:none;cursor:pointer}
+.btn:disabled{opacity:.6;cursor:default}
+.btn.two{background:none;border-color:var(--d-mid,#8a96a8);color:var(--d-ink,#0f2460)}
+.lnk{min-height:44px;padding:0;border:0;background:none;color:var(--d-link,#1550d4);font:700 1rem Manrope,'IBM Plex Sans Arabic',sans-serif;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center}.lnk.del{color:var(--d-red,#b42318)}
+@media(hover:hover){.btn:not(.two):not(:disabled):hover{background:#1550d4}.btn.two:hover,.tab:hover{background:var(--d-tint,#e9f0fa)}.lnk:hover{text-decoration:underline}}
+.page :focus-visible{outline:3px solid #28a9e0;outline-offset:2px}
+/* which exam */
+.tabs{display:flex;gap:8px;margin:-3px -3px 13px;padding:3px;overflow-x:auto;scrollbar-width:thin}
+.tab{flex:0 1 280px;min-width:190px;min-height:64px;padding:10px 16px;border:1px solid var(--d-line,#dde3ec);border-radius:12px;background:none;color:var(--d-mid,#52617b);font:500 .9375rem/1.4 Manrope,'IBM Plex Sans Arabic',sans-serif;text-align:start;cursor:pointer}
+.tab b{display:block;font-size:1rem;font-weight:800;color:var(--d-ink,#0f2460);overflow-wrap:anywhere}
+.tab[aria-pressed=true]{background:var(--d-card,#fff);border-color:var(--mk);box-shadow:inset 0 0 0 1px var(--mk)}
+/* the exam: name, date and how far the plan is */
+.sheet{border:1px solid var(--d-line,#dde3ec);border-radius:18px;background:var(--d-card,#fff);overflow:hidden}
+.hero{position:relative;isolation:isolate;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px 40px;min-height:232px;padding:32px;background:#0b0d0b;color:#fff}
+.hero::before,.hero::after{content:"";position:absolute;inset:0;z-index:-1}
+.hero::before{background:url(media/profile/reading.webp) 100% 58%/cover no-repeat}
+.hero::after{background:linear-gradient(90deg,rgba(9,12,10,.94) 0,rgba(9,12,10,.8) 40%,rgba(9,12,10,.25) 100%)}
+[dir=rtl] .hero::before{transform:scaleX(-1)}
+.hero h2{font-size:2.25rem;font-weight:800;overflow-wrap:anywhere}.hero .to{flex:1 1 420px;min-width:0}
+.hero .when{margin-top:8px;color:#e6e9e3}.hero .left{font-size:1.125rem;font-weight:700;color:#fff}
+.prog{flex:0 1 300px;min-width:220px;padding:16px;border-radius:12px;background:rgba(9,14,12,.82)}
+.prog p{font-weight:700}.prog div{height:8px;margin-top:10px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden}.prog i{display:block;height:100%;border-radius:4px;background:#28a9e0}
+.body{display:grid;grid-template-columns:minmax(320px,.62fr) minmax(0,1fr)}
+/* one day */
+.day{padding:24px 24px 16px;min-width:0}
+.day header,.map header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.day h3,.map h3{font-size:1.25rem;font-weight:800}
+.step{display:flex;gap:4px}.step button{width:44px;height:44px;border:1px solid var(--d-line,#c3cedd);border-radius:12px;background:none;color:inherit;font-size:1.25rem;cursor:pointer}.step button:disabled{opacity:.35;cursor:default}
+[dir=rtl] .step button span{display:inline-block;transform:scaleX(-1)}
+.day h4{margin:20px 0 0;font-size:1rem;font-weight:800;color:var(--d-amb,#8a4b08)}
+.task{display:grid;grid-template-columns:28px minmax(0,1fr);gap:0 12px;align-items:start;padding:12px 0;border-top:1px solid var(--d-line,#e3e9f2)}.day header+.task,.day h4+.task{border:0}
+.task input{appearance:none;-webkit-appearance:none;width:28px;height:28px;border:2px solid var(--d-mid,#8a96a8);border-radius:8px;background:none;cursor:pointer;display:grid;place-items:center}
+.task input:checked{background:#0c7a53;border-color:#0c7a53}.task input:checked::after{content:"";width:20px;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center/contain no-repeat}
+.task label{cursor:pointer;font-weight:700;overflow-wrap:anywhere;padding-top:1px}.task small{display:block;font-size:.9375rem;font-weight:500;color:var(--d-mid,#52617b)}
+.task.done label>span{text-decoration:line-through;color:var(--d-mid,#52617b)}
+.task .un{grid-column:2;justify-self:start;font-size:.9375rem}.un[aria-pressed=true]{color:var(--d-amb,#8a4b08)}
+.none{padding:12px 0;color:var(--d-ink2,#334155)}
+/* the plan: topics down, days across, exam day at the end */
+.map{min-width:0;padding:24px;background:var(--d-side,#f4f7fc);border-inline-start:1px solid var(--d-line,#dde3ec)}html[data-theme=dark] .map{--d-side:#0c1a3b}
+.pm{width:100%;margin-top:12px;border-collapse:separate;border-spacing:0;table-layout:fixed}
+.pm .tc{width:32%}.pm .xc{width:64px}.pm .gc{width:22px}
+.pm .g{color:var(--d-mid,#52617b);font-weight:800;letter-spacing:.04em}
+.pm thead th{padding:0 0 8px;font-weight:600;font-size:.8125rem;vertical-align:bottom;color:var(--d-mid,#52617b);text-align:center}
+.pm thead :is(button,span.d){display:block;width:100%;min-height:52px;padding:4px 0;border:0;border-radius:10px;background:none;color:inherit;font:600 .8125rem/1.3 Manrope,'IBM Plex Sans Arabic',sans-serif;font-variant-numeric:tabular-nums}.pm thead button{cursor:pointer}
+.pm thead b{display:block;font-size:1rem;font-weight:800;color:var(--d-ink,#0f2460)}
+.pm thead .now b{color:var(--mk)}.pm thead button[aria-pressed=true]{background:var(--act);color:#fff}.pm thead button[aria-pressed=true] b{color:#fff}
+@media(hover:hover){.pm thead button:not([aria-pressed=true]):hover{background:var(--d-tint,#dfe9fb)}}
+.pm tbody th{padding:0 12px 0 0;padding-inline:0 12px;height:44px;border-top:1px solid var(--d-line,#dde5f0);text-align:start;font-size:.9375rem;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.pm tbody th small{display:block;font-size:.8125rem;font-weight:700;color:var(--d-amb,#8a4b08)}
+.pm tbody td{position:relative;border-top:1px solid var(--d-line,#dde5f0);text-align:center;vertical-align:middle}
+.pm td.on{background:var(--d-tint,#e4edfc)}
+.pm td.ln::before{content:"";position:absolute;top:50%;inset-inline:0;height:2px;margin-top:-1px;background:var(--mk);opacity:.35}.pm td.ln.a::before{inset-inline-start:50%}.pm td.ln.z::before{inset-inline-end:50%}
+.mk{position:relative;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;vertical-align:middle;background:var(--mk)}
+.mk.review{background:var(--d-card,#fff);box-shadow:inset 0 0 0 3px var(--mk)}.mk.practice{border-radius:4px;background:var(--d-ink,#0f2460)}
+.mk.late{box-shadow:0 0 0 3px var(--d-amb-bg,#fdf1dc),0 0 0 5px var(--d-amb,#c0700f)}
+.mk.done{background:#0c7a53;box-shadow:none}.mk.done::after{content:"";width:14px;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center/contain no-repeat}
+.pm .x{background:#0f2460;color:#fff;border-radius:0 0 12px 12px;border:0;vertical-align:middle;font-size:.875rem;font-weight:800;line-height:1.3;padding:8px 4px}html[data-theme=dark] .pm .x,html[data-theme=dark] .pm thead .xh{background:#2458ad}
+.pm thead .xh{padding:4px 0 0;background:#0f2460;color:#fff;border-radius:12px 12px 0 0;vertical-align:middle}.pm thead .xh b{color:#fff}
+.key{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;font-size:.875rem;color:var(--d-mid,#52617b)}.key span{display:flex;align-items:center;gap:8px}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;padding:12px 24px;border-top:1px solid var(--d-line,#dde3ec)}.foot .del{margin-inline-start:auto}
+.unsure{padding:16px 24px;border-top:1px solid var(--d-line,#dde3ec);background:var(--d-amb-bg,#fdf6e7);color:var(--d-ink,#0f2460)}.unsure a{color:var(--d-link,#1550d4);font-weight:800}
+.sug{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:16px;padding:12px 16px;border:1px solid var(--d-line,#dde3ec);border-radius:12px;background:var(--d-card,#fff)}.sug p{flex:1 1 280px}
+/* adding or changing an exam: the plan draws itself beside the form */
+.form{display:grid;grid-template-columns:minmax(340px,.72fr) minmax(0,1fr);margin-bottom:24px}
+.form form{padding:24px;min-width:0}.form h2{font-size:1.5rem;font-weight:800;margin-bottom:16px}
+.fld{display:grid;gap:6px;margin-bottom:16px;border:0}.fld :is(label,legend){font-size:.9375rem;font-weight:700}.fld legend{padding:0;margin-bottom:6px}.opt{font-weight:500;color:var(--d-mid,#52617b)}
+.fld :is(input:not([type=checkbox]),textarea){width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--d-line,#8a96a8);border-radius:12px;background:var(--d-soft,#fff);color:inherit;font:500 1rem/1.5 Manrope,'IBM Plex Sans Arabic',sans-serif}.page .fld textarea{min-height:156px;resize:vertical}
+.fld ::placeholder{color:var(--d-mid,#6b7688)}.two2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:end}
+.hlp{font-size:.875rem;color:var(--d-mid,#52617b)}
+.days{display:flex;flex-wrap:wrap;gap:6px}.days input{position:absolute;opacity:0;width:1px;height:1px}
+.days span{display:grid;place-items:center;min-width:48px;min-height:44px;padding:0 8px;border:1px solid var(--d-mid,#8a96a8);border-radius:10px;font-weight:700;cursor:pointer}.days input:checked+span{background:var(--act);border-color:var(--act);color:#fff}.days input:focus-visible+span{outline:3px solid #28a9e0;outline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}.err{margin-top:12px;font-weight:700;color:var(--d-red,#b42318)}.err:empty{display:none}
+.wait{height:560px;border-radius:18px;background:var(--d-card,#fff)}
+.fine{margin-top:16px;font-size:.875rem;color:var(--d-mid,#52617b);max-width:80ch}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:1140px){.body,.form{grid-template-columns:minmax(0,1fr)}.map{border:0;border-top:1px solid var(--d-line,#dde3ec)}}
+@media(max-width:900px){
+  .ex-head h1{font-size:1.75rem}.ex-head .btn{width:100%}.hero{min-height:0;padding:24px 16px}.hero h2{font-size:1.75rem}.hero::after{background:rgba(9,12,10,.78)}.hero .to{flex-basis:100%}.prog{flex:1 1 100%}
+  .day,.map,.form form{padding:20px 16px}.pm .tc{width:34%}.pm .xc{width:46px}[dir=rtl] .pm .xc{width:58px}.pm tbody th{font-size:.875rem;padding-inline:0 8px}.pm .x{font-size:.8125rem}.foot,.unsure{padding-inline:16px}.acts .btn{flex:1}.foot .del{margin-inline-start:0}
+}
 </style>
 <link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="quad.css?v=13">
 <script src="ui.js"></script>
 <script src="analytics.js" defer></script>
 </head>
@@ -99,57 +118,61 @@ fieldset{border:0;}
 <a data-i18n="exam-planner.skip-to-content" class="skip-link" href="#main">Skip to content</a>
 <header id="site-nav" data-nav="app"></header>
 <script src="site-nav.js"></script>
+<script src="campus-menu.js?v=10" data-frame></script>
 
 <main class="page" id="main">
-  <div data-i18n="exam-planner.dashboard" class="crumb"><a href="studyhq#/exams">← Study Campus</a></div>
-  <div class="top">
+  <a class="us-back pg-back" data-back href="studyhq"></a>
+  <header class="ex-head">
     <div>
-      <h1 data-i18n="exam-planner.exam-planner" class="page-title">Exam planner</h1>
-      <p data-i18n="exam-planner.add-an-exam-and" class="page-sub">Add an exam and the topics it covers. You get a day-by-day revision plan up to the exam date, and you can change it any time.</p>
+      <h1 data-i18n="exam-planner.exam-planner">Exam planner</h1>
+      <p data-i18n="exam-planner.add-an-exam-and">Add an exam and the topics it covers. You get a day-by-day revision plan up to the exam date, and you can change it any time.</p>
     </div>
-    <button data-i18n="exam-planner.add-an-exam" type="button" class="btn primary" id="addBtn" hidden>Add an exam</button>
-  </div>
+    <button data-i18n="exam-planner.add-an-exam" type="button" class="btn" id="addBtn" hidden>Add an exam</button>
+  </header>
 
   <div id="suggest"></div>
 
-  <section class="card" id="formCard" hidden aria-labelledby="formTitle">
-    <h2 data-i18n="exam-planner.add-an-exam-2" id="formTitle" style="font-size:1.05rem;font-weight:800;margin-bottom:1rem">Add an exam</h2>
+  <section class="sheet form" id="formCard" hidden aria-labelledby="formTitle">
     <form id="examForm" novalidate>
-      <div class="row two">
-        <div class="field">
-          <label data-i18n="exam-planner.exam" for="fTitle">Exam</label>
-          <input data-i18n-attr="placeholder:exam-planner.eg-calculus-i-final.placeholder" id="fTitle" maxlength="120" placeholder="e.g. Calculus I final" required>
+      <h2 data-i18n="exam-planner.add-an-exam-2" id="formTitle">Add an exam</h2>
+      <div class="fld">
+        <label data-i18n="exam-planner.exam" for="fTitle">Exam</label>
+        <input data-i18n-attr="placeholder:exam-planner.eg-calculus-i-final.placeholder" id="fTitle" maxlength="120" placeholder="e.g. Calculus I final" required>
+      </div>
+      <div class="two2">
+        <div class="fld">
+          <label data-i18n="exam-planner.exam-date" for="fDate">Exam date</label>
+          <input id="fDate" type="date" required>
         </div>
-        <div class="field">
+        <div class="fld">
           <label data-i18n="exam-planner.course-code-optional" for="fCode">Course code <span class="opt">(optional)</span></label>
           <input data-i18n-attr="placeholder:exam-planner.eg-math-101.placeholder" id="fCode" maxlength="60" placeholder="e.g. MATH 101">
         </div>
       </div>
-      <div data-i18n="exam-planner.exam-date" class="field" style="max-width:260px">
-        <label for="fDate">Exam date</label>
-        <input id="fDate" type="date" required>
-      </div>
-      <div class="field">
+      <div class="fld">
         <label data-i18n="exam-planner.topics-one-per-line" for="fTopics">Topics, one per line, in the order you want to learn them</label>
         <textarea data-i18n-attr="placeholder:exam-planner.limits-derivatives-integrals.placeholder" id="fTopics" placeholder="Limits&#10;Derivatives&#10;Integrals"></textarea>
-        <span data-i18n="exam-planner.up-to-30-topics" class="help">Up to 30 topics. Your lecture slides or the syllabus are a good place to find them.</span>
+        <span data-i18n="exam-planner.up-to-30-topics" class="hlp">Up to 30 topics. Your lecture slides or the syllabus are a good place to find them.</span>
       </div>
-      <fieldset class="field">
+      <fieldset class="fld">
         <legend data-i18n="exam-planner.days-i-can-study">Days I can study</legend>
         <div class="days" id="fDays"></div>
       </fieldset>
-      <div data-i18n="exam-planner.create-my-plan-cancel" class="form-actions">
-        <button type="submit" class="btn primary" id="saveBtn">Create my plan</button>
-        <button type="button" class="btn ghost" id="cancelBtn">Cancel</button>
-        <span class="preview" id="preview" aria-live="polite"></span>
+      <div class="acts">
+        <button data-i18n="exam-planner.create-my-plan" type="submit" class="btn" id="saveBtn">Create my plan</button>
+        <button data-i18n="exam-planner.cancel" type="button" class="btn two" id="cancelBtn">Cancel</button>
       </div>
       <div class="err" id="formErr" role="alert"></div>
     </form>
+    <div class="map" id="formMap">
+      <header><div><h3 id="previewTitle"></h3><p class="hlp" id="preview" aria-live="polite"></p></div><div id="previewNav"></div></header>
+      <div id="previewMap"></div>
+    </div>
   </section>
 
-  <div id="exams"><div data-i18n-attr="aria-label:exam-planner.loading-your-exams.arialabel" class="spinner" role="status" aria-label="Loading your exams"></div></div>
+  <div id="exams"><div data-i18n-attr="aria-label:exam-planner.loading-your-exams.arialabel" class="wait" role="status" aria-label="Loading your exams"></div></div>
 
-  <p data-i18n="exam-planner.the-plan-is-a" class="note">The plan is a suggestion to help you spread your revision. It doesn't predict your result. Your exams and plans are private to you.</p>
+  <p data-i18n="exam-planner.the-plan-is-a" class="fine">The plan is a suggestion to help you spread your revision. It doesn't predict your result. Your exams and plans are private to you.</p>
 </main>
 
 <script>
@@ -181,10 +204,61 @@ const PLAN_TEXT = NON_EN ? {
 } : {};
 const PT = s => PLAN_TEXT[s] || s;
 
-let me = null, exams = [], tasksByExam = {}, editingId = null;
-const expanded = new Set();
+const DEMO = new URLSearchParams(location.search).get('demo') === '1';
+let me = null, exams = [], tasksByExam = {}, editingId = null, showing = null, day = null, from = null, formFrom = 0;
+const el = id => document.getElementById(id), narrow = window.matchMedia('(max-width:900px)');
 
 const todayIso = () => iso(new Date());
+// ── Where the rows live: the student's account, or the sample semester kept in this page only ────
+const store = DEMO ? {
+  data: null,
+  async load() { if (!this.data) { const d = StudyHQDemo.build(new Date()); this.data = { ex: d.exams.map(x => ({ study_days: [1, 2, 3, 4, 5, 6, 7], ...x })), tk: Object.values(d.tasksByExam).flat() }; } return this.data; },
+  async save(row, tasks) {
+    const id = editingId || 'x' + Date.now(), d = this.data;
+    if (editingId) { Object.assign(d.ex.find(x => x.id === id), row); d.tk = d.tk.filter(t => t.exam_id !== id || t.done_at); } else d.ex.push({ id, ...row });
+    tasks.forEach((t, i) => d.tk.push({ id: id + '-' + Date.now() + i, exam_id: id, done_at: null, unsure: false, ...t }));
+    return id;
+  },
+  async task(id, change) { Object.assign(this.data.tk.find(t => t.id === id), change); },
+  async remove(id) { this.data.ex = this.data.ex.filter(x => x.id !== id); this.data.tk = this.data.tk.filter(t => t.exam_id !== id); },
+  async booked() { return []; },
+} : {
+  async load() {
+    const [ex, tk] = await Promise.all([
+      _sb.from('student_exams').select('id,title,course_code,course_key,exam_date,topics,study_days').eq('student_id', me).order('exam_date'),
+      _sb.from('exam_plan_tasks').select('id,exam_id,day,topic,kind,done_at,unsure').eq('student_id', me).order('day').order('created_at'),
+    ]);
+    if (ex.error || tk.error) throw ex.error || tk.error;
+    return { ex: ex.data || [], tk: tk.data || [] };
+  },
+  async save(row, tasks) {
+    const plan = { tasks };
+    let examId = editingId;
+    if (editingId) {
+      const { error } = await _sb.from('student_exams').update(row).eq('id', editingId);
+      if (error) throw error;
+      // Keep everything already done; rebuild the rest from today
+      const { error: delErr } = await _sb.from('exam_plan_tasks').delete().eq('exam_id', editingId).is('done_at', null);
+      if (delErr) throw delErr;
+    } else {
+      const { data, error } = await _sb.from('student_exams').insert({ ...row, student_id: me }).select('id').single();
+      if (error) throw error;
+      examId = data.id;
+    }
+    const { error: tErr } = await _sb.from('exam_plan_tasks').insert(plan.tasks.map(t => ({ ...t, exam_id: examId, student_id: me })));
+    if (tErr) {
+      if (!editingId) await _sb.from('student_exams').delete().eq('id', examId);   // don't leave an exam without a plan
+      throw tErr;
+    }
+    return examId;
+  },
+  async task(id, change) { const { error } = await _sb.from('exam_plan_tasks').update(change).eq('id', id); if (error) throw error; },
+  async remove(id) { const { error } = await _sb.from('student_exams').delete().eq('id', id); if (error) throw error; },
+  // Exams the student already told a tutor about (exam date on a booking)
+  async booked() { const { data } = await _sb.from('sessions').select('subject,exam_date').eq('student_id', me).gt('exam_date', todayIso()).not('exam_date', 'is', null); return data || []; },
+};
+
+
 function dayLabel(d) {
   const t = todayIso();
   const tm = new Date(); tm.setDate(tm.getDate() + 1);
@@ -210,13 +284,22 @@ function readForm() {
 
 function updatePreview() {
   const f = readForm();
-  const el = document.getElementById('preview');
-  if (!f.date || !f.topics.length) { el.textContent = ''; return; }
   const learned = editingId ? learnedTopics(editingId) : [];
-  const r = buildPlan({ topics: f.topics, examDate: f.date, studyDays: f.studyDays, learned });
-  el.textContent = r.ok ? (NON_EN ? T('preview', '{{tasks}} tasks over {{days}} study days', { tasks: r.tasks.length, days: r.days.length }) : `${r.tasks.length} tasks over ${r.days.length} study day${r.days.length === 1 ? '' : 's'}`) : '';
+  const r = f.date && f.topics.length ? buildPlan({ topics: f.topics, examDate: f.date, studyDays: f.studyDays, learned }) : { ok: false };
+  if (r.ok) {
+    el('previewTitle').textContent = T('your-plan', 'Your plan');
+    el('preview').textContent = NON_EN ? T('preview', '{{tasks}} tasks over {{days}} study days', { tasks: r.tasks.length, days: r.days.length }) : `${r.tasks.length} tasks over ${r.days.length} study day${r.days.length === 1 ? '' : 's'}`;
+    el('previewMap').innerHTML = planMap(r.tasks, f.date, { preview: true, from: formFrom });
+    return;
+  }
+  // Nothing to draw yet: how a plan looks, clearly marked as an example.
+  const d = new Date(); d.setDate(d.getDate() + 13);
+  const ex = buildPlan({ topics: document.getElementById('fTopics').placeholder.split('\n'), examDate: iso(d), studyDays: [1, 2, 3, 4, 5, 6, 7] });
+  el('previewTitle').textContent = T('example', 'Example of a plan');
+  el('preview').textContent = f.date && f.topics.length ? PT(r.error) : T('example-sub', 'Yours is drawn here as soon as you enter a date and your topics.');
+  el('previewMap').innerHTML = planMap(ex.tasks, iso(d), { preview: true, from: 0 });
 }
-['fDate', 'fTopics'].forEach(id => document.getElementById(id).addEventListener('input', updatePreview));
+['fDate', 'fTopics'].forEach(id => document.getElementById(id).addEventListener('input', () => { formFrom = 0; updatePreview(); }));
 document.getElementById('fDays').addEventListener('change', updatePreview);
 
 function openForm(prefill) {
@@ -236,9 +319,13 @@ function openForm(prefill) {
   document.getElementById('formErr').textContent = '';
   card.hidden = false;
   document.getElementById('addBtn').hidden = true;
+  document.getElementById('cancelBtn').hidden = !exams.length;
+  formFrom = 0;
   updatePreview();
-  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  setTimeout(() => document.getElementById(p.title ? 'fTopics' : 'fTitle').focus(), 250);
+  render();
+  if (p.quiet) return;
+  window.scrollTo({ top: 0 });
+  document.getElementById(p.title ? 'fTopics' : 'fTitle').focus({ preventScroll: true });
 }
 function closeForm() {
   document.getElementById('formCard').hidden = true;
@@ -268,26 +355,10 @@ document.getElementById('examForm').addEventListener('submit', async (e) => {
   btn.disabled = true;
   try {
     const row = { title: f.title, course_code: f.code || null, exam_date: f.date, topics: f.topics.slice(0, 30), study_days: f.studyDays };
-    let examId = editingId;
-    if (editingId) {
-      const { error } = await _sb.from('student_exams').update(row).eq('id', editingId);
-      if (error) throw error;
-      // Keep everything already done; rebuild the rest from today
-      const { error: delErr } = await _sb.from('exam_plan_tasks').delete().eq('exam_id', editingId).is('done_at', null);
-      if (delErr) throw delErr;
-    } else {
-      const { data, error } = await _sb.from('student_exams').insert({ ...row, student_id: me }).select('id').single();
-      if (error) throw error;
-      examId = data.id;
-    }
-    const { error: tErr } = await _sb.from('exam_plan_tasks').insert(plan.tasks.map(t => ({ ...t, exam_id: examId, student_id: me })));
-    if (tErr) {
-      if (!editingId) await _sb.from('student_exams').delete().eq('id', examId);   // don't leave an exam without a plan
-      throw tErr;
-    }
+    const examId = await store.save(row, plan.tasks);
     window.usTrack && usTrack(editingId ? 'exam_plan_updated' : 'exam_plan_created', { topics: f.topics.length, days: plan.days.length, tasks: plan.tasks.length });
-    closeForm();
-    expanded.add(examId);
+    document.getElementById('formCard').hidden = true; document.getElementById('addBtn').hidden = false; editingId = null;
+    showing = examId; day = from = null;
     await loadAll();
   } catch (ex) {
     err.textContent = NON_EN ? I18N.server(__friendlyDbError(ex, T('save-failed', 'Your plan couldn’t be saved. Please try again.'))) : __friendlyDbError(ex, 'Your plan couldn’t be saved. Please try again.');
@@ -296,148 +367,168 @@ document.getElementById('examForm').addEventListener('submit', async (e) => {
   }
 });
 
-// ── Exams list ───────────────────────────────────────────────────────────────────────────────
-function taskRow(t) {
-  return `<div class="task${t.done_at ? ' done' : ''}">
-    <input type="checkbox" id="tk-${t.id}" data-task="${t.id}" ${t.done_at ? 'checked' : ''} aria-label="${H('done-aria', 'Done: {{kind}} {{topic}}', { kind: KIND_LABEL[t.kind], topic: PT(t.topic) })}">
-    <label class="t" for="tk-${t.id}"><span><span class="kind ${t.kind}">${KIND_LABEL[t.kind]}</span>${__esc(PT(t.topic))}</span><small>${__esc(dayLabel(t.day))}</small></label>
-    ${t.kind !== 'practice' ? `<button type="button" class="unsure-btn" data-unsure="${t.id}" aria-pressed="${t.unsure}">${t.unsure ? H('still-unsure', 'Still unsure') : H('not-sure', 'Not sure yet?')}</button>` : ''}
-  </div>`;
+// ── The plan as a picture: topics down the side, study days across, the exam at the end ──────────
+// As many days as fit at a readable width; the exam always stays in view.
+function perPage() {
+  const form = !el('formCard').hidden, w = form ? el('formMap').clientWidth - 48 : el('exams').clientWidth * (window.innerWidth > 1140 ? .6 : 1) - 48;
+  return Math.max(NON_EN ? 2 : 3, Math.min(16, Math.floor((w * .67 - (narrow.matches ? NON_EN ? 58 : 46 : 64) - 22) / (NON_EN ? 42 : 34))));
+}
+const planDays = tasks => [...new Set(tasks.map(t => t.day))].sort();
+function planMap(tasks, examDate, o) {
+  const all = planDays(tasks), n = perPage(), max = Math.max(0, all.length - n), at = Math.min(o.from, max), days = all.slice(at, at + n), last = at >= max, t0 = todayIso(), gap = last ? '' : '<td class="g" aria-hidden="true">…</td>';
+  const rows = [...new Set(tasks.filter(t => t.kind !== 'practice').map(t => t.topic)), ...new Set(tasks.filter(t => t.kind === 'practice').map(t => t.topic))];
+  const head = days.map((d, i) => {
+    const x = parse(d), top = i === 0 || x.getMonth() !== parse(days[i - 1]).getMonth() ? __D(x, { month: 'short' }) : NON_EN ? '' : __D(x, { weekday: 'short' }), text = `${__esc(top) || '&nbsp;'}<b>${x.getDate()}</b>`;
+    return `<th scope="col"${d === t0 ? ' class="now"' : ''}>${o.preview ? `<span class="d">${text}</span>` : `<button type="button" data-day="${d}" aria-pressed="${d === o.day}" aria-label="${__esc(__D(x, { weekday: 'long', day: 'numeric', month: 'long' }))}">${text}</button>`}</th>`;
+  }).join('');
+  const exam = parse(examDate);
+  const body = rows.map((topic, r) => {
+    const mine = tasks.filter(t => t.topic === topic), a = mine.reduce((m, t) => (t.day < m ? t.day : m), '9'), z = mine.reduce((m, t) => (t.day > m ? t.day : m), '');
+    return `<tr><th scope="row">${__esc(PT(topic))}${mine.some(t => t.unsure) ? `<small>${H('still-unsure', 'Still unsure')}</small>` : ''}</th>${days.map(d => {
+      const t = mine.find(x => x.day === d), line = a !== z && d >= a && d <= z;
+      return `<td class="${[line && 'ln', line && d === a && 'a', line && d === z && 'z', !o.preview && d === o.day && 'on'].filter(Boolean).join(' ')}">${t ? `<i class="mk ${t.kind}${t.done_at ? ' done' : t.day < t0 ? ' late' : ''}" aria-hidden="true"></i><span class="sr">${__esc(KIND_LABEL[t.kind])}${t.done_at ? ', ' + H('done', 'done') : ''}</span>` : ''}</td>`;
+    }).join('')}${gap}${r === 0 ? `<td class="x" rowspan="${rows.length}">${H('exam-word', 'Exam')}</td>` : ''}</tr>`;
+  }).join('');
+  const nav = all.length > n ? `<div class="step"><button type="button" data-map="${Math.max(0, at - n)}"${at ? '' : ' disabled'} aria-label="${H('earlier', 'Earlier days')}"><span>‹</span></button><button type="button" data-map="${Math.min(max, at + n)}"${last ? ' disabled' : ''} aria-label="${H('later', 'Later days')}"><span>›</span></button></div>` : '';
+  if (o.preview) el('previewNav').innerHTML = nav;
+  return `${o.preview ? '' : `<header><h3>${H('whole-plan', 'The whole plan')}</h3>${nav}</header>`}
+    <table class="pm"><caption class="sr">${H('map-caption', 'Topics and the days you work on them')}</caption><colgroup><col class="tc">${days.map(() => '<col>').join('')}${last ? '' : '<col class="gc">'}<col class="xc"></colgroup>
+    <thead><tr><th><span class="sr">${H('topic', 'Topic')}</span></th>${head}${last ? '' : '<td></td>'}<th scope="col" class="xh">${__esc(__D(exam, { month: 'short' }))}<b>${exam.getDate()}</b></th></tr></thead><tbody>${body}</tbody></table>
+    <div class="key"><span><i class="mk"></i>${KIND_LABEL.learn}</span><span><i class="mk review"></i>${KIND_LABEL.review}</span><span><i class="mk practice"></i>${KIND_LABEL.practice}</span>${o.preview ? '' : `<span><i class="mk done"></i>${H('done-key', 'Done')}</span>`}</div>`;
 }
 
-function examCard(x) {
-  const tasks = tasksByExam[x.id] || [];
-  const done = tasks.filter(t => t.done_at).length;
-  const pct = tasks.length ? Math.round(done / tasks.length * 100) : 0;
-  const left = daysUntil(x.exam_date);
-  const t0 = todayIso();
-  const overdue = tasks.filter(t => !t.done_at && t.day < t0);
-  const today = tasks.filter(t => t.day === t0);
-  const upcomingAll = tasks.filter(t => t.day > t0);
-  const isOpen = expanded.has(x.id);
-  const upcoming = isOpen ? upcomingAll : upcomingAll.slice(0, 5);
+// ── One exam ─────────────────────────────────────────────────────────────────────────────────
+function taskRow(t, late) {
+  return `<div class="task${t.done_at ? ' done' : ''}">
+    <input type="checkbox" id="tk-${t.id}" data-task="${t.id}" ${t.done_at ? 'checked' : ''} aria-label="${H('done-aria', 'Done: {{kind}} {{topic}}', { kind: KIND_LABEL[t.kind], topic: PT(t.topic) })}">
+    <label for="tk-${t.id}"><span>${__esc(PT(t.topic))}</span><small>${KIND_LABEL[t.kind]}${late ? (NON_EN ? T('list-sep', ', ') : ', ') + __esc(dayLabel(t.day)) : ''}</small></label>
+    ${t.kind !== 'practice' ? `<button type="button" class="lnk un" data-unsure="${t.id}" aria-pressed="${!!t.unsure}">${t.unsure ? H('still-unsure', 'Still unsure') : H('not-sure', 'Not sure yet?')}</button>` : ''}
+  </div>`;
+}
+const countdown = x => { const left = daysUntil(x.exam_date); return left < 0 ? T('passed', 'Exam passed') : left === 0 ? T('exam-today', 'Exam today') : left === 1 ? T('exam-tomorrow', 'Exam tomorrow') : (NON_EN ? T('days-left', { one: '{{count}} day to go', other: '{{count}} days to go' }, { count: left }) : `${left} days to go`); };
+
+function examSheet(x) {
+  const tasks = tasksByExam[x.id] || [], done = tasks.filter(t => t.done_at).length, t0 = todayIso(), left = daysUntil(x.exam_date);
+  const days = planDays(tasks), stops = left >= 0 ? [...new Set([...days, t0])].sort() : days;      // the days the arrows stop at
+  if (!day) day = left < 0 ? days[days.length - 1] || t0 : tasks.some(t => t.day === t0 || (t.day < t0 && !t.done_at)) ? t0 : days.find(d => d > t0) || t0;
+  if (from == null) { const i = days.findIndex(d => d >= t0); from = i < 0 ? 1e6 : Math.max(0, i - (narrow.matches ? 1 : 3)); }
+  const list = tasks.filter(t => t.day === day), overdue = day === t0 ? tasks.filter(t => !t.done_at && t.day < t0) : [], i = stops.indexOf(day), next = days.find(d => d > t0);
   const unsure = [...new Set(tasks.filter(t => t.unsure).map(t => t.topic))];
   const courseHref = 'course.html?c=' + encodeURIComponent(x.course_key || courseKey(x.course_code || x.title));
   const dateText = __D(parse(x.exam_date), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  const countdown = left < 0 ? T('passed', 'Exam passed') : left === 0 ? T('exam-today', 'Exam today') : left === 1 ? T('exam-tomorrow', 'Exam tomorrow') : (NON_EN ? T('days-left', { one: '{{count}} day to go', other: '{{count}} days to go' }, { count: left }) : `${left} days to go`);
-
-  return `<article class="card" aria-labelledby="ex-${x.id}">
-    <div class="exam-head">
-      <div style="min-width:0">
-        <h2 class="exam-title" id="ex-${x.id}">${__esc(x.title)}</h2>
-        <div class="exam-meta">${x.course_code ? __esc(x.course_code) + ' · ' : ''}${__esc(dateText)}</div>
-      </div>
-      <span class="countdown${left >= 0 && left <= 7 ? ' soon' : ''}">${__esc(countdown)}</span>
-    </div>
-    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${H('progress', 'Plan progress')}"><div style="width:${pct}%"></div></div>
-    <div class="bar-label">${H('done-of', '{{done}} of {{total}} tasks done', { done: done, total: tasks.length })}</div>
-
-    ${overdue.length ? `<div class="group"><h3>${H('catch-up', 'Catch up')}</h3>${overdue.map(taskRow).join('')}</div>` : ''}
-    <div class="group"><h3>${H('today', 'Today')}</h3>${today.length ? today.map(taskRow).join('') : `<div class="help">${left > 0 ? H('nothing-today', 'Nothing planned today.') : H('no-more', 'No more study days in this plan.')}</div>`}</div>
-    ${upcoming.length ? `<div class="group"><h3>${H('coming-up', 'Coming up')}</h3>${upcoming.map(taskRow).join('')}
-      ${upcomingAll.length > 5 ? `<button type="button" class="more" data-expand="${x.id}" aria-expanded="${isOpen}">${isOpen ? H('show-less', 'Show less') : H('show-all', 'Show all {{n}} upcoming tasks', { n: upcomingAll.length })}</button>` : ''}</div>` : ''}
-
-    ${unsure.length ? `<div class="help-box">${H('unsure-about', 'Still unsure about <b>{{topics}}</b>?', { topics: unsure.join(T('list-sep', ', ')) })}
+  const empty = day !== t0 ? '' : left <= 0 || !next ? H('no-more', 'No more study days in this plan.') : H('nothing-today', 'Nothing planned today.') + ` <button type="button" class="lnk" data-day="${next}">${H('go-next', 'See the next study day')}</button>`;
+  return `<article class="sheet" aria-labelledby="ex-title">
+    <div class="hero"><div class="to"><p class="left">${__esc(countdown(x))}</p><h2 id="ex-title">${__esc(x.title)}</h2><p class="when">${__esc([dateText, x.course_code].filter(Boolean).join(NON_EN ? T('list-sep', ', ') : ', '))}</p></div>
+      ${tasks.length ? `<div class="prog"><p>${H('done-of', '{{done}} of {{total}} tasks done', { done, total: tasks.length })}</p><div role="progressbar" aria-valuemin="0" aria-valuemax="${tasks.length}" aria-valuenow="${done}" aria-label="${H('progress', 'Plan progress')}"><i style="width:${done / tasks.length * 100}%"></i></div></div>` : ''}</div>
+    ${tasks.length ? `<div class="body">
+      <section class="day" aria-labelledby="dayTitle"><header><h3 id="dayTitle" aria-live="polite">${__esc(day === t0 || dayLabel(day) === T('tomorrow', 'Tomorrow') ? dayLabel(day) : __D(parse(day), { weekday: 'long', day: 'numeric', month: 'long' }))}</h3>
+        <div class="step"><button type="button" data-day="${stops[i - 1] || ''}"${i > 0 ? '' : ' disabled'} aria-label="${H('prev-day', 'Previous study day')}"><span>‹</span></button><button type="button" data-day="${stops[i + 1] || ''}"${i < stops.length - 1 ? '' : ' disabled'} aria-label="${H('next-day', 'Next study day')}"><span>›</span></button></div></header>
+        ${list.map(t => taskRow(t)).join('') || `<p class="none">${empty}</p>`}
+        ${overdue.length ? `<h4>${H('catch-up', 'Catch up')}</h4>${overdue.map(t => taskRow(t, true)).join('')}` : ''}</section>
+      <section class="map" id="planMap">${planMap(tasks, x.exam_date, { day, from })}</section>
+    </div>` : `<div class="day"><p class="none">${H('no-plan', 'This exam has no plan yet. Add its topics to get one.')}</p></div>`}
+    ${unsure.length ? `<div class="unsure">${H('unsure-about', 'Still unsure about <b>{{topics}}</b>?', { topics: unsure.join(T('list-sep', ', ')) })}
       ${H('tutor-help', 'A tutor who passed this course can go through it with you.')} <a href="${courseHref}">${H('find-tutor', 'Find a tutor for {{course}}', { course: x.course_code || x.title })}</a></div>` : ''}
-
-    <div class="exam-actions">
-      <button type="button" class="btn ghost" data-edit="${x.id}">${H('edit', 'Change exam or topics')}</button>
-      <a class="btn ghost" href="${courseHref}">${H('course-page', 'Course page')}</a>
-      <button type="button" class="btn danger" data-delete="${x.id}">${H('delete', 'Delete')}</button>
+    <div class="foot">
+      <button type="button" class="lnk" data-edit="${__esc(x.id)}">${H('edit', 'Change exam or topics')}</button>
+      <a class="lnk" href="${courseHref}">${H('course-page', 'Course page')}</a>
+      <button type="button" class="lnk del" data-delete="${__esc(x.id)}">${H('delete', 'Delete')}</button>
     </div>
   </article>`;
 }
 
 function render() {
   const box = document.getElementById('exams');
-  if (!exams.length) {
-    box.innerHTML = document.getElementById('formCard').hidden
-      ? '<div class="empty">' + H('no-exams', 'No exams planned yet.') + '<br><button type="button" class="btn primary" style="margin-top:.85rem" onclick="openForm()">' + H('add-first', 'Add your first exam') + '</button></div>'
-      : '';
-    return;
-  }
-  box.innerHTML = exams.map(examCard).join('');
+  if (!exams.length || !document.getElementById('formCard').hidden) { box.innerHTML = ''; return; }
+  const x = exams.find(e => e.id === showing) || exams[0]; showing = x.id;
+  box.innerHTML = (exams.length > 1 ? `<div class="tabs" role="group" aria-label="${H('your-exams', 'Your exams')}">${exams.map(e => `<button type="button" class="tab" data-exam="${__esc(e.id)}" aria-pressed="${e.id === x.id}"><b>${__esc(e.title)}</b>${__esc(countdown(e))}</button>`).join('')}</div>` : '') + examSheet(x);
 }
+let resized = 0, wide = window.innerWidth;
+window.addEventListener('resize', () => { if (window.innerWidth === wide) return; wide = window.innerWidth; clearTimeout(resized); resized = setTimeout(() => { if (!el('formCard').hidden) updatePreview(); else if (exams.length) { from = null; render(); } }, 150); });
 
 async function loadAll() {
-  const [ex, tk] = await Promise.all([
-    _sb.from('student_exams').select('id,title,course_code,course_key,exam_date,topics,study_days').eq('student_id', me).order('exam_date'),
-    _sb.from('exam_plan_tasks').select('id,exam_id,day,topic,kind,done_at,unsure').eq('student_id', me).order('day').order('created_at'),
-  ]);
-  if (ex.error || tk.error) {
-    document.getElementById('exams').innerHTML = '<div class="empty">' + H('load-failed', 'Could not load your exams. Please refresh the page.') + '</div>';
+  let d;
+  try { d = await store.load(); } catch (ex) {
+    document.getElementById('exams').innerHTML = '<div class="sheet day"><p class="none">' + H('load-failed', 'Could not load your exams. Please refresh the page.') + '</p></div>';
     return;
   }
   // upcoming exams first, then past ones
   const t0 = todayIso();
-  exams = (ex.data || []).sort((a, b) => ((a.exam_date < t0) - (b.exam_date < t0)) || a.exam_date.localeCompare(b.exam_date));
+  exams = d.ex.slice().sort((a, b) => ((a.exam_date < t0) - (b.exam_date < t0)) || a.exam_date.localeCompare(b.exam_date));
   tasksByExam = {};
-  (tk.data || []).forEach(t => (tasksByExam[t.exam_id] = tasksByExam[t.exam_id] || []).push(t));
-  render();
+  d.tk.forEach(t => (tasksByExam[t.exam_id] = tasksByExam[t.exam_id] || []).push(t));
+  if (exams.length) render(); else openForm({ quiet: true });      // no exam yet: the form and an example of a plan
   await renderSuggestions();
 }
 
 // Exams the student already told a tutor about (exam date on a booking) but hasn't planned yet
 async function renderSuggestions() {
   const box = document.getElementById('suggest');
-  const { data } = await _sb.from('sessions').select('subject,exam_date').eq('student_id', me).gt('exam_date', todayIso()).not('exam_date', 'is', null);
+  const data = await store.booked();
   const planned = new Set(exams.map(x => x.exam_date + '|' + courseKey(x.course_code || x.title)));
   const seen = new Set();
-  const list = (data || []).filter(s => {
+  const list = data.filter(s => {
     const k = s.exam_date + '|' + courseKey(s.subject);
     if (planned.has(k) || seen.has(k)) return false;
     seen.add(k); return true;
   }).slice(0, 4);
-  box.innerHTML = list.length ? `<div class="suggest">${list.length === 1 ? H('from-bookings-1', '<b>From your bookings:</b> you mentioned this exam to a tutor.') : H('from-bookings', '<b>From your bookings:</b> you mentioned these exams to a tutor.')}
-    <div class="chips">${list.map((s, i) => `<button type="button" class="chip" data-suggest="${i}">${H('plan-chip', 'Plan {{subject}} · {{date}}', { subject: s.subject || T('exam', 'exam'), date: __D(parse(s.exam_date), { day: 'numeric', month: 'short' }) })}</button>`).join('')}</div></div>` : '';
+  box.innerHTML = list.length ? `<div class="sug"><p>${list.length === 1 ? H('from-bookings-1', '<b>From your bookings:</b> you mentioned this exam to a tutor.') : H('from-bookings', '<b>From your bookings:</b> you mentioned these exams to a tutor.')}</p>
+    ${list.map((s, i) => `<button type="button" class="lnk" data-suggest="${i}">${H('plan-chip', 'Plan {{subject}}, {{date}}', { subject: s.subject || T('exam', 'exam'), date: __D(parse(s.exam_date), { day: 'numeric', month: 'short' }) })}</button>`).join('')}</div>` : '';
   box.querySelectorAll('[data-suggest]').forEach(b => b.addEventListener('click', () => {
     const s = list[Number(b.dataset.suggest)];
     openForm({ title: NON_EN ? T('exam-title', '{{subject}} exam', { subject: s.subject || T('exam', 'exam') }) : (s.subject || 'Exam') + ' exam', course_code: s.subject || '', exam_date: s.exam_date });
   }));
 }
 
+document.getElementById('formMap').addEventListener('click', e => { const b = e.target.closest('[data-map]'); if (b) { formFrom = Number(b.dataset.map); updatePreview(); } });
+const failed = () => showToast(T('not-saved', 'That didn’t save. Please try again.'), 'error');
+const taskOf = id => Object.values(tasksByExam).flat().find(x => String(x.id) === id);
 document.getElementById('exams').addEventListener('click', async (e) => {
   const t = e.target.closest('button,input');
   if (!t) return;
-  if (t.dataset.task) {
-    const done = t.checked;
+  const d = t.dataset, back = sel => { const n = document.querySelector(sel); if (n) n.focus({ preventScroll: true }); };
+  if (d.exam) { showing = d.exam; day = from = null; render(); back(`[data-exam="${CSS.escape(d.exam)}"]`); }
+  else if (d.map != null) { from = Number(d.map); render(); }
+  else if (d.day) {
+    const inMap = !!t.closest('.pm'), label = t.getAttribute('aria-label'); day = d.day;
+    const days = planDays(tasksByExam[showing] || []), i = days.indexOf(day); if (i >= 0 && (i < from || i >= from + perPage())) from = Math.max(0, i - 1);
+    render(); back(inMap ? `.pm [data-day="${day}"]` : `.day .step [aria-label="${CSS.escape(label || '')}"]`);
+  }
+  else if (d.task) {
+    const done_at = t.checked ? new Date().toISOString() : null;
     t.disabled = true;
-    const { error } = await _sb.from('exam_plan_tasks').update({ done_at: done ? new Date().toISOString() : null }).eq('id', t.dataset.task);
-    t.disabled = false;
-    if (error) { t.checked = !done; return; }
-    for (const id in tasksByExam) tasksByExam[id].forEach(x => { if (x.id === t.dataset.task) x.done_at = done ? new Date().toISOString() : null; });
-    window.usTrack && done && usTrack('exam_task_done', {});
-    render();
-    const again = document.getElementById('tk-' + t.dataset.task); if (again) again.focus();
-  } else if (t.dataset.unsure) {
-    const id = t.dataset.unsure;
-    const now = t.getAttribute('aria-pressed') !== 'true';
-    const { error } = await _sb.from('exam_plan_tasks').update({ unsure: now }).eq('id', id);
-    if (error) return;
-    for (const ex in tasksByExam) tasksByExam[ex].forEach(x => { if (x.id === id) x.unsure = now; });
-    window.usTrack && now && usTrack('exam_topic_unsure', {});
-    render();
-    const again = document.querySelector(`[data-unsure="${id}"]`); if (again) again.focus();
-  } else if (t.dataset.expand) {
-    expanded.has(t.dataset.expand) ? expanded.delete(t.dataset.expand) : expanded.add(t.dataset.expand);
-    render();
-  } else if (t.dataset.edit) {
-    openForm(exams.find(x => x.id === t.dataset.edit));
-  } else if (t.dataset.delete) {
-    const x = exams.find(y => y.id === t.dataset.delete);
+    try { await store.task(d.task, { done_at }); } catch (ex) { t.disabled = false; t.checked = !done_at; return failed(); }
+    taskOf(d.task).done_at = done_at;
+    window.usTrack && done_at && usTrack('exam_task_done', {});
+    render(); back('#tk-' + CSS.escape(d.task));
+  } else if (d.unsure) {
+    const unsure = t.getAttribute('aria-pressed') !== 'true';
+    try { await store.task(d.unsure, { unsure }); } catch (ex) { return failed(); }
+    taskOf(d.unsure).unsure = unsure;
+    window.usTrack && unsure && usTrack('exam_topic_unsure', {});
+    render(); back(`[data-unsure="${CSS.escape(d.unsure)}"]`);
+  } else if (d.edit) {
+    openForm(exams.find(x => String(x.id) === d.edit));
+  } else if (d.delete) {
+    const x = exams.find(y => String(y.id) === d.delete);
     if (!confirm(NON_EN ? T('confirm-delete', 'Delete “{{title}}” and its plan? This can’t be undone.', { title: x.title }) : `Delete "${x.title}" and its plan? This can't be undone.`)) return;
-    const { error } = await _sb.from('student_exams').delete().eq('id', x.id);
-    if (!error) await loadAll();
+    try { await store.remove(x.id); } catch (ex) { return failed(); }
+    showing = day = from = null; await loadAll();
   }
 });
 
 (async function init() {
-  const { data: { session } } = await _sb.auth.getSession();
+  if (DEMO) {   // the sample semester is for visitors; a member sees their own exams
+    let member = null; try { member = localStorage.getItem('sb-orghkbbohnabcietidiv-auth-token'); } catch (e) { /* storage off */ }
+    if (member) { location.replace('exam-planner.html'); return; }
+    for (const src of ['studyhq-logic.js?v=18', 'studyhq-demo.js?v=19']) await new Promise((ok, no) => { const x = document.createElement('script'); x.src = src; x.onload = ok; x.onerror = no; document.head.appendChild(x); });
+  }
+  const { data: { session } } = DEMO ? { data: { session: { user: { id: 'demo' } } } } : await _sb.auth.getSession();
   if (!session) { location.href = 'signin.html?redirect=' + encodeURIComponent(location.pathname + location.search); return; }
   me = session.user.id;
   document.getElementById('addBtn').hidden = false;
   await loadAll();
-  const from = new URLSearchParams(location.search), pre = from.get('course'), on = /^\d{4}-\d{2}-\d{2}$/.test(from.get('date') || '') ? from.get('date') : '';
+  const q = new URLSearchParams(location.search), pre = q.get('course'), on = /^\d{4}-\d{2}-\d{2}$/.test(q.get('date') || '') ? q.get('date') : '';
   if (pre) openForm({ title: NON_EN ? T('exam-title', '{{subject}} exam', { subject: pre }) : pre + ' exam', course_code: pre, exam_date: on });
 })();
 </script>
