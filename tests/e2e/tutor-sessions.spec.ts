@@ -59,3 +59,16 @@ test('a lesson that is on now says so, and a new tutor sees how the first lesson
   await page.unrouteAll({ behavior: 'ignoreErrors' }); await open(page, []);
   await expect(page.locator('.ss-next')).toContainText('No lessons yet'); await expect(page.locator('.ss-how li')).toHaveCount(3); await fits(page);
 });
+
+test('phones: the sections are one row under the header, the open one in view, and the page starts right below', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'computers have the Study Campus menu');
+  await open(page, [lesson('next', 2 * D, 'confirmed', 'Next One')]);
+  const row = page.locator('.sidebar-nav'), at = row.locator('.active');
+  await expect(page.locator('.ss-next')).toBeInViewport(); expect((await page.locator('#page-sessions h1').boundingBox())!.y).toBeLessThan(300);
+  for (const [name, title] of [['Notifications', 'notifications'], ['Booking requests', 'requests'], ['Reviews', 'reviews']]) {
+    await row.getByRole('link', { name }).click();
+    await expect(page.locator('#page-' + title)).toBeVisible(); await expect(at).toHaveAttribute('aria-current', 'page');
+    const b = (await at.boundingBox())!; expect(b.x).toBeGreaterThanOrEqual(0); expect(b.x + b.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  }
+  await fits(page);
+});
