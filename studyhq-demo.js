@@ -76,7 +76,8 @@
       cls(2, 'HIST 230', '10:00', '11:30', 'Seminar', 'R 1.14'), cls(2, 'STAT 201', '14:00', '15:00', 'Tutorial', 'H 0.08'),
       cls(3, 'ECON 110', '08:15', '09:45', 'Lecture', 'Audimax'), cls(3, 'CS 102', '10:00', '11:30', 'Lecture', 'H 1.01'), cls(3, 'STAT 201', '14:00', '15:30', 'Lecture', 'H 2.03'),
       cls(4, 'HIST 230', '10:00', '11:30', 'Lecture', 'R 0.02'), cls(4, 'ECON 110', '13:00', '14:00', 'Tutorial', 'S 3.12'),
-      cls(5, 'CS 102', '09:00', '10:30', 'Lab', 'PC Lab 3'), cls(5, 'STAT 201', '12:00', '13:30', 'Lecture', 'H 2.03')
+      cls(5, 'CS 102', '09:00', '10:30', 'Lab', 'PC Lab 3'), cls(5, 'STAT 201', '12:00', '13:30', 'Lecture', 'H 2.03'),
+      cls(6, 'HIST 230', '11:00', '12:30', 'Seminar', 'R 1.14'), cls(7, 'ECON 110', '14:00', '15:00', 'Study group', 'Library')
     ];
     // Review history for some cards, so today has cards due and the concept map has strengths.
     var cardStates = {};

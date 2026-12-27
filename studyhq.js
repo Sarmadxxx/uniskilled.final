@@ -16,6 +16,9 @@
   var H = window.StudyHQ;
   var params = new URLSearchParams(location.search);
   var DEMO = params.get('demo') === '1';
+  // The preview can open Today at a chosen time (?demo=1&at=09:00), so a presentation always shows a full day. Never for real accounts.
+  var AT = DEMO && /^([01]?\d|2[0-3]):[0-5]\d$/.test(params.get('at') || '') ? params.get('at').split(':') : null, OPENED = Date.now();
+  function clockNow() { var d = new Date(); if (AT) { d.setHours(+AT[0], +AT[1], 0, 0); d = new Date(d.getTime() + Date.now() - OPENED); } return d; }
   // The sample is for visitors. A signed-in member who opens a sample link gets their own Study Campus, on the same page.
   if (DEMO) { var member = null; try { member = localStorage.getItem('sb-orghkbbohnabcietidiv-auth-token'); } catch (e) { /* storage off */ } if (member) { location.replace('studyhq.html' + location.hash); return; } }
   var hq = document.getElementById('hq');
@@ -134,7 +137,7 @@
   var ui = {
     // Today's to-do is sized to the student's daily study time (Settings), at most 2 hours: no chooser on Today.
     minutes: Math.min(120, Math.max(30, lsGet('shq_capacity', 120))),
-    capacity: lsGet('shq_capacity', 120),
+    capacity: lsGet('shq_capacity', DEMO ? 240 : 120),
     weekOffset: 0, noteFilter: 'all', asgFilter: 'all', noteSel: null, courseTab: 'overview',
     skipped: lsGet('shq_skip_' + H.iso(new Date()), []),
     dismissed: lsGet('shq_dismiss_' + H.iso(new Date()), []),
@@ -268,6 +271,14 @@
         var r = await sb.from('exam_plan_tasks').update({ done_at: done ? new Date().toISOString() : null }).eq('id', id).eq('student_id', S.uid).select('id,done_at').single(), t = findTask(id);
         r = fail(r); if (t) t.done_at = r.done_at;
       },
+      // The same two inserts as the Exam planner page; if the steps fail, the exam is taken back.
+      makePlan: async function (exam, topics, days) {
+        var rows = await planRows(exam, topics, days), x = fail(await sb.from('student_exams').insert({ title: exam.title, course_code: exam.course_code || null, exam_date: String(exam.exam_date).slice(0, 10), topics: topics.slice(0, 30), study_days: days, student_id: S.uid }).select('id,title,course_code,course_key,exam_date,topics').single());
+        var r = await sb.from('exam_plan_tasks').insert(rows.map(function (t) { return Object.assign({}, t, { exam_id: x.id, student_id: S.uid }); })).select('id,exam_id,day,topic,kind,done_at,unsure,created_at');
+        if (r.error) { await sb.from('student_exams').delete().eq('id', x.id).eq('student_id', S.uid); throw r.error; }
+        S.planner = (S.planner || []).concat(x); S.tasksByExam[x.id] = r.data; mergeAllExams();
+        return async function () { fail(await sb.from('student_exams').delete().eq('id', x.id).eq('student_id', S.uid)); S.planner = S.planner.filter(function (y) { return y.id !== x.id; }); delete S.tasksByExam[x.id]; mergeAllExams(); };
+      },
       // Work ticked on another device: read again when the student comes back to this tab.
       refresh: async function () {
         var se = await sb.auth.getSession(); if (!S.libReady || !(se.data && se.data.session)) return false;
@@ -396,6 +407,7 @@
       updateItem: async function (id, patch) { S.items = S.items.map(function (x) { return x.id === id ? withDone(Object.assign({}, x, patch)) : x; }); },
       deleteItem: async function (id) { S.items = S.items.filter(function (x) { return x.id !== id; }); },
       tickStep: async function (id, done) { var t = findTask(id); if (t) t.done_at = done ? new Date().toISOString() : null; },
+      makePlan: async function (exam, topics, days) { var rows = await planRows(exam, topics, days); S.tasksByExam[exam.id] = rows.map(function (t) { return Object.assign({ id: nid(), exam_id: exam.id, done_at: null, unsure: false, created_at: new Date().toISOString() }, t); }); return async function () { delete S.tasksByExam[exam.id]; }; },
       follow: async function (label) { S.follows.push({ id: nid(), course_code: label, course_key: H.courseKey(label), exam_date: null }); },
       unfollow: async function (id) { S.follows = S.follows.filter(function (f) { return f.id !== id; }); examsFromCourses(); },
       setExam: async function (id, date) { S.follows.forEach(function (f) { if (f.id === id) f.exam_date = date || null; }); examsFromCourses(); },
@@ -1167,7 +1179,20 @@
     reviewCards: function (ids) { ui.review = ids.length ? { ids: ids.slice(), i: 0, shown: false, n: 0, right: 0, graded: {}, again: {} } : null; if (location.hash !== '#/learn') location.hash = '#/learn'; else render(); track('studyhq_review_start', { cards: ids.length, from: 'mistakes' }); }
   };
 
+  // Focus sessions as Today uses them: one at a time, with pause; the minutes go into the same activity log as before.
+  api.clock = clockNow;
+  api.focus = {
+    get: function () { return ui.focus && ui.focus.today ? ui.focus : null; },
+    left: function () { var f = ui.focus; return !f ? 0 : (f.held != null ? f.held : f.end - Date.now()) / 1000; },
+    start: function (minutes, title, id, step) { startFocus(minutes, title); Object.assign(ui.focus, { today: true, id: id, step: !!step, used: 0, from: Date.now() }); drawTimer(); },
+    hold: function () { var f = ui.focus; if (!f) return; if (f.held == null) { f.held = Math.max(0, f.end - Date.now()); f.used += Date.now() - f.from; } else { f.end = Date.now() + f.held; f.held = null; f.from = Date.now(); } drawTimer(); },
+    drop: function () { stopFocus(false); },
+    stop: async function () { var f = ui.focus; if (!f) return 0; var min = Math.min(f.minutes, Math.round((f.used + (f.held == null ? Date.now() - f.from : 0)) / 60000)); stopFocus(false); if (window.StudyRoom) window.StudyRoom.close(true); if (min >= 1) { try { await store.log({ type: 'focus', minutes: min }); } catch (e) { /* the question still updates the plan */ } } return min; }
+  };
   api.today = {
+    cards: function (key) { return allCards().filter(function (c) { return H.courseKey(c.course) === key; }).sort(function (a, b) { var x = (S.cardStates[a.id] || {}).due || '', y = (S.cardStates[b.id] || {}).due || ''; return x < y ? -1 : x > y ? 1 : 0; }).slice(0, 10); },
+    plan: function (exam, topics, days) { return store.makePlan(exam, topics, days).then(function (back) { track('studyhq_plan_made', { topics: topics.length }); return back; }); },
+    room: function () { loadOnce(['study-room/rain.js', 'study-room/sound.js', 'study-room/room.js', 'studyhq-room.js?v=1']).then(function () { if (ui.focus) window.StudyRoom.open(api); }, function () { toast(T('td.room-fail', 'The room could not open. Your timer is running.')); }); },
     open: function (date) { openTodayAdd(date); },
     item: async function (id, patch, kind) { await store.updateItem(id, patch); if (kind) { track('studyhq_item_done', { kind: kind }); brainNote('task'); } },
     step: function (id, done) { return store.tickStep(id, done); },
@@ -1218,6 +1243,14 @@
     ['teach', 'cap', function () { return T('nav.teach', 'Teach on UniSkilled'); }, 'account']
   ];
   function tutoringCounts() { return window.StudyTutoring ? window.StudyTutoring.counts() : { pay: 0, unread: 0, isTutor: false, ready: false }; }
+  var loaded = {};
+  function loadOnce(list) { return list.reduce(function (p, src) { return p.then(function () { return loaded[src] || (loaded[src] = new Promise(function (ok, no) { var e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = function () { delete loaded[src]; no(new Error(src)); }; document.head.appendChild(e); })); }); }, Promise.resolve()); }
+  // A revision plan from a list of topics: the Exam planner's own builder and rules (exam-plan.js).
+  async function planRows(exam, topics, days) {
+    if (!window.UskExamPlan) await loadOnce(['exam-plan.js']);
+    var p = window.UskExamPlan.buildPlan({ topics: topics, examDate: String(exam.exam_date).slice(0, 10), studyDays: days });
+    if (!p.ok) { var e = new Error(p.error); e.plan = p.error; throw e; } return p.tasks;
+  }
   function route() {
     var h = location.hash.replace(/^#\/?/, '');
     var parts = h.split('/');
@@ -1418,8 +1451,13 @@
     var d = new Date();
     openItem('note', null, { course_label: course || '', title: (course ? course + ' · ' : '') + T('lecture-on', 'Lecture, {{d}}', { d: fmt(d, { day: 'numeric', month: 'short' }) }), body: 'Q: \nA: \n' });
   }
-  // After Quick add, show the student where their note, photo or PDF went.
-  function goLibrary() { window.scrollTo(0, 0); go('#/library'); }
+  // After Quick add, show the student where their note, photo or PDF went. On Today they stay on Today, with a button
+  // that opens it; elsewhere the library opens with the new item in front, not on whatever shelf was open last.
+  function goLibrary(key) { if (key && window.StudyLibrary) window.StudyLibrary.next(key); window.scrollTo(0, 0); go('#/library'); }
+  function quickSaved(key, text) {
+    if (route().today && todayPage()) { render(); window.StudyToday.say(text, function () { goLibrary(key); }, T('td.see', 'See it')); }
+    else { goLibrary(key); toast(text); }
+  }
   function val(id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; }
   function weekdaySelect(cur) { return '<select id="fWd">' + WD().map(function (d, i) { return '<option value="' + (i + 1) + '"' + (cur === i + 1 ? ' selected' : '') + '>' + esc(d) + '</option>'; }).join('') + '</select>'; }
   function openClass() {
@@ -1519,11 +1557,11 @@
   }
   async function saveToday() {
     var o = window.StudyToday.read(), save = document.getElementById('dlgSave'), back = null;
-    if (!o.title || !o.date) return;
+    if (!o.ok) return;
     save.disabled = true;
     try {
       if (o.kind === 'exam') {
-        var label = o.course || o.title, key = H.courseKey(label), mine = function () { return S.follows.filter(function (x) { return (x.course_key || H.courseKey(x.course_code)) === key; })[0]; };
+        var label = o.label, key = H.courseKey(label), mine = function () { return S.follows.filter(function (x) { return (x.course_key || H.courseKey(x.course_code)) === key; })[0]; };
         var f = mine(), old = f ? f.exam_date : null, fresh = !f;
         if (fresh) { await store.follow(label); f = mine(); }
         await store.setExam(f.id, o.date);
@@ -1535,7 +1573,7 @@
         var x = await store.addItem(row); back = function () { return store.deleteItem(x.id); };
       }
       track('studyhq_quick_add', { kind: o.kind }); dlg.close(); render();
-      window.StudyToday.say(T('td.added', 'Added: {{t}}', { t: o.kind === 'exam' ? o.course || o.title : o.title }), back);
+      window.StudyToday.say(T('td.added', 'Added: {{t}}', { t: o.kind === 'exam' ? o.label : o.title }), back);
     } catch (ex) { err.textContent = T('e.save', 'That didn’t save. Please try again.'); save.disabled = false; }
   }
   function openQuick() {
@@ -1662,7 +1700,8 @@
       if (usedBytes() + blob.size > 1073741824) { toast(T('e.full', 'Your 1 GB of Study Campus storage is full. Delete some files first.')); return; }
       var added = await store.addFile(blob, meta); if (t) await keepCover(added, t); await store.log({ type: 'file' });
       track('studyhq_file_added', { kind: kind, searchable: !!meta.text });
-      if (pendingQuick) { pendingQuick = false; goLibrary(); } else render(); toast(kind === 'pdf' ? (meta.text ? T('pdf-ok', 'PDF saved and searchable.') : T('pdf-ok2', 'PDF saved.')) : T('photo-ok', 'Photo saved.'));
+      var msg = kind === 'pdf' ? (meta.text ? T('pdf-ok', 'PDF saved and searchable.') : T('pdf-ok2', 'PDF saved.')) : T('photo-ok', 'Photo saved.');
+      if (pendingQuick) { pendingQuick = false; quickSaved('file:' + added.id, msg); } else { render(); toast(msg); }
     } catch (ex) { toast(navigator.onLine === false ? T('e.offline-file', 'You are offline. Files upload once you are back online.') : T('e.save', 'That didn’t save. Please try again.')); }
   }
   ['photo', 'pdf'].forEach(function (k) { var i = fileInput(k); if (i) i.addEventListener('change', function () { handleFile(k, i.files && i.files[0]); }); });
@@ -1766,12 +1805,13 @@
     if (document.getElementById('fBody')) row.body = val('fBody') || null;
     var save = document.getElementById('dlgSave'); save.disabled = true;
     try {
+      var made = null;
       if (editing.item) await store.updateItem(editing.item.id, row);
-      else { await store.addItem(row); track('studyhq_item_added', { kind: k }); if (k === 'note') await store.log({ type: 'note' }); }
+      else { made = await store.addItem(row); track('studyhq_item_added', { kind: k }); if (k === 'note') await store.log({ type: 'note' }); }
       var toLib = editing.fromQuick && !editing.item;
-      dlg.close(); if (toLib) goLibrary(); else render(); toast(T('saved', 'Saved'));
+      dlg.close(); if (toLib) quickSaved(made && k + ':' + made.id, T('td.in-lib', 'Saved in your library')); else { render(); toast(T('saved', 'Saved')); }
     } catch (ex) {
-      if (k === 'note' && !editing.item && !DEMO) { var toLib2 = editing.fromQuick; queueNote(row); dlg.close(); if (toLib2) goLibrary(); else render(); toast(T('saved-local', 'Saved on this device. It syncs when you are back online.')); }
+      if (k === 'note' && !editing.item && !DEMO) { var toLib2 = editing.fromQuick; queueNote(row); dlg.close(); var off = T('saved-local', 'Saved on this device. It syncs when you are back online.'); if (toLib2) quickSaved('note:' + S.items[S.items.length - 1].id, off); else { render(); toast(off); } }
       else err.textContent = T('e.save', 'That didn’t save. Please try again.');
     }
     finally { save.disabled = false; }
@@ -2064,14 +2104,16 @@
     ui.focus = { start: Date.now(), end: Date.now() + minutes * 60000, minutes: minutes, title: title };
     timerEl = document.createElement('div'); timerEl.className = 'shq-timer'; timerEl.setAttribute('role', 'timer');
     document.body.appendChild(timerEl);
-    timerEl.addEventListener('click', function (e) { if (e.target.closest('[data-stop]')) stopFocus(true); });
-    function draw() {
-      var left = Math.max(0, ui.focus.end - Date.now()), m = Math.floor(left / 60000), sec = Math.floor(left % 60000 / 1000);
-      timerEl.innerHTML = ic('timer', 16) + '<span><b>' + m + ':' + String(sec).padStart(2, '0') + '</b><small>' + esc(title || T('focus', 'Focus')) + '</small></span><button type="button" data-stop>' + esc(T('focus-stop', 'Stop')) + '</button>';
-      if (!left) stopFocus(true, true);
-    }
-    draw(); timerTick = setInterval(draw, 1000);
+    timerEl.addEventListener('click', function (e) { if (e.target.closest('[data-stop]')) { if (api.focus.get()) window.StudyToday.stop(api); else stopFocus(true); } });
+    drawTimer(); timerTick = setInterval(drawTimer, 1000);
     track('studyhq_focus_start', { minutes: minutes });
+  }
+  function drawTimer() {
+    var f = ui.focus; if (!f || !timerEl) return;
+    var left = Math.max(0, f.held != null ? f.held : f.end - Date.now()), m = Math.floor(left / 60000), sec = Math.floor(left % 60000 / 1000);
+    var html = ic('timer', 16) + '<span><b>' + m + ':' + String(sec).padStart(2, '0') + '</b><small>' + esc(f.title || T('focus', 'Focus')) + '</small></span>' + (f.today ? '<a href="#/today">' + esc(T('td.back-today', 'Back to today')) + '</a>' : '') + '<button type="button" data-stop>' + esc(f.today ? T('td.finish', 'Finish') : T('focus-stop', 'Stop')) + '</button>';
+    var b = timerEl.querySelector('b'); if (b && timerEl.childElementCount === (f.today ? 4 : 3)) b.textContent = m + ':' + String(sec).padStart(2, '0'); else timerEl.innerHTML = html;
+    if (!left) { if (f.today) window.StudyToday.stop(api); else stopFocus(true, true); }
   }
   async function stopFocus(record, finished) {
     if (!ui.focus) return;
@@ -2141,7 +2183,7 @@
     applySkin();
     try {
       if (DEMO) {
-        if (!window.StudyHQDemo) await loadScript('studyhq-demo.js?v=19');
+        if (!window.StudyHQDemo) await loadScript('studyhq-demo.js?v=20');
       } else {
         var r = await window._sb.auth.getSession();
         var session = r.data && r.data.session;
