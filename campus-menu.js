@@ -101,11 +101,11 @@ window.CampusMenu = (function () {
   }
   ['pointerover', 'focusin', 'touchstart'].forEach(t => document.addEventListener(t, ahead, { passive: true }));
   function frame() {
-    const me = user(), page = location.pathname.split('/').pop().replace(/\.html$/, ''), q = new URLSearchParams(location.search);
+    const sample = new URLSearchParams(location.search).get('demo') === '1', me = sample ? { id: 'demo' } : user(), page = location.pathname.split('/').pop().replace(/\.html$/, ''), q = new URLSearchParams(location.search);
     if (!me) return;
     const seen = last(me.id) || {};
     const cur = page + '.html' + (page === 'tutor-dashboard' ? '?tab=' + (q.get('tab') || 'earnings') : '');
-    const m = shown = Object.assign({}, seen, { cur: cur, base: 'studyhq.html', isTutor: seen.isTutor || page !== 'messages' || (me.user_metadata || {}).role === 'tutor' });
+    const m = shown = Object.assign({}, seen, { cur: page === 'exam-planner' ? 'assignments' : cur, base: 'studyhq.html' + (sample ? '?demo=1' : ''), isTutor: seen.isTutor || (page !== 'messages' && page !== 'exam-planner') || (me.user_metadata || {}).role === 'tutor' });
     if (page === 'messages') m.unread = 0;                                                       // they are being read right now
     document.body.classList.add('cf');
     document.getElementById('site-nav').insertAdjacentHTML('afterend', '<div class="quad-bg" aria-hidden="true"><div class="quad-art"></div></div><aside class="quad-side cf-side">' + menu() + '</aside>');
