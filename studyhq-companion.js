@@ -9,7 +9,7 @@
  *                   notes on that topic (a word check, not AI) and show the passages to reread.
  *                   Voice uses the browser's own speech recognition, only when the student presses the mic.
  *   - Mistake notebook → Quiz me questions the student has missed and not yet mastered (from study_card_states).
- *   - Coming in January → answers with page references, "likely on the exam", practice exams, AI feedback.
+ *   - Coming later → answers with page references, "likely on the exam", practice exams, AI feedback.
  *     These need the AI backend and are labelled as coming, never faked.
  *
  * Reads only what Study Campus already loaded (api.S). Writes nothing except through Study Campus's own
@@ -143,7 +143,7 @@
   /* ---------------------------------------------------------------- Campus design (approved prototype, Dec 2026)
    * Three columns: spaces and tools on the left, the conversation in the middle, the student's sources on the right.
    * Same honest features as the page above: search of their own notes and files (plus Chrome's on-device model
-   * where installed), Explain it back, the mistake notebook. Written AI answers are labelled as coming in January. */
+   * where installed), Explain it back, the mistake notebook. Written AI answers are labelled as coming later. */
   function campusCss() {
     if (document.getElementById('cai-css')) return;
     var s = document.createElement('style'); s.id = 'cai-css';
@@ -247,7 +247,7 @@
       else {
         if (a.answer) body += '<span class="cai-tag">' + esc(T('cmp.from-notes', 'From your notes · written on this device')) + '</span><div class="cai-text">' + esc(a.answer) + '</div>';
         else body += '<span class="cai-tag">' + esc(T('cai.search-tag', 'Search of your notes · not an AI answer yet')) + '</span>';
-        body += a.results.length ? (a.answer ? '' : '<div class="cai-text">' + esc(T('cai.found', 'Here is where your notes and files talk about this. From January, Campus AI will write the answer from these same passages.')) + '</div>') +
+        body += a.results.length ? (a.answer ? '' : '<div class="cai-text">' + esc(T('cai.found', 'Here is where your notes and files talk about this. Later, Campus AI will write the answer from these same passages.')) + '</div>') +
           a.results.map(function (h) { return '<div class="cai-hit"><b>' + esc(h.item.title) + '</b> ' + api.courseTag(h.item.course_label, h.item.course_key) + '<p>' + esc(h.snippet) + '</p></div>'; }).join('')
           : '<div class="cai-text"><b>' + esc(T('cmp.none', 'Nothing in your notes or files matches that yet.')) + '</b> ' + esc(T('cmp.none-s', 'Try other words, add the lecture PDF in your library, or ask a tutor who passed the course.')) + '</div>';
         body += '<div class="cai-acts"><a class="cai-btn pri" href="#/learn" data-act="rv-start">' + esc(T('cai.quiz', 'Quiz me')) + '</a><button type="button" class="cai-btn" data-act="cmp-explain-q">' + esc(T('cmp.c-ex', 'Explain it back')) + '</button>' +
@@ -259,13 +259,13 @@
     var center = '<section class="cai-c" aria-label="Campus AI">' +
       '<div class="cai-h"><span class="cai-em">' + svg('<path d="' + STAR + '" fill="currentColor" stroke="none"/>', 18) + '</span><div><b>Campus AI</b><div class="m">' +
       esc((cur ? cur.label : T('cmp.all-courses', 'All courses')) + ' · ' + T('cai.in-use', '{{n}} notes and files searchable', { n: inScope.length })) + '</div></div>' +
-      '<span class="cai-status"><i></i>' + esc(T('cai.status', 'Full AI answers from January')) + '</span></div>' +
+      '<span class="cai-status"><i></i>' + esc(T('cai.status', 'Written AI answers coming later')) + '</span></div>' +
       '<div class="cai-msgs">' + msgs + '</div>' +
       '<div class="cai-comp"><form data-form="cmp-ask" class="cai-box"><label for="cmpQ" class="sr">' + esc(T('cmp.ask-label', 'Ask your notes')) + '</label>' +
       '<textarea id="cmpQ" name="q" rows="1" maxlength="300" placeholder="' + esc(T('cai.ph', 'Ask about your courses')) + '">' + (a ? '' : esc(st.q)) + '</textarea>' +
       '<label class="sr" for="cmpC">' + esc(T('cmp.course', 'Course')) + '</label><select id="cmpC" name="course">' + courseOptions(api, st.course) + '</select>' +
       '<button type="submit">' + esc(T('cmp.ask', 'Ask')) + '</button></form>' +
-      '<p class="cai-foot">' + esc(window.LanguageModel ? T('cmp.fine-ai', 'Searches your notes and files. Chrome’s built-in model can answer on this device; nothing is sent anywhere.') : T('cai.foot', 'Today Campus AI searches your notes and files. Written answers start in January.')) + '</p></div></section>';
+      '<p class="cai-foot">' + esc(window.LanguageModel ? T('cmp.fine-ai', 'Searches your notes and files. Chrome’s built-in model can answer on this device; nothing is sent anywhere.') : T('cai.foot', 'Today Campus AI searches your notes and files. Written answers are coming later.')) + '</p></div></section>';
 
     var files = S.files.filter(function (f) { return !st.course || f.course_key === st.course || api.H.courseKey(f.course_label) === st.course; }).slice(0, 8).map(function (f) {
       var x = fileStatus(api, f);
@@ -280,7 +280,7 @@
       (mis.length ? mis.slice(0, 3).map(function (c) { return '<div class="cai-file"><span style="min-width:0;flex:1"><b title="' + esc(c.front) + '">' + esc(c.front) + '</b><small>' + esc(c.course || T('no-course', 'No course')) + '</small></span></div>'; }).join('') +
         '<button type="button" class="cai-link" data-act="cmp-mistakes">' + esc(T('cmp.review-mis', 'Review my mistakes')) + '</button>'
         : '<p class="cai-empty" id="cmp-mis">' + esc(T('cmp.no-mis', 'Questions you answer with “Not yet” in Quiz me collect here until you know them well.')) + '</p>') +
-      '<div class="cai-soon"><b>' + esc(T('cmp.soon', 'Coming in January')) + '</b><ul>' +
+      '<div class="cai-soon"><b>' + esc(T('cmp.soon', 'Coming later')) + '</b><ul>' +
       ['cmp.s1|Answers from your PDFs with the page they came from', 'cmp.s2|“Likely on the exam” for topics your lectures keep repeating', 'cmp.s3|Practice exams built from your own materials', 'cmp.s4|AI feedback on your Explain it back answers'].map(function (x) { var p = x.split('|'); return '<li>' + esc(T(p[0], p[1])) + '</li>'; }).join('') +
       '</ul></div></aside>';
     return '<div class="cai">' + left + center + right + '</div>';
@@ -318,7 +318,7 @@
       '<section class="cmp-panel" id="cmp-mis"><h2>' + esc(T('cmp.c-mis', 'Mistake notebook')) + '<span>' + esc(T('cmp.to-review', '{{n}} to review', { n: mis.length })) + '</span></h2>' +
       (mis.length ? mlist + '<button type="button" class="cmp-go" style="width:100%;justify-content:center;margin-top:12px;min-height:40px;font-size:.85rem" data-act="cmp-mistakes">' + esc(T('cmp.review-mis', 'Review my mistakes')) + '</button>'
         : '<p class="cmp-empty">' + esc(T('cmp.no-mis', 'Questions you answer with “Not yet” in Quiz me collect here until you know them well.')) + '</p>') + '</section>' +
-      '<section class="cmp-panel cmp-soon"><h2>' + esc(T('cmp.soon', 'Coming in January')) + '</h2><ul>' +
+      '<section class="cmp-panel cmp-soon"><h2>' + esc(T('cmp.soon', 'Coming later')) + '</h2><ul>' +
       ['cmp.s1|Answers from your PDFs with the page they came from', 'cmp.s2|“Likely on the exam” for topics your lectures keep repeating', 'cmp.s3|Practice exams built from your own materials', 'cmp.s4|AI feedback on your Explain it back answers'].map(function (x) {
         var p = x.split('|'); return '<li>' + svg('<path d="' + STAR + '" fill="currentColor" stroke="none"/>', 14) + esc(T(p[0], p[1])) + '</li>';
       }).join('') + '</ul></section></div></div>';
@@ -351,7 +351,7 @@
           '<div class="cmp-box cmp-warn-b"><b>' + esc(T('cmp.missed', 'From your notes, not in your explanation')) + '</b>' + (r.missed.length ? '<div class="cmp-words">' + r.missed.map(function (w) { return '<span>' + esc(w) + '</span>'; }).join('') + '</div>' : '<p class="cmp-empty">' + esc(T('cmp.missed-none', 'You covered every key word. Well done.')) + '</p>') + '</div></div>' +
           '<div><span class="cmp-tag">' + esc(T('cmp.reread', 'Reread these passages')) + '</span></div>' + r.sources.map(function (h) { return '<div class="cmp-hit"><b>' + esc(h.item.title) + '</b> ' + api.courseTag(h.item.course_label, h.item.course_key) + '<p>' + esc(h.snippet) + '</p></div>'; }).join('') +
           '<div class="cmp-row" style="justify-content:flex-start"><button type="button" class="cmp-go" data-act="cmp-ex-again">' + esc(T('cmp.again', 'Try again')) + '</button><button type="button" class="cmp-ghost" data-act="cmp-ex-save">' + esc(T('cmp.save-note', 'Save as a note')) + '</button><a class="cmp-ghost" href="#/learn" data-act="rv-start">' + esc(T('cmp.c-quiz', 'Quiz me')) + '</a></div>' +
-          '<p class="cmp-fine">' + esc(T('cmp.ex-fine', 'This is a word check against your own notes, not AI. AI feedback that explains what you missed arrives in January.')) + '</p>';
+          '<p class="cmp-fine">' + esc(T('cmp.ex-fine', 'This is a word check against your own notes, not AI. AI feedback that explains what you missed is coming later.')) + '</p>';
       }
     }
     var mic = speechOK() ? '<button type="button" class="cmp-mic" data-act="cmp-rec" aria-pressed="' + (st.rec ? 'true' : 'false') + '" aria-label="' + esc(st.rec ? T('cmp.rec-stop', 'Stop recording') : T('cmp.rec', 'Say your explanation')) + '">' + svg(MIC, 24) + '</button>' : '';

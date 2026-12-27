@@ -198,6 +198,13 @@ textarea.fld{resize:vertical;min-height:104px;display:block}
   .opts.times{grid-template-columns:repeat(3,minmax(0,1fr))}
   .bar .go{min-width:0}
 }
+/* The tutor has no valid price yet: one message and two ways on */
+.bk-grid[hidden],.norate[hidden]{display:none}
+.norate{padding-top:44px;padding-bottom:72px}.norate p{font-size:1.125rem;line-height:1.6;max-width:56ch}
+.norate div{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.norate a{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:10px;font-weight:700;text-decoration:none;border:1.5px solid #1a6bff}
+.nr-main{background:#1a6bff;color:#fff}.norate .nr-alt{color:#0f2460;border-color:#cfd6e2}
+@media (max-width:480px){.norate a{width:100%}}
 </style>
 <link rel="stylesheet" href="site.css">
 <script src="analytics.js" defer></script>
@@ -277,13 +284,17 @@ textarea.fld{resize:vertical;min-height:104px;display:block}
         </div>
         <details class="safe">
           <summary data-i18n="book-session.safe">What if something goes wrong?</summary>
-          <div data-i18n="book-session.payment-protected-once-you" class="trust-item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg><span><strong>Payment protected.</strong> Once you pay, your money is held for 48 hours after the session — full refund if something goes wrong.</span></div>
+          <div data-i18n="book-session.payment-protected-once-you" class="trust-item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg><span><strong>Payment protected.</strong> Once you pay, your money is held for 48 hours after the session. If something goes wrong, report it before then and we review it.</span></div>
           <div data-i18n="book-session.never-lose-money-to" class="trust-item"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span><strong>Never lose money to a no-show.</strong> If your tutor cancels, you're refunded automatically. If they don't show up, report it from your dashboard within 48 hours for a full refund.</span></div>
         </details>
         <p data-i18n="book-session.by-requesting-a-session" class="terms">By requesting a session you agree to our <a href="legal" target="_blank">Terms of Service</a> and <a href="legal#refund" target="_blank">Refund Policy</a>.</p>
       </aside>
     </div>
   </div>
+  <section class="norate wrap" id="noRate" role="status" hidden>
+    <p id="noRateText"></p>
+    <div><a data-i18n="book-session.no-rate-message" class="nr-main" id="noRateMsg" href="messages.html">Message this tutor</a><a data-i18n="book-session.no-rate-find" class="nr-alt" href="find-tutors">Find another tutor</a></div>
+  </section>
   <section class="sent" id="sent" tabindex="-1" hidden></section>
 </main>
 <div class="bar" id="bar"><p id="barTerms" hidden></p><div><b id="barPrice"></b><span id="barWhen"></span></div><button type="button" class="go" id="barBtn" disabled></button></div>
@@ -390,8 +401,11 @@ async function init(){
   const minPrice = currency === 'USD' ? 17 : 15;
   if (rate < minPrice) {
     // Without a valid rate there's no price, so a request could never be sent
-    showAlert(T('no-rate-alert', "{{name}} hasn't set an hourly rate yet, so this session can't be booked. Send them a message to ask when they'll be available.", { name }));
-    $('form').hidden = $('submitBtn').hidden = document.querySelector('.when').hidden = $('bar').hidden = $('calm').hidden = true;
+    $('pageTitle').textContent = T('no-rate-title', "{{name}} isn't taking bookings yet", { name: tutorData.first });
+    $('noRateText').textContent = T('no-rate-alert', "{{name}} hasn't set an hourly rate yet, so this session can't be booked. Send them a message to ask when they'll be available.", { name });
+    $('noRateMsg').href = 'messages.html?with=' + encodeURIComponent(tutorId);
+    document.querySelector('.bk-grid').hidden = $('bar').hidden = true;
+    $('noRate').hidden = false;
     return;
   }
 

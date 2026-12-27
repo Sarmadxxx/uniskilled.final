@@ -311,10 +311,10 @@ html[data-theme="dark"] body[data-concept="campus"]{--d-ink:#EEF5FF;--d-ink2:#C9
     var t = m.term;
     var tw = !t ? '' : t.before ? a.T('term-starts-s', 'Starts {{d}}', { d: a.fmt(t.start, { day: 'numeric', month: 'short' }) }) : t.after ? a.T('term-over', 'Term finished') : a.T('week-of-n', 'Week {{w}} of {{n}}', { w: t.week, n: t.weeks });
     return '<section class="shqb" data-brain><div class="shqb-greet"><div class="date">' + a.esc(m.dateText) + (tw ? ' · ' + a.esc(tw) : '') + '</div><h1>' + a.esc(m.greet + (m.first ? ', ' + m.first : '') + '.') + '</h1><p>' + a.esc(line) + '</p></div>' +
-      // Ask runs Campus AI's notes search (and Chrome's on-device model where it is installed). Full AI answers come in January.
+      // Ask runs Campus AI's notes search (and Chrome's on-device model where it is installed). Written AI answers come later.
       '<form class="shqb-ask" data-cp-ask role="search"><label class="sr" for="cpAsk">' + a.esc(a.T('cp.ask-label', 'Ask Campus AI')) + '</label>' + a.ic('spark', 18) +
       '<input id="cpAsk" name="q" maxlength="300" autocomplete="off" placeholder="' + a.esc(a.T('cp.ask-ph', 'Ask about any of your courses')) + '">' +
-      '<span class="chip" title="' + a.esc(a.T('cp.ask-tip', 'For now it searches your notes and files. Full AI answers arrive in January.')) + '">' + a.esc(a.T('cp.ask-chip', 'Searches your notes')) + '</span>' +
+      '<span class="chip" title="' + a.esc(a.T('cp.ask-tip', 'For now it searches your notes and files. Written AI answers are coming later.')) + '">' + a.esc(a.T('cp.ask-chip', 'Searches your notes')) + '</span>' +
       '<button type="submit">' + a.esc(a.T('cp.ask-go', 'Ask')) + '</button></form></section>';
   }
   function nextText(a, p) {

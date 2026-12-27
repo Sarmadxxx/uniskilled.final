@@ -16,9 +16,9 @@ for (const theme of ['light', 'dark']) {
     await page.addInitScript((t) => { try { localStorage.setItem('shq_theme', JSON.stringify(t)); } catch (e) {} }, theme);
     await page.goto('studyhq.html?demo=1#/companion');
 
-    // The Campus design's Campus AI page: spaces and tools, the conversation, and the honest "from January" label.
+    // The Campus design's Campus AI page: spaces and tools, the conversation, and the honest "coming later" label.
     await expect(page.locator('.cai-hello h2')).toContainText('understand');
-    await expect(page.locator('.cai-status')).toContainText('January');
+    await expect(page.locator('.cai-status')).toContainText('coming later');
     await expect(page.locator('.cai-sp[data-act="cmp-scope"]').first()).toBeVisible();
     // The menu shows where you are: its group Study on desktop, the tab bar on phones.
     await expect(page.locator('.quad-menu [data-quad=study]:has(a[href="#/companion"][aria-current="page"]) > summary.on:visible, .cp-tabbar a[href="#/companion"][aria-current="page"]:visible').first()).toBeVisible();

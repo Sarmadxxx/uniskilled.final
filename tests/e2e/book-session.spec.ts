@@ -42,7 +42,7 @@ async function open(page: Page, tutor: Record<string, unknown> = {}, extra: { se
     return r.fulfill({ json: one || req.url().includes('/rpc/') ? row : row ? [row] : [] });
   });
   await page.goto(`book-session.html?tutor=${TUTOR}&name=Test%20Tutor${extra.query || ''}`);
-  await expect(page.locator('#pageTitle')).toHaveText('Request a session with Test');
+  await expect(page.locator('#pageTitle')).toHaveText(extra.title || 'Request a session with Test');
   return sent;
 }
 const go = (page: Page) => page.locator('#submitBtn:visible, #barBtn:visible');
@@ -114,8 +114,10 @@ test('no teaching days set: any day works. No rate: nothing to send', async ({ p
   await open(page, { availability: null, subjects: null }, { query: '&subject=Microeconomics%20%3Cb%3E' });
   await expect(page.locator('input[name=day][value="2026-12-24"]')).toHaveCount(1);
   await expect(page.locator('#subject')).toHaveValue('Microeconomics <b>');
-  await open(page, { hourly_rate: null });
-  await expect(page.locator('#alert')).toBeVisible();
+  await open(page, { hourly_rate: null }, { title: "Test isn't taking bookings yet" });
+  await expect(page.locator('#noRate')).toBeVisible();
+  await expect(page.locator('#noRateMsg')).toHaveAttribute('href', /messages\.html\?with=.+/);
+  await expect(page.locator('.bk-grid')).toBeHidden();
   await expect(go(page)).toHaveCount(0);
 });
 

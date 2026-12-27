@@ -64,5 +64,5 @@ test('the page says honestly what each file can do, and escapes names', () => {
   const html = C.view(a);
   assert.ok(html.includes('Not searchable yet') && html.includes('Searchable') && html.includes('Saved, not read yet'));
   assert.ok(html.includes('&lt;b&gt;Lecture&lt;/b&gt;.pdf') && !html.includes('<b>Lecture</b>'));
-  assert.ok(html.includes('Coming in January'));
+  assert.ok(html.includes('Coming later'));
 });

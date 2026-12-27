@@ -4,7 +4,7 @@
   "book-session.request-a-session": "Request a session",
   "book-session.exam-date-optional": "Exam date (optional)",
   "book-session.by-requesting-a-session": "By requesting a session you agree to our <a href=\"legal.html\" target=\"_blank\">Terms of Service</a> and <a href=\"legal.html#refund\" target=\"_blank\">Refund Policy</a>.",
-  "book-session.payment-protected-once-you": "<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z\"/><path d=\"m9 12 2 2 4-4\"/></svg><span><strong>Payment protected.</strong> Once you pay, your money is held for 48 hours after the session — full refund if something goes wrong.</span>",
+  "book-session.payment-protected-once-you": "<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z\"/><path d=\"m9 12 2 2 4-4\"/></svg><span><strong>Payment protected.</strong> Once you pay, your money is held for 48 hours after the session. If something goes wrong, report it before then and we review it.</span>",
   "book-session.never-lose-money-to": "<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 12a9 9 0 1 0 3-6.7L3 8\"/><path d=\"M3 3v5h5\"/></svg><span><strong>Never lose money to a no-show.</strong> If your tutor cancels, you're refunded automatically. If they don't show up, report it from your dashboard within 48 hours for a full refund.</span>",
   "book-session.eg-linear-algebra-python.placeholder": "e.g. Linear Algebra, Python basics...",
   "book-session.what-do-you-want.placeholder": "What do you want to cover? Any specific topics or questions?",
@@ -100,5 +100,8 @@
   "book-session.js.not-charged": "Not charged yet",
   "book-session.js.request-title": "Your request",
   "book-session.js.no-calendar": "We couldn't load {{name}}'s free times. Please refresh the page.",
-  "book-session.js.just-taken": "This time was just taken. Please choose another one."
+  "book-session.js.just-taken": "This time was just taken. Please choose another one.",
+  "book-session.js.no-rate-title": "{{name}} isn't taking bookings yet",
+  "book-session.no-rate-message": "Message this tutor",
+  "book-session.no-rate-find": "Find another tutor"
 }
