@@ -135,19 +135,20 @@ window.StudyToday = (function () {
   const col = (title, rows, none) => '<div><h2>' + esc(title) + '</h2>' + (rows.length ? '<ul>' + rows.slice(0, 4).map(e => '<li><b>' + esc(e.title) + '</b><small>' + esc((days(e.d) > 6 ? a.fmt(e.d, { weekday: 'short', day: 'numeric', month: 'short' }) : cap(rel(e.d))) + (e.time ? ', ' + clock(e.d) : '')) + '</small>' + (e.sub ? '<small>' + dot(a.colorOf(e.key)) + esc(e.sub) + '</small>' : '') + '</li>').join('') + '</ul>' : '<p class="calm">' + none + '</p>') + '</div>';
 
   // V3 lives exclusively inside the existing Study Campus view; nothing here owns the shell.
-  let campusMode = 'auto', studioScene = 'forest', studioTimer = 0, studioEnd = 0, studioLeft = 25 * 60, studioDuration = 25;
+  let studioScene = 'forest', studioTimer = 0, studioEnd = 0, studioLeft = 25 * 60, studioDuration = 25;
   function preference(key, value) {
     try { if (value !== undefined) localStorage.setItem('shq_today_v3_' + key, value); return localStorage.getItem('shq_today_v3_' + key); } catch (e) { return null; }
   }
-  campusMode = preference('campus') || 'auto'; studioScene = preference('scene') === 'tokyo' ? 'tokyo' : 'forest';
-  const campusPeriod = () => { const p = H.skyPeriod(now().getHours()); return ['morning','afternoon','night'].includes(campusMode) ? campusMode : p === 'morning' ? 'morning' : p === 'afternoon' ? 'afternoon' : 'night'; };
-  const campusImage = p => 'media/today/v3-campus' + (p === 'morning' ? '' : '-' + p) + '.webp';
+  studioScene = preference('scene') === 'tokyo' ? 'tokyo' : 'forest';
+  // Date#getHours follows the viewer’s device time zone (including daylight-saving changes).
+  const campusPeriod = () => H.skyPeriod(now().getHours());
+  const campusImage = p => 'media/today/v3-campus' + (p === 'morning' ? '' : p === 'afternoon' ? '-afternoon' : '-night') + '.webp';
   const sceneName = () => studioScene === 'forest' ? T('forest', 'Forest Pavilion') : T('city', 'City Library');
   const btn = (act, label, cls, id = '') => '<button type="button" class="' + cls + '" data-act="' + act + '" data-id="' + esc(id) + '">' + label + '</button>';
   function welcome(list, q, first, greet, wk, fresh) {
     const period = campusPeriod(), upcomingClass = dayModel(today()).rows.find(r => r.kind !== 'due' && r.state !== 'past');
     return '<section class="td-welcome" aria-label="' + esc(T('welcome', 'Campus welcome')) + '"><img class="td-campus-image" src="' + campusImage(period) + '" alt="" fetchpriority="high"><div class="td-welcome-copy"><p class="dt">' + esc(a.fmt(now(), {weekday:'long',day:'numeric',month:'long'}) + wk) + '</p><h1>' + esc(greet + (first ? ', ' + first : '') + '.') + '</h1><p class="brief">' + (fresh ? esc(T('b-new', 'Your briefing is written from your own courses and dates. Add a few and it starts here.')) : briefing(list, q)) + '</p><div class="acts">' + btn('td-plan', esc(T('study-plan', 'My study plan')), 'btn td-white') + btn('td-studio', ic('arrow') + esc(T('studio', 'Focus Studio')), 'btn td-glass') + btn('td-add', ic('plus') + esc(T('quick-add', 'Quick add')), 'btn td-glass') + '</div></div>' +
-      '<div class="td-sky"><span class="td-time">' + esc(clock(now())) + ' · ' + esc(T('sky-'+period, cap(period))) + '</span><div class="td-sky-options" role="group" aria-label="' + esc(T('sky-title','Campus time of day')) + '">' + ['auto','morning','afternoon','night'].map(p => '<button type="button" data-act="td-sky" data-id="' + p + '" aria-pressed="' + (campusMode === p) + '">' + esc(T('sky-'+p,cap(p))) + '</button>').join('') + '</div></div>' +
+      '<div class="td-sky"><span class="td-time">' + esc(clock(now())) + ' · ' + esc(T('sky-'+period, cap(period))) + '</span></div>' +
       (upcomingClass ? '<div class="td-next-class"><small>' + esc(upcomingClass.state === 'now' ? T('on-now','Happening now') : T('next-class','Next in your day')) + '</small><b>' + esc(upcomingClass.title) + '</b><small>' + esc(at(upcomingClass.a) + '–' + at(upcomingClass.b)) + '</small></div>' : '') + '</section>';
   }
   function metrics(list, done) {
@@ -235,7 +236,6 @@ window.StudyToday = (function () {
     a = api; H = a.H; S = a.S; const id = b.dataset.id;
     const focus = () => { const h = document.getElementById('tdFocus'); if (h) { h.focus({ preventScroll: true }); const r = h.getBoundingClientRect(); if (r.top < 80 || r.bottom > innerHeight) h.closest('.focus').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); } };
     switch (b.dataset.act) {
-      case 'td-sky': campusMode = ['auto','morning','afternoon','night'].includes(id) ? id : 'auto'; preference('campus', campusMode); return a.render();
       case 'td-plan': { const p=document.getElementById('tdPlan'); if(p){p.focus({preventScroll:true});p.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});} return; }
       case 'td-scene': studioScene=studioScene==='forest'?'tokyo':'forest';preference('scene',studioScene);return a.render();
       case 'td-studio': case 'td-studio-close': case 'td-play': case 'td-duration': case 'td-scene-in': case 'td-rain': return studioAction(b.dataset.act,id,b);
