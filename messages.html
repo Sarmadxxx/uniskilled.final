@@ -635,7 +635,8 @@ async function loadMessages(convId){
   ensureTypingRow();
   updateSeen();
   renderQuickReplies(list);
-  loadReactions(convId);
+  // Reactions add a line under a message: keep the newest message in view
+  loadReactions(convId).then(()=>{if(convId===currentConvId&&container.scrollHeight-container.scrollTop-container.clientHeight<120)scrollToBottom(false,true);});
   const sep=container.querySelector('.new-sep');
   if(sep){container.style.scrollBehavior='auto';container.scrollTop=Math.max(0,sep.offsetTop-80);container.style.scrollBehavior='';}
   else scrollToBottom(false,true);
