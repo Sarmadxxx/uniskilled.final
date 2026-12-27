@@ -84,5 +84,7 @@
   "messages.js.not-sent": "لم تُرسَل",
   "messages.js.retry": "إعادة المحاولة",
   "messages.js.send-failed": "تعذّر إرسال رسالتك. يُرجى المحاولة مرة أخرى.",
-  "messages.js.too-large": "هذا الملف كبير جدًا (الحد الأقصى 10 ميغابايت)."
+  "messages.js.too-large": "هذا الملف كبير جدًا (الحد الأقصى 10 ميغابايت).",
+  "messages.sample-note": "هذه محادثات تجريبية، ولن تُرسل الرسائل التي تكتبها هنا إلى أحد.",
+  "messages.js.sample-tutor": "مدرّس تجريبي"
 }

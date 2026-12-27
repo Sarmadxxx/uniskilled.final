@@ -68,7 +68,7 @@ html[data-theme=dark] .tab.on{border-color:#6ea8ff;background:#1c3f86}
 /* the calendar: every study day up to the exam, in words */
 .map{display:flex;flex-direction:column;min-width:0;padding:24px}
 .calw{flex:1;display:flex;flex-direction:column;container:cal/inline-size}
-.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-bottom:8px;font-size:.875rem;font-weight:700;color:var(--d-mid,#52617b)}.wk span{padding-inline-start:10px}.wk :is(i,u){font-style:normal;text-decoration:none}.wk u{display:none}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-bottom:8px;font-size:.875rem;font-weight:700;color:var(--d-mid,#52617b)}.wk span{padding-inline-start:10px}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(124px,auto);flex:1;gap:1px;border:1px solid var(--d-line,#d5dce7);border-radius:12px;overflow:hidden;background:var(--d-line,#d5dce7)}
 .c{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;padding:5px 4px;border:0;background:var(--d-card,#fff);color:var(--d-ink,#0f2460);font:600 .8125rem/1.3 Manrope,'IBM Plex Sans Arabic',sans-serif;text-align:start}
 button.c{cursor:pointer}.c.off{background:var(--d-off,#f5f7fa);color:var(--d-mid,#5b6880)}html[data-theme=dark] .c.off{--d-off:#0d1c3f}
@@ -76,7 +76,7 @@ button.c{cursor:pointer}.c.off{background:var(--d-off,#f5f7fa);color:var(--d-mid
 .c.now>b{padding:0 6px;background:var(--act);color:#fff;text-align:center}
 .c[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--mk)}
 .chip{display:block;padding:5px 6px;border-radius:7px;background:var(--kb);color:var(--kt);overflow:hidden}
-.chip em{display:block;font-style:normal;font-weight:600}.chip span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-weight:700;letter-spacing:-.01em;overflow-wrap:break-word;hyphens:auto}
+.chip em{display:block;font-style:normal;font-weight:600}.chip span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-weight:700;letter-spacing:-.01em;overflow-wrap:break-word;hyphens:manual}
 .learn{--kb:#dce8ff;--kt:#123f9c}.review{--kb:#d3f0fb;--kt:#0a4c6b}.practice{--kb:#e1e5ee;--kt:#0f2460}.fin{--kb:#dcf2e7;--kt:#0b5f41}.late{--kb:#fdeccb;--kt:#7a4206}
 html[data-theme=dark] .page{--d-off:#0d1c3f}
 html[data-theme=dark] .learn{--kb:#24499a;--kt:#eaf1ff}html[data-theme=dark] .review{--kb:#0f5069;--kt:#d8f4ff}html[data-theme=dark] .practice{--kb:#3a4a70;--kt:#f0f4ff}html[data-theme=dark] .fin{--kb:#15493f;--kt:#a5efcf}html[data-theme=dark] .late{--kb:#4d3a12;--kt:#ffd98f}
@@ -86,12 +86,14 @@ html[data-theme=dark] .learn{--kb:#24499a;--kt:#eaf1ff}html[data-theme=dark] .re
 .key{display:none;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:.875rem;color:var(--d-mid,#52617b)}.key span{display:flex;align-items:center;gap:6px}.key i,.dot{width:12px;height:6px;border-radius:3px;background:var(--dc)}
 .dot{display:none}.learn{--dc:#1a6bff}.review{--dc:#28a9e0}.practice{--dc:#52617b}.fin{--dc:#0c7a53}.late{--dc:#c0700f}.key .ex{width:12px;height:12px;background:#0f2460}
 html[data-theme=dark] .learn{--dc:#6ea8ff}html[data-theme=dark] .review{--dc:#4cc4f5}html[data-theme=dark] .practice{--dc:#c3cde2}html[data-theme=dark] .fin{--dc:#4fd6a0}html[data-theme=dark] .late{--dc:#ffb84d}html[data-theme=dark] .key .ex{background:#2458ad}
-@container cal (max-width:619px){
-  .wk{text-align:center;font-size:.8125rem}.wk span{padding:0}.wk i{display:none}.wk u{display:inline}.cal{flex:none;grid-auto-rows:56px}
+@container cal (max-width:579px){
+  .wk{text-align:center;font-size:.8125rem}.wk span{padding:0}[dir=rtl] .wk{margin-inline:-6px;font-size:.75rem;letter-spacing:-.02em}.cal{flex:none;grid-auto-rows:56px}
   .c{flex-flow:row wrap;align-content:center;justify-content:center;gap:3px;padding:4px 2px}.c>b{flex:0 0 28px;margin:0 calc(50% - 14px);padding:0!important;text-align:center}.c .mo,.chip,.more{display:none}.dot{display:block;width:8px;height:6px}
   .c.ex strong{display:none}.key{display:flex}
 }
+@container exams (max-width:1099px){.body{grid-template-columns:340px minmax(0,1fr)}.day{padding:20px 16px}.map{padding:20px 16px}.unsure{margin:0 16px 20px}}
 @container exams (max-width:959px){.body{grid-template-columns:minmax(0,1fr) minmax(0,340px)}.map{padding-inline:16px}.unsure{margin:0 16px 24px}}
+@media(max-width:360px){[dir=rtl] .map{padding-inline:8px}[dir=rtl] .wk{font-size:.6875rem}}
 @container exams (max-width:659px){.body{grid-template:"map" "day" "tip"/minmax(0,1fr)}.day{border:0}.map{border-bottom:1px solid var(--d-line,#d5dce7)}}
 .foot{display:flex;flex-wrap:wrap;align-items:center;gap:0 28px;padding:8px 24px;border-top:1px solid var(--d-line,#d5dce7)}.foot .del{margin-inline-start:auto}
 .sug{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-bottom:16px;padding:12px 16px;border:1px solid var(--d-line,#dde3ec);border-radius:12px;background:var(--d-card,#fff)}.sug p{flex:1 1 280px}
@@ -124,7 +126,7 @@ html[data-theme=dark] .learn{--dc:#6ea8ff}html[data-theme=dark] .review{--dc:#4c
 <a data-i18n="exam-planner.skip-to-content" class="skip-link" href="#main">Skip to content</a>
 <header id="site-nav" data-nav="app"></header>
 <script src="site-nav.js"></script>
-<script src="campus-menu.js?v=10" data-frame></script>
+<script src="campus-menu.js?v=11" data-frame></script>
 
 <main class="page" id="main">
   <a class="us-back pg-back" data-back href="studyhq"></a>
@@ -376,6 +378,8 @@ document.getElementById('examForm').addEventListener('submit', async (e) => {
 // ── The plan as a calendar: every study day in words, up to the exam ─────────────────────────────
 const planDays = tasks => [...new Set(tasks.map(t => t.day))].sort();
 const plus = (d, n) => { const x = parse(d); x.setDate(x.getDate() + n); return iso(x); }, monday = d => plus(d, -((parse(d).getDay() + 6) % 7));
+// Long words may break in the middle, with a hyphen, never before their last letter.
+const soft = s => __esc(s).replace(/\p{Script=Latin}{9,}/gu, w => w.slice(0, Math.ceil(w.length / 2) - 1) + '\u00ad' + w.slice(Math.ceil(w.length / 2) - 1));
 const stateOf = (t, t0) => (t.done_at ? 'fin' : t.day < t0 ? 'late' : t.kind);
 function calendar(tasks, examDate, o) {
   const t0 = todayIso(), days = planDays(tasks), start = monday(!o.preview && examDate >= t0 && t0 < days[0] ? t0 : days[0]), week = d => Math.round((parse(monday(d)) - parse(start)) / 6048e5);
@@ -384,7 +388,7 @@ function calendar(tasks, examDate, o) {
   const cell = (d, i) => {
     const x = parse(d), mine = tasks.filter(t => t.day === d), exam = d === examDate, open = !o.preview && !exam && (mine.length || d === t0), show = mine.length > 3 ? 2 : 3;
     const num = `<b>${i && x.getDate() === 1 ? `<span class="mo">${__esc(__D(x, { month: 'short' }))} </span>` : ''}${x.getDate()}</b>`;
-    const chips = mine.map((t, k) => (k < show ? `<span class="chip ${stateOf(t, t0)}"><em>${KIND_LABEL[t.kind]}</em><span>${__esc(PT(t.topic))}</span></span>` : '') + (k < 3 ? `<i class="dot ${stateOf(t, t0)}"></i>` : '')).join('') + (mine.length > show ? `<span class="more">${H('more', '+{{count}} more', { count: mine.length - show })}</span>` : '');
+    const chips = mine.map((t, k) => (k < show ? `<span class="chip ${stateOf(t, t0)}"><em>${KIND_LABEL[t.kind]}</em><span>${soft(PT(t.topic))}</span></span>` : '') + (k < 3 ? `<i class="dot ${stateOf(t, t0)}"></i>` : '')).join('') + (mine.length > show ? `<span class="more">${H('more', '+{{count}} more', { count: mine.length - show })}</span>` : '');
     const say = [__D(x, { weekday: 'long', day: 'numeric', month: 'long' }), exam && T('exam-word', 'Exam'), ...mine.map(t => KIND_LABEL[t.kind] + ' ' + PT(t.topic) + (t.done_at ? ' (' + T('done', 'done') + ')' : ''))].filter(Boolean).join(NON_EN ? T('list-sep', ', ') : ', ');
     const cls = `c${exam ? ' ex' : !mine.length && d !== t0 ? ' off' : ''}${d === t0 ? ' now' : ''}`;
     return open ? `<button type="button" class="${cls}" data-day="${d}" aria-pressed="${d === o.day}" aria-label="${__esc(say)}">${num}${chips}</button>`
@@ -393,7 +397,7 @@ function calendar(tasks, examDate, o) {
   const nav = max > 0 ? `<div class="step"><button type="button" data-map="${Math.max(0, at - n)}"${at ? '' : ' disabled'} aria-label="${H('earlier', 'Earlier weeks')}"><span>‹</span></button><button type="button" data-map="${Math.min(max, at + n)}"${at < max ? '' : ' disabled'} aria-label="${H('later', 'Later weeks')}"><span>›</span></button></div>` : '';
   if (o.preview) el('previewNav').innerHTML = nav;
   return `${o.preview ? '' : `<header><h3>${__esc([...new Set(months)].join(' – '))}</h3>${nav}</header>`}
-    <div class="calw"><div class="wk" aria-hidden="true">${DAY_NAMES.map((x, i) => NON_EN ? `<span><i>${__esc(x)}</i><u>${__esc(I18N.date(new Date(2026, 10, 16 + i), { weekday: 'narrow' }))}</u></span>` : `<span>${x}</span>`).join('')}</div><div class="cal" data-at="${at}" role="group" aria-label="${H('your-plan', 'Your plan')}">${cells.map(cell).join('')}</div>
+    <div class="calw"><div class="wk" aria-hidden="true">${DAY_NAMES.map(x => `<span>${__esc(x)}</span>`).join('')}</div><div class="cal" data-at="${at}" role="group" aria-label="${H('your-plan', 'Your plan')}">${cells.map(cell).join('')}</div>
     <div class="key">${['learn', 'review', 'practice'].map(k => `<span><i class="${k}"></i>${KIND_LABEL[k]}</span>`).join('')}${o.preview ? '' : `<span><i class="late"></i>${H('catch-up', 'Catch up')}</span><span><i class="fin"></i>${H('done-key', 'Done')}</span>`}<span><i class="ex"></i>${H('exam-word', 'Exam')}</span></div></div>`;
 }
 

@@ -84,5 +84,7 @@
   "messages.js.not-sent": "Not sent",
   "messages.js.retry": "Retry",
   "messages.js.send-failed": "Your message could not be sent. Please try again.",
-  "messages.js.too-large": "That file is too large (max 10 MB)."
+  "messages.js.too-large": "That file is too large (max 10 MB).",
+  "messages.sample-note": "Sample conversations. Messages you write here are not sent to anyone.",
+  "messages.js.sample-tutor": "Sample tutor"
 }

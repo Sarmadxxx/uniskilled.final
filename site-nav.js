@@ -278,7 +278,8 @@
 
   // Back buttons (see the note at the top)
   function fillBack() {
-    document.querySelectorAll('a[data-back]').forEach(function (a) { a.href = home; a.textContent = hasCampus ? L('nav.backToCampus', '← Back to Study Campus') : L('nav.backToDashboard', '← Back to Dashboard'); });
+    var sample = /[?&]demo=1/.test(location.search);   // from the sample semester, back to the sample semester
+    document.querySelectorAll('a[data-back]').forEach(function (a) { a.href = sample ? 'studyhq.html?demo=1' : home; a.textContent = hasCampus || sample ? L('nav.backToCampus', '← Back to Study Campus') : L('nav.backToDashboard', '← Back to Dashboard'); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fillBack); else fillBack();
 

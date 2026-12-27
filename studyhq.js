@@ -56,9 +56,9 @@
     d.querySelector('.shq-inv-go').addEventListener('click', function () { try { window.usTrack && window.usTrack('studyhq_invite_accepted', {}, { now: true }); } catch (e) {} });
     var go = d.querySelector('.shq-inv-go'); if (go) go.focus({ preventScroll: true });
   }
-  // The Exam planner is a page of its own: from the sample it opens with the sample too, not on the sign-in page.
+  // The Exam planner and Messages are pages of their own: from the sample they open with the sample too, not on the sign-in page.
   if (DEMO) document.addEventListener('click', function (ev) {
-    var l = ev.target.closest && ev.target.closest('a[href^="exam-planner.html"]'), h = l && l.getAttribute('href');
+    var l = ev.target.closest && ev.target.closest('a[href^="exam-planner.html"],a[href^="messages.html"]'), h = l && l.getAttribute('href');
     if (h && !/[?&]demo=1/.test(h)) l.setAttribute('href', h + (h.indexOf('?') < 0 ? '?' : '&') + 'demo=1');
   }, true);
   // The sample takes no files: every file button, dropped file and pasted syllabus asks for an account instead.

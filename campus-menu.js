@@ -37,7 +37,7 @@ window.CampusMenu = (function () {
       (m.isTutor ? group('teaching', T('studyhq.js.grp-teaching', 'Teaching'), [['tutor-profile.html', 'teach.profile', 'My tutor profile'], [tab + 'requests', 'teach.requests', 'Booking requests', m.waiting], [tab + 'sessions', 'teach.sessions', 'Sessions'], ['calendar.html', 'teach.calendar', 'Calendar'], ['manage-availability.html', 'teach.availability', 'Availability'],
         ...(m.groups || m.cur === tab + 'groupSessions' ? [[tab + 'groupSessions', 'teach.groups', 'Group sessions']] : []), [tab + 'subjectRequests', 'teach.open', 'Open subject requests'], [tab + 'earnings', 'teach.earnings', 'Earnings & payouts'], [tab + 'reviews', 'teach.reviews', 'Reviews'], [tab + 'notifications', 'teach.notifications', 'Notifications']].map(l => link(l[0], T('studyhq.js.' + l[1], l[2]), l[3], true)).join(''), m.waiting) : '') +
       group('plan', T('studyhq.js.menu.plan', 'Plan'), link('#/planner', T('studyhq.js.menu.planner', 'Weekly planner')) + link('#/assignments', T('studyhq.js.cp.deadlines', 'Deadlines & exams')) + link('#/progress', T('studyhq.js.nav.progress', 'My progress'))) +
-      '<hr>' + link('messages.html', T('studyhq.js.nav.messages', 'Messages'), m.unread, true, 'messages') + link('#/settings', T('studyhq.js.nav.settings', 'Settings'), 0, false, 'settings') + '</nav>';
+      '<hr>' + link('messages.html' + (/[?&]demo=1/.test(location.search) ? '?demo=1' : ''), T('studyhq.js.nav.messages', 'Messages'), m.unread, true, 'messages') + link('#/settings', T('studyhq.js.nav.settings', 'Settings'), 0, false, 'settings') + '</nav>';
   }
 
   /* one group open at a time: with the mouse by pointing at it, else by a tap, click or Enter */
@@ -105,7 +105,7 @@ window.CampusMenu = (function () {
     if (!me) return;
     const seen = last(me.id) || {};
     const cur = page + '.html' + (page === 'tutor-dashboard' ? '?tab=' + (q.get('tab') || 'earnings') : '');
-    const m = shown = Object.assign({}, seen, { cur: page === 'exam-planner' ? 'assignments' : cur, base: 'studyhq.html' + (sample ? '?demo=1' : ''), isTutor: seen.isTutor || (page !== 'messages' && page !== 'exam-planner') || (me.user_metadata || {}).role === 'tutor' });
+    const m = shown = Object.assign({}, seen, { cur: page === 'exam-planner' ? 'assignments' : sample && page === 'messages' ? 'messages.html?demo=1' : cur, base: 'studyhq.html' + (sample ? '?demo=1' : ''), isTutor: seen.isTutor || (page !== 'messages' && page !== 'exam-planner') || (me.user_metadata || {}).role === 'tutor' });
     if (page === 'messages') m.unread = 0;                                                       // they are being read right now
     document.body.classList.add('cf');
     document.getElementById('site-nav').insertAdjacentHTML('afterend', '<div class="quad-bg" aria-hidden="true"><div class="quad-art"></div></div><aside class="quad-side cf-side">' + menu() + '</aside>');
