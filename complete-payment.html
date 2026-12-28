@@ -26,16 +26,18 @@ a{color:var(--link)}button{font-family:inherit;cursor:pointer}
 .pay{max-width:1088px;margin:0 auto;padding:40px 24px 80px}
 h1{font-size:2.25rem;line-height:1.15;font-weight:800;letter-spacing:-.025em;color:var(--navy)}
 .left{display:inline-flex;flex-wrap:wrap;gap:0 8px;margin:12px 0 28px;font-size:1.0625rem;color:var(--ink2)}.left b{font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}.left.soon b{color:var(--red)}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:"lesson sum" "rules sum";gap:20px;align-items:start}
-.lesson{grid-area:lesson}.sum{grid-area:sum}.rules{grid-area:rules}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:"lesson sum" "rules sum";grid-template-rows:auto 1fr;gap:20px;align-items:start}
+.lesson{grid-area:lesson}.side{grid-area:sum;position:sticky;top:88px;display:grid;gap:16px}.rules{grid-area:rules}
 .box{padding:28px;border:1px solid var(--line);border-radius:16px;background:#fff}
 .box h2{font-size:1.25rem;font-weight:800;letter-spacing:-.01em;color:var(--navy)}
 /* the lesson */
-.lesson{display:grid;grid-template-columns:84px minmax(0,1fr);gap:22px;align-items:center}
-.date{border-radius:14px;overflow:hidden;background:#eef2f9;color:var(--navy);text-align:center;font-weight:800}.date span{display:block;padding:5px 0;background:var(--blue);color:#fff;font-size:.9375rem;font-weight:700}.date b{display:block;padding:6px 0 9px;font-size:2rem;line-height:1.1}
-.lesson h2{font-size:1.5rem;line-height:1.25;overflow-wrap:anywhere}.lesson p{color:var(--ink2);overflow-wrap:anywhere}.lesson .at{margin-top:6px;font-size:1.0625rem;font-weight:700;color:var(--ink)}.lesson small{display:block;font-size:.9375rem;color:var(--mid)}
+.who{display:flex;align-items:center;gap:20px}.who h2{font-size:1.5rem;line-height:1.25;overflow-wrap:anywhere}.who p{font-size:1.0625rem;color:var(--ink2);overflow-wrap:anywhere}.who>div:last-child{min-width:0}
+.face{flex:none;display:grid;place-items:center;width:88px;height:88px;border-radius:50%;overflow:hidden;background:#dbe7ff;color:var(--navy);font-size:1.625rem;font-weight:800}.face img{width:100%;height:100%;object-fit:cover}
+.when{display:flex;align-items:center;gap:16px;margin-top:22px;padding-top:22px;border-top:1px solid var(--line)}
+.date{flex:none;width:60px;border-radius:12px;overflow:hidden;background:#eef2f9;color:var(--navy);text-align:center;font-weight:800}.date span{display:block;padding:3px 0;background:var(--blue);color:#fff;font-size:.8125rem;font-weight:700}.date b{display:block;padding:4px 0 6px;font-size:1.5rem;line-height:1.1}
+.when b,.when strong{display:block}.when strong{font-size:1.125rem;line-height:1.35;font-weight:800}.when p{font-size:1.0625rem;color:var(--ink2);font-variant-numeric:tabular-nums}.when small{display:block;font-size:.9375rem;color:var(--mid)}
 /* the price and the button */
-.sum{position:sticky;top:88px;padding:28px;border-radius:18px;background:var(--navy);color:#fff}
+.sum{padding:28px;border-radius:18px;background:var(--navy);color:#fff}
 .row{display:flex;justify-content:space-between;gap:16px;font-size:1rem;color:#dbe4f7;font-variant-numeric:tabular-nums}.row+.row{margin-top:8px}.row.off{color:#8ff0c4;font-weight:700}
 .row.total{align-items:baseline;margin:16px 0 24px;padding-top:16px;border-top:1px solid rgba(255,255,255,.22);font-weight:700;color:#fff}.row.total span:last-child{font-size:2.25rem;line-height:1.1;font-weight:800;letter-spacing:-.02em}
 .go,.alt{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;padding:8px 20px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-weight:800;font-size:1.0625rem;text-align:center;text-decoration:none}.go:hover{background:#0f56dd}.go:disabled{opacity:.7;cursor:progress}
@@ -49,16 +51,17 @@ h1{font-size:2.25rem;line-height:1.15;font-weight:800;letter-spacing:-.025em;col
 .steps{list-style:none;margin-top:20px}.steps li{position:relative;padding:0 0 22px 32px;padding-inline:32px 0}.steps li:last-child{padding-bottom:0}
 .steps li::before{content:"";position:absolute;inset-inline-start:3px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--green)}.steps li.no::before{background:#fff;border:3px solid #a4590a}.steps li:not(:last-child)::after{content:"";position:absolute;inset-inline-start:9px;top:26px;bottom:0;width:2px;background:var(--line)}
 .steps b{display:block;font-size:1.0625rem}.steps span{color:var(--ink2)}
-.also{margin-top:22px;padding-top:20px;border-top:1px solid var(--line);color:var(--ink2)}.also.only{margin:0;padding:0;border:0}.also p+p{margin-top:10px}.also b{color:var(--ink)}
-.also a{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;font-weight:700}
+.also{margin-top:22px;padding-top:20px;border-top:1px solid var(--line);color:var(--ink2)}.also b{color:var(--ink)}
+.held{display:grid;grid-template-columns:28px minmax(0,1fr);gap:0 14px;padding:20px 24px}.held svg{width:28px;height:28px;fill:none;stroke:var(--green);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.held b{display:block;line-height:1.35}.held p{color:var(--ink2);font-size:.9375rem}.held a{display:inline-flex;align-items:center;min-height:44px;font-size:.9375rem;font-weight:700}
+.ways-note{margin-top:12px;text-align:center;font-weight:700;font-size:.9375rem;color:#fff}
 /* one message: loading, confirmed, expired, not found */
 .msg{max-width:620px;margin:24px auto 0;padding:40px}.msg>h1{font-size:1.875rem}.msg>h1:focus{outline:none}.msg>p{margin-top:10px;font-size:1.0625rem;color:var(--ink2)}
 .msg .lesson{margin:28px 0;padding:20px;border-radius:14px;background:#f4f6fa}
 .ok{display:grid;place-items:center;width:52px;height:52px;margin-bottom:20px;border-radius:50%;background:var(--green)}.ok svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}.acts>*{flex:1 1 200px;width:auto}.alt{border:1.5px solid #b9c5d8;background:#fff;color:var(--navy)}.alt:hover{background:#eaf1ff}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}.acts>*{flex:1 1 200px;width:auto}.acts .go:not(:only-child){flex-basis:100%}.alt{border:1.5px solid #b9c5d8;background:#fff;color:var(--navy)}.alt:hover{background:#eaf1ff}
 .wait{text-align:center}.spin{width:36px;height:36px;margin:0 auto 18px;border:3px solid #d6e2fb;border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-@media(max-width:900px){.pay{padding:28px 16px 64px}.cols{grid-template-columns:minmax(0,1fr);grid-template-areas:"lesson" "sum" "rules";gap:16px}.sum{position:static}}
-@media(max-width:560px){h1{font-size:1.75rem}.left{margin:8px 0 20px}.box,.sum{padding:20px}.lesson{grid-template-columns:68px minmax(0,1fr);gap:16px}.date b{font-size:1.625rem}.lesson h2{font-size:1.25rem}.msg{padding:28px 20px;margin-top:0}.msg .lesson{padding:16px}}
+@media(max-width:900px){.pay{padding:28px 16px 64px}.cols{grid-template-columns:minmax(0,1fr);grid-template-areas:"lesson" "sum" "rules";grid-template-rows:none;gap:16px}.side{position:static}}
+@media(max-width:560px){h1{font-size:1.75rem}.left{margin:8px 0 20px}.box,.sum{padding:20px}.who{gap:16px}.face{width:68px;height:68px;font-size:1.25rem}.who h2{font-size:1.25rem}.when{margin-top:18px;padding-top:18px}.msg{padding:28px 20px;margin-top:0}.msg .lesson{padding:16px}}
 @media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
 </style>
 <link rel="stylesheet" href="site.css">
@@ -93,6 +96,7 @@ function SRV(m){ return window.I18N ? I18N.server(m) : m; }
     <div class="cols">
       <section class="box lesson" id="lesson"></section>
 
+      <div class="side">
       <section class="sum" aria-labelledby="totalLabel">
         <div class="row"><span data-i18n="complete-payment.lesson-price">Lesson price</span><span id="priceAmount">—</span></div>
         <div class="row off" id="discountRow" hidden><span id="discountLabel"></span><span id="discountAmount">—</span></div>
@@ -110,24 +114,23 @@ function SRV(m){ return window.I18N ? I18N.server(m) : m; }
         <div id="paypal-button-container" hidden></div>
         <div id="cardPayContainer">
           <button type="button" class="go" id="btnPayWithCard" onclick="payWithCard()" data-i18n="complete-payment.continue">Continue to payment</button>
+          <p class="ways-note" data-i18n="complete-payment.ways">Pay by card, or with Klarna where available</p>
           <p class="fine"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span data-i18n="complete-payment.stripe-note">You pay on Stripe's secure page. UniSkilled never sees your card details.</span></p>
         </div>
       </section>
+      <section class="box held"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+        <div><p data-i18n="complete-payment.held"><b>Your payment is held until 48 hours after the lesson.</b> If something goes wrong, report it within that time.</p>
+        <a href="legal.html#refund" data-i18n="complete-payment.policy">Read the full refund policy</a></div></section>
+      </div>
 
-      <section class="box rules">
-        <div id="cancelRules">
+      <section class="box rules" id="cancelRules">
           <h2 data-i18n="complete-payment.plans">If your plans change</h2>
           <ol class="steps">
             <li><b data-i18n="complete-payment.grace">Within 30 minutes of paying</b><span data-i18n="complete-payment.grace-text">Cancel for a full refund, whenever the lesson is.</span></li>
             <li id="ruleFree"><b id="freeUntil"></b><span data-i18n="complete-payment.free-text">Cancel for a full refund.</span></li>
             <li class="no"><b data-i18n="complete-payment.after">After that</b><span data-i18n="complete-payment.after-text">No refund, but you can ask your tutor to move the lesson at no extra cost.</span></li>
           </ol>
-        </div>
-        <div class="also" id="protect">
-          <p id="tutorCancels" data-i18n="complete-payment.tutor-cancels"><b>If your tutor cancels,</b> you always get a full refund.</p>
-          <p data-i18n="complete-payment.held"><b>Your payment is held until 48 hours after the lesson.</b> If something goes wrong, report it within that time.</p>
-          <a href="legal.html#refund" data-i18n="complete-payment.policy">Read the full refund policy</a>
-        </div>
+        <p class="also" data-i18n="complete-payment.tutor-cancels"><b>If your tutor cancels,</b> you always get a full refund.</p>
       </section>
     </div>
   </div>
@@ -144,7 +147,7 @@ function SRV(m){ return window.I18N ? I18N.server(m) : m; }
     <p data-i18n="complete-payment.booked-text">Your payment went through and your place is confirmed.</p>
     <div class="lesson" id="doneLesson" hidden></div>
     <p data-i18n="complete-payment.booked-next">Join the online classroom from your sessions. We'll remind you before it starts.</p>
-    <div class="acts"><a class="go" href="studyhq.html#/sessions" data-i18n="complete-payment.see-sessions">See my sessions</a><a class="alt" id="doneMsg" href="messages.html" hidden></a></div>
+    <div class="acts"><a class="go" href="studyhq.html#/sessions" data-i18n="complete-payment.see-sessions">See my sessions</a><button type="button" class="alt" id="doneCal" data-i18n="complete-payment.calendar" hidden>Add to calendar</button><a class="alt" id="doneMsg" href="messages.html" hidden></a></div>
   </section>
 
   <section class="box msg" id="notFoundCard" hidden>
@@ -183,13 +186,35 @@ function lessonHtml(row) {
   const at = row.starts_at ? (end ? T('from-to', '{{from}} to {{to}}', { from: hm(start), to: hm(end) }) : hm(start)) : row.scheduled_time ? row.scheduled_time.slice(0, 5) + __tzNote(row.timezone) : '';
   // Booked in another time zone: say so, next to the time where the student is now
   const zone = row.starts_at && row.scheduled_time && __tzNote(row.timezone) ? T('booked-as', 'Your time. Booked as {{time}}', { time: row.scheduled_time.slice(0, 5) + __tzNote(row.timezone) }) : '';
-  return `${start ? `<div class="date" aria-hidden="true"><span>${__esc(fmtD(start, { month: 'short' }))}</span><b>${start.getDate()}</b></div>` : ''}
-    <div><h2>${__esc(row.subject || T('lesson', 'Lesson'))}</h2><p>${__esc(isGroup ? T('group-with', 'Group session with {{name}}', { name: row.tutor_name || T('tutor', 'Tutor') }) : T('with', 'With {{name}}', { name: row.tutor_name || T('tutor', 'Tutor') }))}</p>
-    <p class="at">${__esc([long, at].filter(Boolean).join(T('sep', ', ')))}</p>${zone ? `<small>${__esc(zone)}</small>` : ''}</div>`;
+  const tutor = row.tutor_name || T('tutor', 'Tutor'), initials = tutor.split(/\s+/).map(w => w[0]).filter(Boolean).slice(0, 2).join('').toUpperCase();
+  return `<div class="who"><div class="face" aria-hidden="true">${__esc(initials)}</div><div><h2>${__esc(row.subject || T('lesson', 'Lesson'))}</h2><p>${__esc(isGroup ? T('group-with', 'Group session with {{name}}', { name: tutor }) : T('with', 'With {{name}}', { name: tutor }))}</p></div></div>
+    ${start ? `<div class="when"><div class="date" aria-hidden="true"><span>${__esc(fmtD(start, { month: 'short' }))}</span><b>${start.getDate()}</b></div><div><strong>${__esc(long)}</strong><p>${__esc(at)}</p>${zone ? `<small>${__esc(zone)}</small>` : ''}</div></div>` : ''}`;
+}
+// The tutor's photo arrives after the page: paying never waits for it, and the initials stay if there is none
+async function showFace(box, tutorId) {
+  if (!tutorId) return;
+  try {
+    const { data } = await _sb.from('public_tutors').select('avatar_url').eq('id', tutorId).maybeSingle();
+    const url = data && data.avatar_url ? __safeUrl(data.avatar_url) : ''; if (!url || url === '#') return;
+    const img = new Image(); img.alt = ''; img.onload = () => box.querySelector('.face').replaceChildren(img); img.src = url;
+  } catch (e) { /* the initials stay */ }
+}
+// The lesson as a calendar file, made on this page
+function calendarFile(row) {
+  const stamp = d => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''), text = v => String(v || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  const start = new Date(row.starts_at), end = row.ends_at ? new Date(row.ends_at) : new Date(+start + (row.duration_minutes || 60) * 60e3);
+  const url = isGroup ? 'https://uniskilled.com/studyhq.html#/sessions' : 'https://uniskilled.com/classroom.html?session=' + row.id;
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//UniSkilled//Lessons//EN', 'BEGIN:VEVENT', 'UID:' + row.id + '@uniskilled.com', 'DTSTAMP:' + stamp(new Date()), 'DTSTART:' + stamp(start), 'DTEND:' + stamp(end),
+    'SUMMARY:' + text((row.subject || T('lesson', 'Lesson')) + ' - ' + (row.tutor_name || 'UniSkilled')), 'URL:' + url, 'DESCRIPTION:' + text(url), 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+}
+function addToCalendar(row) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([calendarFile(row)], { type: 'text/calendar;charset=utf-8' })); a.download = 'uniskilled-lesson.ics';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
 function showDone(row) {
   if (row) {
-    document.getElementById('doneLesson').innerHTML = lessonHtml(row); show('doneLesson', true);
+    document.getElementById('doneLesson').innerHTML = lessonHtml(row); show('doneLesson', true); showFace(document.getElementById('doneLesson'), row.tutor_id);
+    if (row.starts_at) { show('doneCal', true); document.getElementById('doneCal').onclick = () => addToCalendar(row); }
     if (row.tutor_id) { const a = document.getElementById('doneMsg'); a.href = 'messages.html?with=' + encodeURIComponent(row.tutor_id); a.textContent = T('message', 'Message {{name}}', { name: String(row.tutor_name || T('tutor', 'Tutor')).split(' ')[0] }); a.hidden = false; }
   }
   showCard('doneCard'); document.getElementById('doneTitle').focus({ preventScroll: true });
@@ -376,12 +401,11 @@ async function init() {
     document.getElementById('freeUntil').textContent = freeUntil ? T('free-until', 'Until {{date}}, {{time}}', { date: fmtD(freeUntil, { weekday: 'long', day: 'numeric', month: 'long' }), time: hm(freeUntil) }) : T('free-24', 'More than 24 hours before the lesson');
   }
   // The dated cancellation steps are the rules for one-to-one lessons
-  show('cancelRules', !isGroup); show('tutorCancels', !isGroup);
-  document.getElementById('protect').classList.toggle('only', isGroup);
+  show('cancelRules', !isGroup);
 
   const currSym = currency === 'USD' ? '$' : '€';
   const money = n => currSym + (Number(n) % 1 ? Number(n).toFixed(2) : Number(n));
-  document.getElementById('lesson').innerHTML = lessonHtml(lesson);
+  document.getElementById('lesson').innerHTML = lessonHtml(lesson); showFace(document.getElementById('lesson'), lesson.tutor_id);
   document.getElementById('priceAmount').textContent = money(price);
   document.getElementById('priceTotal').textContent = money(price);
 

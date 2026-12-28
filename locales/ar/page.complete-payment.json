@@ -5,7 +5,6 @@
   "complete-payment.js.group-with": "جلسة جماعية مع {{name}}",
   "complete-payment.js.tutor": "المدرّس",
   "complete-payment.js.with": "مع {{name}}",
-  "complete-payment.js.sep": "، ",
   "complete-payment.js.message": "مراسلة {{name}}",
   "complete-payment.js.again": "احجز مع {{name}} مجددًا",
   "complete-payment.js.countdown": "{{h}} س {{m}} د {{s}} ث",
@@ -52,5 +51,7 @@
   "complete-payment.booking-not-found": "لم يُعثر على الحجز",
   "complete-payment.no-booking-text": "لا يحتاج هذا الحجز إلى دفع، أو أنه يخص حسابًا آخر.",
   "complete-payment.see-sessions-2": "عرض جلساتي",
-  "complete-payment.paypal": "PayPal"
+  "complete-payment.paypal": "PayPal",
+  "complete-payment.ways": "ادفع بالبطاقة، أو عبر Klarna حيثما يتوفر",
+  "complete-payment.calendar": "أضف إلى التقويم"
 }

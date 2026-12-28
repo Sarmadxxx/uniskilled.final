@@ -5,7 +5,6 @@
   "complete-payment.js.group-with": "Group session with {{name}}",
   "complete-payment.js.tutor": "Tutor",
   "complete-payment.js.with": "With {{name}}",
-  "complete-payment.js.sep": ", ",
   "complete-payment.js.message": "Message {{name}}",
   "complete-payment.js.again": "Book {{name}} again",
   "complete-payment.js.countdown": "{{h}}h {{m}}m {{s}}s",
@@ -52,5 +51,7 @@
   "complete-payment.booking-not-found": "Booking not found",
   "complete-payment.no-booking-text": "This booking doesn't need a payment, or it belongs to a different account.",
   "complete-payment.see-sessions-2": "See my sessions",
-  "complete-payment.paypal": "PayPal"
+  "complete-payment.paypal": "PayPal",
+  "complete-payment.ways": "Pay by card, or with Klarna where available",
+  "complete-payment.calendar": "Add to calendar"
 }
