@@ -126,8 +126,8 @@ check('No secrets committed (only the public anon key is allowed)', not leaks, '
 
 # 6. Payment page --------------------------------------------------------------------------------
 cp = read('complete-payment.html')
-check('Payment page: method toggle hidden by default', re.search(r'id="methodToggle" style="display:none', cp) is not None, 'toggle visible by default')
-check('Payment page: PayPal container hidden by default', re.search(r'id="paypal-button-container" style="display:none', cp) is not None, 'PayPal visible by default')
+check('Payment page: method toggle hidden by default', re.search(r'id="methodToggle" hidden>', cp) is not None and '[hidden]{display:none!important}' in cp, 'toggle visible by default')
+check('Payment page: PayPal container hidden by default', re.search(r'id="paypal-button-container" hidden>', cp) is not None and '[hidden]{display:none!important}' in cp, 'PayPal visible by default')
 check('Payment page: card container visible by default', re.search(r'<div id="cardPayContainer">', cp) is not None, 'card hidden by default')
 check('Payment page: asks the server before offering PayPal', 'paypalCheckoutOffered()' in cp and 'checkout_enabled === true' in cp, 'no server check')
 check('Payment page: confirmation polls the server (never trusts the redirect)', "params.get('stripe_success') === '1'" in cp and 'pollForCardConfirmation' in cp, 'missing')
