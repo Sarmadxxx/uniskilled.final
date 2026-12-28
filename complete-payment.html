@@ -17,40 +17,56 @@
 <script src="vendor/supabase-js/2.39.3/supabase.js"></script>
 <script src="supabase-config.js"></script>
 <style>
+/* Payment page, Dec 2026: what you pay for, what happens to your money, one button. */
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--blue:#1a6bff;--ink:#111827;--mid:#6b7280;--light:#9ca3af;--border:#e5e7eb;--white:#fff;--off:#f9fafb;--green:#059669;--green-bg:#ecfdf5;--red:#dc2626;--red-bg:#fef2f2;--amber:#92400e;--amber-bg:#fffbeb;}
-body{font-family:'Manrope',sans-serif;background:var(--off);color:var(--ink);min-height:100vh;}
-nav{position:sticky;top:0;z-index:100;height:60px;background:rgba(255,255,255,0.96);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 5%;}
-.nav-logo{display:flex;align-items:center;gap:8px;text-decoration:none;font-weight:800;font-size:1.1rem;color:var(--ink);}
-.logo-icon{width:30px;height:30px;background:var(--blue);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;}
-.page{max-width:520px;margin:2rem auto;padding:0 5%;}
-.card{background:var(--white);border-radius:16px;border:1px solid var(--border);padding:2rem;margin-bottom:1.2rem;}
-.session-info{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border);}
-.session-av{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#1a6bff,#7c3aed);display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.3rem;font-weight:800;flex-shrink:0;}
-.countdown-box{background:var(--amber-bg);border:1.5px solid #fcd34d;border-radius:10px;padding:1rem 1.2rem;margin-bottom:1.5rem;text-align:center;}
-.countdown-label{font-size:0.75rem;font-weight:700;color:var(--amber);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.3rem;}
-.countdown-time{font-size:1.4rem;font-weight:800;color:var(--amber);font-variant-numeric:tabular-nums;}
-.price-breakdown{background:#f0f9ff;border:1px solid #bae6fd;border-radius:8px;padding:0.9rem 1rem;margin-bottom:1.5rem;font-size:0.85rem;}
-.price-row{display:flex;justify-content:space-between;margin-bottom:0.3rem;color:#374151;}
-.price-row.total{font-weight:800;font-size:1.05rem;color:#111827;border-top:1px solid #bae6fd;padding-top:0.5rem;margin-top:0.3rem;}
-#paypal-button-container{min-height:45px;}
-.status-box{text-align:center;padding:2rem 1rem;}
-.status-icon{font-size:2.5rem;margin-bottom:0.8rem;}
-.status-title{font-size:1.15rem;font-weight:800;margin-bottom:0.4rem;}
-.status-sub{font-size:0.85rem;color:var(--mid);margin-bottom:1.2rem;}
-.btn-link{display:inline-block;background:var(--blue);color:#fff;padding:0.75rem 1.5rem;border-radius:9px;text-decoration:none;font-weight:700;font-size:0.88rem;}
-.spinner-lg{width:32px;height:32px;border:3px solid rgba(26,107,255,0.2);border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 1rem;}
-@keyframes spin{to{transform:rotate(360deg)}}
-.error-box{background:var(--red-bg);color:var(--red);border:1px solid #fecaca;border-radius:9px;padding:0.9rem 1rem;font-size:0.85rem;margin-bottom:1rem;display:none;}
+:root{--navy:#0f2460;--blue:#1a6bff;--ink:#0f172a;--ink2:#334155;--mid:#4d5870;--line:#d5dce7;--link:#1550d4;--red:#b42318;--green:#0c7a53}
+body{font-family:Manrope,'IBM Plex Sans Arabic',sans-serif;background:#f4f6fa;color:var(--ink);min-height:100vh;line-height:1.5}
+[hidden]{display:none!important}
+a{color:var(--link)}button{font-family:inherit;cursor:pointer}
+.pay{max-width:1088px;margin:0 auto;padding:40px 24px 80px}
+h1{font-size:2.25rem;line-height:1.15;font-weight:800;letter-spacing:-.025em;color:var(--navy)}
+.left{display:inline-flex;flex-wrap:wrap;gap:0 8px;margin:12px 0 28px;font-size:1.0625rem;color:var(--ink2)}.left b{font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums}.left.soon b{color:var(--red)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:"lesson sum" "rules sum";gap:20px;align-items:start}
+.lesson{grid-area:lesson}.sum{grid-area:sum}.rules{grid-area:rules}
+.box{padding:28px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.box h2{font-size:1.25rem;font-weight:800;letter-spacing:-.01em;color:var(--navy)}
+/* the lesson */
+.lesson{display:grid;grid-template-columns:84px minmax(0,1fr);gap:22px;align-items:center}
+.date{border-radius:14px;overflow:hidden;background:#eef2f9;color:var(--navy);text-align:center;font-weight:800}.date span{display:block;padding:5px 0;background:var(--blue);color:#fff;font-size:.9375rem;font-weight:700}.date b{display:block;padding:6px 0 9px;font-size:2rem;line-height:1.1}
+.lesson h2{font-size:1.5rem;line-height:1.25;overflow-wrap:anywhere}.lesson p{color:var(--ink2);overflow-wrap:anywhere}.lesson .at{margin-top:6px;font-size:1.0625rem;font-weight:700;color:var(--ink)}.lesson small{display:block;font-size:.9375rem;color:var(--mid)}
+/* the price and the button */
+.sum{position:sticky;top:88px;padding:28px;border-radius:18px;background:var(--navy);color:#fff}
+.row{display:flex;justify-content:space-between;gap:16px;font-size:1rem;color:#dbe4f7;font-variant-numeric:tabular-nums}.row+.row{margin-top:8px}.row.off{color:#8ff0c4;font-weight:700}
+.row.total{align-items:baseline;margin:16px 0 24px;padding-top:16px;border-top:1px solid rgba(255,255,255,.22);font-weight:700;color:#fff}.row.total span:last-child{font-size:2.25rem;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.go,.alt{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;padding:8px 20px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-weight:800;font-size:1.0625rem;text-align:center;text-decoration:none}.go:hover{background:#0f56dd}.go:disabled{opacity:.7;cursor:progress}
+.sum .fine{display:flex;gap:10px;margin-top:16px;font-size:.9375rem;color:#dbe4f7}.fine svg{flex:none;width:20px;height:20px;margin-top:2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sum .error-box{margin-bottom:14px;padding:12px 14px;border-radius:10px;background:#fef2f2;color:var(--red);font-size:.9375rem;font-weight:600}
+.late{margin-bottom:16px;padding:14px 16px;border-radius:12px;background:#fdf4e1;color:#5f3604;font-size:.9375rem}.late strong{display:block}
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}.ways button{min-height:48px;border:1.5px solid rgba(255,255,255,.4);border-radius:10px;background:none;color:#fff;font-size:1rem;font-weight:700}.ways button[aria-pressed=true]{background:#fff;border-color:#fff;color:var(--navy)}
+#paypal-button-container{min-height:45px;padding:12px;border-radius:12px;background:#fff}
+.sum :focus-visible{outline-color:#fff}
+/* if your plans change */
+.steps{list-style:none;margin-top:20px}.steps li{position:relative;padding:0 0 22px 32px;padding-inline:32px 0}.steps li:last-child{padding-bottom:0}
+.steps li::before{content:"";position:absolute;inset-inline-start:3px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--green)}.steps li.no::before{background:#fff;border:3px solid #a4590a}.steps li:not(:last-child)::after{content:"";position:absolute;inset-inline-start:9px;top:26px;bottom:0;width:2px;background:var(--line)}
+.steps b{display:block;font-size:1.0625rem}.steps span{color:var(--ink2)}
+.also{margin-top:22px;padding-top:20px;border-top:1px solid var(--line);color:var(--ink2)}.also.only{margin:0;padding:0;border:0}.also p+p{margin-top:10px}.also b{color:var(--ink)}
+.also a{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;font-weight:700}
+/* one message: loading, confirmed, expired, not found */
+.msg{max-width:620px;margin:24px auto 0;padding:40px}.msg>h1{font-size:1.875rem}.msg>h1:focus{outline:none}.msg>p{margin-top:10px;font-size:1.0625rem;color:var(--ink2)}
+.msg .lesson{margin:28px 0;padding:20px;border-radius:14px;background:#f4f6fa}
+.ok{display:grid;place-items:center;width:52px;height:52px;margin-bottom:20px;border-radius:50%;background:var(--green)}.ok svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}.acts>*{flex:1 1 200px;width:auto}.alt{border:1.5px solid #b9c5d8;background:#fff;color:var(--navy)}.alt:hover{background:#eaf1ff}
+.wait{text-align:center}.spin{width:36px;height:36px;margin:0 auto 18px;border:3px solid #d6e2fb;border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:900px){.pay{padding:28px 16px 64px}.cols{grid-template-columns:minmax(0,1fr);grid-template-areas:"lesson" "sum" "rules";gap:16px}.sum{position:static}}
+@media(max-width:560px){h1{font-size:1.75rem}.left{margin:8px 0 20px}.box,.sum{padding:20px}.lesson{grid-template-columns:68px minmax(0,1fr);gap:16px}.date b{font-size:1.625rem}.lesson h2{font-size:1.25rem}.msg{padding:28px 20px;margin-top:0}.msg .lesson{padding:16px}}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
 </style>
 <link rel="stylesheet" href="site.css">
 <script src="analytics.js" defer></script>
 </head>
 <body>
-<nav>
-  <div id="nav-root"></div>
-</nav>
-<script src="nav.js?v=3"></script>
+<header id="site-nav" data-nav="app"></header>
+<script src="site-nav.js"></script>
 <script src="ui.js"></script>
 <script src="auth-guard.js"></script>
 <script>
@@ -64,96 +80,79 @@ function __tzNote(tz){return (tz&&tz!==__viewerTz())?' ('+T('tz-time','{{zone}} 
 // Only words change with the language — amounts, checks and every payment call are the same in all languages.
 function T(k, en, v){ return window.I18N ? I18N.t('complete-payment.js.' + k, en, v) : en.replace(/\{\{(\w+)\}\}/g, function (m, x) { return v && x in v ? v[x] : m; }); }
 function SRV(m){ return window.I18N ? I18N.server(m) : m; }
-var __sessTz = null;
-renderSimpleNav();</script>
-<div class="page">
-  <div class="card" id="loadingCard">
-    <div class="status-box">
-      <div class="spinner-lg"></div>
-      <div data-i18n="complete-payment.loading-your-booking" class="status-sub">Loading your booking…</div>
+</script>
+<main class="pay" id="main">
+  <section class="box msg wait" id="loadingCard" role="status">
+    <div class="spin"></div>
+    <p id="loadingText" data-i18n="complete-payment.loading-your-booking">Loading your booking…</p>
+  </section>
+
+  <div id="paymentCard" hidden>
+    <h1 data-i18n="complete-payment.heading">Pay for your lesson</h1>
+    <p class="left" id="left"><span data-i18n="complete-payment.time-left">Your time is reserved. Time left to pay:</span> <b id="countdown">—</b></p>
+    <div class="cols">
+      <section class="box lesson" id="lesson"></section>
+
+      <section class="sum" aria-labelledby="totalLabel">
+        <div class="row"><span data-i18n="complete-payment.lesson-price">Lesson price</span><span id="priceAmount">—</span></div>
+        <div class="row off" id="discountRow" hidden><span id="discountLabel"></span><span id="discountAmount">—</span></div>
+        <div class="row total"><span id="totalLabel" data-i18n="complete-payment.total-now">Total due now</span><span id="priceTotal">—</span></div>
+
+        <div class="late" id="lateBookingNote" hidden><strong data-i18n="complete-payment.late-title">This lesson starts in less than 24 hours.</strong> <span data-i18n="complete-payment.late-text">After you pay, you can cancel for a full refund only within the first 30 minutes. After that, cancelling won't be refunded, and the tutor is paid for the time they reserved for you.</span></div>
+        <div class="error-box" id="errorBox" role="alert" hidden></div>
+
+        <!-- Card (Stripe) is the default. The PayPal choice only appears when the server reports
+             PayPal checkout as enabled (paypal-config → checkout_enabled). -->
+        <div class="ways" id="methodToggle" hidden>
+          <button type="button" id="btnUseCard" onclick="setPaymentMethod('card')" data-i18n="complete-payment.card">Card</button>
+          <button type="button" id="btnUsePaypal" onclick="setPaymentMethod('paypal')" data-i18n="complete-payment.paypal">PayPal</button>
+        </div>
+        <div id="paypal-button-container" hidden></div>
+        <div id="cardPayContainer">
+          <button type="button" class="go" id="btnPayWithCard" onclick="payWithCard()" data-i18n="complete-payment.continue">Continue to payment</button>
+          <p class="fine"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span data-i18n="complete-payment.stripe-note">You pay on Stripe's secure page. UniSkilled never sees your card details.</span></p>
+        </div>
+      </section>
+
+      <section class="box rules">
+        <div id="cancelRules">
+          <h2 data-i18n="complete-payment.plans">If your plans change</h2>
+          <ol class="steps">
+            <li><b data-i18n="complete-payment.grace">Within 30 minutes of paying</b><span data-i18n="complete-payment.grace-text">Cancel for a full refund, whenever the lesson is.</span></li>
+            <li id="ruleFree"><b id="freeUntil"></b><span data-i18n="complete-payment.free-text">Cancel for a full refund.</span></li>
+            <li class="no"><b data-i18n="complete-payment.after">After that</b><span data-i18n="complete-payment.after-text">No refund, but you can ask your tutor to move the lesson at no extra cost.</span></li>
+          </ol>
+        </div>
+        <div class="also" id="protect">
+          <p id="tutorCancels" data-i18n="complete-payment.tutor-cancels"><b>If your tutor cancels,</b> you always get a full refund.</p>
+          <p data-i18n="complete-payment.held"><b>Your payment is held until 48 hours after the lesson.</b> If something goes wrong, report it within that time.</p>
+          <a href="legal.html#refund" data-i18n="complete-payment.policy">Read the full refund policy</a>
+        </div>
+      </section>
     </div>
   </div>
 
-  <div class="card" id="paymentCard" style="display:none;">
-    <div class="session-info">
-      <div class="session-av" id="tutorAv">?</div>
-      <div>
-        <div style="font-weight:800;font-size:1.1rem;" id="tutorName">—</div>
-        <div style="font-size:0.82rem;color:var(--mid);" id="sessionSubject"></div>
-        <div style="font-size:0.8rem;color:var(--mid);" id="sessionDateTime"></div>
-      </div>
-    </div>
+  <section class="box msg" id="expiredCard" hidden>
+    <h1 data-i18n="complete-payment.expired">The time to pay has run out</h1>
+    <p data-i18n="complete-payment.the-window-to-complete">The window to complete payment has passed, so this booking was released.</p>
+    <div class="acts"><a class="go" id="again" href="find-tutors.html" data-i18n="complete-payment.find-a-tutor">Find a tutor</a></div>
+  </section>
 
-    <div class="countdown-box">
-      <div data-i18n="complete-payment.time-remaining-to-pay" class="countdown-label">Time remaining to pay</div>
-      <div class="countdown-time" id="countdown">—</div>
-    </div>
+  <section class="box msg" id="doneCard" hidden>
+    <div class="ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h1 tabindex="-1" id="doneTitle" data-i18n="complete-payment.booked">Your lesson is booked</h1>
+    <p data-i18n="complete-payment.booked-text">Your payment went through and your place is confirmed.</p>
+    <div class="lesson" id="doneLesson" hidden></div>
+    <p data-i18n="complete-payment.booked-next">Join the online classroom from your sessions. We'll remind you before it starts.</p>
+    <div class="acts"><a class="go" href="studyhq.html#/sessions" data-i18n="complete-payment.see-sessions">See my sessions</a><a class="alt" id="doneMsg" href="messages.html" hidden></a></div>
+  </section>
 
-    <div class="price-breakdown">
-      <div data-i18n="complete-payment.session-price" class="price-row"><span>Session price</span><span id="priceAmount">—</span></div>
-      <div data-i18n="complete-payment.discount" class="price-row" id="discountRow" style="display:none;color:#059669;"><span id="discountLabel">Discount</span><span id="discountAmount">—</span></div>
-      <div data-i18n="complete-payment.total-due-now" class="price-row total"><span>Total due now</span><span id="priceTotal">—</span></div>
-    </div>
-
-    <div data-i18n="complete-payment.payment-protected-held-safely" style="display:flex;align-items:flex-start;gap:8px;font-size:0.78rem;color:#166534;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:0.7rem 0.9rem;margin-bottom:1rem;line-height:1.4;">
-      <span>🛡️</span>
-      <span><strong>Payment protected.</strong> Held safely for 48 hours after your session — full refund if something goes wrong.</span>
-    </div>
-
-    <div data-i18n="complete-payment.this-session-starts-in" id="lateBookingNote" style="display:none;align-items:flex-start;gap:8px;font-size:0.78rem;color:#92400e;background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:0.7rem 0.9rem;margin-bottom:1rem;line-height:1.4;">
-      <span>⚠️</span>
-      <span><strong>This session starts in less than 24 hours.</strong> After you pay, you can cancel for a full refund only within the first 30 minutes. After that, cancelling won't be refunded, and the tutor is paid for the time they reserved for you.</span>
-    </div>
-
-    <div class="error-box" id="errorBox"></div>
-
-    <!-- Card (Stripe) is the default. The PayPal toggle only appears when the server reports
-         PayPal checkout as enabled (paypal-config → checkout_enabled). -->
-    <div data-i18n="complete-payment.card-paypal" id="methodToggle" style="display:none;gap:0.5rem;margin-bottom:1rem;">
-      <button id="btnUseCard" onclick="setPaymentMethod('card')" style="flex:1;padding:0.7rem;border-radius:9px;border:2px solid var(--blue);background:#eff6ff;color:var(--blue);font-family:'Manrope',sans-serif;font-size:0.85rem;font-weight:700;cursor:pointer;">💳 Card</button>
-      <button id="btnUsePaypal" onclick="setPaymentMethod('paypal')" style="flex:1;padding:0.7rem;border-radius:9px;border:2px solid var(--border);background:#fff;color:var(--ink2,#374151);font-family:'Manrope',sans-serif;font-size:0.85rem;font-weight:700;cursor:pointer;">PayPal</button>
-    </div>
-
-    <div id="paypal-button-container" style="display:none;"></div>
-
-    <div id="cardPayContainer">
-      <button data-i18n="complete-payment.pay-with-card" id="btnPayWithCard" onclick="payWithCard()" style="width:100%;background:#0b1f4a;color:#fff;border:none;padding:0.85rem;border-radius:9px;font-family:'Manrope',sans-serif;font-size:0.9rem;font-weight:700;cursor:pointer;">💳 Pay with Card</button>
-      <div data-i18n="complete-payment.youll-be-taken-to" style="font-size:0.72rem;color:var(--mid);text-align:center;margin-top:0.6rem;">You'll be taken to a secure Stripe checkout page.</div>
-    </div>
-
-    <div id="cardProcessing" style="display:none;text-align:center;padding:1.5rem 0;">
-      <div class="spinner-lg"></div>
-      <p data-i18n="complete-payment.confirming-your-payment" style="font-size:0.85rem;color:var(--mid);">Confirming your payment...</p>
-    </div>
-  </div>
-
-  <div class="card" id="expiredCard" style="display:none;">
-    <div class="status-box">
-      <div class="status-icon">⏰</div>
-      <div data-i18n="complete-payment.payment-window-expired" class="status-title">Payment window expired</div>
-      <div data-i18n="complete-payment.the-window-to-complete" class="status-sub">The window to complete payment has passed, so this booking was released.</div>
-      <a data-i18n="complete-payment.find-a-tutor" href="find-tutors" class="btn-link">Find a Tutor →</a>
-    </div>
-  </div>
-
-  <div class="card" id="doneCard" style="display:none;">
-    <div class="status-box">
-      <div class="status-icon">✅</div>
-      <div data-i18n="complete-payment.payment-confirmed" class="status-title">Payment confirmed!</div>
-      <div data-i18n="complete-payment.your-session-is-booked" class="status-sub">Your session is booked and confirmed.</div>
-      <a data-i18n="complete-payment.go-to-dashboard" href="student-dashboard" class="btn-link">Go to Dashboard →</a>
-    </div>
-  </div>
-
-  <div class="card" id="notFoundCard" style="display:none;">
-    <div class="status-box">
-      <div class="status-icon">❓</div>
-      <div data-i18n="complete-payment.booking-not-found" class="status-title">Booking not found</div>
-      <div data-i18n="complete-payment.this-session-doesnt-exist" class="status-sub">This session doesn't exist or you don't have access to it.</div>
-      <a data-i18n="complete-payment.go-to-dashboard-2" href="student-dashboard" class="btn-link">Go to Dashboard →</a>
-    </div>
-  </div>
-</div>
+  <section class="box msg" id="notFoundCard" hidden>
+    <h1 data-i18n="complete-payment.booking-not-found">Booking not found</h1>
+    <p data-i18n="complete-payment.no-booking-text">This booking doesn't need a payment, or it belongs to a different account.</p>
+    <div class="acts"><a class="go" href="studyhq.html#/sessions" data-i18n="complete-payment.see-sessions-2">See my sessions</a></div>
+  </section>
+</main>
 
 <script>
 const SUPABASE_URL=USK_CONFIG.url;
@@ -168,9 +167,40 @@ let countdownInterval = null;
 let currentUser = null;
 
 function showCard(id) {
-  ['loadingCard','paymentCard','expiredCard','doneCard','notFoundCard'].forEach(c => {
-    document.getElementById(c).style.display = c === id ? 'block' : 'none';
-  });
+  ['loadingCard','paymentCard','expiredCard','doneCard','notFoundCard'].forEach(c => { document.getElementById(c).hidden = c !== id; });
+}
+const show = (id, on) => { document.getElementById(id).hidden = !on; };
+function showError(text) { document.getElementById('errorBox').textContent = text; show('errorBox', true); }
+
+// ── The lesson being paid for ──
+const fmtD = (d, o) => window.I18N && I18N.lang !== 'en' ? I18N.date(d, o) : d.toLocaleDateString('en-GB', o);
+const hm = d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+// row = the session, or the group session the seat belongs to
+function lessonHtml(row) {
+  const start = row.starts_at ? new Date(row.starts_at) : row.scheduled_date ? new Date(row.scheduled_date + 'T12:00') : null;
+  const long = start ? fmtD(start, { weekday: 'long', day: 'numeric', month: 'long' }) : '';
+  const end = row.starts_at && (row.ends_at ? new Date(row.ends_at) : row.duration_minutes ? new Date(+start + row.duration_minutes * 60e3) : null);
+  const at = row.starts_at ? (end ? T('from-to', '{{from}} to {{to}}', { from: hm(start), to: hm(end) }) : hm(start)) : row.scheduled_time ? row.scheduled_time.slice(0, 5) + __tzNote(row.timezone) : '';
+  // Booked in another time zone: say so, next to the time where the student is now
+  const zone = row.starts_at && row.scheduled_time && __tzNote(row.timezone) ? T('booked-as', 'Your time. Booked as {{time}}', { time: row.scheduled_time.slice(0, 5) + __tzNote(row.timezone) }) : '';
+  return `${start ? `<div class="date" aria-hidden="true"><span>${__esc(fmtD(start, { month: 'short' }))}</span><b>${start.getDate()}</b></div>` : ''}
+    <div><h2>${__esc(row.subject || T('lesson', 'Lesson'))}</h2><p>${__esc(isGroup ? T('group-with', 'Group session with {{name}}', { name: row.tutor_name || T('tutor', 'Tutor') }) : T('with', 'With {{name}}', { name: row.tutor_name || T('tutor', 'Tutor') }))}</p>
+    <p class="at">${__esc([long, at].filter(Boolean).join(T('sep', ', ')))}</p>${zone ? `<small>${__esc(zone)}</small>` : ''}</div>`;
+}
+function showDone(row) {
+  if (row) {
+    document.getElementById('doneLesson').innerHTML = lessonHtml(row); show('doneLesson', true);
+    if (row.tutor_id) { const a = document.getElementById('doneMsg'); a.href = 'messages.html?with=' + encodeURIComponent(row.tutor_id); a.textContent = T('message', 'Message {{name}}', { name: String(row.tutor_name || T('tutor', 'Tutor')).split(' ')[0] }); a.hidden = false; }
+  }
+  showCard('doneCard'); document.getElementById('doneTitle').focus({ preventScroll: true });
+}
+// The booking has lapsed: offer the same tutor again
+function showExpired(row) {
+  if (row && row.tutor_id && !isGroup) {
+    const a = document.getElementById('again'); a.href = 'book-session.html?tutor=' + encodeURIComponent(row.tutor_id) + '&name=' + encodeURIComponent(row.tutor_name || '');
+    a.removeAttribute('data-i18n'); a.textContent = T('again', 'Book {{name}} again', { name: String(row.tutor_name || T('tutor', 'Tutor')).split(' ')[0] });
+  }
+  showCard('expiredCard');
 }
 
 // Is PayPal checkout switched on? Asked from the server so the page always matches the backend.
@@ -204,15 +234,17 @@ async function loadPayPalScript(currency) {
   });
 }
 
-function startCountdown(dueAtISO) {
+function startCountdown(dueAtISO, row) {
+  if (!dueAtISO) { show('left', false); return; }
   const dueAt = new Date(dueAtISO).getTime();
   function tick() {
     const remaining = dueAt - Date.now();
     if (remaining <= 0) {
       clearInterval(countdownInterval);
-      showCard('expiredCard');
+      showExpired(row);
       return;
     }
+    document.getElementById('left').classList.toggle('soon', remaining < 3600000);
     const h = Math.floor(remaining / 3600000);
     const m = Math.floor((remaining % 3600000) / 60000);
     const s = Math.floor((remaining % 60000) / 1000);
@@ -223,30 +255,17 @@ function startCountdown(dueAtISO) {
 }
 
 function setPaymentMethod(method) {
-  const paypalBtn = document.getElementById('btnUsePaypal');
-  const cardBtn = document.getElementById('btnUseCard');
-  const paypalContainer = document.getElementById('paypal-button-container');
-  const cardContainer = document.getElementById('cardPayContainer');
-
-  if (method === 'paypal') {
-    paypalBtn.style.background = '#eff6ff'; paypalBtn.style.color = '#1a6bff'; paypalBtn.style.borderColor = '#1a6bff';
-    cardBtn.style.background = '#fff'; cardBtn.style.color = '#374151'; cardBtn.style.borderColor = '#e5e7eb';
-    paypalContainer.style.display = 'block';
-    cardContainer.style.display = 'none';
-  } else {
-    cardBtn.style.background = '#eff6ff'; cardBtn.style.color = '#1a6bff'; cardBtn.style.borderColor = '#1a6bff';
-    paypalBtn.style.background = '#fff'; paypalBtn.style.color = '#374151'; paypalBtn.style.borderColor = '#e5e7eb';
-    cardContainer.style.display = 'block';
-    paypalContainer.style.display = 'none';
-  }
+  document.getElementById('btnUseCard').setAttribute('aria-pressed', method !== 'paypal');
+  document.getElementById('btnUsePaypal').setAttribute('aria-pressed', method === 'paypal');
+  show('paypal-button-container', method === 'paypal');
+  show('cardPayContainer', method !== 'paypal');
 }
 
 async function payWithCard() {
-  const errBox = document.getElementById('errorBox');
-  errBox.style.display = 'none';
+  show('errorBox', false);
   const btn = document.getElementById('btnPayWithCard');
   btn.disabled = true;
-  btn.textContent = T('redirecting', 'Redirecting to checkout...');
+  btn.textContent = T('redirecting', 'Opening the secure payment page…');
 
   const body = isGroup ? { group_participant_id: groupParticipantId } : { session_id: sessionId };
   // Come back from Stripe to the page in this language (the server only accepts the site's own codes).
@@ -261,30 +280,25 @@ async function payWithCard() {
     });
     const data = await res.json();
     if (!res.ok || !data.checkout_url) {
-      errBox.textContent = SRV(data.error) || T('card-failed', 'Could not start card checkout. Please try again.');
-      errBox.style.display = 'block';
+      showError(SRV(data.error) || T('card-failed', 'Could not start card checkout. Please try again.'));
       btn.disabled = false;
-      btn.textContent = '💳 ' + T('pay-card', 'Pay with Card');
+      btn.textContent = T('continue', 'Continue to payment');
       return;
     }
     window.usTrack&&usTrack('checkout_started', { type: isGroup ? 'group' : 'individual' }, { now: true });
     window.location.href = data.checkout_url;
   } catch (e) {
-    errBox.textContent = T('checkout-error', 'Something went wrong starting checkout. Please try again.');
-    errBox.style.display = 'block';
+    showError(T('checkout-error', 'Something went wrong starting checkout. Please try again.'));
     btn.disabled = false;
-    btn.textContent = '💳 ' + T('pay-card', 'Pay with Card');
+    btn.textContent = T('continue', 'Continue to payment');
   }
 }
 
 // After a card payment, Stripe redirects back here before the webhook may
 // have finished confirming it — poll briefly rather than assume it's done.
 async function pollForCardConfirmation() {
-  showCard('paymentCard');
-  document.getElementById('methodToggle').style.display = 'none';
-  document.getElementById('paypal-button-container').style.display = 'none';
-  document.getElementById('cardPayContainer').style.display = 'none';
-  document.getElementById('cardProcessing').style.display = 'block';
+  document.getElementById('loadingText').textContent = T('confirming', 'Confirming your payment…');
+  showCard('loadingCard');
 
   const table = isGroup ? 'group_session_participants' : 'sessions';
   const id = isGroup ? groupParticipantId : sessionId;
@@ -295,12 +309,15 @@ async function pollForCardConfirmation() {
     const { data } = await _sb.from(table).select(statusField).eq('id', id).maybeSingle();
     if (data && data[statusField] === confirmedValue) {
       window.usTrack&&usTrack('payment_completed', { type: isGroup ? 'group' : 'individual' });
-      showCard('doneCard');
+      // The lesson itself, to show what was booked; the confirmation doesn't depend on it
+      const { data: row } = await _sb.from(table).select(isGroup ? '*, group_sessions(*)' : '*').eq('id', id).maybeSingle();
+      showDone(row && (isGroup ? row.group_sessions : row));
       return;
     }
     await new Promise(r => setTimeout(r, 2000));
   }
-  document.getElementById('cardProcessing').innerHTML = '<p style="font-size:0.85rem;color:var(--mid);">' + __esc(T('slow', 'This is taking longer than expected. If your card was charged, this will confirm shortly — refresh this page in a minute, or check your dashboard.')) + '</p>';
+  document.querySelector('#loadingCard .spin').hidden = true;
+  document.getElementById('loadingText').textContent = T('slow', 'This is taking longer than expected. If your card was charged, your booking will be confirmed shortly. Refresh this page in a minute, or check your sessions.');
 }
 
 async function init() {
@@ -320,7 +337,7 @@ async function init() {
 
   if (!sessionId && !groupParticipantId) { showCard('notFoundCard'); return; }
 
-  let displayName, subject, date, time, price, status, paymentDueAt, currency;
+  let lesson, price, paymentDueAt, currency;
 
   if (isGroup) {
     const { data: p, error } = await _sb.from('group_session_participants')
@@ -328,15 +345,12 @@ async function init() {
     if (error || !p || p.student_id !== currentUser.id) { showCard('notFoundCard'); return; }
 
     const gs = p.group_sessions;
-    if (p.status === 'confirmed') { showCard('doneCard'); return; }
-    if (p.status === 'payment_expired' || p.status === 'cancelled') { showCard('expiredCard'); return; }
+    if (p.status === 'confirmed') { showDone(gs); return; }
+    if (p.status === 'payment_expired' || p.status === 'cancelled') { showExpired(gs); return; }
     if (p.status !== 'awaiting_payment') { showCard('notFoundCard'); return; }
-    if (p.payment_due_at && new Date(p.payment_due_at).getTime() < Date.now()) { showCard('expiredCard'); return; }
+    if (p.payment_due_at && new Date(p.payment_due_at).getTime() < Date.now()) { showExpired(gs); return; }
 
-    displayName = gs.tutor_name || T('tutor', 'Tutor');
-    subject = gs.subject || '';
-    date = gs.scheduled_date;
-    time = gs.scheduled_time; __sessTz = gs.timezone;
+    lesson = gs;
     price = gs.price_per_student;
     currency = gs.currency || 'EUR';
     paymentDueAt = p.payment_due_at;
@@ -345,33 +359,31 @@ async function init() {
     const { data: s, error } = await _sb.from('sessions').select('*').eq('id', sessionId).maybeSingle();
     if (error || !s || s.student_id !== currentUser.id) { showCard('notFoundCard'); return; }
 
-    if (s.status === 'confirmed' && s.payment_status === 'paid') { showCard('doneCard'); return; }
-    if (s.status === 'payment_expired') { showCard('expiredCard'); return; }
+    if (s.status === 'confirmed' && s.payment_status === 'paid') { showDone(s); return; }
+    if (s.status === 'payment_expired') { showExpired(s); return; }
     if (s.status !== 'awaiting_payment') { showCard('notFoundCard'); return; }
-    if (s.payment_due_at && new Date(s.payment_due_at).getTime() < Date.now()) { showCard('expiredCard'); return; }
+    if (s.payment_due_at && new Date(s.payment_due_at).getTime() < Date.now()) { showExpired(s); return; }
 
-    displayName = s.tutor_name || T('tutor', 'Tutor');
-    subject = s.subject || '';
-    date = s.scheduled_date;
-    time = s.scheduled_time; __sessTz = s.timezone;
+    lesson = s;
     price = s.price;
     currency = s.currency || 'EUR';
     paymentDueAt = s.payment_due_at;
     // Short-notice booking: the 24-hour full-refund window has already closed.
-    if (s.starts_at && new Date(s.starts_at).getTime() - Date.now() < 24 * 60 * 60 * 1000) {
-      document.getElementById('lateBookingNote').style.display = 'flex';
-    }
+    const freeUntil = s.starts_at ? new Date(new Date(s.starts_at).getTime() - 24 * 60 * 60 * 1000) : null;
+    const late = !!freeUntil && freeUntil.getTime() < Date.now();
+    show('lateBookingNote', late);
+    show('ruleFree', !late);
+    document.getElementById('freeUntil').textContent = freeUntil ? T('free-until', 'Until {{date}}, {{time}}', { date: fmtD(freeUntil, { weekday: 'long', day: 'numeric', month: 'long' }), time: hm(freeUntil) }) : T('free-24', 'More than 24 hours before the lesson');
   }
+  // The dated cancellation steps are the rules for one-to-one lessons
+  show('cancelRules', !isGroup); show('tutorCancels', !isGroup);
+  document.getElementById('protect').classList.toggle('only', isGroup);
 
   const currSym = currency === 'USD' ? '$' : '€';
-  const initials = displayName.split(' ').map(n => n[0]).join('').slice(0,2).toUpperCase();
-  document.getElementById('tutorAv').textContent = initials;
-  document.getElementById('tutorName').textContent = displayName;
-  document.getElementById('sessionSubject').textContent = subject + (isGroup ? ' (' + T('group', 'Group Session') + ')' : '');
-  const dateStr = date ? (window.I18N && I18N.lang !== 'en' ? I18N.date(date, { weekday:'long', month:'short', day:'numeric' }) : new Date(date).toLocaleDateString([], { weekday:'long', month:'short', day:'numeric' })) : '';
-  document.getElementById('sessionDateTime').textContent = [dateStr, time ? time.slice(0,5) + __tzNote(__sessTz) : ''].filter(Boolean).join(' · ');
-  document.getElementById('priceAmount').textContent = currSym + price;
-  document.getElementById('priceTotal').textContent = currSym + price;
+  const money = n => currSym + (Number(n) % 1 ? Number(n).toFixed(2) : Number(n));
+  document.getElementById('lesson').innerHTML = lessonHtml(lesson);
+  document.getElementById('priceAmount').textContent = money(price);
+  document.getElementById('priceTotal').textContent = money(price);
 
   // Preview an applicable discount before the student even clicks Pay — the real
   // decision is always made server-side (create-stripe-checkout), this is just so
@@ -387,20 +399,20 @@ async function init() {
       let previewDiscount = 0, previewLabel = '';
       if (referral) {
         previewDiscount = Math.min(Number(referral.invitee_discount_amount), maxPreview);
-        previewLabel = '🎉 ' + T('welcome', 'Welcome discount');
+        previewLabel = T('welcome', 'Welcome discount');
       } else {
         const { data: userRow } = await _sb.rpc('get_my_account').maybeSingle();
         const balance = Number(userRow?.credit_balance || 0);
         if (balance > 0) {
           previewDiscount = Math.min(balance, maxPreview);
-          previewLabel = '💳 ' + T('credit', 'Account credit applied');
+          previewLabel = T('credit', 'Account credit applied');
         }
       }
       if (previewDiscount > 0) {
         previewDiscount = Math.round(previewDiscount * 100) / 100;
         document.getElementById('discountLabel').textContent = previewLabel;
         document.getElementById('discountAmount').textContent = '−' + currSym + previewDiscount.toFixed(2);
-        document.getElementById('discountRow').style.display = 'flex';
+        show('discountRow', true);
         document.getElementById('priceTotal').textContent = currSym + (price - previewDiscount).toFixed(2);
       }
     } catch (e) {
@@ -409,20 +421,20 @@ async function init() {
   }
 
   showCard('paymentCard');
-  startCountdown(paymentDueAt);
+  startCountdown(paymentDueAt, lesson);
 
   // Card (Stripe) is the default. PayPal is only offered when the server reports it as enabled
   // (it is off unless it is switched on AND running on live PayPal — see paypal-config).
   setPaymentMethod('card');
   if (!(await paypalCheckoutOffered())) return;
-  document.getElementById('methodToggle').style.display = 'flex';
+  show('methodToggle', true);
 
   try {
     await loadPayPalScript(currency);
   } catch (e) {
     console.error('PayPal failed to load:', e);
     // Card payment still works — just hide the PayPal option.
-    document.getElementById('methodToggle').style.display = 'none';
+    show('methodToggle', false);
     setPaymentMethod('card');
     return;
   }
@@ -431,7 +443,7 @@ async function init() {
     style: { layout: 'vertical', color: 'gold', shape: 'rect', label: 'paypal' },
 
     createOrder: async () => {
-      document.getElementById('errorBox').style.display = 'none';
+      show('errorBox', false);
       const body = isGroup ? { group_participant_id: groupParticipantId } : { session_id: sessionId };
       const res = await fetch(`${SUPABASE_URL}/functions/v1/create-paypal-order`, {
         method: 'POST',
@@ -440,21 +452,20 @@ async function init() {
       });
       const data = await res.json();
       if (!res.ok || !data.order_id) {
-        document.getElementById('errorBox').textContent = SRV(data.error) || T('start-failed', 'Could not start payment. Please try again.');
-        document.getElementById('errorBox').style.display = 'block';
+        showError(SRV(data.error) || T('start-failed', 'Could not start payment. Please try again.'));
         throw new Error(data.error || 'Order creation failed');
       }
       // Reconcile the displayed price with what was actually charged server-side —
       // this is the authoritative number, the preview above was only an estimate.
       if (typeof data.discount_applied === 'number' && data.discount_applied > 0) {
-        const label = data.discount_source === 'referral_welcome' ? '🎉 ' + T('welcome', 'Welcome discount') : '💳 ' + T('credit', 'Account credit applied');
+        const label = data.discount_source === 'referral_welcome' ? T('welcome', 'Welcome discount') : T('credit', 'Account credit applied');
         document.getElementById('discountLabel').textContent = label;
         document.getElementById('discountAmount').textContent = '−' + currSym + data.discount_applied.toFixed(2);
-        document.getElementById('discountRow').style.display = 'flex';
+        show('discountRow', true);
         document.getElementById('priceTotal').textContent = currSym + Number(data.charge_amount).toFixed(2);
       } else {
-        document.getElementById('discountRow').style.display = 'none';
-        document.getElementById('priceTotal').textContent = currSym + price;
+        show('discountRow', false);
+        document.getElementById('priceTotal').textContent = money(price);
       }
       return data.order_id;
     },
@@ -470,18 +481,16 @@ async function init() {
       });
       const result = await res.json();
       if (!res.ok || !result.success) {
-        document.getElementById('errorBox').textContent = SRV(result.error) || T('capture-failed', 'Payment could not be completed. Please contact support.');
-        document.getElementById('errorBox').style.display = 'block';
+        showError(SRV(result.error) || T('capture-failed', 'Payment could not be completed. Please contact support.'));
         return;
       }
       clearInterval(countdownInterval);
-      showCard('doneCard');
+      showDone(lesson);
     },
 
     onError: (err) => {
       console.error('PayPal error:', err);
-      document.getElementById('errorBox').textContent = T('paypal-error', 'Something went wrong with PayPal. Please try again.');
-      document.getElementById('errorBox').style.display = 'block';
+      showError(T('paypal-error', 'Something went wrong with PayPal. Please try again.'));
     },
   }).render('#paypal-button-container');
 }
