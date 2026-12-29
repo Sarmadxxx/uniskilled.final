@@ -86,6 +86,12 @@ cases(test, who, role, sql_tpl, expect) AS (VALUES
   ('User cannot un-suspend / alter suspension fields',            'stu','authenticated', 'UPDATE public.users SET suspended_reason = ''self-edit test'' WHERE id = %L', 'blocked'),
   ('User cannot read other users'' email addresses',              'str','authenticated', 'SELECT email FROM public.users WHERE id = %L', 'blocked'),
   ('User cannot read other users'' phone numbers',                'str','authenticated', 'SELECT phone FROM public.users WHERE id = %L', 'blocked'),
+  ('User cannot read other users'' gender', 'str','authenticated', 'SELECT gender FROM public.users WHERE id = %L', 'blocked'),
+  ('User cannot read other users'' country', 'str','authenticated', 'SELECT country FROM public.users WHERE id = %L', 'blocked'),
+  ('User cannot read other users'' time zone', 'str','authenticated', 'SELECT timezone FROM public.users WHERE id = %L', 'blocked'),
+  ('User cannot read other users'' last seen time', 'str','authenticated', 'SELECT last_seen_at FROM public.users WHERE id = %L', 'blocked'),
+  ('CONTROL: names and photos are readable (messages, booking)', 'str','authenticated', 'SELECT full_name, avatar_url FROM public.users WHERE id = %L', 'allowed'),
+  ('Others cannot read a tutor''s gender', 'str','authenticated', 'SELECT gender FROM public.tutor_profiles WHERE user_id = %L', 'blocked'),
   -- ── Tutor trust & payout fields (tutor_profiles) ──
   ('Tutor cannot mark their Stripe payouts as active',            'tut','authenticated', 'UPDATE public.tutor_profiles SET stripe_account_status = ''active'' WHERE user_id = %L AND stripe_account_status IS DISTINCT FROM ''active''', 'blocked_or_zero'),
   ('Tutor cannot give themselves the University Verified badge',  'tut','authenticated', 'UPDATE public.tutor_profiles SET university_verified_at = now() WHERE user_id = %L', 'blocked'),

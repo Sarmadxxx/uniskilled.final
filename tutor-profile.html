@@ -385,6 +385,46 @@ a.pf-day.on:hover{color:white}
  .pf #teaching .pf-facts>div{align-content:start}
 }
 
+/* ── Type, 29 Dec 2026: the student profile's fonts and sizes (Source Serif headings, Source Sans text, as in the
+   Study Campus library). Only type and button style; the arrangement above is unchanged. The menu keeps Manrope. ── */
+.pf,.pf-end,.modal-overlay,.tp-mobilebar{font-family:'Source Sans 3','IBM Plex Sans Arabic',sans-serif;letter-spacing:0}
+.form-input,.form-select,.form-textarea,.avail-toggle{font-family:inherit;font-size:1rem}
+.pf .profile-name,.pf .card-title,.modal-title,.pf .rate-big{font-family:'Source Serif 4','IBM Plex Sans Arabic',Georgia,serif;font-weight:600;letter-spacing:-.005em}
+.pf .profile-name{font-size:2.5rem;line-height:1.15;margin-top:4px}
+.pf .avatar{font-size:2.75rem;font-weight:600;letter-spacing:0}
+.pf .pf-top{font-size:1rem;font-weight:400}.pf .verified-badge{font-size:.9375rem;font-weight:600}#verifyNudge{font-size:1rem!important;font-weight:600!important}
+.pf .profile-title{font-size:1.125rem;font-weight:600;margin-top:6px}.pf .profile-title span{font-weight:400}
+.pf .profile-meta{font-size:1.0625rem;font-weight:400;color:#e3eaf7}
+.pf .stat-num{font-size:1.125rem;line-height:1.3;font-weight:600;letter-spacing:0}.pf .stat-lbl{font-size:.9375rem;font-weight:400}
+.pf .pf-tabs a{font-size:1.0625rem;font-weight:600}
+.pf .card-title,.pf .pf-sub .card-title,
+.pf #courses>section:has(#subjectsBody) .card-title,.pf #teaching .card-title,.pf #languages .card-title,.pf #education>section:first-child .card-title{font-size:1.25rem;line-height:1.3;font-weight:600;letter-spacing:-.005em;color:var(--navy)}
+.pf .about-text{font-size:1.125rem;line-height:1.6;font-weight:400;letter-spacing:0}
+.pf .empty,.pf .pf-hint,.pf .pf-cal-note,.pf .reviews-empty,.pf #prefTimeDisplay,.pf .info-row{font-size:1rem;font-weight:400}
+.pf .pf-rows h3,.pf .pf-edu h3,.pf #subjectsBody .pf-rows h3,.pf #education .pf-edu h3,.pf #teaching .pf-facts b,.pf #languages .pf-langs b,.pf .cert-name{font-size:1.125rem;line-height:1.35;font-weight:600;letter-spacing:0}
+.pf .pf-rows p,.pf #teaching .pf-facts span,.pf #languages .language-level,.pf #education .pf-edu p,.pf .cert-grade,.pf .cert-missing{font-size:1rem;line-height:1.4}
+.pf .pf-num,.pf #subjectsBody .pf-num,.pf #education .pf-edu dt,.pf .pf-proof{font-size:.9375rem}
+.pf .pf-num b,.pf #subjectsBody .pf-num b,.pf #education .pf-edu dd,.pf .info-value,.pf .tp-avg{font-size:1.0625rem;font-weight:600}
+.pf .pf-rows h3 a.pf-match{font-size:1rem;font-weight:600}
+.pf #styleBody blockquote{font-size:1.25rem;line-height:1.5;font-weight:400;text-wrap:pretty}
+.pf .pf-cal i{font-size:.9375rem;font-weight:600}.pf .pf-day{font-weight:600}.pf .pf-day.past{font-weight:400}.pf .pf-day small{font-size:.8125rem;font-weight:400;opacity:1}
+.btn,.pf .book-btn,.pf .msg-btn,.pf #bookActions .btn{font-size:1.0625rem;font-weight:600}
+/* One kind of Book button in the lists, so the blue one in the panel stays the main action */
+.pf .pf-rows .btn,.pf #subjectsBody .tp-course-book{min-height:44px;min-width:76px;font-size:1rem;font-weight:600;background:#fff;border:1px solid var(--line2);color:#095d93}
+.pf .pf-rows .btn:hover,.pf #subjectsBody .tp-course-book:hover{background:#fff;border-color:var(--blue);color:#095d93}
+/* Edit links, as on the student profile */
+.pf .edit-btn{min-height:44px;padding:0 4px;border:0;background:none;color:#095d93;font-size:1rem;font-weight:600}.pf .edit-btn:hover{text-decoration:underline;text-underline-offset:4px}
+/* navy panel */
+.pf .pf-now{font-size:1rem;font-weight:600}.pf .rate-big{font-size:2.5rem;line-height:1.1}.pf .rate-sub{font-size:1.0625rem}.tp-mb-price b{font-size:1.25rem;font-weight:600}.tp-mb-price span{font-size:.9375rem}.tp-mb-btn{font-size:1.0625rem;font-weight:600}
+.pf .pf-link{font-size:1rem;font-weight:600}.pf .pf-next h2{font-size:1rem;font-weight:400;color:#c9d9f2}
+.pf .pf-next a,.pf .pf-next span{font-size:.875rem}.pf .pf-next b{font-size:1rem;font-weight:600}
+.pf .book-trust{font-size:1rem;line-height:1.45}
+.pf #nextAppointment{font-size:1rem}.pf #nextAppointment a,.pf #nextAppointment time{font-size:1.0625rem;font-weight:600}
+.pf-end,.pf-end p{font-size:.9375rem}
+/* edit windows */
+.modal-title{font-size:1.25rem}.form-label{font-size:1rem;font-weight:600}.tag-item{font-size:1rem}.alert-bar{font-size:1rem}
+@media(max-width:640px){.pf .profile-name{font-size:1.875rem;margin-top:10px}.pf .profile-title{font-size:1.0625rem}.pf .profile-meta{font-size:1rem}.pf .avatar{font-size:2rem}}
+@container(max-width:420px){.pf #subjectsBody .pf-num{font-size:.9375rem}.pf #subjectsBody .pf-num b{font-size:1rem}.pf #teaching .pf-facts b{font-size:1.0625rem}.pf #teaching .pf-facts span{font-size:.9375rem}}
 </style>
 </head>
 <body>
@@ -1172,7 +1212,7 @@ async function loadProfile() {
 
   // Teaching style: the tutor's own words, then how a lesson runs
   const style = (tp?.teaching_style || '').trim();
-  document.getElementById('styleBody').innerHTML = style ? `<blockquote>${__esc(style)}</blockquote>`
+  document.getElementById('styleBody').innerHTML = style ? `<blockquote dir="auto">${__esc(style)}</blockquote>`
     : isOwner ? `<p class="empty" style="margin-bottom:22px">${H('style-empty', 'Describe how you teach. Students read this before they book.')}</p>` : '';
   const fact = (k, v, l) => `<div>${pic(k)}<b>${v}</b><span>${l}</span></div>`;
   document.getElementById('teachingBody').innerHTML = `<div class="pf-facts">${[
