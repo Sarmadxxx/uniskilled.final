@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <script src="vendor/supabase-js/2.39.3/supabase.js"></script>
 <script src="supabase-config.js"></script>
+<script src="exam-prep-core.js?v=1"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--blue:#1a6bff;--ink:#0f172a;--ink2:#334155;--mid:#5b6474;--light:#5b6474;--border:#e2e8f0;--white:#fff;--off:#f8fafc;--green:#047857;--green-bg:#ecfdf5;--red:#dc2626;--red-bg:#fef2f2;--yellow:#f59e0b;}
@@ -572,7 +573,7 @@ document.body.dataset.tab = tabInAddress();
 
 <header id="site-nav" data-nav="app"></header>
 <script src="site-nav.js"></script>
-<script src="campus-menu.js?v=10" data-frame></script>
+<script src="campus-menu.js?v=11" data-frame></script>
 
 <div class="layout">
   <!-- SIDEBAR -->
@@ -784,7 +785,7 @@ document.body.dataset.tab = tabInAddress();
       <header class="bk-head sr-top">
         <div><h1 data-i18n="tutor-dashboard.group-sessions-2">Group sessions</h1>
         <p data-i18n="tutor-dashboard.group-sessions-let-up">Up to 4 students share one lesson and each pays their own share. If fewer than 2 have paid 12 hours before the start, the lesson is cancelled and refunded.</p></div>
-        <button type="button" data-i18n="tutor-dashboard.create-group-session" class="bk-b" onclick="openGroupSessionModal()">Open a group lesson</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-i18n="tutor-dashboard.create-group-session" class="bk-b" onclick="openGroupSessionModal()">Open a group lesson</button><button type="button" class="bk-b yes" onclick="openExamGroup()">Create exam preparation</button></div>
       </header>
       <div id="groupSessionsList" class="sr-list">
         <div class="td-sk" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -906,7 +907,7 @@ window.addEventListener('popstate', () => openTab(tabInAddress(), true));
 // ── INIT ──
 async function init() {
   const { data: { session } } = await _sb.auth.getSession();
-  if (!session) { window.location.href = 'signin.html'; return; }
+  if (!session) { window.location.href = 'signin.html?redirect='+encodeURIComponent('tutor-dashboard.html'+location.search); return; }
   _accessToken = session.access_token;
   userId = session.user.id;
   const meta = session.user.user_metadata || {};
@@ -959,6 +960,7 @@ async function init() {
   const firstName = fullName.split(' ')[0];
   const initials = fullName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
   tutorName = fullName;
+  if(new URLSearchParams(location.search).get('exam')==='1') openExamGroup();
 
   // Sidebar profile
   const av = document.getElementById('sideAv');
@@ -1104,9 +1106,36 @@ function renderEarnings() {
 }
 
 // ── GROUP SESSIONS ──
-let pendingGroupNotifyIds = [], pendingGroupRequest = null;
+let pendingGroupNotifyIds = [], pendingGroupRequest = null, examMode=false, examCourses=[];
+async function openExamGroup(subject,studentIds,requestId,examDate,university){
+  await profileReady;
+  openGroupSessionModal(subject,studentIds,requestId);
+  examMode=true;
+  document.getElementById('gsNotes').value='';
+  const fields=document.getElementById('gsExamFields'), select=document.getElementById('gsExamCourse'), button=document.getElementById('gsSubmitBtn');
+  document.getElementById('gsTitle').textContent='Create exam preparation';
+  document.getElementById('gsSubject').style.display='none';document.querySelector('label[for=gsSubject]').style.display='none';
+  fields.style.display='block';button.disabled=true;
+  select.innerHTML='<option value="">Loading your passed courses…</option>';
+  document.getElementById('gsExamDate').min=ExamPrep.localDate();
+  document.getElementById('gsExamDate').value=examDate||'';
+  document.getElementById('gsExamDate').disabled=!!examDate;
+  const [pr,cr]=await Promise.all([_sb.from('tutor_profiles').select('is_active,location,verified_university,language,languages').eq('user_id',userId).maybeSingle(),_sb.from('tutor_courses').select('course_name,course_code,university').eq('tutor_id',userId)]);
+  if(!examMode)return;
+  examCourses=ExamPrep.courses(pr.data,cr.data).filter(c=>(!subject||ExamPrep.norm(c.name)===ExamPrep.norm(subject))&&(!university||ExamPrep.norm(c.university)===ExamPrep.norm(university)));
+  select.replaceChildren(...examCourses.map((c,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=c.name+' — '+c.university;return o;}));
+  document.getElementById('gsExamCourseHint').style.display=examCourses.length?'none':'block';
+  document.getElementById('gsExamCourseProfile').href='tutor-profile.html?id='+encodeURIComponent(userId)+'&edit=courses';
+  button.disabled=!examCourses.length;
+}
+
 
 function openGroupSessionModal(prefillSubject, studentIdsCsv, requestId) {
+  examMode=false;examCourses=[];
+  document.getElementById('gsExamFields').style.display='none';
+  document.getElementById('gsSubject').style.display='';document.querySelector('label[for=gsSubject]').style.display='';
+  document.getElementById('gsTitle').textContent=T('gs.create','Open a group lesson');
+  document.getElementById('gsSubmitBtn').disabled=false;
   pendingGroupRequest = requestId || null;
   const sel = document.getElementById('gsSubject');
   let options = tutorSubjects.length > 0 ? [...tutorSubjects] : [];
@@ -1135,18 +1164,20 @@ function openGroupSessionModal(prefillSubject, studentIdsCsv, requestId) {
 }
 
 function closeGroupSessionModal() {
+  examMode=false;
   document.getElementById('groupSessionModalOverlay').style.display = 'none';
 }
 
 async function submitGroupSession() {
-  const subject = document.getElementById('gsSubject').value;
+  const examCourse=examMode?examCourses[Number(document.getElementById('gsExamCourse').value)]:null;
+  const subject = examMode?examCourse?.name:document.getElementById('gsSubject').value;
   const date = document.getElementById('gsDate').value;
   const time = document.getElementById('gsTime').value;
   const duration = document.getElementById('gsDuration').value;
   const format = 'online'; // all sessions are online
   const maxStudents = document.getElementById('gsMaxStudents').value;
   const price = document.getElementById('gsPrice').value;
-  const notes = document.getElementById('gsNotes').value.trim();
+  let notes = document.getElementById('gsNotes').value.trim();
   const errBox = document.getElementById('gsError');
 
   const gsMinPrice = tutorCurrency === 'USD' ? 11 : 10;
@@ -1163,6 +1194,14 @@ async function submitGroupSession() {
     return;
   }
 
+  const isExam=examMode;
+  if(isExam){
+    const examDate=document.getElementById('gsExamDate').value;
+    try{
+      if(!examCourse || !ExamPrep.validDate(examDate) || date>examDate || sessionDateTime.getTime()<Date.now()+13*3600000 || ExamPrep.localDate(new Date(+sessionDateTime+Number(duration)*60000))>examDate)throw Error('Choose a passed course and schedule the lesson at least 13 hours ahead, no later than the exam date.');
+      notes=ExamPrep.encodeGroup({kind:document.getElementById('gsExamKind').value,examDate,university:examCourse.university,language:document.getElementById('gsExamLanguage').value,topics:notes});
+    }catch(error){errBox.textContent=error.message;errBox.style.display='block';return;}
+  }
   const btn = document.getElementById('gsSubmitBtn');
   btn.disabled = true;
   btn.textContent = T('gs.creating', 'Creating...');
@@ -1195,7 +1234,7 @@ async function submitGroupSession() {
       user_id: sid, type: 'group_session_created',
       title: '🚀 A group session was just created for you!',
       body: `${tutorName} created a ${subject} group session on ${dateStr} at ${time.slice(0,5)} — the exact thing you requested. Join now before spots fill up.`,
-      link: 'group-sessions.html', read: false,
+      link: isExam ? 'exam-preparation.html?session='+encodeURIComponent(newSession.id)+'#sessions' : 'group-sessions.html', read: false,
     }));
     await _sb.from('notifications').insert(notifs);
     pendingGroupNotifyIds = [];
@@ -1233,13 +1272,14 @@ async function loadGroupSessions() {
   const over = g => g.status === 'cancelled' || g.status === 'completed' || __start(g).getTime() + __mins(g) * 60e3 < Date.now();
   const rows = [...BK.groups].sort((a, b) => over(a) - over(b) || (over(a) ? __start(b) - __start(a) : __start(a) - __start(b)));
   list.innerHTML = rows.map(gs => {
-    const paid = (allParticipants || []).filter(p => p.group_session_id === gs.id && p.status === 'confirmed').length, max = gs.max_students;
+    const attendees=(allParticipants||[]).filter(p=>p.group_session_id===gs.id&&p.status==='confirmed');
+    const paid=attendees.length,max=gs.max_students,prep=ExamPrep.parseGroup(gs.notes);
     const at = __start(gs), end = new Date(at.getTime() + __mins(gs) * 60e3);
     const [cls, state] = gs.status === 'cancelled' ? ['', H('gs.st.cancelled', 'Cancelled')] : gs.status === 'completed' ? ['', H('gs.st.completed', 'Completed')] : over(gs) ? ['', H('gs.st.ended', 'Ended')]
       : paid >= max ? ['ok', H('gs.st.full', 'Full')] : paid >= 2 ? ['ok', H('gs.st.on', 'Going ahead')] : ['wait', H('gs.st.open', { one: 'Needs {{count}} more', other: 'Needs {{count}} more' }, { count: 2 - paid })];
     return `<article class="gl${over(gs) ? ' past' : ''}">
       <time datetime="${__esc(at.toISOString())}"><b>${at.getDate()}</b>${__esc(__D(at, { month: 'short' }))}</time>
-      <div><h3>${__esc(gs.subject)}</h3><p>${__esc(__D(at, { weekday: 'long' }))}, ${H('bk.time', '{{from}} to {{to}}', { from: __hm(at), to: __hm(end) })}</p><p>${H('gs.price', '{{price}} per student', { price: __money(Number(gs.price_per_student), gs.currency) })}</p></div>
+      <div><h3>${__esc((prep?'Exam preparation · ':'')+gs.subject)}</h3>${prep?'<p>'+__esc(ExamPrep.types[prep.kind]+' · Exam '+prep.examDate)+'</p>':''}<p>${__esc(__D(at, { weekday: 'long' }))}, ${H('bk.time', '{{from}} to {{to}}', { from: __hm(at), to: __hm(end) })}</p><p>${H('gs.price', '{{price}} per student', { price: __money(Number(gs.price_per_student), gs.currency) })}</p>${prep&&!over(gs)&&attendees.length?'<p>Share meeting details privately with paid attendees:</p>'+attendees.map(p=>'<a class="bk-b" href="messages.html?with='+encodeURIComponent(p.student_id)+'">'+__esc(p.student_name||'Student')+'</a>').join(' '):''}</div>
       <div class="gl-seats"><span aria-hidden="true">${Array.from({ length: max }, (_, i) => `<i${i < paid ? ' class="on"' : ''}></i>`).join('')}</span>${H('gs.joined', '{{n}} of {{max}} paid', { n: paid, max })}</div>
       <em class="${cls}">${state}</em>
     </article>`;
@@ -1505,7 +1545,7 @@ function renderSubjectRequestRow(r) {
   const isMatch = tutorSubjects.some(s => s.toLowerCase() === (r.subject || '').toLowerCase());
   const safeName = __jsStr(r.student_name || 'A student');
   const safeSubject = __jsStr(r.subject || '');
-  const group = /^Group request/.test(r.notes || ''), note = (r.notes || '').slice(0, 160) + ((r.notes || '').length > 160 ? '…' : '');   // written by group-sessions.html
+  const examDate=ExamPrep.requestDate(r.notes), group = /^Group request/.test(r.notes || ''), note = (r.notes || '').slice(0, 160) + ((r.notes || '').length > 160 ? '…' : '');   // written by group-sessions.html
   const about = [r.student_name || T('a-student', 'a student'), r.university, r.level, r.frequency, r.language, __D(r.created_at)].filter(Boolean).join(', ');
   return `
     <article class="sr">
@@ -1514,7 +1554,7 @@ function renderSubjectRequestRow(r) {
         <p class="by">${__esc(about)}</p>
         ${isMatch ? `<p class="fit">${H('matches', 'You teach this')}</p>` : ''}</div>
       <div class="sr-act">
-        ${group ? `<button type="button" class="bk-b yes" onclick="openGroupSessionModal('${safeSubject}','${r.student_id}','${r.id}')">${H('gs.open', 'Open a group lesson')}</button>`
+        ${examDate ? `<button type="button" class="bk-b yes" onclick="openExamGroup('${safeSubject}','${r.student_id}','${r.id}','${examDate}','${__jsStr(r.university)}')">Create exam preparation</button>` : group ? `<button type="button" class="bk-b yes" onclick="openGroupSessionModal('${safeSubject}','${r.student_id}','${r.id}')">${H('gs.open', 'Open a group lesson')}</button>`
           : `<button type="button" class="bk-b yes" onclick="acceptSubjectRequest('${r.id}','${r.student_id}','${safeName}','${safeSubject}')">${H('btn.offer', 'I can offer this')}</button>`}
         <button type="button" class="bk-b" onclick="window.location.href='messages.html?with=${r.student_id}'">${H('btn.msg-first', 'Message first')}</button>
       </div>
@@ -1547,6 +1587,7 @@ async function loadSubjectRequests() {
 function renderClusteredDemand(reqs) {
   const clusters = {};
   reqs.forEach(r => {
+    if(ExamPrep.requestDate(r.notes))return;
     const key = (r.subject || '').trim().toLowerCase();
     if (!key) return;
     if (!clusters[key]) clusters[key] = { subject: r.subject, requests: [] };
@@ -2307,6 +2348,13 @@ async function joinSession(sessionId, subject, otherName) {
         <div id="gsNotifyHint" style="display:none"></div>
       </div>
 
+      <div id="gsExamFields" style="display:none">
+        <label for="gsExamCourse">Passed course and university</label><select id="gsExamCourse"></select>
+        <p id="gsExamCourseHint" style="display:none">Add the relevant passed course to <a id="gsExamCourseProfile" href="tutor-profile.html">your existing tutor profile</a> first.</p>
+        <div class="gf-2"><div><label for="gsExamKind">Exam session type</label><select id="gsExamKind"><option value="revision">Exam revision</option><option value="mock">Mock exam &amp; review</option></select></div><div><label for="gsExamDate">Exam date</label><input id="gsExamDate" type="date"></div></div>
+        <label for="gsExamLanguage">Teaching language</label><input id="gsExamLanguage" maxlength="120" placeholder="e.g. English">
+        <p>Describe the topics students will practise in Notes below. They will be visible on the public listing.</p>
+      </div>
       <div class="gf-2">
         <div data-i18n="tutor-dashboard.date">
           <label for="gsDate">Date</label>

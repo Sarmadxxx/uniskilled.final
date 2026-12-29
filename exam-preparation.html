@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exam preparation — UniSkilled</title>
+<meta name="description" content="Find course-specific revision and mock exam sessions taught by university peer tutors.">
+<link rel="canonical" href="https://uniskilled.com/exam-preparation">
+<link rel="icon" href="favicon.ico"><link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="exam-preparation.css?v=1">
+<script src="clean-url.js"></script><script src="i18n.js"></script>
+<script src="vendor/supabase-js/2.39.3/supabase.js"></script><script src="supabase-config.js"></script>
+<script src="exam-prep-core.js?v=1"></script><script src="group-booking.js?v=1"></script>
+</head>
+<body>
+<header id="site-nav" data-overlay></header><script src="site-nav.js"></script>
+<main>
+<section class="ep-hero"><div class="ep-wrap">
+<p class="eyebrow">EXAM PREPARATION</p><h1>Prepare for your exact<br class="desk"> university exam.</h1>
+<p class="hero-copy">Revise with a peer who has studied your course. Find small-group revision, mock exams or one-to-one tutoring.</p>
+<div class="hero-actions"><a class="ep-btn white" href="#sessions">Find exam sessions</a><a class="outline" href="#request">Request your exam</a></div>
+<div class="hero-proof"><span>✓ Course-specific learning</span><span>✓ Groups of 2–4 students</span><span>✓ Online lessons</span></div>
+</div></section>
+<div class="ep-wrap">
+<div class="ep-search"><nav class="market-switch" aria-label="Tutoring services"><a href="find-tutors.html">Private tutoring</a><a aria-current="page" href="exam-preparation.html">Exam preparation</a></nav>
+<form id="examSearch"><label>Course or module<input id="course" placeholder="e.g. Calculus I" maxlength="120"></label><label>University<input id="university" list="universities" placeholder="Any university" maxlength="120"><datalist id="universities"></datalist></label><label>Exam date (optional)<input id="exam" type="date"></label><button class="ep-btn" type="submit">Search sessions</button></form></div>
+<section id="sessions" class="sessions"><div class="section-head"><div><h2>Upcoming exam sessions</h2><p id="count" role="status" aria-live="polite">Finding available sessions…</p></div><div class="filters"><label><span>Format</span><select id="kind"><option value="">All formats</option><option value="revision">Exam revision</option><option value="mock">Mock exam & review</option></select></label><label><span>Sort by</span><select id="sort"><option value="soon">Soonest</option><option value="price">Lowest price</option></select></label></div></div>
+<div id="sessionGrid" class="session-grid" aria-live="polite"></div><p id="sessionNotice" role="status" aria-live="polite"></p>
+</section>
+<section id="request" class="request-panel"><div><h2>Don't see your exam?</h2><p>Tell us the course, university and exam date. Tutors can respond to your request and open a small-group lesson.</p></div><div class="request-actions"><a class="ep-btn" id="requestLink" href="find-tutors.html?prep=group#request">Request an exam session</a><a class="ep-btn secondary" id="privateLink" href="find-tutors.html">Find private tutoring</a></div></section>
+<section class="how"><h2>How exam preparation works</h2><div class="steps"><article><span>01</span><h3>Find your course</h3><p>Choose your university and course. See who is teaching and what the session covers.</p></article><article><span>02</span><h3>Reserve and pay</h3><p>Reserve a seat in a group of 2–4. A group needs at least two paid seats to go ahead; otherwise payment is refunded under the existing group rules.</p></article><article><span>03</span><h3>Get ready together</h3><p>Manage your booking in Study Campus. Your tutor shares the online meeting details privately with paid attendees through Messages.</p></article></div></section>
+<section class="teach"><div><h2>Share your course experience.</h2><p>Already tutoring on UniSkilled? Offer exam revision or mock-exam practice through your existing teaching tools.</p></div><div class="request-actions"><a class="ep-btn" id="teachLink" href="tutor-dashboard.html?tab=groupSessions&amp;exam=1">Teach exam preparation</a><a class="ep-btn secondary" href="onboarding.html?role=tutor">Become a tutor</a></div></section>
+</div>
+</main><footer class="ep-wrap footer"><strong>UniSkilled</strong><nav><a href="study-campus.html">Study Campus</a><a href="find-tutors.html">Find a tutor</a><a href="legal.html">Terms & privacy</a></nav></footer>
+<script src="exam-preparation.js?v=1"></script>
+</body></html>

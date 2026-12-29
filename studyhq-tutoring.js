@@ -84,8 +84,8 @@
       var r = await Promise.all([
         sb.from('sessions').select('*').eq('student_id', uid).order('starts_at', { ascending: false }).limit(100),
         sb.from('reviews').select('session_id').eq('student_id', uid).not('session_id', 'is', null),
-        sb.from('group_session_participants').select('id,status,payment_due_at,group_session_id,group_sessions(subject,tutor_name,starts_at,scheduled_date,scheduled_time,status,price_per_student,currency)').eq('student_id', uid),
-        sb.from('subject_requests').select('id,subject,status,created_at').eq('student_id', uid).order('created_at', { ascending: false }).limit(50),
+        sb.from('group_session_participants').select('id,status,payment_due_at,group_session_id,group_sessions(subject,tutor_id,tutor_name,starts_at,scheduled_date,scheduled_time,status,price_per_student,currency,notes)').eq('student_id', uid),
+        sb.from('subject_requests').select('id,subject,status,created_at,notes,university,accepted_tutor_id,accepted_tutor_name').eq('student_id', uid).order('created_at', { ascending: false }).limit(50),
         sb.from('messages').select('id', { count: 'exact', head: true }).eq('receiver_id', uid).eq('read', false),
         sb.from('tutor_profiles').select('user_id').eq('user_id', uid).maybeSingle()
       ]);
@@ -170,18 +170,18 @@
     var st = startOf(s);
     var rr = D.resched[s.id] && root.UsResched && ctx && ctx.uid ? root.UsResched.rowHtml(s, D.resched[s.id], ctx.uid) : '';
     return '<li class="shq-tut-row"><span class="grow"><b>' + esc(s.subject || T('lesson', 'Lesson')) + '</b><small>' +
-      esc([s.tutor_name || T('tutor', 'Tutor'), when(st), (s.duration_minutes || 60) + ' min', s.price != null ? money(s.price, s.currency) : ''].filter(Boolean).join(' · ')) +
+      esc([s.tutor_name || T('tutor', 'Tutor'), when(st), s.exam_date?'Exam '+s.exam_date:'', (s.duration_minutes || 60) + ' min', s.price != null ? money(s.price, s.currency) : ''].filter(Boolean).join(' · ')) +
       '</small></span>' + tag(s) + '<span class="shq-tut-acts">' + actions(s) + '</span>' + (rr ? '<div class="shq-tut-rr">' + rr + '</div>' : '') + '</li>';
   }
   function seatRow(p) {
-    var g = p.group_sessions || {};
+    var g = p.group_sessions || {}, meta=root.ExamPrep?.parseGroup(g.notes);
     var st = g.starts_at ? new Date(g.starts_at) : (g.scheduled_date ? new Date(g.scheduled_date + 'T' + String(g.scheduled_time || '00:00').slice(0, 5)) : null);
     var tg = p.status === 'awaiting_payment' ? '<span class="shq-d-tag now">' + esc(T('st.awaiting_payment', 'Payment due')) + '</span>'
       : p.status === 'confirmed' ? '<span class="shq-d-tag ok">' + esc(T('seat-paid', 'Seat paid')) + '</span>'
       : '<span class="shq-d-tag">' + esc(T('st.' + p.status, String(p.status || '').replace(/_/g, ' '))) + '</span>';
-    var act = p.status === 'awaiting_payment' ? link('complete-payment.html?group_participant=' + encodeURIComponent(p.id), T('pay-seat', 'Pay for your seat'), 'primary') : '';
-    return '<li class="shq-tut-row"><span class="grow"><b>' + esc(g.subject || T('group', 'Group session')) + '</b><small>' +
-      esc([g.tutor_name || T('tutor', 'Tutor'), when(st), g.price_per_student != null ? money(g.price_per_student, g.currency) + ' ' + T('per-student', 'per student') : ''].filter(Boolean).join(' · ')) +
+    var act = p.status === 'awaiting_payment' ? link('complete-payment.html?group_participant=' + encodeURIComponent(p.id), T('pay-seat', 'Pay for your seat'), 'primary') : p.status === 'confirmed' && g.tutor_id && g.status !== 'cancelled' ? link('messages.html?with='+encodeURIComponent(g.tutor_id), 'Message tutor for meeting details') : '';
+    return '<li class="shq-tut-row"><span class="grow"><b>' + esc((meta?'Exam preparation · ':'')+(g.subject || T('group', 'Group session'))) + '</b><small>' +
+      esc([g.tutor_name || T('tutor', 'Tutor'), when(st), meta?'Exam '+meta.examDate:'', g.price_per_student != null ? money(g.price_per_student, g.currency) + ' ' + T('per-student', 'per student') : ''].filter(Boolean).join(' · ')) +
       '</small></span>' + tg + '<span class="shq-tut-acts">' + act + '</span></li>';
   }
   function head(title, sub, right) {
@@ -214,7 +214,7 @@
     if (!D.requests.length) return '<div class="shq-page">' + top + '<section class="shq-sec"><p class="shq-d-muted">' + esc(T('r-none', 'No requests yet. Can’t find a tutor for your course? Post a request.')) + '</p></section></div>';
     return '<div class="shq-page">' + top + '<section class="shq-sec"><ul class="shq-list">' + D.requests.map(function (q) {
       var open = q.status === 'open';
-      return '<li><span class="grow"><b>' + esc(q.subject) + '</b><small>' + esc(T('asked', 'Asked {{d}}', { d: new Date(q.created_at).toLocaleDateString([], { day: 'numeric', month: 'short' }) })) + '</small></span><span class="shq-d-tag' + (open ? ' now' : ' ok') + '">' + esc(open ? T('r-open', 'Open') : T('st.' + q.status, String(q.status).replace(/_/g, ' '))) + '</span></li>';
+      return '<li><span class="grow"><b>' + esc((root.ExamPrep?.requestDate(q.notes)?'Exam preparation · ':'')+q.subject) + '</b><small>' + esc(root.ExamPrep?.requestDate(q.notes)?[q.university,'Exam '+root.ExamPrep.requestDate(q.notes),q.accepted_tutor_name].filter(Boolean).join(' · ')+' · ':'') + esc(T('asked', 'Asked {{d}}', { d: new Date(q.created_at).toLocaleDateString([], { day: 'numeric', month: 'short' }) })) + '</small></span><span class="shq-d-tag' + (open ? ' now' : ' ok') + '">' + esc(open ? T('r-open', 'Open') : T('st.' + q.status, String(q.status).replace(/_/g, ' '))) + '</span></li>';
     }).join('') + '</ul></section></div>';
   }
   function refLink() { return D.ref && D.ref.code ? 'https://uniskilled.com/?ref=' + encodeURIComponent(D.ref.code) : ''; }
