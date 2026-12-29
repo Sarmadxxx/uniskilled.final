@@ -64,3 +64,35 @@ test('an unknown tutor gets a clear message and no empty profile', async ({ page
   await expect(page.locator('#profileName')).toHaveText('Tutor not found');
   await expect(page.locator('.pf-cols')).toBeHidden();
 });
+
+// The tutor's own page: gender and country come from get_my_details(), which only answers for the signed-in person.
+async function openOwn(page: Page, details: unknown) {
+  const saved: any[] = [], asked: string[] = [], cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+  await page.addInitScript((id) => { localStorage.setItem('sb-orghkbbohnabcietidiv-auth-token', JSON.stringify({ access_token: 'test', refresh_token: 'r', token_type: 'bearer', expires_in: 99999999, expires_at: 4102444800, user: { id, email: 't@example.com', user_metadata: { role: 'tutor', full_name: 'Test Tutor' } } })); localStorage.setItem('us_analytics_consent', 'no'); }, ID);
+  await page.route(/posthog|sentry\.io/, (r) => r.abort());
+  await page.route(/supabase\.co\//, (r) => {
+    const q = r.request(), u = new URL(q.url()), t = u.pathname.split('/').pop()!, one = (q.headers()['accept'] || '').includes('vnd.pgrst.object');
+    if (q.method() === 'OPTIONS') return r.fulfill({ status: 200, headers: cors });
+    if (t === 'user') return r.fulfill({ headers: cors, json: { id: ID, email: 't@example.com' } });
+    if (t === 'get_my_details') return details ? r.fulfill({ headers: cors, json: one ? details : [details] }) : r.fulfill({ status: 404, headers: cors, json: { message: 'x' } });
+    if (t === 'users' && q.method() === 'PATCH') { saved.push(q.postDataJSON()); return r.fulfill({ status: 204, headers: cors, body: '' }); }
+    if (q.method() !== 'GET') return r.fulfill({ headers: cors, json: [] });
+    asked.push(u.searchParams.get('select') || '');
+    const row: any = { users: { id: ID, full_name: 'Test Tutor', created_at: '2026-06-14T00:00:00Z' }, tutor_profiles: { user_id: ID, hourly_rate: 20, currency: 'EUR', bio: 'Hello' } }[t];
+    return r.fulfill({ headers: cors, json: one ? row ?? null : row ? [row] : [] });
+  });
+  await page.goto(`tutor-profile.html?id=${ID}`); await expect(page.locator('#profileName')).toHaveText('Test Tutor');
+  await page.locator('#about .edit-btn').click(); await expect(page.locator('#modalBio')).toBeVisible();
+  return { saved, asked };
+}
+const saveAbout = async (page: Page, saved: any[]) => { await page.locator('#modalBio .btn-primary').click(); await expect.poll(() => saved.length).toBe(1); return saved[0]; };
+
+test('a tutor sees and saves their own gender and country', async ({ page }) => {
+  const { saved, asked } = await openOwn(page, { gender: 'female', country: 'Qatar', city: null });
+  await expect(page.locator('#profileMeta')).toContainText('Qatar'); await expect(page.locator('#inputGender')).toHaveValue('female'); await page.locator('#inputCountry').fill('Germany');
+  expect(await saveAbout(page, saved)).toEqual({ full_name: 'Test Tutor', gender: 'female', country: 'Germany' }); expect(asked.join(',')).not.toContain('gender');
+});
+
+test('if those details do not load, saving never blanks them', async ({ page }) => {
+  const { saved } = await openOwn(page, null); expect(await saveAbout(page, saved)).toEqual({ full_name: 'Test Tutor' });
+});

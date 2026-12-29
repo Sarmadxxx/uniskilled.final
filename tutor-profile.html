@@ -1002,17 +1002,21 @@ async function showCourseMatches() {
   mark('#coursesBody li h3',courses.map(c=>[c.course_code,c.course_name,[c.course_code,c.course_name].filter(Boolean).join(' ')]));
 }
 
+let myDetailsLoaded = false;   // if they didn't load, saving must not blank them
 async function loadProfile() {
   // The owner loads their full record (for the edit forms); everyone else — signed in or not —
   // gets the public view, so visitors see real names and nobody sees payout details.
   const TP_PUBLIC = 'id,user_id,bio,subjects,teaching_levels,hourly_rate,currency,languages,format,location,teaching_style,video_link,rating_avg,review_count,sessions_count,university_verified_at,verified_university,grade_verified_at,certified_at,top_rated_at,next_available,is_active,created_at,session_length,availability,preferred_time,preferred_times,teaching_format,country,language,certificates,degree_level,major,overall_grade,max_students,avatar_url,study_year,cover_url';
   const { data: p } = isOwner
-    ? await _supabase.from('users').select('id,full_name,avatar_url,cover_url,bio,country,city,language,timezone,website_url,linkedin_url,github_url,roles,role,gender,created_at').eq('id', tutorId).maybeSingle()
+    ? await _supabase.from('users').select('id,full_name,avatar_url,cover_url,created_at').eq('id', tutorId).maybeSingle()
     : await _supabase.from('public_tutors').select('*').eq('id', tutorId).maybeSingle();
   // Owner's edit-form fields (still no payout details or meeting link — those come from get_my_tutor_private())
-  const TP_OWNER = TP_PUBLIC + ',teaching_start,teaching_zone,materials_url,response_rate,completion_rate,no_show_count,updated_at,gender';
+  const TP_OWNER = TP_PUBLIC + ',teaching_start,teaching_zone,materials_url,response_rate,completion_rate,no_show_count,updated_at';
   const { data: tp } = await _supabase.from('tutor_profiles').select(isOwner ? TP_OWNER : TP_PUBLIC).eq('user_id', tutorId).maybeSingle();
   if (!p && !tp) { showTutorNotFound(); return; }
+  // Gender, country and city can be read by their owner only, through this function
+  myDetailsLoaded = false;
+  if (isOwner && p) { const { data: d, error: dErr } = await _supabase.rpc('get_my_details').maybeSingle(); if (!dErr && d) { Object.assign(p, d); myDetailsLoaded = true; } }
   profileData = p; tutorData = tp;
   const highlights = profileHighlights();
 
@@ -1320,7 +1324,7 @@ async function saveBio() {
   const fullName = (firstName + ' ' + lastName).trim();
   const gender = document.getElementById('inputGender').value;
   const country = document.getElementById('inputCountry').value.trim();
-  const { error: e1 } = await _supabase.from('users').update({ full_name: fullName || profileData?.full_name, gender: gender || null, country: country || null }).eq('id', currentUserId);
+  const { error: e1 } = await _supabase.from('users').update({ full_name: fullName || profileData?.full_name, ...(myDetailsLoaded ? { gender: gender || null, country: country || null } : {}) }).eq('id', currentUserId);
   const cover = document.getElementById('hallChoice').checked ? readingCover : archCover;
   const previous = tutorData?.cover_url === readingCover ? readingCover : archCover;
   const changes = { user_id: currentUserId, bio: bio || null };
