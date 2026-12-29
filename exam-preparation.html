@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exam preparation — UniSkilled</title>
+<meta name="description" content="Find course-specific revision and mock exam sessions taught by university peer tutors.">
+<link rel="canonical" href="https://uniskilled.com/exam-preparation">
+<link rel="icon" href="favicon.ico"><link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="exam-preparation.css?v=2">
+<link rel="stylesheet" href="marketplace-chrome.css?v=2"><link rel="stylesheet" href="marketplace-listings.css?v=1">
+<link rel="stylesheet" href="exam-polish.css?v=3">
+<script src="clean-url.js"></script><script src="i18n.js"></script>
+<script src="vendor/supabase-js/2.39.3/supabase.js"></script><script src="supabase-config.js"></script>
+<script src="exam-prep-core.js?v=1"></script><script src="group-booking.js?v=1"></script>
+</head>
+<body>
+<header id="site-nav"></header><script src="site-nav.js"></script>
+<main>
+<section class="ep-hero" aria-labelledby="examHeading">
+<figure class="ep-hero-photo"><img id="examHeroPhoto" src="media/exam-prep/group-video-revision-2048.webp" srcset="media/exam-prep/group-video-revision-2048.webp 2048w, media/exam-prep/group-video-revision-4096.webp 4096w" sizes="100vw" width="4096" height="2730" alt="Student taking notes while attending a group video call on a laptop" fetchpriority="high"></figure>
+<div class="ep-wrap ep-hero-inner">
+<div class="ep-hero-text">
+<p class="eyebrow">EXAM PREPARATION</p><h1 id="examHeading">Prepare for your exact university exam.</h1>
+<p class="hero-copy">Live online revision and mock exams, led by students who know your course.</p>
+<div class="hero-actions"><a class="ep-btn white" href="#sessions">Explore exam sessions</a></div>
+<div class="hero-proof"><span>✓ Course-specific learning</span><span>✓ Groups of 2–4 students</span><span>✓ Online lessons</span></div>
+</div>
+</div></section>
+<div class="ep-wrap">
+<div class="ep-search"><nav class="market-switch" aria-label="Tutoring services"><a href="find-tutors.html">Private tutoring</a><a aria-current="page" href="exam-preparation.html">Exam preparation</a></nav>
+<form id="examSearch"><label>Course or module<input id="course" placeholder="e.g. Calculus I" maxlength="120"></label><label>University<input id="university" list="universities" placeholder="Any university" maxlength="120"><datalist id="universities"></datalist></label><label>Exam date (optional)<input id="exam" type="date"></label><button class="ep-btn" type="submit">Search sessions</button></form></div>
+<section id="sessions" class="sessions"><div class="section-head"><div><h2>Upcoming exam sessions</h2><p id="count" role="status" aria-live="polite">Finding available sessions…</p></div><a class="market-request-link" href="#request">Can’t find your course? Request an exam</a></div>
+<div class="market-toolbar"><div class="market-tabs" role="group" aria-label="Session format"><button type="button" class="market-tab" data-kind="" aria-pressed="true">All sessions</button><button type="button" class="market-tab" data-kind="revision" aria-pressed="false">Exam revision</button><button type="button" class="market-tab" data-kind="mock" aria-pressed="false">Mock exams</button></div><select id="sort" aria-label="Sort sessions"><option value="soon">Soonest</option><option value="price">Lowest price</option></select></div>
+<div id="sessionGrid" class="market-results"></div><p id="sessionNotice" role="status" aria-live="polite"></p>
+</section>
+<section class="exam-process" aria-labelledby="processHeading">
+  <h2 id="processHeading">How exam preparation works</h2>
+  <ol class="exam-steps">
+    <li><span class="step-number">1</span><div><h3>Find your course</h3><p>Search by university, course and exam date. Compare tutors, topics and session times.</p></div></li>
+    <li><span class="step-number">2</span><div><h3>Book your seat</h3><p>Choose a revision session or mock exam, then reserve your place and pay securely.</p></div></li>
+    <li><span class="step-number">3</span><div><h3>Join your online session</h3><p>Manage your booking in Study Campus. Your tutor shares the meeting details privately with paid attendees.</p></div></li>
+  </ol>
+  <p class="exam-process-note">Groups need at least two paid seats to run. If that minimum is not reached, payment is refunded under our <a href="legal.html#refund">refund policy</a>.</p>
+</section>
+</div>
+</main><footer class="market-footer exam-market-footer">
+<section class="exam-footer-callout" id="request" aria-labelledby="requestHeading">
+<div class="ep-wrap exam-footer-inner">
+<div class="exam-footer-content">
+<h2 id="requestHeading">Can’t find your exam?</h2>
+<p class="exam-footer-copy">Tell us your university, course and exam date. Request a revision session tailored to your exam.</p>
+<div class="exam-footer-actions"><a class="ep-btn" id="requestLink" href="find-tutors.html?prep=group#request">Request exam preparation</a></div>
+</div>
+</div></section>
+<div class="ep-wrap market-footer-base">
+<nav aria-label="More links"><a id="privateLink" href="find-tutors.html">Private tutoring</a><a href="study-campus.html">Study Campus</a><a id="teachLink" href="tutor-dashboard.html?tab=groupSessions&amp;exam=1">Teach exam preparation</a><a href="onboarding.html?role=tutor">Become a tutor</a><a href="legal.html">Terms of Service</a><a href="legal.html#privacy">Privacy Policy</a><a href="legal.html#refund">Refund Policy</a><a href="mailto:info@uniskilled.com">Contact</a></nav>
+<p>UniSkilled is operated by UNISKILLED LTD, registered in England and Wales, company number 17574736. Registered office: <span dir="ltr">65 London Wall, London EC2M 5TU, United Kingdom</span>.</p>
+</div>
+</footer>
+<script src="exam-preparation.js?v=2"></script>
+</body></html>

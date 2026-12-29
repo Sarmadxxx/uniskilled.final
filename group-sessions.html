@@ -27,6 +27,8 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <script src="vendor/supabase-js/2.39.3/supabase.js"></script>
 <script src="supabase-config.js"></script>
+<script src="group-booking.js?v=1"></script>
+<script src="exam-prep-core.js?v=1"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--blue:#1a6bff;--ink:#0f172a;--mid:#64748b;--light:#94a3b8;--border:#e2e8f0;--off:#f8fafc;--green:#059669;--green-bg:#ecfdf5;}
@@ -245,31 +247,11 @@ async function loadGroupSessions() {
 
 async function joinGroupSession(groupSessionId) {
   if (!currentUser) { window.location.href = 'signin.html?redirect=' + encodeURIComponent('group-sessions.html'); return; }
-  if ((currentUser.user_metadata || {}).role === 'tutor') { showToast(T('toast.studentsOnly', 'Only student accounts can join group sessions.'), 'info'); return; }
-  const { data: own } = await _sb.from('group_sessions').select('tutor_id').eq('id', groupSessionId).maybeSingle();
-  if (own && own.tutor_id === currentUser.id) { showToast(T('toast.own', "You can't join your own group session."), 'info'); return; }
-  const { data: sp } = await _sb.from('users').select('full_name').eq('id', currentUser.id).maybeSingle();
-  const studentName = sp?.full_name || 'Student';
-
-  const { data: participant, error } = await _sb.from('group_session_participants').insert({
-    group_session_id: groupSessionId,
-    student_id: currentUser.id,
-    student_name: studentName,
-    status: 'awaiting_payment',
-    payment_due_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
-  }).select().single();
-
-  if (error) {
-    if (error.code === '23505') {
-      showToast(T('toast.already', "You've already joined this group session."), 'info');
-    } else {
-      showToast(__friendlyDbError(error, T('toast.error', 'Could not join this session. Please try again.')), 'error');
-    }
-    return;
-  }
-
-  window.usTrack&&usTrack('group_session_joined', {}, { now: true });
-  window.location.href = 'complete-payment.html?group_participant=' + participant.id;
+  try {
+    const participant=await GroupBooking.reserve(_sb,currentUser,groupSessionId);
+    window.usTrack&&usTrack('group_session_joined', {}, { now: true });
+    window.location.href=GroupBooking.destination(participant);
+  }catch(error){showToast(__friendlyDbError(error,error.message||T('toast.error','Could not join this session. Please try again.')), 'error');}
 }
 
 document.getElementById('groupForm').addEventListener('submit', sendGroupRequest);
