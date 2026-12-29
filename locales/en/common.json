@@ -407,5 +407,6 @@
   "consent.text": "We use analytics cookies to understand how UniSkilled is used and to fix problems faster. Chats and form fields are never recorded.",
   "consent.privacy": "Privacy Policy",
   "consent.decline": "Decline",
-  "consent.accept": "Accept"
+  "consent.accept": "Accept",
+  "nav.examPreparation": "Exam preparation"
 }

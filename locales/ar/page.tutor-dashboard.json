@@ -481,5 +481,15 @@
     "few": "{{count}} نجوم",
     "many": "{{count}} نجمة",
     "other": "{{count}} نجمة"
-  }
+  },
+  "tutor-dashboard.exam-create": "إنشاء جلسة تحضير للامتحان",
+  "tutor-dashboard.exam-passed-course": "المقرر الذي اجتزته والجامعة",
+  "tutor-dashboard.exam-course-hint": "أضف المقرر الذي اجتزته أولاً إلى <a id=\"gsExamCourseProfile\" href=\"tutor-profile.html\">ملفك الحالي كمدرّس</a>.",
+  "tutor-dashboard.exam-type": "نوع جلسة التحضير",
+  "tutor-dashboard.exam-revision": "مراجعة للامتحان",
+  "tutor-dashboard.exam-mock": "اختبار تجريبي ومراجعة",
+  "tutor-dashboard.exam-date": "تاريخ الامتحان",
+  "tutor-dashboard.exam-language": "لغة التدريس",
+  "tutor-dashboard.exam-language-placeholder": "مثلاً العربية",
+  "tutor-dashboard.exam-topics-note": "صِف المواضيع التي سيتدرب عليها الطلاب في الملاحظات أدناه. ستظهر في الإعلان العام."
 }

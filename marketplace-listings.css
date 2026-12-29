@@ -96,3 +96,11 @@ body{background:var(--market-surface)}
 @media(min-width:1061px){
   .market-results>.market-panel,.grid>.market-panel{max-height:calc(100vh - 100px);max-height:calc(100dvh - 100px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:#bac8dd transparent;scroll-padding-block:12px}
 }
+
+/* Keep the original next-availability hint and compact mobile tutor expansion. */
+.grid .row .market-fact .nx{margin:2px 0 0;font-size:12px;font-weight:600;color:var(--mute)}
+@media(max-width:559px){
+  .grid .row.market-card[aria-expanded=true]{border-radius:12px 12px 0 0;border-bottom:0}
+  .grid .list>.de.market-panel{margin-top:-10px;border-top:0;border-radius:0 0 12px 12px;box-shadow:none}
+  .grid .de.market-panel .hd,.grid .de.market-panel .foot .price{display:none}
+}

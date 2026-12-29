@@ -182,5 +182,8 @@
   "index.room.alt1": "UniSkilled classroom: tutor and student on video beside a shared whiteboard with a physics problem",
   "index.room.alt2": "The same classroom with a problem sheet that both have written on",
   "index.room.alt3": "The same classroom with a shared code page and the tutor's note on it",
-  "index.room.note": "Example lesson with sample content."
+  "index.room.note": "Example lesson with sample content.",
+  "index.exam-promo-title": "Your next exam. The right preparation.",
+  "index.exam-promo-copy": "Find course-specific revision and mock exams with peer tutors. Prepare together in small groups or book one-to-one help.",
+  "index.exam-promo-cta": "Explore exam preparation"
 }

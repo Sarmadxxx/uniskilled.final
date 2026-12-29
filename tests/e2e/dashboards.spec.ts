@@ -159,7 +159,7 @@ test('tutor: Study Campus shows the next lesson, open requests and every tutor p
   for (const name of ['Booking requests', 'Sessions', 'Calendar', 'Availability', 'Open subject requests', 'Earnings & payouts', 'Reviews', 'Notifications', 'My tutor profile'])
     await expect(teaching.getByRole('link', { name: new RegExp(`^${name}`) })).toBeVisible();
   await expect(teaching.getByRole('link').first()).toHaveText('My tutor profile');
-  await expect(teaching.getByRole('link', { name: 'Group sessions' })).toHaveCount(0);          // this tutor has none
+  await expect(teaching.getByRole('link', { name: 'Group sessions' })).toBeVisible(); // tutors can create their first exam session
   await page.keyboard.press('Escape');
   await expect(teaching.getByRole('link', { name: 'Reviews' })).toBeHidden();
   await expect(teaching.locator('summary')).toContainText('2');
@@ -511,7 +511,7 @@ test('tutor: accept and decline a booking request', async ({ page }) => {
 });
 
 // 25 Dec 2026: group sessions are opened from a student's request; the menu lists them only once there is one.
-test('tutor: a group request opens a group lesson, and the menu shows Group sessions only when there are any', async ({ page }) => {
+test('tutor: a group request opens a group lesson, and the menu allows first-time group session creation', async ({ page }) => {
   await signIn(page, 'tutor');
   await page.addInitScript(() => { try { localStorage.setItem('us_analytics_consent', 'no'); } catch (e) { /* off */ } });
   const at = (d: number, h: number) => { const x = new Date(); x.setDate(x.getDate() + d); x.setHours(h, 0, 0, 0); return x; };
@@ -530,7 +530,7 @@ test('tutor: a group request opens a group lesson, and the menu shows Group sess
   await page.goto('tutor-dashboard.html?tab=subjectRequests');
   const row = page.locator('#subjectRequestsList .sr'), menu = page.locator('.cf-side a[href*="tab=groupSessions"]');
   await expect(row).toHaveCount(2);
-  await expect(menu).toHaveCount(0);
+  await expect(menu).toHaveCount(1);
   await expect(page.locator('#navGroups')).toBeHidden();
   await expect(row.nth(1).getByRole('button', { name: 'I can offer this' })).toBeVisible();
   await expect(row.nth(1).getByRole('button', { name: 'Open a group lesson' })).toHaveCount(0);
@@ -559,7 +559,7 @@ test('tutor: with no open requests the page says what to do first, and a group c
   await expect(page.locator('#srLead')).toContainText('No student is waiting');
   await expect(list.getByRole('link', { name: 'Add courses' })).toHaveAttribute('href', /edit=courses/);
   await expect(list.getByRole('link', { name: 'Set teaching hours' })).toHaveAttribute('href', 'manage-availability.html');
-  await expect(page.locator('.cf-side a[href*="tab=groupSessions"]')).toHaveCount(0);
+  await expect(page.locator('.cf-side a[href*="tab=groupSessions"]')).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/first-${page.viewportSize()!.width}.png` });
   if (process.env.SHOTS) { await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark')); await page.screenshot({ path: `${process.env.SHOTS}/dark-${page.viewportSize()!.width}.png` }); await page.evaluate(() => document.documentElement.removeAttribute('data-theme')); }

@@ -420,5 +420,15 @@
   "tutor-dashboard.js.rv.stars": {
     "one": "{{count}} star",
     "other": "{{count}} stars"
-  }
+  },
+  "tutor-dashboard.exam-create": "Create exam preparation",
+  "tutor-dashboard.exam-passed-course": "Passed course and university",
+  "tutor-dashboard.exam-course-hint": "Add the relevant passed course to <a id=\"gsExamCourseProfile\" href=\"tutor-profile.html\">your existing tutor profile</a> first.",
+  "tutor-dashboard.exam-type": "Exam session type",
+  "tutor-dashboard.exam-revision": "Exam revision",
+  "tutor-dashboard.exam-mock": "Mock exam & review",
+  "tutor-dashboard.exam-date": "Exam date",
+  "tutor-dashboard.exam-language": "Teaching language",
+  "tutor-dashboard.exam-language-placeholder": "e.g. English",
+  "tutor-dashboard.exam-topics-note": "Describe the topics students will practise in Notes below. They will be visible on the public listing."
 }

@@ -785,7 +785,7 @@ document.body.dataset.tab = tabInAddress();
       <header class="bk-head sr-top">
         <div><h1 data-i18n="tutor-dashboard.group-sessions-2">Group sessions</h1>
         <p data-i18n="tutor-dashboard.group-sessions-let-up">Up to 4 students share one lesson and each pays their own share. If fewer than 2 have paid 12 hours before the start, the lesson is cancelled and refunded.</p></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-i18n="tutor-dashboard.create-group-session" class="bk-b" onclick="openGroupSessionModal()">Open a group lesson</button><button type="button" class="bk-b yes" onclick="openExamGroup()">Create exam preparation</button></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-i18n="tutor-dashboard.create-group-session" class="bk-b" onclick="openGroupSessionModal()">Open a group lesson</button><button type="button" class="bk-b yes" data-i18n="tutor-dashboard.exam-create" onclick="openExamGroup()">Create exam preparation</button></div>
       </header>
       <div id="groupSessionsList" class="sr-list">
         <div class="td-sk" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -1113,7 +1113,7 @@ async function openExamGroup(subject,studentIds,requestId,examDate,university){
   examMode=true;
   document.getElementById('gsNotes').value='';
   const fields=document.getElementById('gsExamFields'), select=document.getElementById('gsExamCourse'), button=document.getElementById('gsSubmitBtn');
-  document.getElementById('gsTitle').textContent='Create exam preparation';
+  document.getElementById('gsTitle').textContent=T('exam-create','Create exam preparation');
   document.getElementById('gsSubject').style.display='none';document.querySelector('label[for=gsSubject]').style.display='none';
   fields.style.display='block';button.disabled=true;
   select.innerHTML='<option value="">Loading your passed courses…</option>';
@@ -2349,11 +2349,11 @@ async function joinSession(sessionId, subject, otherName) {
       </div>
 
       <div id="gsExamFields" style="display:none">
-        <label for="gsExamCourse">Passed course and university</label><select id="gsExamCourse"></select>
-        <p id="gsExamCourseHint" style="display:none">Add the relevant passed course to <a id="gsExamCourseProfile" href="tutor-profile.html">your existing tutor profile</a> first.</p>
-        <div class="gf-2"><div><label for="gsExamKind">Exam session type</label><select id="gsExamKind"><option value="revision">Exam revision</option><option value="mock">Mock exam &amp; review</option></select></div><div><label for="gsExamDate">Exam date</label><input id="gsExamDate" type="date"></div></div>
-        <label for="gsExamLanguage">Teaching language</label><input id="gsExamLanguage" maxlength="120" placeholder="e.g. English">
-        <p>Describe the topics students will practise in Notes below. They will be visible on the public listing.</p>
+        <label for="gsExamCourse" data-i18n="tutor-dashboard.exam-passed-course">Passed course and university</label><select id="gsExamCourse"></select>
+        <p data-i18n="tutor-dashboard.exam-course-hint" id="gsExamCourseHint" style="display:none">Add the relevant passed course to <a id="gsExamCourseProfile" href="tutor-profile.html">your existing tutor profile</a> first.</p>
+        <div class="gf-2"><div><label for="gsExamKind" data-i18n="tutor-dashboard.exam-type">Exam session type</label><select id="gsExamKind"><option value="revision" data-i18n="tutor-dashboard.exam-revision">Exam revision</option><option value="mock" data-i18n="tutor-dashboard.exam-mock">Mock exam &amp; review</option></select></div><div><label for="gsExamDate" data-i18n="tutor-dashboard.exam-date">Exam date</label><input id="gsExamDate" type="date"></div></div>
+        <label for="gsExamLanguage" data-i18n="tutor-dashboard.exam-language">Teaching language</label><input id="gsExamLanguage" data-i18n-attr="placeholder:tutor-dashboard.exam-language-placeholder" maxlength="120" placeholder="e.g. English">
+        <p data-i18n="tutor-dashboard.exam-topics-note">Describe the topics students will practise in Notes below. They will be visible on the public listing.</p>
       </div>
       <div class="gf-2">
         <div data-i18n="tutor-dashboard.date">

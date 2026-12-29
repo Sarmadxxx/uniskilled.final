@@ -160,5 +160,8 @@
   "find.js.d.langs": "لغة التدريس",
   "find.js.payAfter": "لا تدفع إلا بعد قبول {{name}}.",
   "find.js.perHourLong": "للساعة",
-  "find-tutors.your-course": "مادتك"
+  "find-tutors.your-course": "مادتك",
+  "find-tutors.tutoring-services": "خدمات التدريس",
+  "find-tutors.private-tutoring": "دروس خصوصية",
+  "find-tutors.exam-preparation": "التحضير للامتحانات"
 }

@@ -251,7 +251,7 @@ select.req-form-input,input.req-form-input{height:44px;padding:0 12px}
   </div>
 </section>
 <div class="wrap">
-  <div class="market-search"><nav class="market-switch" aria-label="Tutoring services"><a href="find-tutors.html" aria-current="page">Private tutoring</a><a id="examMarketLink" href="exam-preparation.html">Exam preparation</a></nav>
+  <div class="market-search"><nav class="market-switch" data-i18n-attr="aria-label:find-tutors.tutoring-services" aria-label="Tutoring services"><a href="find-tutors.html" aria-current="page" data-i18n="find-tutors.private-tutoring">Private tutoring</a><a id="examMarketLink" href="exam-preparation.html" data-i18n="find-tutors.exam-preparation">Exam preparation</a></nav>
   <form class="two" id="sf" role="search">
     <label><span data-i18n="find-tutors.what-do-you-need">What do you need help with?</span><input data-i18n-attr="placeholder:find-tutors.subject-course-code-professor.placeholder" id="searchInput" type="search" placeholder="Subject, course code, professor or name" enterkeyhint="search" autocomplete="off"></label>
     <label><span data-i18n="find-tutors.which-university">Which university?</span><select id="filterUniversity"><option data-i18n="find-tutors.any-university" value="">Any university</option></select></label>
@@ -284,7 +284,7 @@ select.req-form-input,input.req-form-input{height:44px;padding:0 12px}
     </form></div>
   </section>
   <div class="wrap fbase market-footer-base">
-    <nav data-i18n-attr="aria-label:find-tutors.more-links" aria-label="More links"><a href="exam-preparation.html">Exam preparation</a><a data-i18n="find-tutors.ft-campus" href="study-campus">Study Campus</a><a data-i18n="find-tutors.ft-become" href="onboarding?role=tutor">Become a tutor</a><a data-i18n="find-tutors.ft-terms" href="legal">Terms of Service</a><a data-i18n="find-tutors.ft-privacy" href="legal#privacy">Privacy Policy</a><a data-i18n="find-tutors.ft-refund" href="legal#refund">Refund Policy</a><a data-i18n="find-tutors.ft-contact" href="mailto:info@uniskilled.com">Contact</a></nav>
+    <nav data-i18n-attr="aria-label:find-tutors.more-links" aria-label="More links"><a href="exam-preparation.html" data-i18n="find-tutors.exam-preparation">Exam preparation</a><a data-i18n="find-tutors.ft-campus" href="study-campus">Study Campus</a><a data-i18n="find-tutors.ft-become" href="onboarding?role=tutor">Become a tutor</a><a data-i18n="find-tutors.ft-terms" href="legal">Terms of Service</a><a data-i18n="find-tutors.ft-privacy" href="legal#privacy">Privacy Policy</a><a data-i18n="find-tutors.ft-refund" href="legal#refund">Refund Policy</a><a data-i18n="find-tutors.ft-contact" href="mailto:info@uniskilled.com">Contact</a></nav>
     <p data-i18n="find-tutors.company-details">UniSkilled is operated by UNISKILLED LTD, registered in England and Wales, company number 17574736. Registered office: <span dir="ltr">65 London Wall, London EC2M 5TU, United Kingdom</span>.</p>
   </div>
 </footer>
@@ -612,7 +612,7 @@ function rowHtml(t, q) {
       <p class="market-university">${__esc(t.location || T('notSet', 'Not set yet'))}</p>
       ${verifiedHtml(t)}${ratingHtml(t)}</div></div><div class="market-price">${priceHtml(t).replace('class="price"','class="market-price"')}</div></div>
     <div class="market-body"><div class="market-subjects">${teachesHtml(t,q)}</div>${passedHtml(t,q)}
-      <div class="market-fact"><span>${T('d.days', 'Available')}</span><b>${__esc(daysLabel(t) || T('notSet', 'Not set yet'))}</b></div>
+      <div class="market-fact"><span>${T('d.days', 'Available')}</span><b>${__esc(daysLabel(t) || T('notSet', 'Not set yet'))}<small class="nx">${__esc(nextLabel(t))}</small></b></div>
       <div class="market-fact"><span>${T('d.langs', 'Teaches in')}</span><b>${__esc(language)}</b></div></div>
     <div class="market-end"><a class="market-profile" href="${profileUrl(t)}">${T('profile', 'Profile')}</a><button type="button" class="market-select" aria-controls="tutorDetail" aria-expanded="false">${T('viewTutor', 'View tutor')}</button></div></article>`;
 }
