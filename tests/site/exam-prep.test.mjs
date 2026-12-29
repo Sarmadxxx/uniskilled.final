@@ -69,3 +69,12 @@ test('both marketplaces have viewport-bounded sticky detail panels on desktop',(
  assert.match(css,/\.market-results>\.market-panel,\.grid>\.market-panel\{position:sticky;top:82px/);
  assert.match(css,/\.market-results>\.market-panel,\.grid>\.market-panel\{max-height:calc\(100vh - 100px\);max-height:calc\(100dvh - 100px\);overflow-y:auto/);
 });
+
+test('responsive marketplace artwork uses shared media paths in translated folders',()=>{
+ const get=f=>readFileSync(new URL('../../'+f,import.meta.url),'utf8');
+ for(const name of ['find-tutors.html','exam-preparation.html']){
+  const page=get(name);
+  assert.match(page,/srcset="\/media\/find\/shelf-sunlit-original-1080.webp 1080w, \/media\/find\/shelf-sunlit-original-2048.webp 2048w, \/media\/find\/shelf-sunlit-original-3840.webp 3840w"/);
+ }
+ assert.match(get('exam-preparation.html'),/srcset="\/media\/exam-prep\/group-video-revision-2048.webp 2048w, \/media\/exam-prep\/group-video-revision-4096.webp 4096w"/);
+});
