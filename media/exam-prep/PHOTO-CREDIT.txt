@@ -12,4 +12,4 @@ Both are free stock photographs under the Pexels License. WebPs are display-reso
 Approved group video hero: Anna Shvets, “People on a Video Call”, Pexels photo 4226140 (April 2020).
 Source: https://www.pexels.com/photo/people-on-a-video-call-4226140/
 License: https://www.pexels.com/license/
-Locally hosted responsive WebP files (960, 1920 and 3200 px widths) encoded directly from the 3200 × 2133 photographic source. Stock photo, not an actual UniSkilled session.
+Original photograph: 5948 × 3965 pixels. The current responsive 2048 and 4096 px WebP versions are encoded from that original file without upscaling; stock photo, not an actual UniSkilled session.
