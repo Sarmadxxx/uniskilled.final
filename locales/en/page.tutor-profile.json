@@ -345,5 +345,9 @@
   "tutor-profile.js.next-local": "Next appointment in your time zone",
   "tutor-profile.js.match": "Matches your Study Campus course →",
   "tutor-profile.js.proof-ok": "Verified achievement",
-  "tutor-profile.js.proof-self": "Tutor reported"
+  "tutor-profile.js.proof-self": "Tutor reported",
+  "tutor-profile.js.book-course-short": "Book",
+  "tutor-profile.js.grade-label": "grade, self-reported",
+  "tutor-profile.js.file-private": "Private file",
+  "tutor-profile.js.per-hour-short": "per hour"
 }

@@ -357,5 +357,9 @@
   "tutor-profile.js.next-local": "الموعد التالي بتوقيتك المحلي",
   "tutor-profile.js.match": "تطابق مادتك في Study Campus ←",
   "tutor-profile.js.proof-ok": "إنجاز موثّق",
-  "tutor-profile.js.proof-self": "حسب إفادة المدرّس"
+  "tutor-profile.js.proof-self": "حسب إفادة المدرّس",
+  "tutor-profile.js.book-course-short": "احجز",
+  "tutor-profile.js.grade-label": "الدرجة، حسب إفادة المدرّس",
+  "tutor-profile.js.file-private": "ملف خاص",
+  "tutor-profile.js.per-hour-short": "في الساعة"
 }
