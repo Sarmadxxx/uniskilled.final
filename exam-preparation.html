@@ -8,7 +8,7 @@
 <link rel="icon" href="favicon.ico"><link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="exam-preparation.css?v=2">
 <link rel="stylesheet" href="marketplace-chrome.css?v=2"><link rel="stylesheet" href="marketplace-listings.css?v=1">
-<link rel="stylesheet" href="exam-polish.css?v=1">
+<link rel="stylesheet" href="exam-polish.css?v=2">
 <script src="clean-url.js"></script><script src="i18n.js"></script>
 <script src="vendor/supabase-js/2.39.3/supabase.js"></script><script src="supabase-config.js"></script>
 <script src="exam-prep-core.js?v=1"></script><script src="group-booking.js?v=1"></script>
@@ -16,14 +16,15 @@
 <body>
 <header id="site-nav"></header><script src="site-nav.js"></script>
 <main>
-<section class="ep-hero" aria-labelledby="examHeading"><div class="ep-wrap ep-hero-inner">
+<section class="ep-hero" aria-labelledby="examHeading">
+<figure class="ep-hero-photo"><img id="examHeroPhoto" src="media/exam-prep/group-video-revision-1920.webp" srcset="media/exam-prep/group-video-revision-960.webp 960w, media/exam-prep/group-video-revision-1920.webp 1920w, media/exam-prep/group-video-revision-3200.webp 3200w" sizes="100vw" width="3200" height="2133" alt="Student taking notes while attending a group video call on a laptop" fetchpriority="high"></figure>
+<div class="ep-wrap ep-hero-inner">
 <div class="ep-hero-text">
 <p class="eyebrow">EXAM PREPARATION</p><h1 id="examHeading">Prepare for your exact university exam.</h1>
 <p class="hero-copy">Live online revision and mock exams, led by students who know your course.</p>
 <div class="hero-actions"><a class="ep-btn white" href="#sessions">Explore exam sessions</a></div>
 <div class="hero-proof"><span>✓ Course-specific learning</span><span>✓ Groups of 2–4 students</span><span>✓ Online lessons</span></div>
 </div>
-<figure class="ep-hero-photo"><img id="examHeroPhoto" src="media/exam-prep/online-revision-alternative.webp" width="1363" height="767" alt="University-aged student discussing her revision notes during an online lesson on a laptop" fetchpriority="high"></figure>
 </div></section>
 <div class="ep-wrap">
 <div class="ep-search"><nav class="market-switch" aria-label="Tutoring services"><a href="find-tutors.html">Private tutoring</a><a aria-current="page" href="exam-preparation.html">Exam preparation</a></nav>
@@ -42,17 +43,18 @@
   <p class="exam-process-note">Groups need at least two paid seats to run. If that minimum is not reached, payment is refunded under our <a href="legal.html#refund">refund policy</a>.</p>
 </section>
 </div>
-</main><footer class="market-footer">
-<section class="exam-footer-callout" id="request" aria-labelledby="requestHeading"><div class="ep-wrap exam-footer-inner">
+</main><footer class="market-footer fend exam-market-footer">
+<section class="shelf exam-footer-callout" id="request" aria-labelledby="requestHeading">
+<figure class="shot exam-footer-shelf"><img src="media/find/mirror-gap.webp" width="2160" height="1100" loading="lazy" decoding="async" alt="A shelf of course books with one book missing"><span class="exam-shelf-slot" aria-hidden="true"><span>Your exam</span></span></figure>
+<div class="ep-wrap exam-footer-inner">
 <div class="exam-footer-content">
-<h2 id="requestHeading">Your exam isn’t listed yet?</h2>
-<p class="exam-footer-copy">Tell us your course, university and exam date. We can connect your request with tutors who know the course.</p>
-<div class="exam-footer-actions"><a class="ep-btn" id="requestLink" href="find-tutors.html?prep=group#request">Request exam preparation</a><a class="exam-private-link" id="privateLink" href="find-tutors.html">Prefer private tutoring?</a></div>
+<h2 id="requestHeading">Can’t find your exam?</h2>
+<p class="exam-footer-copy">Request preparation for your exact university course.</p>
+<div class="exam-footer-actions"><a class="ep-btn" id="requestLink" href="find-tutors.html?prep=group#request">Request exam preparation</a></div>
 </div>
-<figure class="exam-footer-photo"><img src="media/exam-prep/revision-desk-real.webp" width="1100" height="734" loading="lazy" decoding="async" alt="Open study notes and pens beside a laptop"></figure>
 </div></section>
 <div class="ep-wrap market-footer-base">
-<nav aria-label="More links"><a href="find-tutors.html">Private tutoring</a><a href="study-campus.html">Study Campus</a><a id="teachLink" href="tutor-dashboard.html?tab=groupSessions&amp;exam=1">Teach exam preparation</a><a href="onboarding.html?role=tutor">Become a tutor</a><a href="legal.html">Terms of Service</a><a href="legal.html#privacy">Privacy Policy</a><a href="legal.html#refund">Refund Policy</a><a href="mailto:info@uniskilled.com">Contact</a></nav>
+<nav aria-label="More links"><a id="privateLink" href="find-tutors.html">Private tutoring</a><a href="study-campus.html">Study Campus</a><a id="teachLink" href="tutor-dashboard.html?tab=groupSessions&amp;exam=1">Teach exam preparation</a><a href="onboarding.html?role=tutor">Become a tutor</a><a href="legal.html">Terms of Service</a><a href="legal.html#privacy">Privacy Policy</a><a href="legal.html#refund">Refund Policy</a><a href="mailto:info@uniskilled.com">Contact</a></nav>
 <p>UniSkilled is operated by UNISKILLED LTD, registered in England and Wales, company number 17574736. Registered office: <span dir="ltr">65 London Wall, London EC2M 5TU, United Kingdom</span>.</p>
 </div>
 </footer>

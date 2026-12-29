@@ -8,3 +8,8 @@ Source: https://www.pexels.com/photo/focused-woman-using-laptop-while-attending-
 Revision desk footer: Nishino Minase, "Open book with study notes and laptop", Pexels photo 33936499.
 Source: https://www.pexels.com/photo/open-book-with-study-notes-and-laptop-33936499/
 Both are free stock photographs under the Pexels License. WebPs are display-resolution copies, not generated imagery.
+
+Approved group video hero: Anna Shvets, “People on a Video Call”, Pexels photo 4226140 (April 2020).
+Source: https://www.pexels.com/photo/people-on-a-video-call-4226140/
+License: https://www.pexels.com/license/
+Locally hosted responsive WebP files (960, 1920 and 3200 px widths) encoded directly from the 3200 × 2133 photographic source. Stock photo, not an actual UniSkilled session.
