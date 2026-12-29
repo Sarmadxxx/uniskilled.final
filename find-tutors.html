@@ -716,6 +716,11 @@ function openRequestModal(course){
   if (typeof course === 'string' && course) el('reqSubject').value = course;
   const prep = new URLSearchParams(location.search);
   if (prep.get('prep') === 'group') {
+    el('reqModalTitle').textContent='Request exam preparation';
+    document.querySelector('.req-modal-sub').textContent='Tell tutors when your exam takes place so they can open a course-specific revision group.';
+    document.querySelector('label[for=reqExam]').textContent='Exam date (required)';
+    document.querySelector('label[for=reqUniversity]').textContent='University (required)';
+    el('reqExam').required=true;el('reqUniversity').required=true;
     if (!el('reqSubject').value) el('reqSubject').value=prep.get('q')||'';
     if (!el('reqUniversity').value) el('reqUniversity').value=prep.get('university')||'';
     if (!el('reqExam').value && ExamPrep.validDate(prep.get('exam'))) el('reqExam').value=prep.get('exam');
