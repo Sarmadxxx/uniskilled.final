@@ -31,10 +31,10 @@ h1,h2,.next b{font-family:'Source Serif 4','IBM Plex Sans Arabic',Georgia,serif}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line2);background:#fff;color:var(--ink);font-weight:600;font-size:1rem;text-decoration:none;white-space:nowrap}.btn:hover{border-color:var(--blue)}
 .link{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;border:0;background:none;color:#095d93;font-weight:600;font-size:1rem;text-decoration:none;white-space:nowrap}.link:hover{text-decoration:underline;text-underline-offset:4px}
 .btn.main{background:var(--blue);border-color:var(--blue);color:#fff}.btn.main:hover{background:var(--blue2)}.btn:disabled{opacity:.65;cursor:progress}
-/* cover: photo by Fer Troulik, Unsplash License, unsplash.com/photos/ct1NZSUSWUc */
+/* cover: the same picture and crop as the tutor profile */
 .hero{position:relative;background:#050a18;color:#fff;overflow:hidden}
-.cover{position:absolute;inset-block:0;inset-inline-end:0;width:min(100%,1920px)}.cover img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 38%}
-.cover::after{content:"";position:absolute;inset:0;/*rtl:ignore*/background:linear-gradient(#050a18df,transparent 105px),linear-gradient(90deg,#050a18f2 0,#050a18e0 28%,#050a1880 46%,transparent 62%)}
+.cover{position:absolute;inset-block:0;inset-inline-end:0;width:min(100%,1920px)}.cover img{display:block;width:100%;height:100%;object-fit:cover;object-position:68% 42%}
+.cover::after{content:"";position:absolute;inset:0;/*rtl:ignore*/background:linear-gradient(#050a18df,transparent 105px),linear-gradient(90deg,#050a18 4%,#050a18e8 30%,#050a18ba 49%,transparent 72%)}
 [dir="rtl"] .cover{transform:scaleX(-1)}
 .id{position:relative;display:grid;grid-template-columns:154px minmax(0,1fr) 350px;column-gap:28px;align-items:center;min-height:350px;padding-block:84px 30px}
 .portrait{position:relative;width:154px;height:154px}.face{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;overflow:hidden;background:#dce8f5;color:var(--navy);font-size:2.75rem;font-weight:600;box-shadow:0 0 0 4px #fff,0 24px 50px rgba(0,0,0,.5)}.face img{width:100%;height:100%;object-fit:cover;display:block}
@@ -74,7 +74,7 @@ dialog form{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0}.
 body:has(#loading:not([hidden])) .snav{background:var(--navy)}
 @media(max-width:1180px){.id{grid-template-columns:126px minmax(0,1fr);padding-bottom:40px}.portrait{width:126px;height:126px}.face{font-size:2.5rem}.cols{grid-template-columns:minmax(0,1fr) 332px;gap:36px}.side{margin-top:20px}.cover::after{/*rtl:ignore*/background:linear-gradient(#050a18cf,transparent 110px),linear-gradient(90deg,#050a18 0%,#050a18cf 55%,#050a1840)}}
 @media(max-width:940px){.cols{display:flex;flex-direction:column;gap:0;align-items:stretch}.side{order:-1;position:relative;top:0;margin:-18px 0 0}.left{padding-top:0}}
-@media(max-width:640px){.wrap{padding:0 20px}.cover{inset-block:0 auto;width:100%;height:204px}.cover::after{background:linear-gradient(#050a18df,#050a1820 45%,#050a18 99%)}
+@media(max-width:640px){.wrap{padding:0 20px}.cover{inset-block:0 auto;width:100%;height:204px}.cover img{object-position:76% 45%}.cover::after{background:linear-gradient(#050a18df,#050a1820 45%,#050a18 99%)}
  .id{display:block;min-height:0;padding-block:100px 46px}.portrait{width:96px;height:96px;margin-bottom:14px}.face{font-size:2rem;box-shadow:0 0 0 4px #fff,0 18px 36px rgba(0,0,0,.5)}.cam{width:44px;height:44px;inset-inline-end:-16px;bottom:-6px;box-shadow:0 0 0 3px #fff}h1{font-size:1.875rem}.meta{gap:8px 16px}.stats div{padding-inline:16px}
  .side{margin-top:-22px;padding:20px}.sec{padding-top:28px}.pair{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:28px}.panel{padding:16px}
  dialog{width:100%;max-width:none;max-height:calc(100dvh - 24px);margin:auto 0 0;border-radius:18px 18px 0 0}.two{grid-template-columns:minmax(0,1fr)}.db{padding:18px 20px 22px}.dh{padding-inline:20px 10px}.df{padding:12px 20px calc(12px + env(safe-area-inset-bottom))}.df .btn{flex:1}.state{flex-basis:100%;order:-1}.state:empty{display:none}}
@@ -94,7 +94,7 @@ body:has(#loading:not([hidden])) .snav{background:var(--navy)}
 
   <div id="page" hidden>
     <div class="hero">
-      <div class="cover" aria-hidden="true"><picture><source media="(max-width:640px)" srcset="media/profile/students-library-phone.webp"><img src="media/profile/students-library.webp" width="1900" height="760" alt=""></picture></div>
+      <div class="cover" aria-hidden="true"><img src="media/profile/archway.webp" width="2172" height="724" fetchpriority="high" alt=""></div>
       <div class="wrap id">
         <div class="portrait"><div class="face" id="face" aria-hidden="true"></div><button type="button" class="cam" id="photoBtn" data-i18n-attr="aria-label:student-profile.change-photo.arialabel" aria-label="Change photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg></button><input type="file" id="photo" accept="image/jpeg,image/png,image/webp" hidden></div>
         <div>
