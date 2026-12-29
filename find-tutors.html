@@ -229,7 +229,7 @@ select.req-form-input,input.req-form-input{height:44px;padding:0 12px}
 <link rel="stylesheet" href="site.css">
 <script src="analytics.js" defer></script>
 <script src="language-picker.js"></script>
-<link rel="stylesheet" href="marketplace-chrome.css?v=1">
+<link rel="stylesheet" href="marketplace-chrome.css?v=2"><link rel="stylesheet" href="marketplace-listings.css?v=1">
 </head>
 <body>
 <a data-i18n="find-tutors.skip-to-results" class="skip-link" href="#main">Skip to results</a>
@@ -565,13 +565,13 @@ function renderTutors(tutors, q) {
   }
   shown = tutors; shownQ = q;
   if (!tutors.some(t => t.user_id === chosenId)) chosenId = narrow.matches ? null : tutors[0].user_id;   // phones: nothing opens until a tutor is tapped
-  grid.innerHTML = '<div class="list">' + tutors.map(t => rowHtml(t, q)).join('') + '</div><section class="de" id="tutorDetail"></section>';
+  grid.innerHTML = '<div class="list market-list">' + tutors.map(t => rowHtml(t, q)).join('') + '</div><section class="de market-panel" id="tutorDetail"></section>';
   showDetail();
 }
 
 // ── The list: one row per tutor, the chosen tutor's details beside it (under the row on phones) ──
 let shown = [], shownQ = '', chosenId = null;
-const narrow = matchMedia('(max-width:1160px)');   // no room for the details beside the list: they open under the tapped tutor
+const narrow = matchMedia('(max-width:1060px)');   // no room for the details beside the list: they open under the tapped tutor
 const COVERS = [['#5d2d68', '#ecd6a6'], ['#1f5b4c', '#ecd6a6'], ['#b9432c', '#f6e3bd'], ['#0f6fb0', '#f3e2b8'], ['#6b4423', '#f0dcb4']];   // cloth and lettering of the subject books
 const cover = (t, i) => { const [c, k] = COVERS[(i + t.fullName.length) % COVERS.length]; return `--c:${c};--k:${k}`; };
 // the subject that was searched for comes first; its book keeps its colour
@@ -605,14 +605,16 @@ function passedHtml(t, q) {
 }
 
 function rowHtml(t, q) {
-  const week = AR ? (t.availability.length === 7 ? [daysLabel(t)] : DAYS.filter(d => t.availability.includes(d[0])).map(dayLetter)).map(x => `<i class="on">${__esc(x)}</i>`).join('')
-    : DAYS.map(d => `<i class="${t.availability.includes(d[0]) ? 'on' : ''}">${__esc(dayLetter(d))}</i>`).join('');
-  return `<button type="button" class="row" data-id="${__esc(t.user_id)}" aria-controls="tutorDetail" aria-expanded="false">${photoHtml(t)}
-    <span class="who"><span class="nm">${__esc(t.fullName)}${verifiedHtml(t)}${ratingHtml(t)}</span>
-      ${t.location || isSameUni(t) ? `<span class="st">${isSameUni(t) ? `<b>${T('sameUni', 'Your university')}</b> ` : ''}${__esc(t.location || '')}</span>` : ''}
-      <span class="te">${teachesHtml(t, q)}</span>${passedHtml(t, q)}</span>
-    <span class="av"><span class="wk" role="img" aria-label="${H('available', 'Available: <b>{{days}}</b>', { days: daysLabel(t) || T('notSet', 'not set yet') }).replace(/<[^>]+>/g, '')}">${week}</span><span class="nx${daysUntil(t) < 2 ? ' soon' : ''}">${__esc(nextLabel(t))}</span></span>
-    ${priceHtml(t)}</button>`;
+  const language = t.langs.length && window.USKLangs ? USKLangs.list(t.langs) : T('notSet', 'Not set yet');
+  return `<article class="row market-card" data-id="${__esc(t.user_id)}" aria-expanded="false">
+    <div class="market-top"><div class="market-identity">${photoHtml(t)}<div>
+      <h3 class="market-name"><a href="${profileUrl(t)}">${__esc(t.fullName)}</a></h3>
+      <p class="market-university">${__esc(t.location || T('notSet', 'Not set yet'))}</p>
+      ${verifiedHtml(t)}${ratingHtml(t)}</div></div><div class="market-price">${priceHtml(t).replace('class="price"','class="market-price"')}</div></div>
+    <div class="market-body"><div class="market-subjects">${teachesHtml(t,q)}</div>${passedHtml(t,q)}
+      <div class="market-fact"><span>${T('d.days', 'Available')}</span><b>${__esc(daysLabel(t) || T('notSet', 'Not set yet'))}</b></div>
+      <div class="market-fact"><span>${T('d.langs', 'Teaches in')}</span><b>${__esc(language)}</b></div></div>
+    <div class="market-end"><a class="market-profile" href="${profileUrl(t)}">${T('profile', 'Profile')}</a><button type="button" class="market-select" aria-controls="tutorDetail" aria-expanded="false">${T('viewTutor', 'View tutor')}</button></div></article>`;
 }
 
 function detailHtml(t, q) {
@@ -643,14 +645,14 @@ function detailHtml(t, q) {
 function showDetail() {
   const grid = document.getElementById('tutorGrid'), de = document.getElementById('tutorDetail'); if (!de) return;
   const t = shown.find(x => x.user_id === chosenId);
-  grid.querySelectorAll('.row').forEach(r => r.setAttribute('aria-expanded', !!t && r.dataset.id === chosenId));
+  grid.querySelectorAll('.row').forEach(r => {const selected=!!t && r.dataset.id===chosenId;r.setAttribute('aria-expanded', selected);const b=r.querySelector('.market-select');b.setAttribute('aria-expanded',selected);b.textContent=selected?T('selectedTutor','Selected tutor'):T('viewTutor','View tutor');});
   de.hidden = !t; if (!t) return;
   de.setAttribute('aria-label', t.fullName);
   de.innerHTML = detailHtml(t, shownQ);
   if (!narrow.matches) return void grid.append(de);
   // under the tapped tutor, or under the pair when two stand side by side
   de.remove();
-  const list = grid.querySelector('.list'), rows = [...list.children], cols = getComputedStyle(list).gridTemplateColumns.split(' ').length;
+  const list = grid.querySelector('.list'), rows = [...list.querySelectorAll('.row')], cols = getComputedStyle(list).gridTemplateColumns.split(' ').length;
   const i = rows.findIndex(r => r.dataset.id === chosenId); rows[Math.min(rows.length - 1, i - i % cols + cols - 1)].after(de);
 }
 function chooseTutor(row) {
@@ -669,16 +671,17 @@ document.getElementById('searchInput').addEventListener('input', () => { if (all
 ['filterDay', 'filterCountry', 'filterLang', 'sortBy'].forEach(id => document.getElementById(id).addEventListener('change', filterTutors));
 document.getElementById('filterPrice').addEventListener('input', filterTutors);
 document.getElementById('filterToggle').addEventListener('click', e => { const b = e.currentTarget; b.setAttribute('aria-expanded', b.getAttribute('aria-expanded') !== 'true'); });
-document.getElementById('tutorGrid').addEventListener('click', e => { const r = e.target.closest('.row'); if (r) chooseTutor(r); });
+document.getElementById('tutorGrid').addEventListener('click', e => { const r = e.target.closest('.row'); if (r && !e.target.closest('a')) chooseTutor(r); });
 document.getElementById('tutorGrid').addEventListener('keydown', e => {   // arrow keys walk through the list
-  const cols = getComputedStyle(e.target.parentElement).gridTemplateColumns.split(' ').length, side = document.documentElement.dir === 'rtl' ? -1 : 1;
+  if (!e.target.matches('.market-select')) return;
+  const cols = getComputedStyle(document.querySelector('#tutorGrid .list')).gridTemplateColumns.split(' ').length, side = document.documentElement.dir === 'rtl' ? -1 : 1;
   const step = { ArrowDown: cols, ArrowUp: -cols, ...(cols > 1 && { ArrowRight: side, ArrowLeft: -side }) }[e.key];
-  if (!e.target.matches('.row') || !step) return;
+  if (!e.target.matches('.market-select') || !step) return;
   e.preventDefault();
-  const all = [...document.querySelectorAll('#tutorGrid .row')], r = all[all.indexOf(e.target) + step];
-  if (r) { r.focus(); if (r.dataset.id !== chosenId) chooseTutor(r); }
+  const all = [...document.querySelectorAll('#tutorGrid .row')], r = all[all.indexOf(e.target.closest('.row')) + step];
+  if (r) { r.querySelector('.market-select').focus(); if (r.dataset.id !== chosenId) chooseTutor(r); }
 });
-[narrow, matchMedia('(max-width:559px)')].forEach(m => m.addEventListener('change', () => { if (!shown.length) return; if (!narrow.matches && !chosenId) chosenId = shown[0].user_id; showDetail(); }));
+[narrow, matchMedia('(max-width:600px)')].forEach(m => m.addEventListener('change', () => { if (!shown.length) return; if (!narrow.matches && !chosenId) chosenId = shown[0].user_id; showDetail(); }));
 document.getElementById('filterUniversity').addEventListener('change', () => { document.getElementById('mine').checked = false; filterTutors(); });
 document.getElementById('mine').addEventListener('change', filterTutors);
 document.getElementById('clearFilters').addEventListener('click', clearFilters);
