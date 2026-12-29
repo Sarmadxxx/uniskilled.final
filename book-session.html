@@ -324,6 +324,7 @@ function __localISO(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStar
 // Exam date: today up to ~13 months ahead (same limits the database checks)
 $('examDate').min=__localISO(new Date());
 $('examDate').max=__localISO(new Date(Date.now()+399*864e5));
+const linkedExam=params.get('exam'); if(linkedExam && /^\d{4}-\d{2}-\d{2}$/.test(linkedExam) && linkedExam >= $('examDate').min && linkedExam <= $('examDate').max) $('examDate').value=linkedExam;
 
 // Stretches of time from the database, as [start, end] in ms: `open` = teaching hours, `free` = what is left after lessons, requests and blocks
 let calendar = { open: [], free: [], set: false, at: 0 };

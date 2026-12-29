@@ -457,5 +457,6 @@
   "consent.text": "نستخدم ملفات تعريف الارتباط التحليلية لفهم كيفية استخدام UniSkilled وإصلاح المشكلات بسرعة أكبر. ولا نسجّل المحادثات أو ما تكتبه في النماذج.",
   "consent.privacy": "سياسة الخصوصية",
   "consent.decline": "رفض",
-  "consent.accept": "قبول"
+  "consent.accept": "قبول",
+  "nav.examPreparation": "التحضير للامتحانات"
 }

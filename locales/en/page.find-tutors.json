@@ -156,5 +156,8 @@
   "find.js.d.langs": "Teaches in",
   "find.js.payAfter": "You pay only after {{name}} accepts.",
   "find.js.perHourLong": "per hour",
-  "find-tutors.your-course": "Your course"
+  "find-tutors.your-course": "Your course",
+  "find-tutors.tutoring-services": "Tutoring services",
+  "find-tutors.private-tutoring": "Private tutoring",
+  "find-tutors.exam-preparation": "Exam preparation"
 }
