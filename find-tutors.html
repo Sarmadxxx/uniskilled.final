@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <script src="vendor/supabase-js/2.39.3/supabase.js"></script>
 <script src="supabase-config.js"></script>
+<script src="exam-prep-core.js?v=1"></script>
 <style>
 /* Find a Tutor, "Campus film" (approved 17 Dec 2026): silent film hero, course search, a tutor list
    with the chosen tutor's details beside it, and a shelf with a missing book for courses nobody covers yet. */
@@ -37,11 +38,11 @@ a{color:inherit}button,input,select,textarea{font-family:inherit}
 .wrap{max-width:1344px;margin:0 auto;padding:0 max(20px,min(4vw,24px))}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* hero */
-.fh{position:relative;display:flex;align-items:flex-end;min-height:min(720px,100svh - 56px);color:#fff;background:#101a2c;overflow:hidden}
-.fh video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
-.fh::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,14,28,.84) 0%,rgba(8,14,28,.5) 36%,rgba(8,14,28,0) 70%)}
-.fh .wrap{position:relative;z-index:1;width:100%;padding-top:120px;padding-bottom:80px;text-shadow:0 1px 14px rgba(0,0,0,.65)}
-.fh h1{font-size:clamp(2.25rem,3.6vw,3.25rem);line-height:1.02;font-weight:800;letter-spacing:-.045em;max-width:11.2em;text-wrap:balance}
+.fh{position:relative;display:flex;align-items:flex-end;min-height:388px;color:#fff;background:#101a2c;overflow:hidden}
+.fh video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%}
+.fh::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,27,48,.96) 0%,rgba(15,27,48,.87) 32%,rgba(15,27,48,.25) 76%),linear-gradient(0deg,rgba(8,14,28,.56),transparent 65%)}
+.fh .wrap{position:relative;z-index:1;width:100%;padding-top:78px;padding-bottom:74px;text-shadow:0 1px 14px rgba(0,0,0,.65)}
+.fh h1{font-size:clamp(2.25rem,3.6vw,3.25rem);line-height:1.02;font-weight:800;letter-spacing:-.045em;max-width:15em;text-wrap:balance}
 .fh h1 em{font-style:normal}
 .fh p{margin-top:12px;font-size:1.0625rem;font-weight:500;max-width:700px}
 .trust{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:16px;font-size:.875rem;font-weight:700;list-style:none}
@@ -206,7 +207,7 @@ select.req-form-input,input.req-form-input{height:44px;padding:0 12px}
   .fend a{min-height:44px}
 }
 @media (max-width:760px){
-  .fh{min-height:470px}.fh .wrap{padding-bottom:64px}.fh p{margin-top:8px;font-size:1rem}
+  .fh{min-height:354px}.fh .wrap{padding-bottom:64px}.fh p{margin-top:8px;font-size:1rem}
   .trust{display:none}
   .two{margin-top:-40px;display:grid;padding:8px}.two label{padding:10px 14px;border-inline-end:0;border-bottom:1px solid var(--line);border-radius:0}.two button{height:54px;margin-top:8px}
   .two input,.two select,.f select,.req-form-input{font-size:16px}
@@ -217,14 +218,22 @@ select.req-form-input,input.req-form-input{height:44px;padding:0 12px}
 }
 @media (prefers-reduced-motion:no-preference){.hd>*,.bd{animation:show .22s ease-out}@keyframes show{from{opacity:0;transform:translateY(5px)}}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Shared marketplace switch: keep the original search controls and tutor detail panel. */
+.market-search{position:relative;z-index:2;margin-top:-44px;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 16px 38px -25px #0f246070}
+.market-switch{display:flex;gap:28px;padding:0 20px;border-bottom:1px solid var(--line)}
+.market-switch a{display:block;padding:13px 3px 11px;text-decoration:none;color:var(--mute);font-weight:750;border-bottom:3px solid transparent}
+.market-switch a[aria-current]{color:var(--blue);border-color:var(--blue)}
+.market-search .two{margin:0;box-shadow:none;border-radius:0 0 14px 14px}
+@media(max-width:680px){.market-switch{gap:16px;padding-inline:12px}.market-switch a{font-size:13px}.market-search{margin-top:-36px}.fh .wrap{padding-top:75px;padding-bottom:62px}.fh h1{font-size:2.1rem;max-width:14em}.fh video{object-position:60% 35%}}
 </style>
 <link rel="stylesheet" href="site.css">
 <script src="analytics.js" defer></script>
 <script src="language-picker.js"></script>
+<link rel="stylesheet" href="marketplace-chrome.css?v=2"><link rel="stylesheet" href="marketplace-listings.css?v=2"><link rel="stylesheet" href="shelf-art.css?v=3">
 </head>
 <body>
 <a data-i18n="find-tutors.skip-to-results" class="skip-link" href="#main">Skip to results</a>
-<header id="site-nav" data-overlay></header>
+<header id="site-nav"></header>
 <script src="site-nav.js"></script>
 
 <main id="main">
@@ -242,12 +251,13 @@ select.req-form-input,input.req-form-input{height:44px;padding:0 12px}
   </div>
 </section>
 <div class="wrap">
+  <div class="market-search"><nav class="market-switch" aria-label="Tutoring services"><a href="find-tutors.html" aria-current="page">Private tutoring</a><a id="examMarketLink" href="exam-preparation.html">Exam preparation</a></nav>
   <form class="two" id="sf" role="search">
     <label><span data-i18n="find-tutors.what-do-you-need">What do you need help with?</span><input data-i18n-attr="placeholder:find-tutors.subject-course-code-professor.placeholder" id="searchInput" type="search" placeholder="Subject, course code, professor or name" enterkeyhint="search" autocomplete="off"></label>
     <label><span data-i18n="find-tutors.which-university">Which university?</span><select id="filterUniversity"><option data-i18n="find-tutors.any-university" value="">Any university</option></select></label>
     <label><span data-i18n="find-tutors.f-day">Available on</span><select data-i18n-attr="aria-label:find-tutors.available-on.arialabel" id="filterDay" aria-label="Available on"><option data-i18n="find-tutors.any-day" value="">Any day</option><option data-i18n="find-tutors.available-mon" value="mon">Available Mon</option><option data-i18n="find-tutors.available-tue" value="tue">Available Tue</option><option data-i18n="find-tutors.available-wed" value="wed">Available Wed</option><option data-i18n="find-tutors.available-thu" value="thu">Available Thu</option><option data-i18n="find-tutors.available-fri" value="fri">Available Fri</option><option data-i18n="find-tutors.available-sat" value="sat">Available Sat</option><option data-i18n="find-tutors.available-sun" value="sun">Available Sun</option></select></label>
     <button data-i18n="find-tutors.find-tutors" type="submit">Find tutors</button>
-  </form>
+  </form></div>
   <div class="bar" id="results"><h2 data-i18n="find-tutors.loading-tutors" id="resultsCount" role="status" aria-live="polite">Loading tutors…</h2>
     <button data-i18n="find-tutors.filters" type="button" class="ftog" id="filterToggle" aria-expanded="false" aria-controls="filterBox">Filters</button>
     <div class="f" id="filterBox"><div class="fx">
@@ -264,7 +274,7 @@ select.req-form-input,input.req-form-input{height:44px;padding:0 12px}
 </main>
 <footer class="fend">
   <section class="shelf" id="courseShelf" aria-labelledby="shelfH">
-    <div class="shot"><img data-i18n-attr="alt:find-tutors.shelf-alt" src="media/find/mirror-gap.webp" alt="A shelf of course books with one book missing" width="2160" height="1100" loading="lazy"><img class="full" src="media/find/mirror-full.webp" alt="" width="2160" height="1100" loading="lazy"><span class="slot" aria-hidden="true"><span data-i18n="find-tutors.your-course">Your course</span></span><span class="spine" aria-hidden="true"><b></b><small></small></span><span class="mir" aria-hidden="true"><span class="slot"></span><span class="spine"><b></b><small></small></span></span></div>
+    <div class="shot"><img data-i18n-attr="alt:find-tutors.shelf-alt" src="media/find/shelf-sunlit-original-2048.webp" srcset="media/find/shelf-sunlit-original-1080.webp 1080w, media/find/shelf-sunlit-original-2048.webp 2048w, media/find/shelf-sunlit-original-3840.webp 3840w" sizes="(max-width:760px) 100vw, (max-width:1500px) 52vw, 780px" alt="A shelf of course books with one book missing" width="3840" height="2303" loading="lazy"><span class="slot" aria-hidden="true"><span data-i18n="find-tutors.your-course">Your course</span></span><span class="spine" aria-hidden="true"><b></b><small></small></span><span class="mir" aria-hidden="true"><span class="slot"></span><span class="spine"><b></b><small></small></span></span></div>
     <div class="wrap"><form id="shelfForm" novalidate>
       <h2 data-i18n="find-tutors.shelf-title" id="shelfH">Nobody for your exact course yet?</h2>
       <p data-i18n="find-tutors.shelf-text">Tell us the course. Students who passed it get your request and can answer you.</p>
@@ -273,8 +283,8 @@ select.req-form-input,input.req-form-input{height:44px;padding:0 12px}
       <button data-i18n="find-tutors.request-this-course" type="submit">Request this course</button></div>
     </form></div>
   </section>
-  <div class="wrap fbase">
-    <nav data-i18n-attr="aria-label:find-tutors.more-links" aria-label="More links"><a data-i18n="find-tutors.ft-campus" href="study-campus">Study Campus</a><a data-i18n="find-tutors.ft-become" href="onboarding?role=tutor">Become a tutor</a><a data-i18n="find-tutors.ft-terms" href="legal">Terms of Service</a><a data-i18n="find-tutors.ft-privacy" href="legal#privacy">Privacy Policy</a><a data-i18n="find-tutors.ft-refund" href="legal#refund">Refund Policy</a><a data-i18n="find-tutors.ft-contact" href="mailto:info@uniskilled.com">Contact</a></nav>
+  <div class="wrap fbase market-footer-base">
+    <nav data-i18n-attr="aria-label:find-tutors.more-links" aria-label="More links"><a href="exam-preparation.html">Exam preparation</a><a data-i18n="find-tutors.ft-campus" href="study-campus">Study Campus</a><a data-i18n="find-tutors.ft-become" href="onboarding?role=tutor">Become a tutor</a><a data-i18n="find-tutors.ft-terms" href="legal">Terms of Service</a><a data-i18n="find-tutors.ft-privacy" href="legal#privacy">Privacy Policy</a><a data-i18n="find-tutors.ft-refund" href="legal#refund">Refund Policy</a><a data-i18n="find-tutors.ft-contact" href="mailto:info@uniskilled.com">Contact</a></nav>
     <p data-i18n="find-tutors.company-details">UniSkilled is operated by UNISKILLED LTD, registered in England and Wales, company number 17574736. Registered office: <span dir="ltr">65 London Wall, London EC2M 5TU, United Kingdom</span>.</p>
   </div>
 </footer>
@@ -532,7 +542,7 @@ const daysLabel = t => t.availability.length === 7 ? T('everyDay', 'Every day') 
 const timesLabel = t => J(t.times.map(x => TIME_LABELS[x] || x));
 const priceLabel = t => t.hourly_rate ? currSymbol(t.currency) + Number(t.hourly_rate).toString() : '';
 const canBook = t => t.user_id !== currentUserId && currentUserRole !== 'tutor';
-const bookUrl = t => `book-session.html?tutor=${encodeURIComponent(t.user_id)}&name=${encodeURIComponent(t.fullName)}`;
+const bookUrl = t => { const p = new URLSearchParams(location.search); return ExamPrep.link('book-session.html',{tutor:t.user_id,name:t.fullName,subject:p.get('prep')==='private'?document.getElementById('searchInput').value.trim():'',exam:p.get('prep')==='private'&&ExamPrep.validDate(p.get('exam'))?p.get('exam'):''}); };
 const profileUrl = t => `tutor-profile.html?id=${encodeURIComponent(t.user_id)}`;
 
 function whyMatch(t, q) {
@@ -555,13 +565,13 @@ function renderTutors(tutors, q) {
   }
   shown = tutors; shownQ = q;
   if (!tutors.some(t => t.user_id === chosenId)) chosenId = narrow.matches ? null : tutors[0].user_id;   // phones: nothing opens until a tutor is tapped
-  grid.innerHTML = '<div class="list">' + tutors.map(t => rowHtml(t, q)).join('') + '</div><section class="de" id="tutorDetail"></section>';
+  grid.innerHTML = '<div class="list market-list">' + tutors.map(t => rowHtml(t, q)).join('') + '</div><section class="de market-panel" id="tutorDetail"></section>';
   showDetail();
 }
 
 // ── The list: one row per tutor, the chosen tutor's details beside it (under the row on phones) ──
 let shown = [], shownQ = '', chosenId = null;
-const narrow = matchMedia('(max-width:1160px)');   // no room for the details beside the list: they open under the tapped tutor
+const narrow = matchMedia('(max-width:1060px)');   // no room for the details beside the list: they open under the tapped tutor
 const COVERS = [['#5d2d68', '#ecd6a6'], ['#1f5b4c', '#ecd6a6'], ['#b9432c', '#f6e3bd'], ['#0f6fb0', '#f3e2b8'], ['#6b4423', '#f0dcb4']];   // cloth and lettering of the subject books
 const cover = (t, i) => { const [c, k] = COVERS[(i + t.fullName.length) % COVERS.length]; return `--c:${c};--k:${k}`; };
 // the subject that was searched for comes first; its book keeps its colour
@@ -595,14 +605,16 @@ function passedHtml(t, q) {
 }
 
 function rowHtml(t, q) {
-  const week = AR ? (t.availability.length === 7 ? [daysLabel(t)] : DAYS.filter(d => t.availability.includes(d[0])).map(dayLetter)).map(x => `<i class="on">${__esc(x)}</i>`).join('')
-    : DAYS.map(d => `<i class="${t.availability.includes(d[0]) ? 'on' : ''}">${__esc(dayLetter(d))}</i>`).join('');
-  return `<button type="button" class="row" data-id="${__esc(t.user_id)}" aria-controls="tutorDetail" aria-expanded="false">${photoHtml(t)}
-    <span class="who"><span class="nm">${__esc(t.fullName)}${verifiedHtml(t)}${ratingHtml(t)}</span>
-      ${t.location || isSameUni(t) ? `<span class="st">${isSameUni(t) ? `<b>${T('sameUni', 'Your university')}</b> ` : ''}${__esc(t.location || '')}</span>` : ''}
-      <span class="te">${teachesHtml(t, q)}</span>${passedHtml(t, q)}</span>
-    <span class="av"><span class="wk" role="img" aria-label="${H('available', 'Available: <b>{{days}}</b>', { days: daysLabel(t) || T('notSet', 'not set yet') }).replace(/<[^>]+>/g, '')}">${week}</span><span class="nx${daysUntil(t) < 2 ? ' soon' : ''}">${__esc(nextLabel(t))}</span></span>
-    ${priceHtml(t)}</button>`;
+  const language = t.langs.length && window.USKLangs ? USKLangs.list(t.langs) : T('notSet', 'Not set yet');
+  return `<article class="row market-card" data-id="${__esc(t.user_id)}" aria-expanded="false">
+    <div class="market-top"><div class="market-identity">${photoHtml(t)}<div>
+      <h3 class="market-name"><a href="${profileUrl(t)}">${__esc(t.fullName)}</a></h3>
+      <p class="market-university">${__esc(t.location || T('notSet', 'Not set yet'))}</p>
+      ${verifiedHtml(t)}${ratingHtml(t)}</div></div><div class="market-price">${priceHtml(t).replace('class="price"','class="market-price"')}</div></div>
+    <div class="market-body"><div class="market-subjects">${teachesHtml(t,q)}</div>${passedHtml(t,q)}
+      <div class="market-fact"><span>${T('d.days', 'Available')}</span><b>${__esc(daysLabel(t) || T('notSet', 'Not set yet'))}</b></div>
+      <div class="market-fact"><span>${T('d.langs', 'Teaches in')}</span><b>${__esc(language)}</b></div></div>
+    <div class="market-end"><a class="market-profile" href="${profileUrl(t)}">${T('profile', 'Profile')}</a><button type="button" class="market-select" aria-controls="tutorDetail" aria-expanded="false">${T('viewTutor', 'View tutor')}</button></div></article>`;
 }
 
 function detailHtml(t, q) {
@@ -633,14 +645,14 @@ function detailHtml(t, q) {
 function showDetail() {
   const grid = document.getElementById('tutorGrid'), de = document.getElementById('tutorDetail'); if (!de) return;
   const t = shown.find(x => x.user_id === chosenId);
-  grid.querySelectorAll('.row').forEach(r => r.setAttribute('aria-expanded', !!t && r.dataset.id === chosenId));
+  grid.querySelectorAll('.row').forEach(r => {const selected=!!t && r.dataset.id===chosenId;r.setAttribute('aria-expanded', selected);const b=r.querySelector('.market-select');b.setAttribute('aria-expanded',selected);b.textContent=selected?T('selectedTutor','Selected tutor'):T('viewTutor','View tutor');});
   de.hidden = !t; if (!t) return;
   de.setAttribute('aria-label', t.fullName);
-  de.innerHTML = detailHtml(t, shownQ);
+  de.innerHTML = detailHtml(t, shownQ); de.scrollTop = 0;
   if (!narrow.matches) return void grid.append(de);
   // under the tapped tutor, or under the pair when two stand side by side
   de.remove();
-  const list = grid.querySelector('.list'), rows = [...list.children], cols = getComputedStyle(list).gridTemplateColumns.split(' ').length;
+  const list = grid.querySelector('.list'), rows = [...list.querySelectorAll('.row')], cols = getComputedStyle(list).gridTemplateColumns.split(' ').length;
   const i = rows.findIndex(r => r.dataset.id === chosenId); rows[Math.min(rows.length - 1, i - i % cols + cols - 1)].after(de);
 }
 function chooseTutor(row) {
@@ -659,16 +671,17 @@ document.getElementById('searchInput').addEventListener('input', () => { if (all
 ['filterDay', 'filterCountry', 'filterLang', 'sortBy'].forEach(id => document.getElementById(id).addEventListener('change', filterTutors));
 document.getElementById('filterPrice').addEventListener('input', filterTutors);
 document.getElementById('filterToggle').addEventListener('click', e => { const b = e.currentTarget; b.setAttribute('aria-expanded', b.getAttribute('aria-expanded') !== 'true'); });
-document.getElementById('tutorGrid').addEventListener('click', e => { const r = e.target.closest('.row'); if (r) chooseTutor(r); });
+document.getElementById('tutorGrid').addEventListener('click', e => { const r = e.target.closest('.row'); if (r && !e.target.closest('a')) chooseTutor(r); });
 document.getElementById('tutorGrid').addEventListener('keydown', e => {   // arrow keys walk through the list
-  const cols = getComputedStyle(e.target.parentElement).gridTemplateColumns.split(' ').length, side = document.documentElement.dir === 'rtl' ? -1 : 1;
+  if (!e.target.matches('.market-select')) return;
+  const cols = getComputedStyle(document.querySelector('#tutorGrid .list')).gridTemplateColumns.split(' ').length, side = document.documentElement.dir === 'rtl' ? -1 : 1;
   const step = { ArrowDown: cols, ArrowUp: -cols, ...(cols > 1 && { ArrowRight: side, ArrowLeft: -side }) }[e.key];
-  if (!e.target.matches('.row') || !step) return;
+  if (!e.target.matches('.market-select') || !step) return;
   e.preventDefault();
-  const all = [...document.querySelectorAll('#tutorGrid .row')], r = all[all.indexOf(e.target) + step];
-  if (r) { r.focus(); if (r.dataset.id !== chosenId) chooseTutor(r); }
+  const all = [...document.querySelectorAll('#tutorGrid .row')], r = all[all.indexOf(e.target.closest('.row')) + step];
+  if (r) { r.querySelector('.market-select').focus(); if (r.dataset.id !== chosenId) chooseTutor(r); }
 });
-[narrow, matchMedia('(max-width:559px)')].forEach(m => m.addEventListener('change', () => { if (!shown.length) return; if (!narrow.matches && !chosenId) chosenId = shown[0].user_id; showDetail(); }));
+[narrow, matchMedia('(max-width:600px)')].forEach(m => m.addEventListener('change', () => { if (!shown.length) return; if (!narrow.matches && !chosenId) chosenId = shown[0].user_id; showDetail(); }));
 document.getElementById('filterUniversity').addEventListener('change', () => { document.getElementById('mine').checked = false; filterTutors(); });
 document.getElementById('mine').addEventListener('change', filterTutors);
 document.getElementById('clearFilters').addEventListener('click', clearFilters);
@@ -705,6 +718,17 @@ function openRequestModal(course){
   const el = id => document.getElementById(id), d = new Date();
   try { const saved = JSON.parse(sessionStorage.getItem(REQ_DRAFT) || 'null'); if (saved) { sessionStorage.removeItem(REQ_DRAFT); REQ_FIELDS.forEach(id => { if (saved[id]) el(id).value = saved[id]; }); } } catch (e) {}
   if (typeof course === 'string' && course) el('reqSubject').value = course;
+  const prep = new URLSearchParams(location.search);
+  if (prep.get('prep') === 'group') {
+    el('reqModalTitle').textContent='Request exam preparation';
+    document.querySelector('.req-modal-sub').textContent='Tell tutors when your exam takes place so they can open a course-specific revision group.';
+    document.querySelector('label[for=reqExam]').textContent='Exam date (required)';
+    document.querySelector('label[for=reqUniversity]').textContent='University (required)';
+    el('reqExam').required=true;el('reqUniversity').required=true;
+    if (!el('reqSubject').value) el('reqSubject').value=prep.get('q')||'';
+    if (!el('reqUniversity').value) el('reqUniversity').value=prep.get('university')||'';
+    if (!el('reqExam').value && ExamPrep.validDate(prep.get('exam'))) el('reqExam').value=prep.get('exam');
+  }
   if (!el('reqUniversity').value && currentStudentUni) el('reqUniversity').value = currentStudentUni;
   el('reqExam').min = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   el('reqSignin').hidden = !!currentUserId;
@@ -741,15 +765,19 @@ window.submitRequest = async function(){
     const a = document.getElementById('reqAlert'); a.textContent = T('req.tutor', 'You are signed in as a tutor. Only student accounts can post a request.'); a.className = 'req-alert error'; a.style.display = '';
     return;
   }
+  const groupPrep = new URLSearchParams(location.search).get('prep') === 'group';
+  if(groupPrep && (!document.getElementById('reqUniversity').value.trim() || !ExamPrep.validDate(document.getElementById('reqExam').value) || document.getElementById('reqExam').value < ExamPrep.localDate())) {
+    const a=document.getElementById('reqAlert');a.textContent='Enter your university and a valid upcoming exam date.';a.className='req-alert error';a.style.display='';return;
+  }
   if (!currentUserId) {
     const draft = {}; REQ_FIELDS.forEach(id => { draft[id] = document.getElementById(id).value; });
     try { sessionStorage.setItem(REQ_DRAFT, JSON.stringify(draft)); } catch (e) {}
-    window.location.href = 'signin.html?redirect=' + encodeURIComponent('find-tutors.html#request');
+    window.location.href = 'signin.html?redirect=' + encodeURIComponent('find-tutors.html'+location.search+'#request');
     return;
   }
   // Tutors read the exam date as the first line of the note
   const exam = document.getElementById('reqExam').value, [ey, em, ed] = exam.split('-').map(Number);
-  const note = [exam ? 'Exam date: ' + new Date(ey, em - 1, ed).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : '', document.getElementById('reqNotes').value.trim()].filter(Boolean).join(' ');
+  const note = groupPrep ? ExamPrep.requestNote(exam,document.getElementById('reqNotes').value) : [exam ? 'Exam date: ' + new Date(ey, em - 1, ed).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : '', document.getElementById('reqNotes').value.trim()].filter(Boolean).join(' ');
   const btn = document.getElementById('reqSubmitBtn');
   btn.disabled = true; btn.textContent = T('req.posting', 'Posting...');
   const { error } = await _sb.from('subject_requests').insert({
@@ -772,6 +800,7 @@ window.submitRequest = async function(){
   a.textContent = T('req.posted', 'Request posted! Tutors who can help will reach out.'); a.className = 'req-alert success';
   REQ_FIELDS.forEach(id => { document.getElementById(id).value = ''; });
   document.getElementById('shelfCourse').value = ''; drawSpine();
+  if(groupPrep){location.href='studyhq.html#/requests';return;}
   setTimeout(closeRequestModal, 1400);
 };
 
@@ -816,12 +845,15 @@ document.getElementById('shelfForm').addEventListener('submit', e => { e.prevent
 
 document.addEventListener('DOMContentLoaded', async () => {
   const q0 = new URLSearchParams(location.search).get('q');
+  document.getElementById('examMarketLink').addEventListener('click',e=>{ e.currentTarget.href=ExamPrep.link('exam-preparation.html',{q:document.getElementById('searchInput').value,university:document.getElementById('filterUniversity').value,exam:new URLSearchParams(location.search).get('exam')}); });
   if (q0) document.getElementById('searchInput').value = q0;
   const navReady = setNav();   // runs alongside the tutor fetch
   try { await Promise.all([loadTutors(), navReady]); } catch (e) { return; }
   if (currentStudentUni) document.getElementById('mineWrap').hidden = false;
   // so a tutor's own card shows "Your profile", not "Book"
-  if (q0) { filterTutors(); if (!location.hash) showResults(); } else renderTutors(allTutors, '');
+  const uni0 = new URLSearchParams(location.search).get('university');
+  if(uni0){const select=document.getElementById('filterUniversity'), match=[...select.options].find(o=>ExamPrep.norm(o.value)===ExamPrep.norm(uni0));if(match)select.value=match.value;}
+  if (q0 || uni0) { filterTutors(); if (!location.hash) showResults(); } else renderTutors(allTutors, '');
   if (window.location.hash === '#request') {
     setTimeout(openRequestModal, 300); // small delay so currentUserId/role are set after setNav resolves
   }

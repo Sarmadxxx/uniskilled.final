@@ -1,0 +1,75 @@
+/* Approved original sunlit artwork. Shared by both marketplaces. Its precise gap is
+   calibrated to the original generated photograph; no mirrored or duplicated image. */
+.fend,.fend .shelf{overflow:clip}
+.fend{
+  --shelf-art-width:clamp(0px,52vw,780px);
+  --shelf-paper:#f0e9da;
+  --shelf-ink:#14294f;
+}
+.fend .shelf,.exam-market-footer .exam-footer-shelf{
+  position:relative;isolation:isolate;background:var(--shelf-paper);color:var(--shelf-ink);
+}
+.fend .shelf::after{display:none}
+.fend .shelf h2,.exam-market-footer .shelf h2{color:var(--shelf-ink)}
+.fend .shelf p,.exam-market-footer .shelf p{color:#495b68}
+.fend .shelf label,.exam-market-footer .ask label{color:#253d50}
+.fend .shelf input,.exam-market-footer .ask input{border-color:#b8c5c7;background:#fff;color:var(--shelf-ink)}
+.fend .shelf button,.exam-market-footer .ask button{background:#155a91;color:#fff}
+.fend .shelf button:hover,.exam-market-footer .ask button:hover{background:#124a77;color:#fff}
+.fend .shot,.exam-market-footer .shot{
+  position:absolute;z-index:-1;inset:auto 0 0 auto;width:var(--shelf-art-width);max-width:none;
+  aspect-ratio:3840/2303;isolation:isolate;container-type:inline-size;direction:ltr;margin:0;
+  -webkit-mask:linear-gradient(90deg,transparent 0%,#000 13%);mask:linear-gradient(90deg,transparent 0%,#000 13%);
+}
+.fend .shot img,.exam-market-footer .shot img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;
+}
+.fend .shot .mir,.exam-market-footer .shot .mir{display:none}
+.fend .shot .slot,.exam-market-footer .shot .slot{
+  left:76.67%;top:41.5%;width:6.49%;height:52.14%;border-radius:1px;
+  color:#fff;background:rgba(22,41,61,.19);border:1.2px dashed rgba(255,255,255,.82);
+  font:700 1.61cqw/1 'Manrope',sans-serif;text-shadow:0 1px 2px #46565e;
+}
+.fend .shot .spine,.exam-market-footer .shot .spine{
+  left:76.49%;top:39.5%;width:6.84%;height:54.24%;border-radius:2px 2px 1px 1px;
+  color:#243b50;background:linear-gradient(90deg,#849ba0 0%,#b5c5c3 7%,#d7e5df 15%,#d1e1dc 82%,#b4c6c1 96%,#77898a 100%);
+  border:1px solid #8eaaa4;box-shadow:1px 1px 2px #54656388;
+  font-family:'Manrope',sans-serif;text-shadow:none;
+}
+.fend .shot .spine::before,.exam-market-footer .shot .spine::before{
+  content:"";position:absolute;left:8%;right:7%;top:5%;height:6%;border-top:1px solid #70929a;border-bottom:1px solid #8ea5a8;
+}
+.fend .shot .spine b,.exam-market-footer .shot .spine b{font-size:1.77cqw;inset:15% 2% 12%;font-weight:750}
+.fend .shot .spine small,.exam-market-footer .shot .spine small{bottom:4%;font-size:.77cqw;white-space:nowrap;overflow:hidden}
+@media(min-width:761px){
+  .fend .shelf,.fend .shelf .wrap,.exam-market-footer .exam-shelf-inner{
+    min-height:max(278px,calc(var(--shelf-art-width)*2303/3840));
+  }
+  .exam-market-footer .exam-shelf-inner{display:flex;align-items:center;position:static}
+  .fend .shelf form,.exam-market-footer .shelf .exam-shelf-form{width:min(560px,46%);max-width:560px;padding:32px 0}
+  .fend .shot,.exam-market-footer .shot{top:auto;bottom:0}
+}
+@media(min-width:761px) and (max-width:1050px){
+  .fend .shelf form,.exam-market-footer .shelf .exam-shelf-form{width:45%}
+}
+@media(max-width:760px){
+  .fend .shelf,.exam-market-footer .exam-footer-shelf{display:flex;flex-direction:column;min-height:0}
+  .fend .shelf .wrap,.exam-market-footer .exam-shelf-inner{
+    display:flex;flex-direction:column;width:100%;min-height:0;margin:0;gap:0;position:static;
+  }
+  .fend .shelf .wrap{order:-1;padding-bottom:0}
+  .fend .shelf form,.exam-market-footer .shelf .exam-shelf-form{width:100%;max-width:none;padding:26px 0 19px}
+  .fend .shot,.exam-market-footer .shot{
+    position:relative;z-index:0;inset:auto;width:100%;max-width:100%;
+    margin:0 auto;-webkit-mask:none;mask:none;
+  }
+  .exam-market-footer .exam-shelf-inner .shot{width:100vw;max-width:100vw;align-self:center;margin:0}
+  .fend .shelf h2,.exam-market-footer .shelf h2{font-size:1.6rem}
+}
+@media(max-width:440px){
+  .fend .ask,.exam-market-footer .ask{grid-template-columns:minmax(0,1fr)}
+  .fend .ask button,.exam-market-footer .ask button{width:100%;white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){
+  .fend .shot .slot,.fend .shot .spine{transition:none}
+}
