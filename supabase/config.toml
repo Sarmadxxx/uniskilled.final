@@ -170,3 +170,7 @@ verify_jwt = false
 
 [functions.studyhq-calendar]
 verify_jwt = false
+
+# Developer-only fictional syllabus test. Do not expose to students.
+[functions.ai-syllabus-pilot]
+verify_jwt = true
