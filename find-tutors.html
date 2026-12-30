@@ -229,12 +229,12 @@ select.req-form-input,input.req-form-input{height:44px;padding:0 12px}
 <link rel="stylesheet" href="site.css">
 <script src="analytics.js" defer></script>
 <script src="language-picker.js"></script>
-<link rel="stylesheet" href="marketplace-chrome.css?v=2"><link rel="stylesheet" href="marketplace-listings.css?v=2"><link rel="stylesheet" href="shelf-art.css?v=3">
+<link rel="stylesheet" href="marketplace-chrome.css?v=2"><link rel="stylesheet" href="marketplace-listings.css?v=2"><link rel="stylesheet" href="shelf-art.css?v=4">
 </head>
 <body>
 <a data-i18n="find-tutors.skip-to-results" class="skip-link" href="#main">Skip to results</a>
 <header id="site-nav"></header>
-<script src="site-nav.js"></script>
+<script src="site-nav.js?v=exam-ar-1"></script>
 
 <main id="main">
 <section class="fh" aria-labelledby="t">
@@ -720,10 +720,10 @@ function openRequestModal(course){
   if (typeof course === 'string' && course) el('reqSubject').value = course;
   const prep = new URLSearchParams(location.search);
   if (prep.get('prep') === 'group') {
-    el('reqModalTitle').textContent='Request exam preparation';
-    document.querySelector('.req-modal-sub').textContent='Tell tutors when your exam takes place so they can open a course-specific revision group.';
-    document.querySelector('label[for=reqExam]').textContent='Exam date (required)';
-    document.querySelector('label[for=reqUniversity]').textContent='University (required)';
+    el('reqModalTitle').textContent=T('req.exam.title', 'Request exam preparation');
+    document.querySelector('.req-modal-sub').textContent=T('req.exam.subtitle', 'Tell tutors when your exam takes place so they can open a course-specific revision group.');
+    document.querySelector('label[for=reqExam]').textContent=T('req.exam.required', 'Exam date (required)');
+    document.querySelector('label[for=reqUniversity]').textContent=T('req.uni.required', 'University (required)');
     el('reqExam').required=true;el('reqUniversity').required=true;
     if (!el('reqSubject').value) el('reqSubject').value=prep.get('q')||'';
     if (!el('reqUniversity').value) el('reqUniversity').value=prep.get('university')||'';
@@ -767,7 +767,7 @@ window.submitRequest = async function(){
   }
   const groupPrep = new URLSearchParams(location.search).get('prep') === 'group';
   if(groupPrep && (!document.getElementById('reqUniversity').value.trim() || !ExamPrep.validDate(document.getElementById('reqExam').value) || document.getElementById('reqExam').value < ExamPrep.localDate())) {
-    const a=document.getElementById('reqAlert');a.textContent='Enter your university and a valid upcoming exam date.';a.className='req-alert error';a.style.display='';return;
+    const a=document.getElementById('reqAlert');a.textContent=T('req.exam.validation', 'Enter your university and a valid upcoming exam date.');a.className='req-alert error';a.style.display='';return;
   }
   if (!currentUserId) {
     const draft = {}; REQ_FIELDS.forEach(id => { draft[id] = document.getElementById(id).value; });
@@ -794,7 +794,7 @@ window.submitRequest = async function(){
   btn.disabled = false; btn.textContent = T('req.post', 'Post request →');
   const a = document.getElementById('reqAlert'); a.style.display = '';
   if (error) {
-    a.textContent = T('req.error', 'Error: {{message}}', { message: error.message }); a.className = 'req-alert error';
+    a.textContent = AR ? T('req.errorArabic', 'Could not post your request. Please try again.') : T('req.error', 'Error: {{message}}', { message: error.message }); a.className = 'req-alert error';
     return;
   }
   a.textContent = T('req.posted', 'Request posted! Tutors who can help will reach out.'); a.className = 'req-alert success';

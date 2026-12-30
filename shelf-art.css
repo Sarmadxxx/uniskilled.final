@@ -73,3 +73,28 @@
 @media(prefers-reduced-motion:reduce){
   .fend .shot .slot,.fend .shot .spine{transition:none}
 }
+
+/* Arabic: keep the original photograph and calibrated book gap, never reflect
+   the picture or its English book spines. The form reads RTL in its own column. */
+html[dir="rtl"] .fend .shelf .wrap,
+html[dir="rtl"] .exam-market-footer .exam-shelf-inner{direction:ltr}
+html[dir="rtl"] .fend .shelf form{direction:rtl;text-align:start}
+html[dir="rtl"] .fend .shelf h2{letter-spacing:0;line-height:1.35}
+html[dir="rtl"] .fend .shot .slot span,
+html[dir="rtl"] .fend .shot .spine b{font-family:"IBM Plex Sans Arabic",Manrope,sans-serif;unicode-bidi:plaintext}
+html[dir="rtl"] .market-card :is(h3,strong),html[dir="rtl"] .market-panel :is(h3,strong){letter-spacing:0}
+html[dir="rtl"] .market-card [dir="auto"],html[dir="rtl"] .market-panel [dir="auto"]{text-align:right}
+html[dir="rtl"] .market-book span{font-family:"IBM Plex Sans Arabic",Georgia,serif}
+html[dir="rtl"] .market-price b{unicode-bidi:isolate}
+html[dir="rtl"] .fh h1,html[dir="rtl"] .ep-hero h1{letter-spacing:0;line-height:1.28}
+html[dir="rtl"] .ep-hero .eyebrow,html[dir="rtl"] .exam-process :is(h2,h3){letter-spacing:0;line-height:1.4}
+/* The picture remains intact on the left, while Arabic hero text starts at
+   the right. Mobile keeps the approved stacked photo-first layout. */
+@media(min-width:761px){
+  html[dir="rtl"] .fh video{left:0;right:auto;object-position:left center}
+  html[dir="rtl"] .fh::after{background:linear-gradient(270deg,#101b30 0%,#101b30 28%,rgba(16,27,48,.94) 35%,rgba(16,27,48,.75) 43%,rgba(16,27,48,.20) 59%,transparent 77%),linear-gradient(0deg,rgba(16,27,48,.30),transparent 30%)}
+  html[dir="rtl"] .ep-hero-photo{left:0;right:auto;mask-image:linear-gradient(270deg,transparent 0%,rgba(0,0,0,.4) 13%,#000 29%);-webkit-mask-image:linear-gradient(270deg,transparent 0%,rgba(0,0,0,.4) 13%,#000 29%)}
+  html[dir="rtl"] .ep-hero-photo img{object-position:left center}
+  html[dir="rtl"] .ep-hero::after{background:linear-gradient(270deg,#101b30 0%,#101b30 26%,rgba(16,27,48,.85) 37%,rgba(16,27,48,.30) 53%,transparent 68%),linear-gradient(0deg,#101b3075,transparent 20%)}
+  html[dir="rtl"] #examSearch label{border-right:0;border-inline-end:1px solid var(--line)}
+}

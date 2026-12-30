@@ -8,7 +8,7 @@ import { readFileSync, existsSync, mkdirSync, cpSync, rmSync } from 'node:fs';
 const ROOT = join(__dirname, '..', '..');
 const SITE = join(ROOT, 'test-results', 'built-site');
 const AR_LIVE = JSON.parse(readFileSync(join(ROOT, 'locales', 'languages.json'), 'utf8')).languages.find((l: any) => l.code === 'ar').live;
-const PAGES = ['index.html', 'about.html', 'find-tutors.html', 'group-sessions.html', '404.html', 'signin.html', 'study-campus.html'];
+const PAGES = ['index.html', 'about.html', 'find-tutors.html', 'exam-preparation.html', 'group-sessions.html', '404.html', 'signin.html', 'study-campus.html'];
 
 test.beforeAll(() => {
   if (existsSync(join(SITE, 'ar', 'index.html'))) return;
@@ -122,4 +122,57 @@ test('English pages: an Arabic-speaking browser gets a one-time suggestion', asy
   await page.reload();
   await expect(page.locator('.snav-lang-bar')).toHaveCount(0);
   await ctx.close();
+});
+
+
+// Exercise the real compiled Arabic marketplace, including data-dependent copy and the
+// existing authenticated request handoff. No actual user, booking or payment is created.
+test('Arabic exam marketplace: cards, filters and request handoff stay Arabic', async ({ page, isMobile }) => {
+  await serveBuilt(page);
+  // Match other form tests: simulate a visitor who already declined analytics cookies.
+  await page.addInitScript(() => { try { localStorage.setItem('us_analytics_consent', 'no'); } catch { /* storage off */ } });
+  const examDate = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+  const starts = new Date(Date.now() + 7 * 86400000).toISOString();
+  const notes = '[UniSkilled Exam Prep v1]\nType: revision\nExam date: ' + examDate + '\nUniversity: جامعة الاختبار\nLanguage: العربية\nTopics:\nالتكامل';
+  const data: Record<string, unknown> = {
+    group_sessions: [{id:'test-session',tutor_id:'test-tutor',subject:'التفاضل والتكامل',notes,starts_at:starts,duration_minutes:90,max_students:4,price_per_student:15,currency:'EUR',status:'open'}],
+    tutor_profiles: [{user_id:'test-tutor',is_active:true,verified_university:'جامعة الاختبار'}],
+    public_tutors: [{id:'test-tutor',full_name:'أحمد علي',avatar_url:null}],
+    tutor_courses: [{tutor_id:'test-tutor',course_name:'التفاضل والتكامل',university:'جامعة الاختبار'}],
+    group_session_seats: [{group_session_id:'test-session',confirmed_count:1}]
+  };
+  await page.route(/supabase\.co\/rest\/v1\/(group_sessions|tutor_profiles|public_tutors|tutor_courses|group_session_seats)\?/, async route => {
+    const table = new URL(route.request().url()).pathname.split('/').pop()!;
+    await route.fulfill({ json: data[table] || [] });
+  });
+  const errors: string[] = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto('/ar/exam-preparation.html');
+  await expect(page.locator('#examHeading')).toHaveText('استعد لامتحان مقرّرك الجامعي.');
+  await expect(page.locator('#count')).toHaveText('عدد الجلسات المتاحة: 1');
+  await expect(page.locator('.session-card')).toContainText('بإشراف');
+  await expect(page.locator('.session-card')).toContainText('أحمد علي');
+  if (isMobile) await page.locator('.market-select').click();
+  await expect(page.locator('#sessionDetail')).toContainText('احجز مقعدًا');
+  await expect(page.locator('#sessionDetail')).toContainText('الموضوعات المشمولة');
+  await expect(page.locator('#sessionDetail')).toContainText('المقاعد المدفوعة: 1 من 4');
+  await expect(page.locator('#sessionDetail').getByRole('link', {name:'الملف الشخصي'})).toHaveAttribute('href','tutor-profile.html?id=test-tutor');
+  await page.locator('.market-tab[data-kind="mock"]').click();
+  await expect(page.locator('#sessionGrid')).toContainText('لا توجد جلسات تحضير مطابقة حاليًا.');
+  await page.locator('#university').fill('جامعة الاختبار');
+  await page.locator('#exam').fill(examDate);
+  await page.locator('#shelfCourse').fill('التفاضل والتكامل');
+  await expect(page.locator('#request .shot > .spine b')).toContainText('التفاضل');
+  await expect(page.locator('#request .shot img')).toHaveJSProperty('complete',true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  await page.locator('#requestLink').click();
+  await expect(page).toHaveURL(/\/ar\/find-tutors(?:\.html)?\?.*prep=group#request/);
+  await expect(page.locator('#reqModalTitle')).toHaveText('اطلب جلسة تحضير للامتحان');
+  await expect(page.locator('#reqSubject')).toHaveValue('التفاضل والتكامل');
+  await expect(page.locator('label[for=reqUniversity]')).toHaveText('الجامعة (مطلوب)');
+  await expect(page.locator('#reqExam')).toHaveValue(examDate);
+  await page.locator('#reqUniversity').fill('');
+  await page.locator('#reqSubmitBtn').click();
+  await expect(page.locator('#reqAlert')).toHaveText('يُرجى إدخال اسم الجامعة وتحديد موعد صالح للامتحان في المستقبل.');
+  expect(errors).toEqual([]);
 });

@@ -430,5 +430,14 @@
   "tutor-dashboard.exam-date": "Exam date",
   "tutor-dashboard.exam-language": "Teaching language",
   "tutor-dashboard.exam-language-placeholder": "e.g. English",
-  "tutor-dashboard.exam-topics-note": "Describe the topics students will practise in Notes below. They will be visible on the public listing."
+  "tutor-dashboard.exam-topics-note": "Describe the topics students will practise in Notes below. They will be visible on the public listing.",
+  "tutor-dashboard.js.exam-create": "Create exam preparation",
+  "tutor-dashboard.js.exam.loading": "Loading your passed courses…",
+  "tutor-dashboard.js.exam.schedule": "Choose a passed course and schedule the lesson at least 13 hours ahead, no later than the exam date.",
+  "tutor-dashboard.js.exam.fields": "Choose a course, university, exam date, language and topics.",
+  "tutor-dashboard.js.exam.label": "Exam preparation",
+  "tutor-dashboard.js.exam.mock": "Mock exam & review",
+  "tutor-dashboard.js.exam.revision": "Exam revision",
+  "tutor-dashboard.js.exam.date": "Exam {{date}}",
+  "tutor-dashboard.js.exam.meeting": "Share meeting details privately with paid attendees:"
 }
