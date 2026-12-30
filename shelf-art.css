@@ -98,3 +98,63 @@ html[dir="rtl"] .ep-hero .eyebrow,html[dir="rtl"] .exam-process :is(h2,h3){lette
   html[dir="rtl"] .ep-hero::after{background:linear-gradient(270deg,#101b30 0%,#101b30 26%,rgba(16,27,48,.85) 37%,rgba(16,27,48,.30) 53%,transparent 68%),linear-gradient(0deg,#101b3075,transparent 20%)}
   html[dir="rtl"] #examSearch label{border-right:0;border-inline-end:1px solid var(--line)}
 }
+
+/* Compact marketplace footers. Keep the calibrated artwork at its original
+   aspect ratio and crop only the empty space above the books. */
+.compact-market-footer {
+  --shelf-art-width: min(52vw, 700px);
+}
+.compact-market-footer .shelf h2 {
+  font-size: clamp(1.3rem, 1.8vw, 1.7rem);
+  line-height: 1.18;
+}
+.compact-market-footer .shelf p {
+  font-size: .9rem;
+  line-height: 1.45;
+  margin: 6px 0 12px;
+}
+.compact-market-footer .shelf input,
+.compact-market-footer .shelf button {
+  height: 44px;
+}
+.compact-market-footer .market-footer-base {
+  padding-block: 10px 12px;
+  gap: 5px 20px;
+}
+.compact-market-footer .market-footer-base nav {
+  gap: 0 18px;
+}
+.compact-market-footer .market-footer-base a {
+  min-height: 32px;
+  font-size: .8125rem;
+}
+@media (min-width: 761px) {
+  .compact-market-footer .shelf,
+  .compact-market-footer .shelf .wrap,
+  .compact-market-footer .exam-shelf-inner {
+    min-height: max(200px, calc(var(--shelf-art-width) * 2303 / 3840 * .62));
+  }
+  .compact-market-footer .shelf form,
+  .compact-market-footer .shelf .exam-shelf-form {
+    padding: 18px 0;
+  }
+}
+@media (max-width: 760px) {
+  .compact-market-footer {
+    --shelf-art-width: min(100vw, 480px);
+  }
+  .compact-market-footer .shelf form,
+  .compact-market-footer .shelf .exam-shelf-form {
+    padding: 16px 0 10px;
+  }
+  .compact-market-footer .shot,
+  .compact-market-footer .exam-shelf-inner .shot {
+    width: var(--shelf-art-width);
+    max-width: 100%;
+    margin: calc(var(--shelf-art-width) * -.2279) auto 0;
+    clip-path: inset(38% 0 0);
+  }
+  .compact-market-footer .market-footer-base nav {
+    gap: 0 14px;
+  }
+}
