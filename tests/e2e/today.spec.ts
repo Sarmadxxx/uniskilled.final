@@ -262,16 +262,38 @@ test('Uni imports verified courses, guides saved dates into the correct planner 
   await page.locator('#uniDock').getByRole('button', {name:'Back to Today'}).click();
   await expect(uni).toContainText('3/4 ready');
   await uni.getByRole('button', {name:'Take a tour'}).click();
-  await expect(page.locator('.td-welcome')).toHaveClass(/uni-spot/);
-  await page.locator('#uniDock').getByRole('button', {name:'Next',exact:true}).click();
-  await expect(page).toHaveURL(/#\/courses/);
-  await expect(page.locator('.uni-spot')).toBeVisible();
-  await page.locator('#uniDock').getByRole('button', {name:'Next',exact:true}).click();
-  await expect(page).toHaveURL(/#\/planner/);
-  await page.locator('#uniDock').getByRole('button', {name:'Next',exact:true}).click();
-  await expect(page).toHaveURL(/#\/learn/);
-  await page.locator('#uniDock').getByRole('button', {name:'Finish tour'}).click();
+  const dock = page.locator('#uniDock');
+  await expect(page.locator('.td-welcome [data-act="td-plan"]')).toHaveClass(/uni-spot/);
+  const stops = [
+    ['courses', '#main [data-act="add-course"].uni-spot'],
+    ['library', '#sl-add.uni-spot'],
+    ['sources', '#srcQ.uni-spot'],
+    ['learn', '#sqRoot [data-act="add"].uni-spot, #sqRoot.uni-spot'],
+    ['assignments', '#qaInput.uni-spot'],
+    ['planner', '#main [data-act="week"][data-v="0"].uni-spot'],
+    ['today', '.td-welcome [data-act="td-studio"].uni-spot'],
+    ['sessions', '#main a[href="find-tutors.html"].uni-spot'],
+    ['progress', '#main [data-act="reflect"].uni-spot, #main .gd-acc button.uni-spot'],
+    ['requests', '#main a[href="find-tutors.html#request"].uni-spot']
+  ];
+  for (const [i, [route, target]] of stops.entries()) {
+    await dock.getByRole('button', {name:'Next',exact:true}).click();
+    await expect(page).toHaveURL(new RegExp('#/'+route+'$'));
+    await expect(page.locator(target).first()).toBeVisible();
+    await expect(dock).toContainText((i+2)+' / 11');
+    if(route==='library'){
+      await dock.getByRole('button',{name:'Pause',exact:true}).click();
+      await expect(page.locator('.uni-launcher')).toBeVisible();
+      await page.reload();
+      await page.locator('.uni-launch-btn').click();
+      await dock.getByRole('button',{name:'Resume tour'}).click();
+      await expect(dock).toContainText('3 / 11');
+      await expect(page.locator('#sl-add')).toHaveClass(/uni-spot/);
+    }
+  }
+  await dock.getByRole('button', {name:'Finish tour'}).click();
   await expect(page).toHaveURL(/#\/today/);
+  await expect(uni.getByRole('button',{name:'Replay tour'})).toBeVisible();
   await uni.getByRole('button', { name:'Maybe later' }).click();
   await expect(uni).toHaveClass(/td-uni-mini/);
   await page.reload();

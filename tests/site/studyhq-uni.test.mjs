@@ -84,3 +84,25 @@ test('Uni card markup closes the robot before the speech bubble and dismiss butt
   assert.match(direct[1][1],/uni-bubble/);
   assert.match(direct[2][1],/data-uni="hide"/);
 });
+
+test('Uni 3 covers all eleven tour stops, with real UI control targets and unique IDs',()=>{
+  const stops=v2().tourStops();
+  assert.equal(stops.length,11);
+  assert.equal(new Set(stops.map(t=>t.id)).size,11);
+  for(const path of ['#/library','#/sources','#/sessions','#/requests','#/progress','#/assignments','#/planner','#/learn'])assert.ok(stops.some(t=>t.route===path),path);
+  for(const t of stops){assert.ok(t.target);assert.ok(t.copy);assert.doesNotMatch(t.target,/\bh[12]\b/);}
+});
+test('Uni prioritises real overdue deadlines and imminent exams, not invented activity',()=>{
+  const {recommendation}=v2(),now=new Date(2027,0,10,12),S={courses:{list:[{label:'CS'}]},follows:[{course_code:'CS',exam_date:'2027-01-13'}],exams:[],items:[],log:[]};
+  const get=()=>recommendation(S,false,now);
+  assert.match(get()[0],/3 days/);assert.match(get()[1],/CS/);
+  S.items.push({kind:'assignment',title:'Real essay',due_at:'2027-01-08',status:'todo'});
+  assert.match(get()[1],/Real essay/); S.items[0].status='done';assert.match(get()[0],/3 days/);
+  S.follows[0].exam_date='2027-01-30';S.items[0].status='todo';S.items[0].due_at='2027-01-11';assert.match(get()[0],/tomorrow/);
+  S.items[0].status='done';const result={right:2,total:5,at:now.getTime()};
+  assert.match(recommendation(S,result,now)[1],/2 of 5/);
+});
+test('fully configured student sees a compact daily companion instead of a large setup card',()=>{
+  const {view}=v2(),api={demo:true,esc:s=>String(s),S:{courses:{list:[{label:'CS'}]},follows:[{exam_date:'2027-01-15'}],exams:[],items:[{kind:'assignment',due_at:'2027-01-14'}],log:[{type:'review',n:3}]}};
+  assert.match(view(api),/uni-ready/);assert.match(view(api),/Explore Uni/);assert.doesNotMatch(view(api),/uni-bubble/);
+});
