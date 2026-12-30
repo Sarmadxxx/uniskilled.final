@@ -44,3 +44,25 @@ test('Uni collapse stays specific to a user and can be restored',()=>{
   S.uid='student-a'; assert.match(view(),/td-uni-mini/);
   act('td-uni-show'); assert.match(view(),/td-uni-start/);
 });
+
+function v2() {
+  const window={};
+  vm.runInNewContext(readFileSync(new URL('../../studyhq-uni.js',import.meta.url),'utf8'),{window});
+  return window.StudyUni;
+}
+test('verified PSUT catalogue differentiates years and semesters and never invents unsupported plans',()=>{
+  const {catalog}=v2(), p={university:'Princess Sumaya University for Technology',degree:'BSc Computer Science',year:1,semester:1};
+  assert.equal(catalog(p).length,6);
+  assert.match(catalog(p)[0],/11105/);
+  assert.match(catalog({...p,semester:2})[0],/11103/);
+  assert.match(catalog({...p,year:2})[0],/11206/);
+  for(const change of [{university:'Other university'},{degree:'MSc Computer Science'},{degree:'Bachelor of Science',major:'Engineering'},{semester:''},{year:5}])assert.equal(catalog({...p,...change}).length,0);
+});
+test('completion is based on actual persisted course and deadline data or completed review',()=>{
+  const {stage}=v2(), S={courses:{list:[]},follows:[],exams:[],items:[],log:[]};
+  assert.equal(stage(S).next,0);S.courses.list.push({label:'CS'});assert.equal(stage(S).next,1);
+  S.follows.push({exam_date:'2027-01-03'});assert.equal(stage(S).next,2);
+  S.items.push({kind:'assignment',due_at:'2027-01-04'});assert.equal(stage(S).next,3);
+  assert.equal(stage(S,true).count,4);assert.equal(stage(S).count,3);
+  S.log.push({type:'review',n:1});assert.equal(stage(S).next,-1);
+});

@@ -228,40 +228,56 @@ test('Signed in: ticks and new work are saved to the student\'s own rows, and a 
   expect(writes).toEqual([`PATCH study_items i1 eq.${UID}`, `PATCH exam_plan_tasks t1 eq.${UID}`, `PATCH exam_plan_tasks t1 eq.${UID}`, `add assignment ${UID}`, `DELETE study_items new1 eq.${UID}`]);
 });
 
-test('Uni guides a new student through real course, exam and assignment actions; dismissal persists', async ({ page }) => {
+test('Uni imports verified courses, guides saved dates into the correct planner week and tours the real pages', async ({ page }) => {
   await page.addInitScript(() => sessionStorage.setItem('shq_invited', '1'));
   await page.route(/studyhq-demo\.js/, async (route) => {
     const r = await route.fetch(); const body = await r.text();
-    await route.fulfill({ response: r, body: body + '\n;(function(){var b=StudyHQDemo.build;StudyHQDemo.build=function(n){return Object.assign(b(n),{follows:[],items:[],exams:[],planner:[],tasksByExam:{},timetable:[],files:[],sessions:[],cardStates:{},log:[],term:null})}})();' });
+    await route.fulfill({ response: r, body: body + '\n;(function(){var b=StudyHQDemo.build;StudyHQDemo.build=function(n){return Object.assign(b(n),{profile:{university:"Princess Sumaya University for Technology",degree:"BSc Computer Science",year_of_study:1},follows:[],items:[],exams:[],planner:[],tasksByExam:{},timetable:[],files:[],sessions:[],cardStates:{},log:[],term:null})}})();' });
   });
   await open(page);
   const uni = page.locator('.td-uni');
-  await expect(uni).toHaveClass(/td-uni-start/);
-  await expect(uni.locator('.td-uni-action')).toHaveCount(4);
-  await uni.getByRole('button', { name: 'Add a course' }).click();
-  await page.locator('#fCourseNew').fill('LAW 101'); await page.locator('#dlgSave').click();
-  await expect(uni).toContainText('Your course is in.');
-  await uni.getByRole('button', {name:'Add an exam'}).click();
-  await expect(page.locator('[data-k="exam"]')).toHaveAttribute('aria-pressed','true');
-  await page.locator('#tdText').fill('LAW 101 exam'); await page.locator('#tdDate').fill('2026-12-20');
-  await expect(page.locator('[data-k="exam"]')).toHaveAttribute('aria-pressed','true');
+  await uni.getByRole('button', { name: 'Find my courses' }).click();
+  const catalog = page.locator('.uni-modal');
+  await catalog.locator('[name=semester]').selectOption('1');
+  await catalog.getByRole('button', { name: 'Find courses', exact: true }).click();
+  await expect(catalog).toContainText('Official study plan');
+  await catalog.getByLabel('11105 Introduction to Computing Sciences').check();
+  await catalog.getByRole('button', { name: 'Add selected courses' }).click();
+  await expect(page).toHaveURL(/#\/courses/);
+  await expect(page.locator('#main')).toContainText('Introduction to Computing Sciences');
+  await page.locator('#uniDock').getByRole('button', { name: 'Schedule an exam' }).click();
+  await page.locator('#tdCourseSel').selectOption({label:'11105 Introduction to Computing Sciences'});
+  await page.locator('#tdDate').fill('2026-12-20');
   await page.locator('#dlgSave').click();
-  await expect(uni).not.toHaveClass(/td-uni-start/);
-  await expect(page.locator('#tdFocus')).toHaveText('LAW 101');
-  await uni.getByRole('button', { name: 'Add an assignment' }).click();
-  await page.locator('#tdText').fill('Essay'); await page.locator('#tdDate').fill('2026-12-11');
-  await expect(page.locator('[data-k="assignment"]')).toHaveAttribute('aria-pressed','true');
+  await expect(page).toHaveURL(/#\/planner/);
+  await expect(page.locator('.gd-days')).toContainText('Introduction to Computing Sciences');
+  await expect(page.locator('#uniDock')).toContainText('Exam scheduled');
+  await page.locator('#uniDock').getByRole('button', {name:'Add an assignment'}).click();
+  await page.locator('#tdText').fill('Essay');
+  await page.locator('#tdCourseSel').selectOption({label:'11105 Introduction to Computing Sciences'});
+  await page.locator('#tdDate').fill('2026-12-11');
   await page.locator('#dlgSave').click();
-  await expect(page.locator('#tdFocus')).toHaveText('Essay');
-  await uni.getByRole('button', {name:'Maybe later'}).click();
+  await expect(page.locator('.gd-days')).toContainText('Essay');
+  await expect(page.locator('#uniDock')).toContainText('Assignment saved');
+  await page.locator('#uniDock').getByRole('button', {name:'Back to Today'}).click();
+  await expect(uni).toContainText('3/4 ready');
+  await uni.getByRole('button', {name:'Take a tour'}).click();
+  await expect(page.locator('.td-welcome')).toHaveClass(/uni-spot/);
+  await page.locator('#uniDock').getByRole('button', {name:'Next',exact:true}).click();
+  await expect(page).toHaveURL(/#\/courses/);
+  await expect(page.locator('.uni-spot')).toBeVisible();
+  await page.locator('#uniDock').getByRole('button', {name:'Next',exact:true}).click();
+  await expect(page).toHaveURL(/#\/planner/);
+  await page.locator('#uniDock').getByRole('button', {name:'Next',exact:true}).click();
+  await expect(page).toHaveURL(/#\/learn/);
+  await page.locator('#uniDock').getByRole('button', {name:'Finish tour'}).click();
+  await expect(page).toHaveURL(/#\/today/);
+  await uni.getByRole('button', { name:'Maybe later' }).click();
   await expect(uni).toHaveClass(/td-uni-mini/);
   await page.reload();
   await expect(uni).toHaveClass(/td-uni-mini/);
   await uni.getByRole('button', {name:'Show guidance'}).click();
   await expect(uni).toHaveClass(/td-uni-start/);
-  await uni.getByRole('link', {name:'Practice a quiz'}).click();
-  await expect(page).toHaveURL(/#\/learn/);
-  await expect(uni).toHaveCount(0);
 });
 
 test('Uni keeps its new-user card responsive in both themes and respects reduced motion', async ({ page }) => {

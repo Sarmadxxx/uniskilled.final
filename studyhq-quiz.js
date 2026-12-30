@@ -341,7 +341,7 @@
     if (!cur) return; var s = cur; cur = null; clearInterval(clk); save(); if (dlgOpen()) shut(); roomHost.remove(); document.body.style.overflow = '';
     Array.prototype.forEach.call(document.querySelectorAll('[data-sq-inert]'), function (e) { e.inert = false; e.removeAttribute('data-sq-inert'); });
     if (!host.isConnected) return; if (courses.some(function (c) { return c.key === s.ck; })) st.c = s.ck; if (st.mode === 'missed' && !count(pool('missed'))) st.mode = 'practice'; made.fix = null; setup();
-    var b = $('.side .btn'); if (b) b.focus({ preventScroll: true }); if (!s.done) api.toast(T('Your place is saved. Continue whenever you like.'));
+    var b = $('.side .btn'); if (b) b.focus({ preventScroll: true }); if (!s.done) api.toast(T('Your place is saved. Continue whenever you like.')); if (window.StudyUni) window.StudyUni.after(api, {name:'learn'});
   }
   var clk = 0;
   function clock() { if (!cur || !cur.ends || cur.done) return; var l = Math.max(0, Math.round((cur.ends - Date.now()) / 1000)), e = $('.clock', rm); if (e) { e.textContent = Math.floor(l / 60) + ':' + ('0' + l % 60).slice(-2); e.classList.toggle('late', l < 60); } if (l === 60) say(T('One minute left')); if (!l) { finish(true); api.toast(T('Time is up. Your answers are saved.')); } }
@@ -357,7 +357,7 @@
   function finish(force) {
     var s = cur, left = s.ans.filter(function (a) { return !a; }).length; if (s.done) return;
     if (left && !force) return dlg('<h2>' + E(T('Finish now?')) + '</h2><p>' + E(N(left, '1 question is still open. It is left out of your result.', '{{n}} questions are still open. They are left out of your result.')) + '</p><div class="acts">' + btn('finish!', E(T('Finish'))) + btn('shut', E(T('Go back')), 1) + '</div>');
-    shut(); s.qs.forEach(function (q, i) { if (!s.ans[i]) s.ans[i] = { skip: true, right: false, given: '', at: Date.now() }; else if (s.mode === 'exam') record(q, s.ans[i]); }); s.done = true; made.fix = null; save(); room(true);
+    shut(); s.qs.forEach(function (q, i) { if (!s.ans[i]) s.ans[i] = { skip: true, right: false, given: '', at: Date.now() }; else if (s.mode === 'exam') record(q, s.ans[i]); }); s.done = true; made.fix = null; save(); if (window.StudyUni) window.StudyUni.quizResult(s.ans.filter(a => a && a.right && !a.skip).length, s.ans.filter(a => a && !a.skip).length); room(true);
   }
 
   /* ---------------------------------------------------------------- Focus Room */
