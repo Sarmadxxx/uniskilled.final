@@ -82,7 +82,7 @@ nav{position:sticky;top:0;z-index:100;height:64px;background:rgba(255,255,255,.9
 .how-step-desc{font-size:.83rem;color:var(--mid);line-height:1.65}
 
 /* ── WHO IT'S FOR ── */
-.who-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem}
+.who-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.25rem}
 .who-card{background:var(--off);border:1.5px solid var(--border);border-radius:20px;padding:2rem 1.75rem;transition:all .22s;position:relative;overflow:hidden}
 .who-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:20px 20px 0 0;opacity:0;transition:opacity .22s}
 .who-card:hover{background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.08);transform:translateY(-3px);border-color:transparent}
@@ -120,9 +120,9 @@ nav{position:sticky;top:0;z-index:100;height:64px;background:rgba(255,255,255,.9
 .diff-wrap{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
 .diff-text{}
 .diff-table{background:var(--off);border:1.5px solid var(--border);border-radius:18px;overflow:hidden}
-.diff-table-hd{display:grid;grid-template-columns:1.4fr 1fr 1fr;background:var(--off);padding:.65rem 1.1rem;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--light);border-bottom:1px solid var(--border)}
+.diff-table-hd{display:grid;grid-template-columns:2fr 1fr;background:var(--off);padding:.65rem 1.1rem;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--light);border-bottom:1px solid var(--border)}
 .diff-table-hd span:not(:first-child){text-align:center}
-.diff-row{display:grid;grid-template-columns:1.4fr 1fr 1fr;padding:.78rem 1.1rem;border-bottom:1px solid var(--border);align-items:center;transition:background .14s}
+.diff-row{display:grid;grid-template-columns:2fr 1fr;padding:.78rem 1.1rem;border-bottom:1px solid var(--border);align-items:center;transition:background .14s}
 .diff-row:last-child{border-bottom:none}
 .diff-row:hover{background:var(--blue-pale)}
 .diff-feat{font-size:.83rem;color:var(--ink2);font-weight:500}
@@ -216,7 +216,7 @@ footer{background:var(--ink);padding:3.5rem 5% 2rem}
   .trust-row{grid-template-columns:1fr 1fr}
   .cta-wrap{padding:2.75rem 1.75rem}
   .hero-stats{gap:1.75rem}
-  .diff-table-hd,.diff-row{grid-template-columns:1.6fr 1fr 1fr;font-size:.77rem}
+  .diff-table-hd,.diff-row{grid-template-columns:2fr 1fr;font-size:.77rem}
   .footer-top{grid-template-columns:1fr}
 }
 @media(max-width:400px){
@@ -237,7 +237,7 @@ footer{background:var(--ink);padding:3.5rem 5% 2rem}
 <section class="hero">
   <div data-i18n="about.about-uniskilled" class="hero-eyebrow">✦ About UniSkilled</div>
   <h1 data-i18n="about.the-platform-builtfor-student">The platform built<br>for <em>student talent</em></h1>
-  <p data-i18n="about.uniskilled-connects-university-s" class="hero-sub">UniSkilled connects university students with peers who need help in the courses they've already passed. Tutoring is live today; freelance projects for businesses are next.</p>
+  <p data-i18n="about.uniskilled-connects-university-s" class="hero-sub">UniSkilled connects university students with peers who need help in the courses they've already passed.</p>
   <div class="hero-stats">
     <div class="fade-up">
       <div class="hero-stat-num">80%</div>
@@ -263,8 +263,8 @@ footer{background:var(--ink);padding:3.5rem 5% 2rem}
   <div data-i18n="about.what-we-do" class="section-eyebrow">What we do</div>
   <div class="how-wrap">
     <div>
-      <h2 data-i18n="about.two-thingsdone-properly" class="section-title">Two things.<br><em>Done properly.</em></h2>
-      <p data-i18n="about.peer-tutoring-is-live" class="section-sub">Peer tutoring is live now — students teach the courses they know. A freelance marketplace, where students take on projects for businesses, is coming next.</p>
+      <h2 data-i18n="about.two-thingsdone-properly" class="section-title">Peer tutoring,<br><em>done properly.</em></h2>
+      <p data-i18n="about.peer-tutoring-is-live" class="section-sub">Students teach the courses they know.</p>
       <p data-i18n="about.tutors-earn-the-verified" style="font-size:.85rem;color:var(--mid);line-height:1.75">Tutors earn the ✓ Verified badge by confirming a code sent to their university inbox — so you can see at a glance who's been checked. Payments are held by UniSkilled until 48 hours after each session, so there's time to report a problem before the tutor is paid.</p>
     </div>
     <div>
@@ -282,27 +282,9 @@ footer{background:var(--ink);padding:3.5rem 5% 2rem}
         <div class="how-num">3</div>
         <div><div data-i18n="about.students-book-and-pay" class="how-step-title">Students book and pay through the platform</div><div data-i18n="about.youre-only-charged-once" class="how-step-desc">You're only charged once the tutor accepts. Payment is then held until 48 hours after the session.</div></div>
       </div>
-      <div class="how-step" style="margin-bottom:2rem">
+      <div class="how-step">
         <div class="how-num">4</div>
         <div><div data-i18n="about.tutor-is-paid-automatically" class="how-step-title">Tutor is paid automatically after the session</div><div data-i18n="about.funds-are-released-48" class="how-step-desc">Funds are released 48 hours after the session, unless an issue has been reported.</div></div>
-      </div>
-      <!-- Freelance flow -->
-      <div data-i18n="about.freelance-coming-soon" class="how-col-title">💼 Freelance — coming soon</div>
-      <div class="how-step">
-        <div class="how-num">1</div>
-        <div><div data-i18n="about.business-posts-a-job" class="how-step-title">Business posts a job or browses student profiles</div><div data-i18n="about.verified-business-email-required" class="how-step-desc">Verified business email required.</div></div>
-      </div>
-      <div class="how-step">
-        <div class="how-num">2</div>
-        <div><div data-i18n="about.student-applies-or-business" class="how-step-title">Student applies or business places an order</div><div data-i18n="about.students-apply-with-their" class="how-step-desc">Students apply with their profile and portfolio.</div></div>
-      </div>
-      <div class="how-step">
-        <div class="how-num">3</div>
-        <div><div data-i18n="about.business-funds-escrow-work" class="how-step-title">Business pays, payment is held — work begins</div><div data-i18n="about.student-is-protected-business" class="how-step-desc">Student is protected. Business is protected. No money changes hands until delivery.</div></div>
-      </div>
-      <div class="how-step">
-        <div class="how-num">4</div>
-        <div><div data-i18n="about.delivery-approved-student-paid" class="how-step-title">Delivery approved → student paid instantly</div><div data-i18n="about.the-platform-fee-is" class="how-step-desc">The platform fee is deducted and the student receives the rest.</div></div>
       </div>
     </div>
   </div>
@@ -348,7 +330,7 @@ footer{background:var(--ink);padding:3.5rem 5% 2rem}
 <!-- WHO IT'S FOR -->
 <section class="section">
   <div data-i18n="about.who-its-for" class="section-eyebrow">Who it's for</div>
-  <h2 data-i18n="about.built-for-three-groupsall" class="section-title">Built for three groups.<br><em>All connected.</em></h2>
+  <h2 data-i18n="about.built-for-three-groupsall" class="section-title">Built for students<br><em>and universities.</em></h2>
   <div class="who-grid">
 
     <!-- Students -->
@@ -358,26 +340,11 @@ footer{background:var(--ink);padding:3.5rem 5% 2rem}
       <p data-i18n="about.you-already-have-skills" class="who-desc">You already have skills that people will pay for. UniSkilled gives you the platform to earn from them — with verified credentials that follow you into your career.</p>
       <ul class="who-list">
         <li data-i18n="about.offer-tutoring-in-your">Offer tutoring in your subject area</li>
-        <li data-i18n="about.offer-freelance-skills-to">Offer freelance skills to real businesses</li>
         <li data-i18n="about.get-paid-through-secure">Get paid securely, with every payment held by UniSkilled</li>
         <li data-i18n="about.build-a-verified-credential">Build a verified credential record</li>
         <li data-i18n="about.work-flexibly-around-your">Work flexibly around your studies</li>
       </ul>
       <a data-i18n="about.start-earning" href="signin" class="who-cta">Start earning →</a>
-    </div>
-
-    <!-- Businesses -->
-    <div class="who-card green fade-up">
-      <div class="who-ico" style="background:var(--green-bg)">🏢</div>
-      <div data-i18n="about.businesses" class="who-title">Businesses</div>
-      <p data-i18n="about.access-verified-motivated-studen" class="who-desc">Access verified, motivated student talent — coming soon. Pay a fraction of agency rates. Hire the talent you've already worked with full-time after graduation.</p>
-      <ul class="who-list">
-        <li data-i18n="about.browse-verified-student-profiles">Browse verified student profiles</li>
-        <li data-i18n="about.post-jobs-students-apply">Post jobs — students apply in minutes</li>
-        <li data-i18n="about.protected-escrow-pay-only">Payment held — released only on delivery</li>
-        <li data-i18n="about.build-a-talent-pool">Build a talent pool of reliable students</li>
-      </ul>
-      <a data-i18n="about.find-talent" href="signin" class="who-cta">Find talent →</a>
     </div>
 
     <!-- Universities -->
@@ -408,7 +375,7 @@ footer{background:var(--ink);padding:3.5rem 5% 2rem}
       <div class="val-card fade-up">
         <div class="val-ico">🔐</div>
         <div data-i18n="about.no-badge-without-proof" class="val-title">No badge without proof</div>
-        <div data-i18n="about.tutors-confirm-their-university" class="val-desc">Tutors confirm their university email before the ✓ Verified badge appears. Businesses will verify with a work email when the marketplace opens.</div>
+        <div data-i18n="about.tutors-confirm-their-university" class="val-desc">Tutors confirm their university email before the ✓ Verified badge appears.</div>
       </div>
       <div class="val-card fade-up">
         <div class="val-ico">💰</div>
@@ -418,7 +385,7 @@ footer{background:var(--ink);padding:3.5rem 5% 2rem}
       <div class="val-card fade-up">
         <div class="val-ico">⚖️</div>
         <div data-i18n="about.fair-to-both-sides" class="val-title">Fair to both sides</div>
-        <div data-i18n="about.platform-fees-are-low" class="val-desc">Platform fees are low and transparent. Businesses pay less than agency rates. Students keep most of what they earn. No hidden charges.</div>
+        <div data-i18n="about.platform-fees-are-low" class="val-desc">Platform fees are low and transparent. Students keep most of what they earn. No hidden charges.</div>
       </div>
       <div class="val-card fade-up">
         <div class="val-ico">🏆</div>
@@ -470,23 +437,21 @@ footer{background:var(--ink);padding:3.5rem 5% 2rem}
   <div class="diff-wrap" style="margin-top:3.5rem">
     <div class="diff-text">
       <div data-i18n="about.where-we-are" class="section-eyebrow">Where we are</div>
-      <h2 data-i18n="about.whats-liveand-whats-next" class="section-title" style="font-size:1.6rem">What's live,<br><em>and what's next</em></h2>
-      <p data-i18n="about.tutoring-is-fully-running" class="section-sub" style="font-size:.88rem">Tutoring is fully running today. Freelance projects reuse the same verification and payment protection, and are being built now.</p>
+      <h2 data-i18n="about.whats-liveand-whats-next" class="section-title" style="font-size:1.6rem">What you get<br><em>today</em></h2>
+      <p data-i18n="about.tutoring-is-fully-running" class="section-sub" style="font-size:.88rem">Tutoring is fully running today.</p>
     </div>
     <div class="diff-table fade-up">
       <div data-i18n="about.feature-live-today-coming" class="diff-table-hd">
         <span>Feature</span>
         <span>Live today</span>
-        <span>Coming next</span>
       </div>
-      <div class="diff-row"><div data-i18n="about.university-email-verification" class="diff-feat">University email verification</div><div class="diff-check diff-yes">✓</div><div class="diff-check diff-no">—</div></div>
-      <div class="diff-row"><div data-i18n="about.payment-held-48h-after" class="diff-feat">Payment held 48h after sessions</div><div class="diff-check diff-yes">✓</div><div class="diff-check diff-no">—</div></div>
-      <div class="diff-row"><div data-i18n="about.human-reviewed-issue-reports" class="diff-feat">Human-reviewed issue reports</div><div class="diff-check diff-yes">✓</div><div class="diff-check diff-no">—</div></div>
-      <div class="diff-row"><div data-i18n="about.group-sessions" class="diff-feat">Group sessions</div><div class="diff-check diff-yes">✓</div><div class="diff-check diff-no">—</div></div>
-      <div class="diff-row"><div data-i18n="about.shareable-tutor-certificate" class="diff-feat">Shareable tutor certificate</div><div class="diff-check diff-yes">✓</div><div class="diff-check diff-no">—</div></div>
-      <div class="diff-row"><div data-i18n="about.freelance-projects-for-businesse" class="diff-feat">Freelance projects for businesses</div><div class="diff-check diff-no">—</div><div class="diff-check diff-yes">✓</div></div>
-      <div class="diff-row"><div data-i18n="about.eu-hosted-data-gdpr" class="diff-feat">EU-hosted data, GDPR</div><div class="diff-check diff-yes">✓</div><div class="diff-check diff-no">—</div></div>
-      <div class="diff-row"><div data-i18n="about.free-to-join" class="diff-feat">Free to join</div><div class="diff-check diff-yes">✓</div><div class="diff-check diff-no">—</div></div>
+      <div class="diff-row"><div data-i18n="about.university-email-verification" class="diff-feat">University email verification</div><div class="diff-check diff-yes">✓</div></div>
+      <div class="diff-row"><div data-i18n="about.payment-held-48h-after" class="diff-feat">Payment held 48h after sessions</div><div class="diff-check diff-yes">✓</div></div>
+      <div class="diff-row"><div data-i18n="about.human-reviewed-issue-reports" class="diff-feat">Human-reviewed issue reports</div><div class="diff-check diff-yes">✓</div></div>
+      <div class="diff-row"><div data-i18n="about.group-sessions" class="diff-feat">Group sessions</div><div class="diff-check diff-yes">✓</div></div>
+      <div class="diff-row"><div data-i18n="about.shareable-tutor-certificate" class="diff-feat">Shareable tutor certificate</div><div class="diff-check diff-yes">✓</div></div>
+      <div class="diff-row"><div data-i18n="about.eu-hosted-data-gdpr" class="diff-feat">EU-hosted data, GDPR</div><div class="diff-check diff-yes">✓</div></div>
+      <div class="diff-row"><div data-i18n="about.free-to-join" class="diff-feat">Free to join</div><div class="diff-check diff-yes">✓</div></div>
     </div>
   </div>
 </section>
@@ -499,7 +464,6 @@ footer{background:var(--ink);padding:3.5rem 5% 2rem}
     <p data-i18n="about.sign-up-with-any" class="cta-sub">Sign up with any email. No subscription required to join.</p>
     <div data-i18n="about.im-a-student-im" class="cta-btns">
       <a href="signin" class="btn-white">🎓 I'm a student</a>
-      <a href="signin" class="btn-outline-white">🏢 I'm a business</a>
       <a href="mailto:hello@uniskilled.com" class="btn-outline-white">🏛️ University partnership</a>
     </div>
   </div>
@@ -519,7 +483,6 @@ footer{background:var(--ink);padding:3.5rem 5% 2rem}
       <div class="footer-col">
         <div data-i18n="about.platform" class="footer-col-title">Platform</div>
         <a data-i18n="about.tutoring-2" href="find-tutors">Tutoring</a>
-        <a data-i18n="about.freelance-marketplace" href="coming-soon">Freelance marketplace</a>
         <a data-i18n="about.sign-up" href="signin">Sign up</a>
         <a data-i18n="about.sign-in" href="signin">Sign in</a>
       </div>
