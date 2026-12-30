@@ -148,7 +148,7 @@ test('Arabic exam marketplace: cards, filters and request handoff stay Arabic', 
   const errors: string[] = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto('/ar/exam-preparation.html');
-  await expect(page.locator('#examHeading')).toHaveText('استعد لامتحان مقرّرك الجامعي.');
+  await expect(page.locator('#examHeading')).toHaveText('استعد لامتحان مادتك الجامعية.');
   await expect(page.locator('#count')).toHaveText('عدد الجلسات المتاحة: 1');
   await expect(page.locator('.session-card')).toContainText('بإشراف');
   await expect(page.locator('.session-card')).toContainText('أحمد علي');
