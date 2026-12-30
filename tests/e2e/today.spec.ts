@@ -137,13 +137,13 @@ test('A clear list: an added exam is shown with its next step, and a note never 
   await page.locator('#tdDate').fill('2027-01-15'); await page.locator('#tdDate').dispatchEvent('change');
   await expect(page.locator('#tdSay')).toContainText('Exam: Biology');
   await page.locator('#dlgSave').click();
-  await expect(page).toHaveURL(/#\/today/);
+  await expect(page).toHaveURL(/studyhq(\.html)?\?demo=1(#\/today)?$/);   // Today is where Study Campus opens, with or without its address
   await expect(page.locator('#tdFocus')).toHaveText('Biology');
   await expect(page.locator('.focus')).toContainText('In 37 days'); await expect(page.locator('.focus')).toContainText('No revision plan yet');
   await expect(page.locator('.focus a.btn')).toHaveAttribute('href', 'exam-planner.html?course=Biology&date=2027-01-15');
   await page.locator('.focus [data-act="td-add"]').click(); await page.locator('[data-qc="note"]').click();
   await page.locator('#fTitle').fill('My biology note'); await page.locator('#dlgSave').click();
-  await expect(page).toHaveURL(/#\/today/);
+  await expect(page).toHaveURL(/studyhq(\.html)?\?demo=1(#\/today)?$/);
   await expect(page.locator('#tdToast')).toContainText('Saved in your library');
   await page.locator('#tdToast button').click();
   await expect(page).toHaveURL(/#\/library/);
