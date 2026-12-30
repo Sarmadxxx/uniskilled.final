@@ -1,0 +1,3 @@
+table.webp, table-phone.webp: Fer Troulik, Unsplash, https://unsplash.com/photos/ct1NZSUSWUc
+Licence: https://unsplash.com/license (stock photo, not UniSkilled students)
+All other pictures: UniSkilled pages with sample data.
