@@ -11,6 +11,7 @@ async function open(page: Page, sessions: any[], extra: Record<string, any[]> = 
   await page.route(/posthog|sentry\.io/, (r) => r.abort());
   // The classroom opens in a second window: keep it off the real server, which would refuse this made-up login and sign both windows out
   await page.context().route(/supabase\.co\//, (r) => r.abort());
+  await page.context().route(/\/classroom[^/]*\?.*session=/, (r) => r.fulfill({ contentType: 'text/html', body: '<!DOCTYPE html><title>Classroom</title>' }));   // only its address matters here
   const calls: any[] = [], data: Record<string, any[]> = { sessions, users: [{ id: UID, full_name: 'Test Tutor', role: 'tutor', roles: ['tutor'] }], tutor_profiles: [{ user_id: UID, subjects: ['Statistics II'], currency: 'EUR', hourly_rate: 25 }], ...extra };
   await page.route(/supabase\.co\//, (r) => {
     const q = r.request(), url = new URL(q.url()), one = (q.headers()['accept'] || '').includes('vnd.pgrst.object');
