@@ -129,6 +129,8 @@ test('English pages: an Arabic-speaking browser gets a one-time suggestion', asy
 // existing authenticated request handoff. No actual user, booking or payment is created.
 test('Arabic exam marketplace: cards, filters and request handoff stay Arabic', async ({ page, isMobile }) => {
   await serveBuilt(page);
+  // Match other form tests: simulate a visitor who already declined analytics cookies.
+  await page.addInitScript(() => { try { localStorage.setItem('us_analytics_consent', 'no'); } catch { /* storage off */ } });
   const examDate = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
   const starts = new Date(Date.now() + 7 * 86400000).toISOString();
   const notes = '[UniSkilled Exam Prep v1]\nType: revision\nExam date: ' + examDate + '\nUniversity: جامعة الاختبار\nLanguage: العربية\nTopics:\nالتكامل';
