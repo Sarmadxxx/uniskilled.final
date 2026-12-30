@@ -291,6 +291,20 @@ test('Uni keeps its new-user card responsive in both themes and respects reduced
     await page.setViewportSize({width,height:844});
     const card = page.locator('.td-uni');
     await expect(card).toBeVisible();
+    // The speech bubble must be a sibling, never a child of the 84px robot.
+    await expect(card.locator(':scope > .td-uni-robot')).toBeVisible();
+    await expect(card.locator(':scope > .uni-bubble')).toBeVisible();
+    await expect(card.locator('.td-uni-robot .uni-bubble')).toHaveCount(0);
+    const geometry = await card.evaluate(el => {
+      const c = el.getBoundingClientRect();
+      const b = el.querySelector('.uni-bubble')!.getBoundingClientRect();
+      const r = el.querySelector('.td-uni-robot')!.getBoundingClientRect();
+      return { card: c.width, bubble: b.width, robot: r.width,
+        contained: b.left >= c.left && b.right <= c.right && b.top >= c.top && b.bottom <= c.bottom };
+    });
+    expect(geometry.contained).toBeTruthy();
+    expect(geometry.bubble).toBeGreaterThan(geometry.card * .50);
+    expect(geometry.robot).toBeGreaterThan(30);
     await noOverflow(page);
     expect(await card.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
   }

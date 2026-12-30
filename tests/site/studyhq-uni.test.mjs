@@ -66,3 +66,21 @@ test('completion is based on actual persisted course and deadline data or comple
   assert.equal(stage(S,true).count,4);assert.equal(stage(S).count,3);
   S.log.push({type:'review',n:1});assert.equal(stage(S).next,-1);
 });
+
+test('Uni card markup closes the robot before the speech bubble and dismiss button',()=>{
+  const {view}=v2(), api={demo:true,esc:s=>String(s),S:{courses:{list:[]},follows:[],exams:[],items:[],log:[]}};
+  const html=view(api), stack=[], direct=[];
+  for(const m of html.matchAll(/<(\/?)([a-z][a-z0-9-]*)([^>]*)>/gi)){
+    const [,close,tag,attrs]=m;
+    if(close){assert.equal(stack.pop(),tag,'balanced closing tag');}
+    else {
+      if(stack.length===1) direct.push([tag,attrs]);
+      stack.push(tag);
+    }
+  }
+  assert.deepEqual(stack,[],'all elements closed');
+  assert.equal(direct.length,3,'robot, speech bubble and dismissal are direct siblings');
+  assert.match(direct[0][1],/td-uni-robot/);
+  assert.match(direct[1][1],/uni-bubble/);
+  assert.match(direct[2][1],/data-uni="hide"/);
+});

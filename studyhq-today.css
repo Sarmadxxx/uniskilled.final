@@ -131,7 +131,18 @@ html[data-theme="dark"] .tdy.td-v3{--ink:#edf4ff;--tx:#d2deeb;--mu:#a9bbcc;--ln:
 /* Uni v2 — speech, progress and an opt-in, non-blocking DOM spotlight. */
 .uni-v2,.uni-dock,.uni-modal{--uni-bg:#fff;--uni-soft:#f0f5fb;--uni-ink:#172d45;--uni-muted:#51677d;--uni-line:#d8e3ee;--uni-blue:#245d91;color:var(--uni-ink)}
 html[data-theme="dark"] :is(.uni-v2,.uni-dock,.uni-modal){--uni-bg:#172b40;--uni-soft:#203a52;--uni-ink:#e7f2ff;--uni-muted:#b8cce0;--uni-line:#38536c;--uni-blue:#7bc9fc}
-.td-v3 .uni-v2 .uni-bubble{position:relative;flex:1;min-width:0;background:var(--uni-bg);border:1px solid var(--uni-line);border-radius:14px;padding:14px 16px}
+.td-v3 .td-uni.uni-v2:not(.td-uni-mini){display:grid;grid-template-columns:84px minmax(0,1fr) max-content;align-items:center;gap:16px;padding:18px 20px;min-height:0;height:auto}
+.td-v3 .uni-v2>.td-uni-robot{grid-column:1;grid-row:1;align-self:center}
+.td-v3 .uni-v2>.uni-bubble{grid-column:2;grid-row:1;position:relative;min-width:0;width:100%;height:auto;box-sizing:border-box;background:var(--uni-bg);border:1px solid var(--uni-line);border-radius:14px;padding:16px 18px;overflow-wrap:break-word}
+.td-v3 .uni-v2>.uni-btn.quiet{grid-column:3;grid-row:1;align-self:start;margin:0}
+.td-v3 .uni-v2 .uni-kicker{flex-wrap:wrap;gap:4px 12px}
+.td-v3 .uni-v2 .uni-kicker span{white-space:nowrap}
+.td-v3 .uni-v2 .uni-bubble h2{font-size:clamp(17px,1.5vw,19px);margin:0 0 5px}
+.td-v3 .uni-v2 .uni-actions{display:flex;flex-wrap:wrap;gap:7px;min-width:0}
+.td-v3 .uni-v2 .uni-btn{max-width:100%;white-space:normal}
+.td-v3 .uni-v2 .uni-actions .primary{box-shadow:0 2px 6px #173a6620}
+.td-v3 .uni-v2.td-uni-mini{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:0}
+.td-v3 .uni-v2.td-uni-mini>.uni-btn{margin-inline-start:auto}
 .uni-bubble:before{content:"";position:absolute;left:-7px;top:32px;width:12px;height:12px;background:var(--uni-bg);border-left:1px solid var(--uni-line);border-bottom:1px solid var(--uni-line);transform:rotate(45deg)}
 .uni-kicker{display:flex;justify-content:space-between;align-items:center;color:var(--uni-blue);font:750 10px/1.5 Manrope,system-ui,sans-serif;letter-spacing:.11em;margin-bottom:5px}
 .uni-kicker span{letter-spacing:0;color:var(--uni-muted)}
@@ -162,6 +173,24 @@ html[data-theme="dark"] :is(.uni-v2,.uni-dock,.uni-modal){--uni-bg:#172b40;--uni
 .uni-source{display:flex;gap:6px;flex-wrap:wrap;justify-content:space-between;color:var(--uni-ink)}.uni-source a{color:var(--uni-blue)}
 .uni-modal .uni-pick{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--uni-line);border-radius:8px;cursor:pointer;margin-bottom:5px;font-weight:500;min-height:44px}
 .uni-pick input{width:18px;height:18px;flex:none;accent-color:#245d91}.uni-modal .uni-error{color:#b54c2c}
-@media(max-width:600px){.td-v3 .uni-v2:not(.td-uni-mini){grid-template-columns:48px minmax(0,1fr);align-items:start}.td-v3 .uni-v2 .uni-bubble{padding:10px}.td-v3 .uni-v2 .td-uni-bot{scale:.57!important}.td-v3 .uni-v2 .td-uni-robot{width:48px!important}.uni-v2>.quiet{grid-column:2;justify-self:end}.uni-dock{bottom:83px;right:14px}.uni-modal{padding:16px}.uni-form-grid{grid-template-columns:1fr}.uni-btn{white-space:normal}}
+@media(max-width:850px){
+  .td-v3 .td-uni.uni-v2:not(.td-uni-mini){grid-template-columns:64px minmax(0,1fr);gap:10px;padding:14px}
+  .td-v3 .uni-v2>.td-uni-robot{width:64px;height:72px;grid-row:1/3}
+  .td-v3 .uni-v2>.td-uni-robot .td-uni-bot{width:84px;height:88px;scale:.76;transform-origin:top left}
+  .td-v3 .uni-v2>.uni-bubble{padding:12px}
+  .td-v3 .uni-v2>.uni-btn.quiet{grid-column:2;grid-row:2;justify-self:end;min-height:32px}
+}
+@media(max-width:480px){
+  .td-v3 .td-uni.uni-v2:not(.td-uni-mini){grid-template-columns:64px minmax(0,1fr);gap:9px;padding:12px}
+  .td-v3 .uni-v2>.td-uni-robot{grid-row:1;align-self:center}
+  .td-v3 .uni-v2>.uni-btn.quiet{grid-column:2;grid-row:1;align-self:center}
+  .td-v3 .uni-v2>.uni-bubble{grid-column:1/-1;grid-row:2;padding:12px}
+  .td-v3 .uni-v2>.uni-bubble:before{left:25px;top:-7px;transform:rotate(135deg)}
+  .td-v3 .uni-v2 .uni-actions .primary{flex:1 0 100%}
+  .td-v3 .uni-v2 .uni-actions .uni-btn:not(.primary){flex:1}
+  .uni-dock{bottom:83px;right:14px}
+  .uni-modal{padding:16px}
+  .uni-form-grid{grid-template-columns:1fr}
+}
 @media(prefers-reduced-motion:reduce){.uni-speech,.uni-spot,.uni-face{animation:none!important}}
 .td-seg[hidden]{display:none}.uni-speech{animation-timing-function:steps(24,end)}

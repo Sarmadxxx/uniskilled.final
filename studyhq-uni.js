@@ -37,7 +37,7 @@
   function bind(a) { const id=a.demo?'demo':a.S.uid; if(owner!==id){owner=id;guided=false;tour=-1;context=null;result=null;} api=a; }
   const esc = s => api.esc(String(s || ''));
   const button = (action, label, cls='') => '<button type="button" class="uni-btn '+cls+'" data-uni="'+action+'">'+esc(label)+'</button>';
-  function robot() { return '<span class="td-uni-robot" aria-hidden="true"><span class="td-uni-shadow"></span><span class="td-uni-bot"><span class="td-uni-antenna"></span><span class="td-uni-head"><span class="td-uni-visor"><i></i><i></i><em></em></span></span><span class="td-uni-body"><i></i></span></span>'; }
+  function robot() { return '<span class="td-uni-robot" aria-hidden="true"><span class="td-uni-shadow"></span><span class="td-uni-bot"><span class="td-uni-antenna"></span><span class="td-uni-head"><span class="td-uni-visor"><i></i><i></i><em></em></span></span><span class="td-uni-body"><i></i></span></span></span>'; }
   const steps = ['Courses','Exam','Assignment','Quiz'];
   const messages = [
     ['Let’s get your semester ready.','I can look for a verified curriculum using your university and programme. You choose the courses you actually take.','Find my courses','catalog'],
