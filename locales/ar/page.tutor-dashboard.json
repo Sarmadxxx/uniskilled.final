@@ -482,7 +482,7 @@
     "many": "{{count}} نجمة",
     "other": "{{count}} نجمة"
   },
-  "tutor-dashboard.exam-create": "إنشاء جلسة تحضير للامتحان",
+  "tutor-dashboard.exam-create": "أنشئ جلسة تحضير للامتحان",
   "tutor-dashboard.exam-passed-course": "المقرر الذي اجتزته والجامعة",
   "tutor-dashboard.exam-course-hint": "أضف المقرر الذي اجتزته أولاً إلى <a id=\"gsExamCourseProfile\" href=\"tutor-profile.html\">ملفك الحالي كمدرّس</a>.",
   "tutor-dashboard.exam-type": "نوع جلسة التحضير",
@@ -491,5 +491,14 @@
   "tutor-dashboard.exam-date": "تاريخ الامتحان",
   "tutor-dashboard.exam-language": "لغة التدريس",
   "tutor-dashboard.exam-language-placeholder": "مثلاً العربية",
-  "tutor-dashboard.exam-topics-note": "صِف المواضيع التي سيتدرب عليها الطلاب في الملاحظات أدناه. ستظهر في الإعلان العام."
+  "tutor-dashboard.exam-topics-note": "صِف المواضيع التي سيتدرب عليها الطلاب في الملاحظات أدناه. ستظهر في الإعلان العام.",
+  "tutor-dashboard.js.exam-create": "أنشئ جلسة تحضير للامتحان",
+  "tutor-dashboard.js.exam.loading": "جارٍ تحميل المقرّرات التي اجتزتها…",
+  "tutor-dashboard.js.exam.schedule": "اختر مقرّرًا سبق لك اجتيازه، وحدّد موعدًا للجلسة بعد 13 ساعة على الأقل، على ألّا يتجاوز موعد الامتحان.",
+  "tutor-dashboard.js.exam.fields": "حدّد المقرّر والجامعة وموعد الامتحان ولغة التدريس والموضوعات التي تشملها الجلسة.",
+  "tutor-dashboard.js.exam.label": "التحضير للامتحانات",
+  "tutor-dashboard.js.exam.mock": "امتحان تجريبي ومراجعة",
+  "tutor-dashboard.js.exam.revision": "مراجعة للامتحان",
+  "tutor-dashboard.js.exam.date": "الامتحان: {{date}}",
+  "tutor-dashboard.js.exam.meeting": "شارك تفاصيل اللقاء بشكل خاص مع المشاركين الذين أتمّوا الدفع:"
 }
