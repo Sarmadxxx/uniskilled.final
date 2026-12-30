@@ -150,7 +150,7 @@ test('tutor: the old home address opens Study Campus', async ({ page }) => {
 
 test('tutor: Study Campus shows the next lesson, open requests and every tutor page', async ({ page }) => {
   await asTutor(page, [{ m: 180, status: 'confirmed' }, { m: 600, status: 'pending' }, { m: 900, status: 'pending' }]);
-  await page.goto('studyhq.html');
+  await page.goto('studyhq.html#/overview');
   await expect(page.locator('.quad-now')).toContainText('with Student0');
   await expect(page.locator('.quad-go')).toHaveText('Answer 2 booking requests');
   const teaching = page.locator('[data-quad=teaching]');
@@ -240,7 +240,7 @@ test('student: Back on Messages leads to Study Campus', async ({ page }) => {
 // Every Study Campus page: the home page's menu at the left, the campus picture behind, the page itself beside it.
 test('one menu and the campus picture on every Study Campus page', async ({ page, isMobile }) => {
   await page.addInitScript(() => { try { localStorage.setItem('us_analytics_consent', 'no'); } catch { /* storage off */ } });   // the cookie question covers the phone tab bar
-  await page.goto('/studyhq.html?demo=1');
+  await page.goto('/studyhq.html?demo=1#/overview');
   const names = () => page.locator('.quad-menu > a, .quad-menu > details > summary').evaluateAll((l) => l.map((e) => e.childNodes[0].textContent));
   const home = await names();
   for (const [r, open] of [['today', 'Today'], ['courses', 'My courses'], ['library', 'Library'], ['learn', 'Quiz me'], ['companion', 'Campus AI'], ['assignments', 'Deadlines & exams'], ['sessions', 'My lessons'], ['settings', 'Settings']]) {
@@ -362,7 +362,7 @@ test('phone: Home fits the phone, has the bottom bar, and the menu fills the scr
   await page.addInitScript(() => { try { localStorage.setItem('us_analytics_consent', 'no'); } catch (e) { /* off */ } });
   for (const [w, h] of [[360, 600], [390, 664], [430, 800]]) {
     await page.setViewportSize({ width: w, height: h });
-    await page.goto('studyhq.html');
+    await page.goto('studyhq.html#/overview');
     const bar = page.locator('.cp-tabbar'), last = page.locator('.quad-tiles a').last();
     await expect(page.locator('.quad-tiles')).toContainText('1 waiting');
     await page.waitForLoadState('networkidle');
@@ -388,7 +388,7 @@ test('phone: a new student can answer, scroll past or ignore the cookie notice o
   await page.route(/posthog-js/, (r) => r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: 'window.posthog={init(k,o){o.loaded(this)},capture(){},opt_out_capturing(){}}' }));   // the notice comes with it
   for (const [w, h] of [[360, 600], [412, 840]]) {
     await page.setViewportSize({ width: w, height: h });
-    await page.goto('studyhq.html'); await page.waitForLoadState('networkidle');
+    await page.goto('studyhq.html#/overview'); await page.waitForLoadState('networkidle');
     const note = page.locator('#us-consent'); await expect(note).toBeVisible();
     const n = (await note.boundingBox())!, bar = (await page.locator('.cp-tabbar').boundingBox())!;
     expect(n.y + n.height).toBeLessThanOrEqual(bar.y);                                          // the bottom bar stays free

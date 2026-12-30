@@ -4,6 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
+<script>
+/* Begin fetching only the local-time Today hero, before the blocking app scripts. */
+(function () {
+  var route = location.hash.replace(/^#\/?/, '');
+  if (route && route !== 'today') return;
+  var hour = new Date().getHours();
+  var suffix = hour >= 5 && hour < 12 ? '' : hour >= 12 && hour < 17 ? '-afternoon' : '-night';
+  var link = document.createElement('link');
+  link.rel = 'preload'; link.as = 'image'; link.href = 'media/today/v3-campus' + suffix + '.webp';
+  link.setAttribute('fetchpriority', 'high'); document.head.appendChild(link);
+})();
+</script>
 <script src="clean-url.js"></script>
 <script src="sentry.js"></script>
 <link rel="icon" href="favicon.ico?v=20261101" sizes="any">
@@ -245,7 +257,7 @@ textarea.shq-input{resize:vertical;line-height:1.5}
 <script src="ui.js"></script>
 <script src="analytics.js" defer></script>
 <link rel="stylesheet" href="quad.css?v=13">
-<link rel="stylesheet" href="studyhq-today.css?v=4">
+<link rel="stylesheet" href="studyhq-today.css?v=5">
 </head>
 <body>
 <a data-i18n="studyhq.skip-to-content" class="skip-link" href="#main">Skip to content</a>
@@ -288,7 +300,7 @@ textarea.shq-input{resize:vertical;line-height:1.5}
 <script src="studyhq-syllabus.js?v=2"></script>
 <script src="course-suggest.js?v=1"></script>
 <script src="campus-menu.js?v=11"></script>
-<script src="studyhq-today.js?v=4"></script>
-<script src="studyhq.js?v=47"></script>
+<script src="studyhq-today.js?v=5"></script>
+<script src="studyhq.js?v=48"></script>
 </body>
 </html>

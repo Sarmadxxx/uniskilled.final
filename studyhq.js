@@ -1226,7 +1226,7 @@
   function route() {
     var h = location.hash.replace(/^#\/?/, '');
     var parts = h.split('/');
-    if (h === 'today') return {name:'overview', today:true};
+    if (h === 'today' || (!h && skin.id === 'campus')) return {name:'overview', today:true};
     var name = parts[0] || 'overview';
     if (name === 'course') return { name: 'course', key: decodeURIComponent(parts.slice(1).join('/')) };
     if (name === 'notes') name = 'library';
@@ -2129,7 +2129,7 @@
     var follow = store.follow;
     store.follow = async function (label) { await follow(label); if (S.items) S.courses = H.buildCourses({ follows: S.follows, exams: S.exams, items: S.items, sessions: S.sessions }); setTimeout(window.StudySyllabus.look, 0); };   // a new course is looked up at once
     await window.StudySyllabus.load({
-      sb: window._sb, uid: S.uid, demo: DEMO, esc: esc, toast: toast, track: track, render: function () { if (route().name === 'overview') render(); },
+      sb: window._sb, uid: S.uid, demo: DEMO, esc: esc, toast: toast, track: track, render: function () { var r = route(); if (r.name === 'overview' && !r.today) render(); },
       courses: function () { return S.courses.list.map(function (c) { return { key: c.key, label: c.label }; }); },
       items: function () { return S.items; }, university: myUni, saveUniversity: saveUniversity,
       addItem: function (row) { return store.addItem(row); },
@@ -2140,13 +2140,23 @@
   /* ---------------------------------------------------------------- start */
   // While the account loads, the menu and the campus are already there (they used to vanish behind a spinner).
   function loadingFrame() {
-    if (DEMO || skin.id !== 'campus' || phoneMQ.matches || !window.CampusMenu) return;
-    const r = route(), night = isDark() ? ' night' : '', home = r.name === 'overview' && !r.today;
+    if (DEMO || skin.id !== 'campus' || !window.CampusMenu) return;
+    const r = route();
+    if (phoneMQ.matches && !r.today) return;
+    const night = isDark() ? ' night' : '', home = r.name === 'overview' && !r.today;
     const cur = r.today ? 'today' : { course: 'courses', exams: 'assignments' }[r.name] || r.name;
     const menu = CampusMenu.html(Object.assign({}, CampusMenu.last(S.uid), { cur: cur }));
     const art = '<div class="quad-art"></div>', spin = '<div class="shq-spin" role="status" aria-label="' + esc(T('loading', 'Loading')) + '"></div>';
+    // Show the real local-time hero immediately, without inventing personal task counts.
+    let content = spin;
+    if (r.today) {
+      const t = new Date(), p = H.skyPeriod(t.getHours()), suffix = p === 'morning' ? '' : p === 'afternoon' ? '-afternoon' : '-night';
+      const greeting = p === 'morning' ? T('morning', 'Good morning') : p === 'afternoon' ? T('afternoon', 'Good afternoon') : T('evening', 'Good evening');
+      content = '<header class="cp-top"><h1>' + esc(T('nav.today', 'Today')) + '</h1></header><main class="cp-body"><div class="gd"><div class="td-v3" aria-busy="true"><section class="td-welcome"><img class="td-campus-image" src="media/today/v3-campus' + suffix + '.webp" alt="" fetchpriority="high" decoding="async"><div class="td-welcome-copy"><h1>' + esc(greeting) + '</h1><p class="brief" role="status">' + esc(T('loading', 'Loading')) + '…</p></div></section></div></div></main>';
+      if (phoneMQ.matches) { hq.innerHTML = '<div class="cp"><div class="cp-main">' + content + '</div></div>'; return; }
+    }
     hq.innerHTML = home ? '<div class="quad' + night + '"><div class="quad-view">' + art + '</div>' + menu + '</div>'
-      : '<div class="cp"><div class="quad-bg' + night + '" aria-hidden="true">' + art + '</div><aside class="cp-side quad-side' + night + '">' + menu + '</aside><div class="cp-main">' + spin + '</div></div>';
+      : '<div class="cp"><div class="quad-bg' + night + '" aria-hidden="true">' + art + '</div><aside class="cp-side quad-side' + night + '">' + menu + '</aside><div class="cp-main">' + content + '</div></div>';
   }
   function loadScript(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
   (async function init() {
@@ -2168,12 +2178,12 @@
       if (!DEMO) await firstCourse();
       render();
       flushOutbox();
-      loadHelp().then(render, function () {});
+      loadHelp().then(function () { if (!route().today) render(); }, function () {});
       if (window.StudySyllabus && S.itemsReady) loadSyllabus().catch(function () { /* the rest of the page works without it */ });
       if (window.StudyTutoring) window.StudyTutoring.load({ sb: window._sb, uid: S.uid, demo: DEMO, render: render, api: api }).then(render, function () {});
       // The UniSkilled notification bell in the header (same as the dashboards); booking updates open My sessions.
       if (!DEMO && window.USKNotify) try { window.USKNotify.mount({ sb: window._sb, userId: S.uid, role: 'student', home: { sessions: 'studyhq.html#/sessions', subjectRequests: 'studyhq.html#/requests' } }); } catch (e) {}
-      if (store.loadReminders) store.loadReminders().then(render, function () { S.remReady = false; });
+      if (store.loadReminders) store.loadReminders().then(function () { if (!route().today) render(); }, function () { S.remReady = false; });
       // Installable app + offline: the service worker only controls Study Campus pages (scope /studyhq).
       if ('serviceWorker' in navigator && !DEMO && location.protocol === 'https:') { try { navigator.serviceWorker.register('studyhq-sw.js', { scope: './studyhq' }); } catch (e) {} }
     } catch (ex) {

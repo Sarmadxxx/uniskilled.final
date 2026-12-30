@@ -16,7 +16,7 @@ test.afterEach(() => { expect(errors).toEqual([]); });
 // Wednesday 9 December 2026, 13:20 on the test machine's clock: classes before and after, a response due the next morning.
 async function open(page: Page, time = '2026-12-09T13:20:00') {
   await page.clock.install({ time: new Date(time) });
-  await page.goto('studyhq.html?demo=1#/today');
+  await page.goto('studyhq.html?demo=1');
   await expect(page.locator('.tdy h1')).toBeVisible({ timeout: 20000 });
 }
 const noOverflow = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
@@ -151,6 +151,19 @@ test('A clear list: an added exam is shown with its next step, and a note never 
   await noOverflow(page);
 });
 
+test('Default Today ignores an old manual choice, changes automatically and keeps explicit routes', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('shq_today_v3_campus', 'night'));
+  await open(page, '2026-12-09T16:59:30');
+  await expect(page.locator('.td-campus-image')).toHaveAttribute('src', 'media/today/v3-campus-afternoon.webp');
+  await expect(page.locator('[data-act="td-sky"]')).toHaveCount(0);
+  await page.clock.fastForward(61000);
+  await expect(page.locator('.td-campus-image')).toHaveAttribute('src', 'media/today/v3-campus-night.webp');
+  await page.goto('studyhq.html?demo=1#/overview');
+  await expect(page.locator('.quad')).toBeVisible();
+  await page.goto('studyhq.html?demo=1');
+  await expect(page.locator('.tdy h1')).toBeVisible();
+});
+
 for (const [name, time] of [['morning', '08:40'], ['afternoon', '13:20'], ['evening', '18:30'], ['night', '22:10']]) {
   test(`Library picture: ${name}`, async ({ page }) => {
     await open(page, `2026-12-09T${time}:00`);
@@ -200,7 +213,7 @@ test('Signed in: ticks and new work are saved to the student\'s own rows, and a 
     return r.fulfill({ json: one ? rows[0] || null : rows });
   });
   await page.clock.install({ time: new Date('2026-12-09T13:20:00') });
-  await page.goto('studyhq.html#/today');
+  await page.goto('studyhq.html');
   await expect(page.locator('#tdFocus')).toHaveText('Problem set 1', { timeout: 20000 });
   broken = true; await page.locator('.focus [data-act="td-done"]').click();
   await expect(page.locator('#tdToast')).toContainText('didn’t save'); await expect(page.locator('#tdFocus')).toHaveText('Problem set 1');

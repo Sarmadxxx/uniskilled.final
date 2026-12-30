@@ -42,7 +42,7 @@ const topicList = () => ({ id: 'off1', uni: 'Qatar University', label: 'CMPS 303
 
 test('new student: sign-up course and university bring the syllabus to the home page by themselves', async ({ page }) => {
   const db = await student(page, { library: [shared()], first: { label: 'STAT 201', uni: 'TU Berlin' } });
-  await page.goto('studyhq.html');
+  await page.goto('studyhq.html#/overview');
   const card = page.locator('.quad-syl');
   await expect(card).toContainText('Week 3 of 5');
   await expect(card.locator('[aria-current]')).toContainText('Hypothesis tests');
@@ -57,7 +57,7 @@ test('new student: sign-up course and university bring the syllabus to the home 
 
 test('not in the library: a PDF is read on the device, checked, saved and shared', async ({ page }) => {
   const db = await student(page, { university: 'Qatar University', courses: ['POL 210 Democratic Theories'], library: [shared()] });
-  await page.goto('studyhq.html');
+  await page.goto('studyhq.html#/overview');
   await expect(page.locator('.quad-syl')).toContainText('Nobody at Qatar University has added this one yet');
   await pick(page, 'syllabus.pdf');
   await expect(page.locator('.syl-d h2')).toContainText('Check POL 210');
@@ -74,7 +74,7 @@ test('not in the library: a PDF is read on the device, checked, saved and shared
 
 test('a Word file works too, and stays private unless shared', async ({ page }) => {
   const db = await student(page, { university: 'TU Berlin', courses: ['BIO 101'] });
-  await page.goto('studyhq.html');
+  await page.goto('studyhq.html#/overview');
   await pick(page, 'syllabus.docx');
   await expect(page.locator('#sylW .t').first()).toHaveValue('Die Zelle');
   await expect(page.locator('#sylW li')).toHaveCount(4);
@@ -85,7 +85,7 @@ test('a Word file works too, and stays private unless shared', async ({ page }) 
 
 test('without a university the home page asks once, then looks', async ({ page }) => {
   await student(page, { courses: ['STAT 201'], library: [shared()] });
-  await page.goto('studyhq.html');
+  await page.goto('studyhq.html#/overview');
   await page.getByLabel('Your university').fill('TU Berlin');
   await page.getByRole('button', { name: 'Find it' }).click();
   await expect(page.locator('.quad-syl')).toContainText('Hypothesis tests');
@@ -94,7 +94,7 @@ test('without a university the home page asks once, then looks', async ({ page }
 test('topics from the university show at once, and a classmate’s week plan replaces them', async ({ page }) => {
   const library: Row[] = [topicList()];
   await student(page, { university: 'Qatar University', courses: ['BIO 101', 'CMPS 303'], library });
-  await page.goto('studyhq.html');
+  await page.goto('studyhq.html#/overview');
   const card = page.locator('.quad-syl');
   await expect(card).toContainText('Linked lists');
   await expect(card.locator('select')).toHaveValue('cmps303');   // the menu names the course that is shown
@@ -109,7 +109,7 @@ test('topics from the university show at once, and a classmate’s week plan rep
 
 test('a file can be dropped on the card; a wrong file says what to do', async ({ page }) => {
   await student(page, { university: 'TU Berlin', courses: ['BIO 101'] });
-  await page.goto('studyhq.html');
+  await page.goto('studyhq.html#/overview');
   const drop = (name: string, text: string) => page.evaluate(([n, t]) => { const d = new DataTransfer(); d.items.add(new File([t], n)); document.querySelector('.quad-syl')!.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: d })); }, [name, text]);
   await expect(page.locator('.syl-up')).toBeVisible();
   await drop('photo.jpg', 'x');
@@ -124,7 +124,7 @@ const calculus = () => ({ ...topicList(), id: 'off2', label: MATH[0], keys: ['ma
 
 test('a course name that is too general: the home page asks which one is meant', async ({ page }) => {
   const db = await student(page, { university: 'Qatar University', courses: ['Math'], library: [calculus()], suggest: MATH });
-  await page.goto('studyhq.html');
+  await page.goto('studyhq.html#/overview');
   await expect(page.locator('.syl-is button')).toHaveText(MATH);
   await page.getByRole('button', { name: MATH[0] }).click();
   await expect(page.locator('.quad-syl')).toContainText('Limits');
@@ -134,7 +134,7 @@ test('a course name that is too general: the home page asks which one is meant',
 
 test('adding a course suggests the university’s courses, by keyboard too', async ({ page }) => {
   const db = await student(page, { university: 'Qatar University', library: [calculus()], suggest: MATH });
-  await page.goto('studyhq.html');
+  await page.goto('studyhq.html#/overview');
   await page.locator('.quad-syl [data-act="add-course"]').click();
   const box = page.locator('#fCourseNew');
   await box.fill('calc');
@@ -165,7 +165,7 @@ test('sign-up suggests courses of the university that was typed', async ({ page 
 
 test('one switch for light and dark, remembered', async ({ page }) => {
   await student(page, {});
-  await page.goto('studyhq.html');
+  await page.goto('studyhq.html#/overview');
   const sw = page.getByRole('switch', { name: 'Dark mode' });
   await expect(page.locator('.quad')).not.toHaveClass(/night/);
   await sw.click();

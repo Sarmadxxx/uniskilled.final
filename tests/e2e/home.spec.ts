@@ -54,7 +54,7 @@ test('signed out: the sample campus takes no files', async ({ page }) => {
   page.on('request', (r) => { if (/supabase\.co/.test(r.url()) && r.method() !== 'GET') sent.push(r.url()); });
   let windows = 0; page.on('filechooser', () => { windows++; });
   const invite = page.locator('#shqInvite'), stop = async () => { await expect(invite).toContainText('You need an account to add files'); await invite.getByRole('button').click(); await expect(invite).toHaveCount(0); };
-  await page.goto('/studyhq.html?demo=1');
+  await page.goto('/studyhq.html?demo=1#/overview');
   await page.locator('.quad-syl [data-syl-pick]').selectOption({ index: 1 }).catch(() => {});
   // whichever course is open, a file dropped anywhere on the page is refused
   await page.evaluate(() => { const d = new DataTransfer(); d.items.add(new File(['Week 1: Test'], 's.txt')); document.querySelector('.quad-syl')!.dispatchEvent(new DragEvent('drop', { dataTransfer: d, bubbles: true, cancelable: true })); });
