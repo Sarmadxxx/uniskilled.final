@@ -321,10 +321,13 @@ test('Uni keeps its new-user card responsive in both themes and respects reduced
       const c = el.getBoundingClientRect();
       const b = el.querySelector('.uni-bubble')!.getBoundingClientRect();
       const r = el.querySelector('.td-uni-robot')!.getBoundingClientRect();
+      const dismiss=el.querySelector('[data-uni=hide]')!.getBoundingClientRect();
       return { card: c.width, bubble: b.width, robot: r.width,
+        dismissContained:dismiss.left>=c.left&&dismiss.right<=c.right,
         contained: b.left >= c.left && b.right <= c.right && b.top >= c.top && b.bottom <= c.bottom };
     });
     expect(geometry.contained).toBeTruthy();
+    expect(geometry.dismissContained).toBeTruthy();
     expect(geometry.bubble).toBeGreaterThan(geometry.card * .50);
     expect(geometry.robot).toBeGreaterThan(30);
     await noOverflow(page);
@@ -332,5 +335,27 @@ test('Uni keeps its new-user card responsive in both themes and respects reduced
   }
   await page.locator('[data-act="theme"]').first().click();
   await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
-  await expect(page.locator('.td-uni-bot')).toHaveCSS('animation-name','none');
+  await expect(page.locator('.uni-char-float')).toHaveCSS('animation-name','none');
+});
+
+test('Uni character responds to student goals and links to real campus tools', async ({page})=>{
+  await page.route(/studyhq-demo\.js/,async(route)=>{
+    const r=await route.fetch();const body=await r.text();
+    await route.fulfill({response:r,body:body+'\n;(function(){var b=StudyHQDemo.build;StudyHQDemo.build=function(n){return Object.assign(b(n),{follows:[],items:[],exams:[],planner:[],tasksByExam:{},timetable:[],files:[],sessions:[],cardStates:{},log:[],term:null})}})();'});
+  });
+  await open(page);
+  const card=page.locator('.td-uni');
+  await card.getByRole('button',{name:'Talk to Uni'}).click();
+  await expect(card).toContainText('What are we working on?');
+  await card.getByRole('button',{name:'Work on an assignment'}).click();
+  await expect(card).toContainText('Let’s find a starting point');
+  await expect(card.getByRole('button',{name:'Work on an assignment'})).toHaveAttribute('aria-pressed','true');
+  await card.getByRole('button',{name:'Find academic sources'}).click();
+  await expect(page).toHaveURL(/#\/sources/);
+  await expect(page.locator('#srcQ')).toBeVisible();
+  await page.locator('#uniDock').getByRole('button',{name:'Back to Today'}).click();
+  await card.getByRole('button',{name:'Get academic support'}).click();
+  await card.getByRole('button',{name:'Find tutoring'}).click();
+  await expect(page).toHaveURL(/#\/sessions/);
+  await expect(page.locator('#main a[href="find-tutors.html"]')).toBeVisible();
 });

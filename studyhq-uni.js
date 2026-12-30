@@ -73,14 +73,30 @@
     if(exam&&until<=14)return ['Prepare for your next exam.',(exam.course_code||exam.title||'Your course')+' is approaching. Check the planner and make a revision plan.','Open my planner','planner'];
     return ['Your campus is ready.','Check your study plan, practice a quiz or explore your library whenever you need.','Open my planner','planner'];
   }
-  let api, owner, guided=false, tour=-1, context=null, spot=null, lastTarget='', result=null, expanded=false, ring=null;
+  let api, owner, guided=false, tour=-1, context=null, spot=null, lastTarget='', result=null, expanded=false, ring=null, goal=null;
   const key=name=>'shq_uni_'+name+'_'+(api.demo?'demo':api.S.uid);
   function get(name,fallback){try{const x=localStorage.getItem(key(name));return x===null?fallback:JSON.parse(x);}catch(e){return fallback;}}
   function put(name,value){try{localStorage.setItem(key(name),JSON.stringify(value));}catch(e){}}
-  function bind(a){const id=a.demo?'demo':a.S.uid;if(owner!==id){owner=id;guided=false;tour=-1;context=null;result=null;expanded=false;lastTarget='';}api=a;}
+  function bind(a){const id=a.demo?'demo':a.S.uid;if(owner!==id){owner=id;guided=false;tour=-1;context=null;result=null;expanded=false;goal=null;lastTarget='';}api=a;}
   const esc=s=>api.esc(String(s||''));
   const button=(action,label,cls='')=>'<button type="button" class="uni-btn '+cls+'" data-uni="'+action+'">'+esc(label)+'</button>';
-  function robot(mood='calm'){return '<span class="td-uni-robot" data-mood="'+mood+'" aria-hidden="true"><span class="td-uni-shadow"></span><span class="td-uni-bot"><span class="td-uni-antenna"></span><span class="td-uni-head"><span class="td-uni-visor"><i></i><i></i><em></em></span></span><span class="td-uni-body"><i></i></span></span></span>';}
+  // The same original character appears in Today, the guide launcher and tour.
+  function robot(mood='calm',interactive=false){
+    const art='<span class="uni-character" data-mood="'+mood+'" aria-hidden="true"><span class="uni-char-halo"></span><span class="uni-char-shadow"></span><span class="uni-char-float"><span class="uni-char-aerial"><i></i></span><span class="uni-char-shell"><span class="uni-char-ear left"></span><span class="uni-char-ear right"></span><span class="uni-char-screen"><span class="uni-char-eyes"><i></i><i></i></span><span class="uni-char-mouth"></span></span></span><span class="uni-char-body"><i></i></span><span class="uni-char-arm left"></span><span class="uni-char-arm right"></span></span></span>';
+    return interactive?'<button type="button" class="td-uni-robot uni-avatar" data-uni="avatar" aria-label="Talk to Uni" title="Talk to Uni">'+art+'</button>':'<span class="uni-avatar-static" aria-hidden="true">'+art+'</span>';
+  }
+  const goals={
+    semester:{label:'Plan my semester',icon:'calendar',title:'Let’s organise your semester.',copy:'Start with your real courses, then add the dates that matter. Your planner will bring them together.',actions:[['catalog','Find my courses'],['manual','Add manually'],['planner','Open planner']]},
+    study:{label:'Study for an exam',icon:'book',title:'Let’s prepare for your next exam.',copy:'Choose a course and schedule an exam, or practice questions from your lecture material.',actions:[['exam','Schedule an exam'],['quiz','Practice a quiz'],['courses','Open my courses']]},
+    research:{label:'Work on an assignment',icon:'search',title:'Let’s find a starting point for your work.',copy:'Look up credible academic references, save them in your library, then add your submission deadline.',actions:[['sources','Find academic sources'],['library','Open library'],['assignment','Add an assignment']]},
+    support:{label:'Get academic support',icon:'people',title:'You don’t have to study alone.',copy:'Explore tutoring for your course, see your sessions or request a subject when you cannot find a tutor.',actions:[['sessions','Find tutoring'],['requests','Request a subject'],['progress','View my progress']]}
+  };
+  function goalIcon(name){
+    const paths={calendar:'<rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M7 3v4m10-4v4M3 10h18m-13 5 2 2 4-4"></path>',book:'<path d="M12 7c-3-3-6-3-9-2v14c3-1 6-1 9 2 3-3 6-3 9-2V5c-3-1-6-1-9 2v14"></path>',search:'<circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path>',people:'<circle cx="9" cy="8" r="3"></circle><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m5 9v-2a6 6 0 0 0-3-5"></path>'};
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[name]+'</svg>';
+  }
+  function goalChoices(){return '<div class="uni-goals" aria-label="What would you like to do?">'+Object.entries(goals).map(([id,g])=>'<button type="button" class="uni-goal" data-uni="goal-'+id+'" aria-pressed="'+(goal===id)+'">'+goalIcon(g.icon)+'<span>'+esc(g.label)+'</span><span class="uni-goal-arrow" aria-hidden="true">›</span></button>').join('')+'</div>';}
+  function goalResponse(){if(goal==='menu')return '<div class="uni-response" aria-live="polite"><h2>Hi, I’m Uni. What are we working on?</h2><p class="uni-speech">Choose a goal below and I’ll guide you to the right place.</p>'+button('goal-reset','Back to my recommendation','quiet')+'</div>';const g=goals[goal];return g?'<div class="uni-response" aria-live="polite"><h2>'+esc(g.title)+'</h2><p class="uni-speech">'+esc(g.copy)+'</p><div class="uni-actions">'+g.actions.map(([id,label],i)=>button(id,label,i===0?'primary':'')).join('')+button('goal-reset','Back to my recommendation','quiet')+'</div></div>':'';}
   function quizState(){return result||get('quiz',false);}
   function message(){return recommendation(api.S,quizState());}
   function savedTour(){const x=get('tour_step',null);return Number.isInteger(x)&&x>=0&&x<tours.length?x:null;}
@@ -88,10 +104,13 @@
   function view(a){
     bind(a);
     const s=stage(a.S,quizState()),m=message(),hidden=get('hidden',false),compact=s.count===4&&!expanded;
-    if(hidden)return '<section class="td-uni td-uni-mini uni-v2">'+robot()+'<span>Uni is here if you need a hand.</span>'+button('show','Show guidance')+'</section>';
-    if(compact)return '<section class="td-uni td-uni-mini uni-v2 uni-ready">'+robot('happy')+'<div class="uni-compact-copy"><strong>'+esc(m[0])+'</strong><p>'+esc(m[1])+'</p></div><div class="uni-actions">'+button(m[3],m[2],'primary')+button('expand','Explore Uni')+button('tour',tourLabel())+'</div></section>';
+    const mood=goal?'listening':s.count===4?'happy':m[3]==='deadlines'?'focused':'curious';
+    if(hidden)return '<section class="td-uni td-uni-mini uni-v2">'+robot('calm',true)+'<span>Uni is here if you need a hand.</span>'+button('show','Show guidance')+'</section>';
+    if(compact)return '<section class="td-uni td-uni-mini uni-v2 uni-ready">'+robot(mood,true)+'<div class="uni-compact-copy"><strong>'+esc(m[0])+'</strong><p>'+esc(m[1])+'</p></div><div class="uni-actions">'+button(m[3],m[2],'primary')+button('expand','Explore Uni')+button('tour',tourLabel())+'</div></section>';
     const setup=messages[s.next], extra=setup&&setup[3]!==m[3]?button(setup[3],setup[2]):s.next===0?button('manual','Add manually'):button('catalog','Find more courses');
-    return '<section class="td-uni td-uni-start uni-v2" aria-label="Uni campus companion">'+robot(s.count===4?'happy':'curious')+'<div class="uni-bubble"><div class="uni-kicker">UNI · YOUR CAMPUS GUIDE <span>'+s.count+'/4 ready</span></div><h2>'+esc(m[0])+'</h2><p class="uni-speech">'+esc(m[1])+'</p><div class="uni-progress" aria-label="Semester setup">'+steps.map((x,i)=>'<span class="'+(s.flags[i]?'done':i===s.next?'current':'')+'">'+(s.flags[i]?'✓ ': '')+esc(x)+'</span>').join('')+'</div><div class="uni-actions">'+button(m[3],m[2],'primary')+extra+button('tour',tourLabel())+'</div></div>'+button('hide',s.count===4?'Minimize':'Maybe later','quiet')+'</section>';
+    return '<section class="td-uni td-uni-start uni-v2 uni-interactive" aria-label="Uni campus companion">'+robot(mood,true)+'<div class="uni-bubble"><div class="uni-kicker"><span class="uni-name"><i></i> UNI <span>· Your campus companion</span></span><span class="uni-setup-count">'+s.count+'/4 ready</span></div>'+
+      (goal?goalResponse():'<div class="uni-response"><h2>'+esc(m[0])+'</h2><p class="uni-speech">'+esc(m[1])+'</p><div class="uni-actions">'+button(m[3],m[2],'primary')+extra+button('tour',tourLabel())+'</div></div>')+
+      '<div class="uni-progress" aria-label="Semester setup">'+steps.map((x,i)=>'<span class="'+(s.flags[i]?'done':i===s.next?'current':'')+'">'+(s.flags[i]?'✓ ': '')+esc(x)+'</span>').join('')+'</div><div class="uni-goal-heading">What would you like to do?</div>'+goalChoices()+'</div>'+button('hide',s.count===4?'Minimize':'Maybe later','quiet')+'</section>';
   }
   function clearSpot(){if(spot)spot.classList.remove('uni-spot');spot=null;if(ring)ring.remove();ring=null;}
   function targetFor(selector){
@@ -135,7 +154,7 @@
     if(tour<0&&!guided){
       if(r.today||!hints[r.name])return;
       dock=document.createElement('aside');dock.id='uniDock';dock.className='uni-dock uni-launcher';dock.setAttribute('aria-label','Open Uni guidance');
-      dock.innerHTML='<button type="button" class="uni-launch-btn" data-uni="help" aria-label="Open Uni campus guide"><span class="uni-face" aria-hidden="true">••</span><span>Uni guide</span></button>';
+      dock.innerHTML='<button type="button" class="uni-launch-btn" data-uni="help" aria-label="Open Uni campus guide">' +robot('calm')+'<span>Uni guide</span></button>';
       document.body.appendChild(dock);return;
     }
     let title,copy,controls,label='';
@@ -153,14 +172,14 @@
       if(context&&context.date&&r.name==='planner'){const entry=Array.from(document.querySelectorAll('[data-date]')).find(el=>el.dataset.date===context.date);if(entry)highlight(entry.closest('.gd-day')||entry,'saved|'+context.date);}
     }
     dock=document.createElement('aside');dock.id='uniDock';dock.className='uni-dock'+(tour>=0?' uni-tour-dock':'');dock.setAttribute('aria-label','Uni guidance');
-    dock.innerHTML='<div class="uni-dock-top"><span class="uni-face" aria-hidden="true">••</span><div><div class="uni-kicker">UNI'+esc(label)+'</div><strong>'+esc(title)+'</strong></div><button type="button" class="uni-btn quiet" data-uni="'+(tour>=0?'tour-pause':'stop')+'" aria-label="'+(tour>=0?'Pause tour':'Close Uni')+'">×</button></div><p class="uni-speech">'+esc(copy)+'</p><div class="uni-actions">'+controls+'</div>';
+    dock.innerHTML='<div class="uni-dock-top">'+robot(tour>=0?'pointing':context?'happy':'curious')+'<div><div class="uni-kicker">UNI'+esc(label)+'</div><strong>'+esc(title)+'</strong></div><button type="button" class="uni-btn quiet" data-uni="'+(tour>=0?'tour-pause':'stop')+'" aria-label="'+(tour>=0?'Pause tour':'Close Uni')+'">×</button></div><p class="uni-speech">'+esc(copy)+'</p><div class="uni-actions">'+controls+'</div>';
     document.body.appendChild(dock);
     if(spot&&innerWidth<=760&&spot.getBoundingClientRect().bottom>innerHeight*.57)dock.dataset.placement='top';
   }
   function saved(kind,label,date){
     guided=true;tour=-1;
     const n=kind==='course'?'Course saved':kind==='exam'?'Exam scheduled':'Assignment saved';
-    context={title:n,copy:kind==='course'?label+' is ready. Open its workspace or schedule your next exam.':label+' is on your planner for '+date+'. You can now plan your next step.',date:date||null,course:kind==='exam'?label:null};
+    context={title:n,copy:kind==='course'?label+(/^\d+ selected courses$/.test(label)?' are ready.':' is ready.')+' Open your course workspace or schedule your next exam.':label+' is on your planner for '+date+'. You can now plan your next step.',date:date||null,course:kind==='exam'?label:null};
   }
   function quizResult(right,total){if(!api||!total)return;result={right,total,at:Date.now()};put('quiz',result);if(guided){context={title:'Practice complete!',copy:right+' of '+total+' answered correctly. Revisit missed questions or return to Today.'};}}
   function openCatalog() {
@@ -173,23 +192,29 @@
       if(!found.length){out.innerHTML='<p>No verified semester plan is available for this combination yet. Add your own courses or import your university timetable.</p>'+button('catalog-manual','Add a course')+button('ical','Import timetable');return;}
       const known=api.S.follows.map(c=>c.course_code);out.innerHTML='<div class="uni-source"><strong>PSUT · Computer Science · 2026–27</strong><a href="'+SOURCE+'" target="_blank" rel="noopener noreferrer">Official study plan ↗</a></div><p>Recommended courses, not enrollment. Select only your actual courses; electives can be added manually.</p>'+found.map((label,i)=>{const exists=known.some(k=>api.H.courseKey(k)===api.H.courseKey(label)||k.split(' ')[0]===label.split(' ')[0]);return '<label class="uni-pick"><input type="checkbox" name="pick" value="'+i+'" '+(exists?'disabled checked':'')+'><span>'+esc(label)+(exists?' · already added':'')+'</span></label>';}).join('')+button('import','Add selected courses','primary')+'<p class="uni-error" role="status"></p>';
     });
-    d.addEventListener('click',async e=>{const b=e.target.closest('[data-uni]');if(!b)return;const act=b.dataset.uni;if(act==='close-catalog'){d.close();return;}if(act==='catalog-manual'||act==='ical'){d.close();guided=true;act==='ical'?api.uni.ical():api.uni.openCourse();return;}if(act!=='import'||!selection)return;const selected=Array.from(out.querySelectorAll('input:checked:not(:disabled)')).map(x=>found[+x.value]);const err=out.querySelector('.uni-error');if(!selected.length){err.textContent='Select at least one course.';return;}b.disabled=true;const details=selection;try {await api.uni.importCourses(selected);put('semester',{university:details.university,degree:details.degree,major:details.major,year:details.year,semester:details.semester});d.close();saved('course',selected.length+' selected courses');api.uni.go('#/courses');}catch(ex){err.textContent='Some courses may have saved. Search again to see what’s already added.';b.disabled=false;api.render();}});
+    d.addEventListener('click',async e=>{const b=e.target.closest('[data-uni]');if(!b)return;const act=b.dataset.uni;if(act==='close-catalog'){d.close();return;}if(act==='catalog-manual'||act==='ical'){d.close();guided=true;act==='ical'?api.uni.ical():api.uni.openCourse();return;}if(act!=='import'||!selection)return;const selected=Array.from(out.querySelectorAll('input:checked:not(:disabled)')).map(x=>found[+x.value]);const err=out.querySelector('.uni-error');if(!selected.length){err.textContent='Select at least one course.';return;}b.disabled=true;const details=selection;try {await api.uni.importCourses(selected);put('semester',{university:details.university,degree:details.degree,major:details.major,year:details.year,semester:details.semester});d.close();saved('course',selected.length===1?'Your selected course':selected.length+' selected courses');api.uni.go('#/courses');}catch(ex){err.textContent='Some courses may have saved. Search again to see what’s already added.';b.disabled=false;api.render();}});
     d.addEventListener('close',()=>d.remove(),{once:true});document.body.appendChild(d);d.showModal();
   }
   const routes={courses:'#/courses',quiz:'#/learn',planner:'#/planner',deadlines:'#/assignments',library:'#/library',sources:'#/sources',sessions:'#/sessions',requests:'#/requests',progress:'#/progress'};
   function action(act){
-    if(act==='hide'){put('hidden',true);expanded=false;stop(true);api.render();return;}
+    if(act==='avatar'){
+      if(get('hidden',false))put('hidden',false);
+      expanded=true;goal=goal?null:'menu';api.render();document.querySelector('.uni-avatar')?.focus({preventScroll:true});return;
+    }
+    if(act==='goal-reset'){goal=null;api.render();document.querySelector('.uni-avatar')?.focus({preventScroll:true});return;}
+    if(act.startsWith('goal-')&&goals[act.slice(5)]){goal=act.slice(5);expanded=true;api.render();document.querySelector('[data-uni="'+act+'"]')?.focus({preventScroll:true});return;}
+    if(act==='hide'){put('hidden',true);expanded=false;goal=null;stop(true);api.render();return;}
     if(act==='show'){put('hidden',false);expanded=true;api.render();return;}
-    if(act==='expand'){expanded=true;api.render();return;}
+    if(act==='expand'){expanded=true;goal=null;api.render();return;}
     if(act==='help'){guided=true;context=null;api.render();return;}
     if(act==='stop'||act==='tour-pause'){stop(true);api.render();return;}
-    if(act==='tour'){guided=true;context=null;tour=savedTour()??0;put('tour_step',tour);api.uni.go(tours[tour].route);return;}
+    if(act==='tour'){guided=true;context=null;goal=null;tour=savedTour()??0;put('tour_step',tour);api.uni.go(tours[tour].route);return;}
     if(['tour-next','tour-back','tour-skip'].includes(act)&&tour>=0){
       tour=Math.max(0,tour+(act==='tour-back'?-1:1));
       if(tour>=tours.length){put('tour_step',null);put('tour_done',true);stop();api.uni.go('#/today');}
       else{put('tour_step',tour);api.uni.go(tours[tour].route);}return;
     }
-    guided=true;if(tour>=0)put('tour_step',tour);tour=-1;
+    guided=true;if(tour>=0)put('tour_step',tour);tour=-1;goal=null;
     const previous=context;context=null;
     if(act==='catalog')openCatalog();
     else if(act==='manual')api.uni.openCourse();
@@ -200,8 +225,15 @@
   }
   if(typeof document!=='undefined'){
     document.addEventListener('click',e=>{const b=e.target.closest('[data-uni]');if(!b||b.closest('.uni-modal')||!api)return;action(b.dataset.uni);});
+    document.addEventListener('pointermove',e=>{
+      const avatar=e.target.closest('.uni-avatar');if(!avatar||e.pointerType==='touch'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+      const r=avatar.getBoundingClientRect(), eyes=avatar.querySelector('.uni-char-eyes');if(!eyes)return;
+      eyes.style.setProperty('--look-x',Math.max(-3,Math.min(3,(e.clientX-r.left-r.width/2)/10))+'px');
+      eyes.style.setProperty('--look-y',Math.max(-2,Math.min(2,(e.clientY-r.top-r.height/2)/12))+'px');
+    });
+    document.addEventListener('pointerout',e=>{const a=e.target.closest('.uni-avatar');if(a&&!a.contains(e.relatedTarget)){const eyes=a.querySelector('.uni-char-eyes');if(eyes){eyes.style.removeProperty('--look-x');eyes.style.removeProperty('--look-y');}}});
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&!document.getElementById('sqRoom')&&(guided||tour>=0)){stop(true);api.render();}});
     if(window.addEventListener){window.addEventListener('scroll',placeRing,true);window.addEventListener('resize',placeRing);}
   }
-  window.StudyUni={catalog,stage,recommendation,tourStops:()=>tours.map(t=>({...t})),view,after,saved,quizResult};
+  window.StudyUni={catalog,stage,recommendation,goalOptions:()=>Object.values(goals).map(g=>({label:g.label,actions:g.actions.map(a=>a.slice())})),tourStops:()=>tours.map(t=>({...t})),view,after,saved,quizResult};
 })();

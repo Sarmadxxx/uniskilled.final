@@ -106,3 +106,15 @@ test('fully configured student sees a compact daily companion instead of a large
   const {view}=v2(),api={demo:true,esc:s=>String(s),S:{courses:{list:[{label:'CS'}]},follows:[{exam_date:'2027-01-15'}],exams:[],items:[{kind:'assignment',due_at:'2027-01-14'}],log:[{type:'review',n:3}]}};
   assert.match(view(api),/uni-ready/);assert.match(view(api),/Explore Uni/);assert.doesNotMatch(view(api),/uni-bubble/);
 });
+
+test('Uni offers four intent paths with real campus actions, never AI-generated claims',()=>{
+  const {goalOptions,view}=v2(), options=goalOptions();
+  assert.equal(options.length,4);
+  const actions=options.flatMap(g=>g.actions.map(a=>a[0]));
+  for(const a of ['catalog','manual','planner','exam','quiz','courses','sources','library','assignment','sessions','requests','progress'])assert.ok(actions.includes(a));
+  const html=view({demo:true,esc:s=>String(s),S:{courses:{list:[]},follows:[],exams:[],items:[],log:[]}});
+  assert.match(html,/aria-label="Talk to Uni"/);
+  assert.match(html,/data-uni="goal-research"/);
+  assert.match(html,/uni-char-eyes/);
+  assert.match(html,/aria-pressed="false"/);
+});
