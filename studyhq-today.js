@@ -158,6 +158,38 @@ window.StudyToday = (function () {
       '<div class="td-sky"><span class="td-time">' + esc(clock(now())) + ' · ' + esc(T('sky-'+period, cap(period))) + '</span></div>' +
       (upcomingClass ? '<div class="td-next-class"><small>' + esc(upcomingClass.state === 'now' ? T('on-now','Happening now') : T('next-class','Next in your day')) + '</small><b>' + esc(upcomingClass.title) + '</b><small>' + esc(at(upcomingClass.a) + '–' + at(upcomingClass.b)) + '</small></div>' : '') + '</section>';
   }
+  /* Uni is a deterministic guide, not the separate AI Companion. No new reads or writes. */
+  const uniHidden = new Map();
+  function uniKey() { return 'shq_uni_collapsed_' + (a.demo ? 'demo' : S.uid); }
+  function uniCollapsed(value) {
+    const key = uniKey();
+    if (value !== undefined) {
+      uniHidden.set(key, value);
+      try { localStorage.setItem(key, value ? '1' : '0'); } catch (e) { /* storage disabled */ }
+    }
+    if (uniHidden.has(key)) return uniHidden.get(key);
+    try { return localStorage.getItem(key) === '1'; } catch (e) { return false; }
+  }
+  function uniRobot() {
+    return '<span class="td-uni-robot" aria-hidden="true"><span class="td-uni-shadow"></span><span class="td-uni-bot"><span class="td-uni-antenna"></span><span class="td-uni-head"><span class="td-uni-visor"><i></i><i></i><em></em></span></span><span class="td-uni-body"><i></i></span></span></span>';
+  }
+  function uniGuide(list, q) {
+    const hasCourse = S.courses.list.length > 0, events = upcoming(), hasDates = work().some(i => i.due_at || i.planned_for) || S.exams.length > 0;
+    const starting = !hasCourse || !hasDates;
+    const due = list.find(x => x.tier < 3), exam = events.find(x => x.kind === 'exam' && days(x.d) <= 7);
+    const course = btn('add-course', ic('plus', 17) + esc(T('uni-course', 'Add a course')), 'td-uni-action');
+    const addExam = btn('td-uni-add', ic('cal', 17) + esc(T('uni-exam', 'Add an exam')), 'td-uni-action', 'exam');
+    const essay = btn('td-uni-add', ic('check', 17) + esc(T('uni-assignment', 'Add an assignment')), 'td-uni-action', 'assignment');
+    const quiz = '<a class="td-uni-action" href="#/learn">' + ic('bolt', 17) + esc(T('uni-quiz', 'Practice a quiz')) + '</a>';
+    const title = starting ? (!hasCourse ? T('uni-welcome', 'Hi, I’m Uni! Let’s get you started.') : T('uni-next', 'Your course is in. What’s coming up?')) : T('uni-today', 'A little guidance from Uni');
+    const copy = !hasCourse ? T('uni-first', 'Start with a course, exam, essay deadline or practice quiz.') : !hasDates ? T('uni-dates', 'Add an exam or assignment to start building your study plan.') : due ? T('uni-due', 'Your next task is ready in your study plan.') : exam ? T('uni-exam-soon', 'An exam is coming up this week. Review your deadlines and prepare early.') : q.total ? T('uni-review', 'You have quiz questions ready to practice.') : T('uni-clear', 'You’re all caught up for today. Add something or keep practicing.');
+    const next = due ? btn('td-plan', ic('arrow', 17) + esc(T('study-plan', 'My study plan')), 'td-uni-action') : exam ? '<a class="td-uni-action" href="#/assignments">' + ic('cal', 17) + esc(T('uni-review-exams', 'Review exams')) + '</a>' : q.total ? quiz : essay + quiz;
+    const collapsed = uniCollapsed();
+    if (collapsed) return '<section class="td-uni td-uni-mini" aria-label="Uni">' + uniRobot() + '<span>' + esc(T('uni-hidden', 'Uni is here if you need a hand.')) + '</span>' + btn('td-uni-show', esc(T('uni-show', 'Show guidance')), 'td-uni-toggle') + '</section>';
+    return '<section class="td-uni' + (starting ? ' td-uni-start' : '') + '" aria-labelledby="tdUniTitle">' + uniRobot() +
+      '<div class="td-uni-copy"><h2 id="tdUniTitle">' + esc(title) + '</h2><p>' + esc(copy) + '</p><div class="td-uni-actions">' + (starting ? (hasCourse ? addExam + essay + quiz + course : course + addExam + essay + quiz) : next) + '</div></div>' +
+      btn('td-uni-hide', esc(T('uni-hide', 'Maybe later')), 'td-uni-toggle') + '</section>';
+  }
   function metrics(list, done) {
     const pending = list.filter(s => s.tier < 3), minutes = pending.reduce((n,s) => n+s.minutes,0), total = done + pending.length, late = work().filter(i => i.status !== 'done' && i.due_at && new Date(i.due_at) < now()).length;
     return '<section class="td-metrics" aria-label="' + esc(T('summary','Today’s progress')) + '">' +
@@ -201,7 +233,7 @@ window.StudyToday = (function () {
     const wk = t && !t.before && !t.after ? ' · ' + a.T('week-of-n', 'Week {{w}} of {{n}}', { w: t.week, n: t.weeks }) : '';
     const quiz = q.total ? '<a class="qz" href="#/learn"><i>' + ic('arrow', 16) + '</i><span><b>' + esc(a.T('review-n', 'Quiz me: {{n}} questions', { n: q.total })) + '</b><small>' + esc(T('quiz-sub', 'Short practice from your own notes')) + '</small></span><span class="mn">' + esc(a.mins(q.minutes)) + '</span></a>' : '';
     const courses = '<section class="td-panel td-courses"><div class="td-panel-head"><h2>' + esc(T('courses','Your courses')) + '</h2><a href="#/courses">' + esc(T('all-courses','All courses')) + '</a></div>' + (cs.length ? '<ul>' + cs.map(c=>'<li><a href="'+esc(a.courseHref(c.key))+'"><span class="td-course-icon" style="--course:'+esc(a.colorOf(c.key))+'">'+ic('cal')+'</span><span><b>'+esc(c.label)+'</b><small>'+esc(soonest(c))+'</small></span>'+ic('right')+'</a></li>').join('')+'</ul>' : '<p class="calm">'+esc(T('s1','Add the courses you take'))+'</p>') + '</section>';
-    return '<div class="tdy td-v3">' + welcome(list,q,first,greet,wk,fresh) + metrics(list,done) + '<div class="td-columns"><div class="td-stack"><section class="td-panel" id="tdPlan" tabindex="-1"><div class="td-panel-head"><div><h2>' + esc(T('your-next','Your next step')) + '</h2><p>'+esc(T('based-on','Based on your deadlines and workload'))+'</p></div>' + (rest.length ? btn('td-all',esc(all?T('only-today','Show only today'):T('all-tasks','See all')),'more') : '') + '</div>' +
+    return '<div class="tdy td-v3">' + welcome(list,q,first,greet,wk,fresh) + uniGuide(list,q) + metrics(list,done) + '<div class="td-columns"><div class="td-stack"><section class="td-panel" id="tdPlan" tabindex="-1"><div class="td-panel-head"><div><h2>' + esc(T('your-next','Your next step')) + '</h2><p>'+esc(T('based-on','Based on your deadlines and workload'))+'</p></div>' + (rest.length ? btn('td-all',esc(all?T('only-today','Show only today'):T('all-tasks','See all')),'more') : '') + '</div>' +
       (fresh ? setup() : main ? focusCard(main,rest.length) : ahead ? examCard(ahead, done) : '<div class="focus"><h2>'+esc(done ? T('last','That was the last one.') : T('clear','Your list is clear.'))+'</h2><p class="fx">'+esc(T('last-s','Nothing is waiting for you.'))+'</p>'+btn('td-add',esc(T('add-some','Add something')),'btn')+'</div>') +
       '<section class="then">' + groups.map(g=>group(g[0],g[1])).join('') + quiz + '</section></section>' + studioBanner() +
       '<section class="td-panel td-upcoming"><div class="td-panel-head"><h2>' + esc(a.T('coming-up','Coming up')) + '</h2><a href="#/planner">'+esc(T('view-planner','View planner'))+'</a></div>' +
@@ -244,6 +276,14 @@ window.StudyToday = (function () {
     a = api; H = a.H; S = a.S; const id = b.dataset.id;
     const focus = () => { const h = document.getElementById('tdFocus'); if (h) { h.focus({ preventScroll: true }); const r = h.getBoundingClientRect(); if (r.top < 80 || r.bottom > innerHeight) h.closest('.focus').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); } };
     switch (b.dataset.act) {
+      case 'td-uni-hide': case 'td-uni-show': {
+        const hide = b.dataset.act === 'td-uni-hide';
+        uniCollapsed(hide); a.render();
+        const toggle = document.querySelector('[data-act="td-uni-' + (hide ? 'show' : 'hide') + '"]');
+        if (toggle) toggle.focus({preventScroll:true});
+        return;
+      }
+      case 'td-uni-add': return a.today.open(null, id);
       case 'td-plan': { const p=document.getElementById('tdPlan'); if(p){p.focus({preventScroll:true});p.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});} return; }
       case 'td-scene': studioScene=studioScene==='forest'?'tokyo':'forest';preference('scene',studioScene);return a.render();
       case 'td-studio': case 'td-studio-close': case 'td-play': case 'td-duration': case 'td-scene-in': case 'td-rain': return studioAction(b.dataset.act,id,b);
@@ -266,8 +306,8 @@ window.StudyToday = (function () {
 
   /* ---------- Quick add on Today: one line, read by the same parser as the deadlines page ---------- */
   let pick = {};
-  function form(api, date) {
-    a = api; H = a.H; S = a.S; pick = { date: date || null };
+  function form(api, date, kind) {
+    a = api; H = a.H; S = a.S; pick = { date: date || null, kind: kind || null, preset: !!kind };
     return '<div class="td-form"><label class="sr" for="tdText">' + esc(T('q-l', 'What do you need to do?')) + '</label><input id="tdText" maxlength="200" autocomplete="off" placeholder="' + esc(T('q-p', 'STAT essay due 15 Jan 20%')) + '"><p id="tdSay" role="status"></p>' +
       '<div class="td-seg" role="group" aria-label="' + esc(T('q-type', 'Type')) + '">' + [['assignment', T('k-a', 'Assignment')], ['task', T('k-t', 'Task')], ['exam', T('k-e', 'Exam')]].map(k => '<button type="button" data-k="' + k[0] + '">' + esc(k[1]) + '</button>').join('') + '</div>' +
       '<div class="f2"><div class="f"><label for="tdDate" id="tdDateL"></label><input id="tdDate" type="date"></div><div class="f"><label for="tdCourseSel">' + esc(a.T('f.course', 'Course')) + '</label><select id="tdCourseSel"></select></div></div>' +
@@ -293,7 +333,7 @@ window.StudyToday = (function () {
   }
   function wire() {
     const el = id => document.getElementById(id);
-    el('tdText').oninput = () => { pick.kind = null; read(); }; el('tdDate').onchange = e => { pick.date = e.target.value || null; read(); }; el('tdCourseSel').onchange = e => { pick.course = e.target.value; read(); };
+    el('tdText').oninput = () => { if (!pick.preset) pick.kind = null; read(); }; el('tdDate').onchange = e => { pick.date = e.target.value || null; read(); }; el('tdCourseSel').onchange = e => { pick.course = e.target.value; read(); };
     document.querySelectorAll('.td-seg button').forEach(b => { b.onclick = () => { pick.kind = b.dataset.k; read(); }; }); read();
   }
   return { view: view, act: act, form: form, wire: wire, read: read, say: say, ranked: api => { a = api; H = a.H; S = a.S; return ranked(); } };

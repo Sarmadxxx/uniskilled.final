@@ -1173,7 +1173,7 @@
   };
 
   api.today = {
-    open: function (date) { openTodayAdd(date); },
+    open: function (date, kind) { openTodayAdd(date, kind); },
     item: async function (id, patch, kind) { await store.updateItem(id, patch); if (kind) { track('studyhq_item_done', { kind: kind }); brainNote('task'); } },
     step: function (id, done) { return store.tickStep(id, done); },
     follow: async function (label) { await store.follow(label); track('studyhq_course_added', {}); },
@@ -1522,9 +1522,9 @@
     finally { save.disabled = false; }
   }
   // Quick add on Today: one line for a deadline, task or exam; notes, photos and PDFs stay one tap away.
-  function openTodayAdd(date) {
+  function openTodayAdd(date, kind) {
     editing = { kind: 'today' };
-    openDialog(T('capture-h', 'Quick add'), window.StudyToday.form(api, date), false);
+    openDialog(T('capture-h', 'Quick add'), window.StudyToday.form(api, date, kind), false);
     window.StudyToday.wire();
   }
   async function saveToday() {
