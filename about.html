@@ -10,219 +10,151 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261101">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261101">
 <link rel="manifest" href="site.webmanifest">
-<meta name="theme-color" content="#1a6bff">
+<meta name="theme-color" content="#0f2460">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="en_GB">
 <title data-i18n="about.title">About — UniSkilled</title>
-<meta data-i18n-attr="content:about.meta.description" name="description" content="UniSkilled is a university-verified tutoring marketplace connecting students with peer tutors who have taken the same courses.">
+<meta data-i18n-attr="content:about.meta.description" name="description" content="What UniSkilled is, everything you can do on it, how your money and data are handled, and the company behind it.">
 <link rel="canonical" href="https://uniskilled.com/about">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="UniSkilled">
 <meta data-i18n-attr="content:about.meta.og-title" property="og:title" content="About — UniSkilled">
-<meta data-i18n-attr="content:about.meta.og-description" property="og:description" content="UniSkilled is a university-verified tutoring marketplace connecting students with peer tutors who have taken the same courses.">
+<meta data-i18n-attr="content:about.meta.og-description" property="og:description" content="What UniSkilled is, everything you can do on it, how your money and data are handled, and the company behind it.">
 <meta property="og:url" content="https://uniskilled.com/about">
 <meta property="og:image" content="https://uniskilled.com/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="fonts/fonts.css">
+<script>document.documentElement.classList.add("js")</script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{
-  --blue:#1a6bff;--blue-v:#1558e0;--blue-l:#e8f0ff;--blue-pale:#f0f5ff;
-  --ink:#111827;--ink2:#374151;--mid:#6b7280;--light:#9ca3af;
-  --border:#e5e7eb;--white:#fff;--off:#f9fafb;
-  --green:#059669;--green-bg:#ecfdf5;
-  --amber:#d97706;--amber-bg:#fffbeb;
-  --purple:#7c3aed;--purple-bg:#f5f3ff;
-}
+:root{--navy:#0f2460;--deep:#0a1a48;--blue:#1a6bff;--sky:#28a9e0;--text:#3d4a6b;--line:#d5deef;--pale:#eaf1ff;--g:clamp(20px,5vw,72px);--max:1240px}
 html{scroll-behavior:smooth}
-body{font-family:'Manrope',sans-serif;background:#fff;color:var(--ink);line-height:1.7;overflow-x:hidden}
+body{font-family:Manrope,system-ui,sans-serif;font-size:1.0625rem;line-height:1.6;color:var(--text);background:#fff;overflow-x:clip}
+h1,h2,h3,dt{color:var(--navy);text-wrap:balance}
+h2{font-size:clamp(2rem,4vw,3.25rem);line-height:1.08;letter-spacing:-.035em;font-weight:750}
+p,dd,li{text-wrap:pretty}
+a{color:#1558e0;text-underline-offset:4px}
+img{display:block;max-width:100%;height:auto}
+.in{width:min(var(--max),100% - 2*var(--g));margin-inline:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:12px;font-weight:700;text-decoration:none;background:var(--blue);color:#fff;border:1.5px solid var(--blue);transition:background-color .15s ease-out,border-color .15s ease-out}
+.btn.o{background:#fff;color:var(--navy);border-color:#aebbd8}
+.lk{font-weight:700}
+@media(hover:hover){.btn:hover{background:#1558e0;border-color:#1558e0}.btn.o:hover{background:var(--pale);border-color:var(--navy)}}
 
-/* ── NAV ── */
-nav{position:sticky;top:0;z-index:100;height:64px;background:rgba(255,255,255,.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 5%}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:1.05rem;color:var(--ink);letter-spacing:-.02em}
-.logo-icon{width:32px;height:32px;background:var(--blue);border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.88rem;font-weight:800;flex-shrink:0}
-.nav-links{display:flex;gap:2rem}
-.nav-links a{font-size:.85rem;color:var(--mid);text-decoration:none;font-weight:500;transition:color .18s}
-.nav-links a:hover,.nav-links a.active{color:var(--ink)}
-.nav-end{display:flex;align-items:center;gap:.75rem}
-.btn-ghost{font-family:'Manrope',sans-serif;font-size:.85rem;font-weight:600;color:var(--ink2);background:none;border:1.5px solid var(--border);border-radius:8px;padding:.48rem 1.1rem;cursor:pointer;transition:all .18s;text-decoration:none;display:inline-flex;align-items:center}
-.btn-ghost:hover{border-color:var(--blue);color:var(--blue)}
-.btn-blue{font-family:'Manrope',sans-serif;font-size:.85rem;font-weight:700;background:var(--blue);color:#fff;border:none;border-radius:8px;padding:.52rem 1.25rem;cursor:pointer;transition:all .18s;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
-.btn-blue:hover{background:var(--blue-v);box-shadow:0 4px 16px rgba(26,107,255,.3);transform:translateY(-1px)}
+.hero{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:32px 64px;align-items:end;padding:clamp(48px,6.4vw,92px) 0 clamp(40px,4.6vw,64px)}
+.hero h1{font-size:clamp(2.7rem,6.6vw,5.9rem);line-height:.98;letter-spacing:-.05em;font-weight:780}
+.hero p{font-size:1.1875rem;margin-bottom:24px;max-width:34ch}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.photo img{width:100%;height:clamp(300px,41vw,720px);object-fit:cover;object-position:50% 40%}
 
-/* ── HERO ── */
-.hero{background:linear-gradient(135deg,var(--blue-pale) 0%,#fff 60%);border-bottom:1px solid var(--border);padding:5rem 5% 4rem;text-align:center;position:relative;overflow:hidden}
-.hero::before{content:'';position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(26,107,255,.07),transparent);top:-150px;left:50%;transform:translateX(-50%);pointer-events:none}
-.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;background:var(--blue-l);color:var(--blue);font-size:.72rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;padding:5px 14px;border-radius:20px;margin-bottom:1.25rem}
-.hero h1{font-family:'Lora',serif;font-size:clamp(2rem,4.5vw,3.2rem);font-weight:700;color:var(--ink);line-height:1.18;letter-spacing:-.02em;margin-bottom:1.1rem;max-width:720px;margin-left:auto;margin-right:auto}
-.hero h1 em{font-style:italic;color:var(--blue)}
-.hero-sub{font-size:1.05rem;color:var(--mid);max-width:560px;margin:0 auto 2.5rem;line-height:1.75}
-.hero-stats{display:flex;justify-content:center;gap:3rem;flex-wrap:wrap}
-.hero-stat-num{font-family:'Lora',serif;font-size:2.2rem;font-weight:700;color:var(--ink);letter-spacing:-.03em;line-height:1}
-.hero-stat-lbl{font-size:.75rem;color:var(--mid);margin-top:.2rem;font-weight:500}
+.idea{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px 72px;padding-block:clamp(72px,9vw,136px)}
+.idea p{max-width:56ch}.idea p+p{margin-top:18px}
+.idea .big{font-size:1.3125rem;line-height:1.5;color:var(--navy);font-weight:550}
 
-/* ── SECTIONS ── */
-.section{padding:5rem 5%;max-width:1100px;margin:0 auto}
-.section-eyebrow{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--blue);margin-bottom:.75rem;display:flex;align-items:center;gap:.4rem}
-.section-eyebrow::before{content:'';width:18px;height:2px;background:var(--blue);border-radius:1px;display:inline-block}
-.section-title{font-family:'Lora',serif;font-size:clamp(1.6rem,3vw,2.2rem);font-weight:700;color:var(--ink);line-height:1.22;letter-spacing:-.02em;margin-bottom:1rem}
-.section-title em{font-style:italic;color:var(--blue)}
-.section-sub{font-size:.95rem;color:var(--mid);line-height:1.8;max-width:580px;margin-bottom:2.5rem}
-.divider{height:1px;background:var(--border);max-width:1100px;margin:0 auto}
+.dir{background:var(--navy);color:#cfd9f2;padding-block:clamp(64px,7.5vw,112px)}
+.dir h2,.dir h3{color:#fff}
+.dh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px 48px;margin-bottom:clamp(32px,4vw,56px)}
+.dh p{max-width:40ch}
+.rooms{position:relative}
+.rg h3{display:flex;justify-content:space-between;align-items:baseline;gap:16px;font-size:1.0625rem;font-weight:750;padding-bottom:8px;border-bottom:1.5px solid rgba(255,255,255,.5)}
+.rg h3 small{font-size:.9375rem;font-weight:600;color:#9fd8f5}
+.rg+.rg{margin-top:24px}
+.rg ul{list-style:none}
+.rb{display:flex;width:100%;align-items:center;justify-content:space-between;gap:16px;min-height:44px;padding:8px 0;font-family:inherit;font-weight:600;font-size:1.0625rem;line-height:1.3;color:#cfd9f2;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.14);text-align:start;cursor:pointer;transition:color .15s ease-out}
+.rb svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.5}
+.rb[aria-expanded=true]{color:#fff;font-weight:750}.rb[aria-expanded=true] svg{opacity:1;color:#6cc9f2}
+@media(hover:hover){.rb:hover{color:#fff}}
+.dir :focus-visible{outline:3px solid #6cc9f2;outline-offset:3px}
+.rp img{width:100%;border-radius:14px;background:#0a1a48}
+.rt{padding-top:18px}.rt p{max-width:58ch;color:#e3eaf9}
+.rt a{display:inline-block;margin-top:8px;padding:6px 0;color:#fff;font-weight:700;text-decoration-color:#6cc9f2;text-decoration-thickness:2px}
+.js .rb[aria-expanded=false]+.rp{display:none}
+@media(min-width:901px){
+ .js .rooms{min-height:calc((min(var(--max),100vw - 2*var(--g)) - 372px)*43/70 + 140px)}
+ .js .rg{width:300px}
+ .js .rp{position:absolute;top:0;inset-inline-end:0;width:calc(100% - 372px)}
+ .js .rp.in-now{animation:show .2s ease-out}
+}
+@keyframes show{from{opacity:.25}}
 
-/* ── HOW IT WORKS ── */
-.how-wrap{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:start}
-.how-col-title{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--light);margin-bottom:1.5rem;display:flex;align-items:center;gap:.5rem}
-.how-col-title::after{content:'';flex:1;height:1px;background:var(--border)}
-.how-step{display:flex;gap:1rem;margin-bottom:1.75rem;position:relative}
-.how-step:not(:last-child)::after{content:'';position:absolute;left:18px;top:44px;bottom:-20px;width:1px;background:var(--border)}
-.how-num{width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;font-size:.82rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;z-index:1;border:3px solid #fff;box-shadow:0 0 0 1px var(--blue)}
-.how-step-title{font-size:.9rem;font-weight:700;color:var(--ink);margin-bottom:.25rem}
-.how-step-desc{font-size:.83rem;color:var(--mid);line-height:1.65}
+.money{padding-block:clamp(72px,9vw,136px)}
+.mh{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 72px;align-items:end}
+.seg{display:inline-flex;padding:4px;border-radius:14px;background:var(--pale)}
+.seg button{min-height:44px;padding:0 20px;border:0;border-radius:10px;background:none;font-family:inherit;font-weight:700;font-size:1rem;color:var(--navy);cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px rgba(15,36,96,.18)}
+.mh p{margin-bottom:16px;max-width:46ch}
+.bar{display:flex;gap:6px;margin:clamp(28px,3.4vw,48px) 0 0;height:clamp(150px,15vw,200px);font-variant-numeric:tabular-nums}
+.bar div{display:flex;flex-direction:column;justify-content:space-between;padding:clamp(14px,1.8vw,26px);border-radius:16px;min-width:0;transition:flex-grow .25s ease-out}
+.bar .a{flex:80 1 0;background:var(--navy);color:#fff}.bar .b{flex:20 1 0;background:#cfe0ff;color:var(--navy)}
+.bar.group .a{flex-grow:75}.bar.group .b{flex-grow:25}
+.bar b{font-size:clamp(1.75rem,5vw,4.25rem);line-height:1;letter-spacing:-.04em;font-weight:760}
+.bar span{font-weight:650;line-height:1.3}
+.bar .gr{display:none}.bar.group .gr{display:inline}.bar.group .on{display:none}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 40px;margin-top:clamp(32px,3.6vw,52px)}
+.steps strong{display:block;color:var(--navy);font-size:1.125rem;line-height:1.35;margin-bottom:6px}
+.money .lk{display:inline-block;margin-top:28px;padding:6px 0}
 
-/* ── WHO IT'S FOR ── */
-.who-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.25rem}
-.who-card{background:var(--off);border:1.5px solid var(--border);border-radius:20px;padding:2rem 1.75rem;transition:all .22s;position:relative;overflow:hidden}
-.who-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:20px 20px 0 0;opacity:0;transition:opacity .22s}
-.who-card:hover{background:#fff;box-shadow:0 12px 40px rgba(0,0,0,.08);transform:translateY(-3px);border-color:transparent}
-.who-card:hover::before{opacity:1}
-.who-card.blue::before{background:linear-gradient(90deg,var(--blue),#4d8fff)}
-.who-card.green::before{background:linear-gradient(90deg,var(--green),#34d399)}
-.who-card.purple::before{background:linear-gradient(90deg,var(--purple),#a78bfa)}
-.who-ico{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:1.1rem}
-.who-title{font-size:1.05rem;font-weight:800;color:var(--ink);margin-bottom:.5rem;letter-spacing:-.02em}
-.who-desc{font-size:.85rem;color:var(--mid);line-height:1.75;margin-bottom:1.25rem}
-.who-list{list-style:none;display:flex;flex-direction:column;gap:.4rem}
-.who-list li{font-size:.82rem;color:var(--ink2);display:flex;align-items:flex-start;gap:.5rem;line-height:1.5}
-.who-list li::before{content:'✓';color:var(--green);font-weight:700;font-size:.78rem;flex-shrink:0;margin-top:.12rem}
-.who-cta{display:inline-flex;align-items:center;gap:.3rem;font-size:.8rem;font-weight:700;color:var(--blue);text-decoration:none;margin-top:1.25rem;transition:gap .18s}
-.who-cta:hover{gap:.5rem}
+.qa{border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.35fr);gap:32px 72px;padding-block:clamp(72px,8vw,120px)}
+.qa h2{max-width:9ch}
+.qa dl div{padding:26px 0;border-bottom:1px solid var(--line)}.qa dl div:first-child{padding-top:6px}.qa dl div:last-child{border:0;padding-bottom:0}
+dt{font-size:1.25rem;font-weight:720;letter-spacing:-.015em;line-height:1.3}
+dd{margin-top:8px;max-width:62ch}
 
-/* ── VALUES ── */
-.values-bg{background:var(--off);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:5rem 5%}
-.values-inner{max-width:1100px;margin:0 auto}
-.values-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:2.5rem}
-.val-card{background:#fff;border:1.5px solid var(--border);border-radius:18px;padding:1.75rem}
-.val-ico{font-size:1.6rem;margin-bottom:.85rem}
-.val-title{font-size:.95rem;font-weight:800;color:var(--ink);margin-bottom:.4rem;letter-spacing:-.01em}
-.val-desc{font-size:.83rem;color:var(--mid);line-height:1.7}
+@media(min-width:901px){.ql{position:sticky;top:104px;align-self:start}}
+.see{margin-top:clamp(28px,3vw,44px);max-width:420px;border-radius:20px;overflow:hidden;background:var(--navy);color:#cfd9f2}
+.see figcaption{padding:20px 24px 0;color:#fff}
+.msg{display:flex;gap:14px;margin:14px 12px 0;padding:18px;border-radius:12px;background:#fff;color:var(--text)}
+.msg strong{display:block;color:var(--navy);line-height:1.3;text-align:start}.msg p{margin-top:4px;font-size:1rem;line-height:1.5}
+.av{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#cfe0ff;color:var(--navy);font-weight:750;font-size:.875rem}
+.see .only{padding:22px 24px 8px;color:#fff;font-weight:700}
+.see ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;padding:0 24px 22px}
+.see li{display:flex;align-items:center;gap:10px;min-height:36px}
+.see svg{flex:none;width:20px;height:20px;fill:none;stroke:#6cc9f2;stroke-width:1.9;stroke-linecap:round}
 
-/* ── TRUST ── */
-.trust-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1.25rem;margin-top:2.5rem}
-.trust-item{text-align:center;padding:1.75rem 1.25rem;background:var(--off);border:1.5px solid var(--border);border-radius:18px;transition:all .2s}
-.trust-item:hover{background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.06);transform:translateY(-2px)}
-.trust-ico{font-size:1.8rem;margin-bottom:.75rem}
-.trust-title{font-size:.88rem;font-weight:700;color:var(--ink);margin-bottom:.3rem}
-.trust-desc{font-size:.78rem;color:var(--mid);line-height:1.6}
+.who{background:var(--pale);padding-block:clamp(72px,8vw,120px)}
+.wg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(32px,4vw,60px);border-top:2px solid var(--navy)}
+.wg>div{padding:28px clamp(20px,2.8vw,40px) 4px;display:flex;flex-direction:column;align-items:flex-start;scroll-margin-top:96px}
+.wg>div+div{border-inline-start:1px solid #bccdec}.wg>div:first-child{padding-inline-start:0}.wg>div:last-child{padding-inline-end:0}
+.wg h3{font-size:clamp(1.375rem,2vw,1.75rem);line-height:1.2;letter-spacing:-.025em;font-weight:730}
+.wg p{margin:12px 0 18px}.wg .lk{margin-top:auto;padding:8px 0}
 
-/* ── DIFFERENCE ── */
-.diff-wrap{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
-.diff-text{}
-.diff-table{background:var(--off);border:1.5px solid var(--border);border-radius:18px;overflow:hidden}
-.diff-table-hd{display:grid;grid-template-columns:2fr 1fr;background:var(--off);padding:.65rem 1.1rem;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--light);border-bottom:1px solid var(--border)}
-.diff-table-hd span:not(:first-child){text-align:center}
-.diff-row{display:grid;grid-template-columns:2fr 1fr;padding:.78rem 1.1rem;border-bottom:1px solid var(--border);align-items:center;transition:background .14s}
-.diff-row:last-child{border-bottom:none}
-.diff-row:hover{background:var(--blue-pale)}
-.diff-feat{font-size:.83rem;color:var(--ink2);font-weight:500}
-.diff-check{text-align:center;font-size:.85rem}
-.diff-yes{color:var(--green)}
-.diff-no{color:var(--light)}
+.co{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.35fr);gap:32px 72px;padding-block:clamp(72px,8vw,120px)}
+.co dl div{display:grid;grid-template-columns:minmax(0,170px) 1fr;gap:4px 24px;padding:15px 0;border-bottom:1px solid var(--line)}
+.co dl div:first-child{border-top:1px solid var(--line)}
+.co dt{font-size:1rem;line-height:1.6;letter-spacing:0}.co dd{margin:0}.co .so{display:flex;gap:20px}
 
-/* ── CTA ── */
-.cta-wrap{background:linear-gradient(135deg,var(--ink) 0%,#1e3a5f 100%);border-radius:28px;padding:4rem 3.5rem;text-align:center;position:relative;overflow:hidden;margin:0 0 5rem}
-.cta-wrap::before{content:'';position:absolute;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(26,107,255,.2),transparent);top:-100px;right:-100px;pointer-events:none}
-.cta-wrap::after{content:'';position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(26,107,255,.12),transparent);bottom:-80px;left:-80px;pointer-events:none}
-.cta-eyebrow{display:inline-flex;align-items:center;gap:.4rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.65);font-size:.72rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;padding:5px 14px;border-radius:20px;margin-bottom:1.25rem;position:relative;z-index:1}
-.cta-title{font-family:'Lora',serif;font-size:clamp(1.8rem,3.5vw,2.6rem);font-weight:700;color:#fff;line-height:1.2;margin-bottom:.75rem;position:relative;z-index:1}
-.cta-title em{font-style:italic;opacity:.75}
-.cta-sub{font-size:.95rem;color:rgba(255,255,255,.5);max-width:480px;margin:0 auto 2rem;line-height:1.7;position:relative;z-index:1}
-.cta-btns{display:flex;gap:.85rem;justify-content:center;flex-wrap:wrap;position:relative;z-index:1}
-.btn-white{font-family:'Manrope',sans-serif;font-size:.88rem;font-weight:700;background:#fff;color:var(--ink);border:none;border-radius:9px;padding:.68rem 1.5rem;cursor:pointer;transition:all .18s;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
-.btn-white:hover{background:var(--off);box-shadow:0 6px 20px rgba(255,255,255,.2);transform:translateY(-1px)}
-.btn-outline-white{font-family:'Manrope',sans-serif;font-size:.88rem;font-weight:600;background:transparent;color:rgba(255,255,255,.8);border:1.5px solid rgba(255,255,255,.25);border-radius:9px;padding:.65rem 1.4rem;cursor:pointer;transition:all .18s;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
-.btn-outline-white:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.45);color:#fff}
+footer{background:var(--navy);color:#c5d1ec;padding:64px 0 32px;font-size:.95rem}
+.ft{display:grid;grid-template-columns:1.7fr repeat(5,1fr);gap:32px 28px}
+.fl{display:flex;align-items:center;gap:10px;color:#fff;font-weight:800;font-size:1.2rem;text-decoration:none}
+.ft p{margin-top:12px;color:#d3ddf3;max-width:30ch}
+.ft h3{font-size:.95rem;color:#fff;margin-bottom:8px}
+.ft div>a:not(.fl){display:block;padding:5px 0;color:#c5d1ec;text-decoration:none;overflow-wrap:anywhere}
+.fb{margin-top:40px;padding-top:24px;border-top:1px solid rgba(255,255,255,.18);font-size:.8125rem;color:#b9c6e4}.fb p+p{margin-top:8px}.fb a{color:inherit}
+@media(hover:hover){.ft div>a:not(.fl):hover{color:#fff;text-decoration:underline}}
+footer :focus-visible{outline:3px solid #6cc9f2}
 
-/* ── FOOTER ── */
-footer{background:var(--ink);padding:3.5rem 5% 2rem}
-.footer-inner{max-width:1100px;margin:0 auto}
-.footer-top{display:grid;grid-template-columns:1.8fr 1fr 1fr 1fr;gap:3rem;margin-bottom:3rem}
-.footer-logo{display:flex;align-items:center;gap:9px;text-decoration:none;margin-bottom:.9rem}
-.footer-logo-icon{width:30px;height:30px;background:none;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.82rem;font-weight:800}
-.footer-logo-text{font-size:.95rem;font-weight:800;color:#fff;letter-spacing:-.02em}
-.footer-tagline{font-size:.8rem;color:rgba(255,255,255,.6);line-height:1.65;max-width:220px}
-.footer-col-title{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.6);margin-bottom:.9rem}
-.footer-col a{display:block;font-size:.83rem;color:rgba(255,255,255,.65);text-decoration:none;margin-bottom:.45rem;transition:color .17s}
-.footer-col a:hover{color:#fff}
-.footer-bottom{border-top:1px solid rgba(255,255,255,.08);padding-top:1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem}
-.footer-copy{font-size:.75rem;color:rgba(255,255,255,.6)}
-.footer-legal{display:flex;gap:1.25rem}
-.footer-legal a{font-size:.75rem;color:rgba(255,255,255,.6);text-decoration:none;transition:color .17s}
-.footer-legal a:hover{color:#fff}
-
-
-/* ── SESSION SHOWCASE ── */
-.showcase-wrap{background:linear-gradient(135deg,var(--ink) 0%,#1e3a5f 100%);border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06);padding:5rem 5%;overflow:hidden;position:relative}
-.showcase-wrap::before{content:'';position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(26,107,255,.18),transparent);top:-150px;right:-100px;pointer-events:none}
-.showcase-wrap::after{content:'';position:absolute;width:350px;height:350px;border-radius:50%;background:radial-gradient(circle,rgba(26,107,255,.1),transparent);bottom:-100px;left:-80px;pointer-events:none}
-.showcase-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1.15fr;gap:4rem;align-items:center}
-.showcase-text{}
-.showcase-eyebrow{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.35);margin-bottom:.75rem;display:flex;align-items:center;gap:.4rem}
-.showcase-eyebrow::before{content:'';width:18px;height:2px;background:rgba(255,255,255,.25);border-radius:1px;display:inline-block}
-.showcase-title{font-family:'Lora',serif;font-size:clamp(1.6rem,2.8vw,2.2rem);font-weight:700;color:#fff;line-height:1.22;letter-spacing:-.02em;margin-bottom:.85rem}
-.showcase-title em{font-style:italic;color:#7eb3ff}
-.showcase-desc{font-size:.88rem;color:rgba(255,255,255,.5);line-height:1.8;margin-bottom:1.75rem;max-width:440px}
-.showcase-pills{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.75rem}
-.showcase-pill{display:inline-flex;align-items:center;gap:.4rem;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:.38rem .9rem;font-size:.75rem;font-weight:600;color:rgba(255,255,255,.7);transition:all .18s}
-.showcase-pill:hover{background:rgba(255,255,255,.12);color:#fff}
-.showcase-img-wrap{position:relative;z-index:1}
-.showcase-img-frame{border-radius:20px;overflow:hidden;box-shadow:0 28px 80px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.1);position:relative}
-.showcase-img-frame img{width:100%;height:auto;display:block}
-.showcase-live-badge{position:absolute;top:1rem;left:1rem;background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.3);border-radius:20px;padding:.3rem .82rem;font-size:.7rem;font-weight:700;color:#6ee7b7;display:flex;align-items:center;gap:.35rem;backdrop-filter:blur(8px)}
-.showcase-live-dot{width:6px;height:6px;background:#10b981;border-radius:50%;animation:ping 1.8s infinite}
-.showcase-caption{display:flex;align-items:center;justify-content:space-between;margin-top:.9rem;flex-wrap:wrap;gap:.5rem}
-.showcase-caption-text{font-size:.75rem;color:rgba(255,255,255,.3);font-style:italic}
-.showcase-stat-row{display:flex;gap:.5rem;flex-wrap:wrap}
-.showcase-stat-pill{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:.28rem .78rem;font-size:.68rem;font-weight:600;color:rgba(255,255,255,.5)}
-@media(max-width:900px){.showcase-inner{grid-template-columns:1fr;gap:2.5rem}}
-@media(max-width:600px){.showcase-wrap{padding:3.5rem 5%}.showcase-img-frame{border-radius:14px}}
-/* ── ANIMATIONS ── */
-.fade-up{opacity:0;transform:translateY(22px);transition:opacity .55s ease,transform .55s ease}
-.fade-up.visible{opacity:1;transform:translateY(0)}
-
-/* ── RESPONSIVE ── */
+@media(max-width:1000px){.ft{grid-template-columns:repeat(3,1fr)}.ft>div:first-child{grid-column:1/-1}}
 @media(max-width:900px){
-  .how-wrap{grid-template-columns:1fr}
-  .who-grid{grid-template-columns:1fr 1fr}
-  .values-grid{grid-template-columns:1fr 1fr}
-  .trust-row{grid-template-columns:1fr 1fr}
-  .diff-wrap{grid-template-columns:1fr}
-  .footer-top{grid-template-columns:1fr 1fr}
-  .nav-links{display:none}
-  .about-burger{display:flex}
-  .nav-end{display:none}
-  .nav-links.open{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;background:#fff;padding:.75rem 5% 1.25rem;gap:0;border-bottom:1px solid #e5e7eb;box-shadow:0 12px 24px rgba(17,24,39,.08)}
-  .nav-links.open a{padding:.8rem 0;font-size:1rem;border-bottom:1px solid #f1f5f9}
-  .nav-links.open .m-only{display:block}
+ .hero,.idea,.mh,.qa,.co{grid-template-columns:minmax(0,1fr)}.qa h2{max-width:none}
+ .hero p{max-width:48ch}
+ .rb{min-height:54px}.rp{padding:16px 0 24px}/*rtl:ignore*/.rb svg{transform:rotate(90deg)}/*rtl:ignore*/.rb[aria-expanded=true] svg{transform:rotate(-90deg)}
+ .steps{grid-template-columns:1fr 1fr}
+ .wg{grid-template-columns:1fr}.wg>div,.wg>div:first-child,.wg>div:last-child{padding:26px 0 22px}.wg>div+div{border-inline-start:0;border-top:1px solid #bccdec}
 }
-.about-burger{display:none;width:44px;height:44px;align-items:center;justify-content:center;background:none;border:none;font-size:1.4rem;cursor:pointer;color:#111827;border-radius:8px}
-.m-only{display:none}
-@media(max-width:600px){
-  .hero{padding:3.5rem 5% 3rem}
-  .section{padding:3.5rem 5%}
-  .who-grid{grid-template-columns:1fr}
-  .values-grid{grid-template-columns:1fr}
-  .trust-row{grid-template-columns:1fr 1fr}
-  .cta-wrap{padding:2.75rem 1.75rem}
-  .hero-stats{gap:1.75rem}
-  .diff-table-hd,.diff-row{grid-template-columns:2fr 1fr;font-size:.77rem}
-  .footer-top{grid-template-columns:1fr}
+@media(max-width:560px){
+ .hero .btn{flex:1 1 130px;padding:0 14px}
+ .photo img{height:78vw;object-position:50% 50%}
+ .steps{grid-template-columns:1fr;gap:20px}
+ .bar{height:170px}.bar .b{flex-basis:44px;padding-inline:12px}
+ .co dl div{grid-template-columns:1fr}
+ .ft{grid-template-columns:1fr 1fr}
 }
-@media(max-width:400px){
-  .trust-row{grid-template-columns:1fr}
-  .cta-btns{flex-direction:column;align-items:center}
-}
+[dir=rtl] h1,[dir=rtl] h2,[dir=rtl] h3,[dir=rtl] dt,[dir=rtl] .bar b{letter-spacing:0}
+/*rtl:begin:ignore*/[dir=rtl] .ft p{direction:rtl;text-align:right}/*rtl:end:ignore*/
+[dir=rtl] .ft a[dir=ltr]{text-align:end}
+[dir=rtl] .hero h1{line-height:1.22;font-size:clamp(2.4rem,5.6vw,4.9rem)}[dir=rtl] h2{line-height:1.3}
+@media(min-width:901px){[dir=rtl] .rb svg{transform:scaleX(-1)}}
 </style>
 <link rel="stylesheet" href="site.css">
 <script src="analytics.js" defer></script>
@@ -232,306 +164,110 @@ footer{background:var(--ink);padding:3.5rem 5% 2rem}
 <!-- NAV -->
 <header id="site-nav"></header>
 <script src="site-nav.js"></script>
+<a data-i18n="about.skip" class="skip-link" href="#main">Skip to content</a>
+<main id="main">
+<section class="in hero">
+<h1 data-i18n="about.h1">Someone has already passed your course.</h1>
+<div><p data-i18n="about.sub">UniSkilled helps you find that student, and gives you a free place to study until the exam.</p>
+<div class="cta"><a data-i18n="about.start" class="btn" href="join">Start free</a><a data-i18n="about.find" class="btn o" href="find-tutors">Find a tutor</a></div></div>
+</section>
+<div class="photo"><picture><source media="(max-width:560px)" srcset="media/about/table-phone.webp" type="image/webp"><img data-i18n-attr="alt:about.photo-alt" src="media/about/table.webp" alt="Students working side by side at a long table in a university library, seen between the bookshelves" width="1900" height="760" fetchpriority="high"></picture></div>
 
-<!-- HERO -->
-<section class="hero">
-  <div data-i18n="about.about-uniskilled" class="hero-eyebrow">✦ About UniSkilled</div>
-  <h1 data-i18n="about.the-platform-builtfor-student">The platform built<br>for <em>student talent</em></h1>
-  <p data-i18n="about.uniskilled-connects-university-s" class="hero-sub">UniSkilled connects university students with peers who need help in the courses they've already passed.</p>
-  <div class="hero-stats">
-    <div class="fade-up">
-      <div class="hero-stat-num">80%</div>
-      <div data-i18n="about.of-every-one-to-one-booking" class="hero-stat-lbl">Of every one-to-one booking goes to the tutor</div>
-    </div>
-    <div class="fade-up">
-      <div class="hero-stat-num">48h</div>
-      <div data-i18n="about.payment-held-after-each" class="hero-stat-lbl">Payment held after each session</div>
-    </div>
-    <div class="fade-up">
-      <div class="hero-stat-num">€15</div>
-      <div data-i18n="about.minimum-booking" class="hero-stat-lbl">Minimum booking</div>
-    </div>
-    <div class="fade-up">
-      <div class="hero-stat-num">4</div>
-      <div data-i18n="about.students-max-per-group" class="hero-stat-lbl">Students max per group session</div>
-    </div>
-  </div>
+<section class="in idea">
+<h2 data-i18n="about.idea-h">The best help may be one semester ahead of you</h2>
+<div><p data-i18n="about.idea-1" class="big">A student who passed last year had your lecturer, your problem sheets and your exam. After the exam, what they worked out usually stays in their notes.</p>
+<p data-i18n="about.idea-2">UniSkilled brings the two of you together. They teach the course online and earn money from it. You learn from someone who remembers which parts were hard.</p>
+<p data-i18n="about.idea-3">For all the days without a lesson there is Study Campus. It keeps your courses, deadlines, books and practice questions in one place, and it is free for university students whether or not you book a tutor.</p></div>
 </section>
 
-<!-- WHAT WE DO -->
-<section class="section">
-  <div data-i18n="about.what-we-do" class="section-eyebrow">What we do</div>
-  <div class="how-wrap">
-    <div>
-      <h2 data-i18n="about.two-thingsdone-properly" class="section-title">Peer tutoring,<br><em>done properly.</em></h2>
-      <p data-i18n="about.peer-tutoring-is-live" class="section-sub">Students teach the courses they know.</p>
-      <p data-i18n="about.tutors-earn-the-verified" style="font-size:.85rem;color:var(--mid);line-height:1.75">Tutors earn the ✓ Verified badge by confirming a code sent to their university inbox — so you can see at a glance who's been checked. Payments are held by UniSkilled until 48 hours after each session, so there's time to report a problem before the tutor is paid.</p>
-    </div>
-    <div>
-      <!-- Tutoring flow -->
-      <div data-i18n="about.tutoring" class="how-col-title">🎓 Tutoring</div>
-      <div class="how-step">
-        <div class="how-num">1</div>
-        <div><div data-i18n="about.student-signs-up-as" class="how-step-title">Student signs up as a tutor</div><div data-i18n="about.any-email-works-to" class="how-step-desc">Any email works to sign up. To earn the Verified badge, they confirm a code sent to their university inbox.</div></div>
-      </div>
-      <div class="how-step">
-        <div class="how-num">2</div>
-        <div><div data-i18n="about.they-list-the-subjects" class="how-step-title">They list the subjects they can teach</div><div data-i18n="about.set-their-rate-and" class="how-step-desc">Set their rate and availability. All sessions take place online.</div></div>
-      </div>
-      <div class="how-step">
-        <div class="how-num">3</div>
-        <div><div data-i18n="about.students-book-and-pay" class="how-step-title">Students book and pay through the platform</div><div data-i18n="about.youre-only-charged-once" class="how-step-desc">You're only charged once the tutor accepts. Payment is then held until 48 hours after the session.</div></div>
-      </div>
-      <div class="how-step">
-        <div class="how-num">4</div>
-        <div><div data-i18n="about.tutor-is-paid-automatically" class="how-step-title">Tutor is paid automatically after the session</div><div data-i18n="about.funds-are-released-48" class="how-step-desc">Funds are released 48 hours after the session, unless an issue has been reported.</div></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- SESSION SHOWCASE -->
-<div class="showcase-wrap">
-  <div class="showcase-inner">
-    <div class="showcase-text fade-up">
-      <div data-i18n="about.real-sessions-real-learning" class="showcase-eyebrow">Real sessions, real learning</div>
-      <h2 data-i18n="about.online-tutoring-thatactually-wor" class="showcase-title">Online tutoring that<br><em>actually works</em></h2>
-      <p data-i18n="about.uniskilled-tutoring-sessions-hap" class="showcase-desc">UniSkilled tutoring sessions happen online — live and interactive. Tutors share screens, explain concepts, and answer questions in real time. Just like being in the same room.</p>
-      <div data-i18n="about.live-video-sessions-screen" class="showcase-pills">
-        <span class="showcase-pill">📹 Live video sessions</span>
-        <span class="showcase-pill">🖥️ Screen sharing</span>
-        <span class="showcase-pill">💬 In-session chat</span>
-        <span class="showcase-pill">📝 Session notes</span>
-        <span class="showcase-pill">🎓 Verified tutor badges</span>
-        <span class="showcase-pill">⏱️ Flexible scheduling</span>
-      </div>
-      <a data-i18n="about.find-a-tutor" href="find-tutors" class="btn-white" style="font-family:Manrope,sans-serif;font-size:.85rem;font-weight:700;background:#fff;color:var(--ink);border:none;border-radius:9px;padding:.65rem 1.4rem;cursor:pointer;transition:all .18s;text-decoration:none;display:inline-flex;align-items:center;gap:6px">Find a tutor →</a>
-    </div>
-    <div class="showcase-img-wrap fade-up">
-      <div class="showcase-img-frame">
-        <div data-i18n="about.live-session" class="showcase-live-badge"><span class="showcase-live-dot"></span>Live session</div>
-        <img data-i18n-attr="alt:about.live-uniskilled-tutoring-session.alt" src="about-live-session.jpg" alt="Live UniSkilled tutoring session — Algebra 101 with tutor Sarah J. and three students" loading="lazy">
-      </div>
-      <div class="showcase-caption">
-        <span data-i18n="about.algebra-101-uniskilled-live" class="showcase-caption-text">Algebra 101 · UniSkilled live session</span>
-        <div data-i18n="about.verified-tutor-mathematics-3" class="showcase-stat-row">
-          <span class="showcase-stat-pill">🎓 Verified tutor</span>
-          <span class="showcase-stat-pill">📐 Mathematics</span>
-          <span class="showcase-stat-pill">👥 3 students</span>
-        </div>
-      </div>
-    </div>
-  </div>
+<section class="dir" aria-labelledby="dirh"><div class="in">
+<div class="dh"><h2 data-i18n="about.dir-h" id="dirh">Everything on UniSkilled</h2><p data-i18n="about.dir-p">Choose a part to look inside. These are the real pages. The people, courses and amounts in them are examples.</p></div>
+<div class="rooms">
+<section class="rg"><h3><span data-i18n="about.g-campus">Study Campus</span><small data-i18n="about.n-campus">Free</small></h3><ul>
+<li><button type="button" class="rb" aria-expanded="true" aria-controls="rm-today"><span data-i18n="about.r-today">Today</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+<div class="rp" id="rm-today"><picture><source media="(max-width:900px)" srcset="media/about/today-phone.webp" type="image/webp"><img data-i18n-attr="alt:about.r-today-alt" src="media/about/today.webp" alt="Today in Study Campus: a morning greeting, the study time left, the next step and the timetable" width="1400" height="860" loading="lazy" decoding="async"></picture><div class="rt"><p data-i18n="about.r-today-p">What is due, what is late and how long it should take, next to your timetable.</p><a data-i18n="about.r-today-a" href="studyhq?demo=1#/today">Try it with sample data</a></div></div></li>
+<li><button type="button" class="rb" aria-expanded="false" aria-controls="rm-deadlines"><span data-i18n="about.r-deadlines">Deadlines and exams</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+<div class="rp" id="rm-deadlines"><picture><source media="(max-width:900px)" srcset="media/about/deadlines-phone.webp" type="image/webp"><img data-i18n-attr="alt:about.r-deadlines-alt" src="media/about/deadlines.webp" alt="Exams and deadlines: a late assignment that needs a decision and the hand-ins of this week" width="1400" height="860" loading="lazy" decoding="async"></picture><div class="rt"><p data-i18n="about.r-deadlines-p">Add a syllabus as a PDF or Word file and check the dates it finds. The busiest weeks show up early.</p><a data-i18n="about.r-deadlines-a" href="studyhq?demo=1#/assignments">Try it with sample data</a></div></div></li>
+<li><button type="button" class="rb" aria-expanded="false" aria-controls="rm-courses"><span data-i18n="about.r-courses">My courses</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+<div class="rp" id="rm-courses"><picture><source media="(max-width:900px)" srcset="media/about/courses-phone.webp" type="image/webp"><img data-i18n-attr="alt:about.r-courses-alt" src="media/about/courses.webp" alt="My courses: four courses shown as planets around a bright centre" width="1400" height="860" loading="lazy" decoding="async"></picture><div class="rt"><p data-i18n="about.r-courses-p">Every course is a planet. Its ring shows how much you have finished, and its moons are deadlines that move closer.</p><a data-i18n="about.r-courses-a" href="studyhq?demo=1#/courses">Try it with sample data</a></div></div></li>
+<li><button type="button" class="rb" aria-expanded="false" aria-controls="rm-library"><span data-i18n="about.r-library">Library</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+<div class="rp" id="rm-library"><picture><source media="(max-width:900px)" srcset="media/about/library-phone.webp" type="image/webp"><img data-i18n-attr="alt:about.r-library-alt" src="media/about/library.webp" alt="The library: course books on a shelf, one of them turned to show its cover" width="1400" height="860" loading="lazy" decoding="async"></picture><div class="rt"><p data-i18n="about.r-library-p">Books, articles, slides and notes on one shelf, open where you stopped reading. Campus AI finds the passage you need in your own notes.</p><a data-i18n="about.r-library-a" href="studyhq?demo=1#/library">Try it with sample data</a></div></div></li>
+<li><button type="button" class="rb" aria-expanded="false" aria-controls="rm-sources"><span data-i18n="about.r-sources">Find sources</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+<div class="rp" id="rm-sources"><picture><source media="(max-width:900px)" srcset="media/about/sources-phone.webp" type="image/webp"><img data-i18n-attr="alt:about.r-sources-alt" src="media/about/sources.webp" alt="Find sources: a search box for papers, books and theses" width="1400" height="860" loading="lazy" decoding="async"></picture><div class="rt"><p data-i18n="about.r-sources-p">Search more than 250 million academic works by topic or by your essay question, copy the citation and keep the source.</p><a data-i18n="about.r-sources-a" href="studyhq?demo=1#/sources">Try it with sample data</a></div></div></li>
+<li><button type="button" class="rb" aria-expanded="false" aria-controls="rm-quiz"><span data-i18n="about.r-quiz">Quiz me</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+<div class="rp" id="rm-quiz"><picture><source media="(max-width:900px)" srcset="media/about/quiz-phone.webp" type="image/webp"><img data-i18n-attr="alt:about.r-quiz-alt" src="media/about/quiz.webp" alt="Quiz me: a practice question with four answers" width="1400" height="860" loading="lazy" decoding="async"></picture><div class="rt"><p data-i18n="about.r-quiz-p">Practice questions from your own books and notes, with the source shown after each answer.</p><a data-i18n="about.r-quiz-a" href="studyhq?demo=1#/learn">Try it with sample data</a></div></div></li>
+<li><button type="button" class="rb" aria-expanded="false" aria-controls="rm-skills"><span data-i18n="about.r-skills">Academic Skills</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+<div class="rp" id="rm-skills"><picture><source media="(max-width:900px)" srcset="media/about/skills-phone.webp" type="image/webp"><img data-i18n-attr="alt:about.r-skills-alt" src="media/about/skills.webp" alt="Academic Skills: a list of free courses, each with its cover" width="1400" height="860" loading="lazy" decoding="async"></picture><div class="rt"><p data-i18n="about.r-skills-p">Free courses in AI, languages and academic skills. Your notes and progress are saved.</p><a data-i18n="about.r-skills-a" href="academic-skills?demo=1">Try it with sample data</a></div></div></li></ul></section>
+<section class="rg"><h3><span data-i18n="about.g-lessons">Tutoring</span><small data-i18n="about.n-lessons">From €10</small></h3><ul>
+<li><button type="button" class="rb" aria-expanded="false" aria-controls="rm-find"><span data-i18n="about.r-find">Find a tutor</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+<div class="rp" id="rm-find"><picture><source media="(max-width:900px)" srcset="media/about/find-phone.webp" type="image/webp"><img data-i18n-attr="alt:about.r-find-alt" src="media/about/find.webp" alt="Find a tutor: four example tutors who passed Statistics II, with their hourly rates" width="1400" height="860" loading="lazy" decoding="async"></picture><div class="rt"><p data-i18n="about.r-find-p">Search by course and see who passed it, at which university and in which semester. A request is free.</p><a data-i18n="about.r-find-a" href="find-tutors">Find a tutor</a></div></div></li>
+<li><button type="button" class="rb" aria-expanded="false" aria-controls="rm-classroom"><span data-i18n="about.r-classroom">The classroom</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+<div class="rp" id="rm-classroom"><picture><source media="(max-width:900px)" srcset="media/about/classroom-phone.webp" type="image/webp"><img data-i18n-attr="alt:about.r-classroom-alt" src="media/about/classroom.webp" alt="The UniSkilled classroom: tutor and student on video beside a problem sheet they both write on" width="1400" height="860" loading="lazy" decoding="async"></picture><div class="rt"><p data-i18n="about.r-classroom-p">Talk by video and write on the same whiteboard, PDF or code. It runs in your browser, with nothing to install.</p><a data-i18n="about.r-classroom-a" href="./#room-title">See inside a lesson</a></div></div></li>
+<li><button type="button" class="rb" aria-expanded="false" aria-controls="rm-exam"><span data-i18n="about.r-exam">Exam preparation</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+<div class="rp" id="rm-exam"><picture><source media="(max-width:900px)" srcset="media/about/exam-phone.webp" type="image/webp"><img data-i18n-attr="alt:about.r-exam-alt" src="media/about/exam.webp" alt="Exam preparation: an example mock exam and the details of a revision session" width="1400" height="860" loading="lazy" decoding="async"></picture><div class="rt"><p data-i18n="about.r-exam-p">Live revision sessions and mock exams for your course, in groups of two to four students.</p><a data-i18n="about.r-exam-a" href="exam-preparation">See exam sessions</a></div></div></li>
+<li><button type="button" class="rb" aria-expanded="false" aria-controls="rm-request"><span data-i18n="about.r-request">Request a course</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+<div class="rp" id="rm-request"><picture><source media="(max-width:900px)" srcset="media/about/request-phone.webp" type="image/webp"><img data-i18n-attr="alt:about.r-request-alt" src="media/about/request.webp" alt="A shelf of course books with an empty place marked Your course" width="1400" height="860" loading="lazy" decoding="async"></picture><div class="rt"><p data-i18n="about.r-request-p">Nobody for your course yet? Ask for it, and students who passed it can answer you.</p><a data-i18n="about.r-request-a" href="find-tutors#request">Request a course</a></div></div></li></ul></section>
+<section class="rg"><h3><span data-i18n="about.g-teaching">Teaching</span><small data-i18n="about.n-teaching">Free to join</small></h3><ul>
+<li><button type="button" class="rb" aria-expanded="false" aria-controls="rm-hours"><span data-i18n="about.r-hours">Teaching hours</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+<div class="rp" id="rm-hours"><picture><source media="(max-width:900px)" srcset="media/about/hours-phone.webp" type="image/webp"><img data-i18n-attr="alt:about.r-hours-alt" src="media/about/hours.webp" alt="My availability: weekly teaching hours beside a drawn week" width="1400" height="860" loading="lazy" decoding="async"></picture><div class="rt"><p data-i18n="about.r-hours-p">Set your hourly rate and your weekly hours, then choose which requests you accept.</p><a data-i18n="about.r-hours-a" href="onboarding?role=tutor">Become a tutor</a></div></div></li>
+<li><button type="button" class="rb" aria-expanded="false" aria-controls="rm-earnings"><span data-i18n="about.r-earnings">Earnings and payouts</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+<div class="rp" id="rm-earnings"><picture><source media="(max-width:900px)" srcset="media/about/earnings-phone.webp" type="image/webp"><img data-i18n-attr="alt:about.r-earnings-alt" src="media/about/earnings.webp" alt="Earnings and payouts: example amounts booked, on hold and paid out" width="1400" height="860" loading="lazy" decoding="async"></picture><div class="rt"><p data-i18n="about.r-earnings-p">See what is booked, on hold and paid out. Finished lessons and reviews build a certificate you can share.</p><a data-i18n="about.r-earnings-a" href="onboarding?role=tutor">Become a tutor</a></div></div></li></ul></section>
 </div>
+</div></section>
 
-
-<div class="divider"></div>
-
-<!-- WHO IT'S FOR -->
-<section class="section">
-  <div data-i18n="about.who-its-for" class="section-eyebrow">Who it's for</div>
-  <h2 data-i18n="about.built-for-three-groupsall" class="section-title">Built for students<br><em>and universities.</em></h2>
-  <div class="who-grid">
-
-    <!-- Students -->
-    <div class="who-card blue fade-up">
-      <div class="who-ico" style="background:var(--blue-l)">🎓</div>
-      <div data-i18n="about.students" class="who-title">Students</div>
-      <p data-i18n="about.you-already-have-skills" class="who-desc">You already have skills that people will pay for. UniSkilled gives you the platform to earn from them — with verified credentials that follow you into your career.</p>
-      <ul class="who-list">
-        <li data-i18n="about.offer-tutoring-in-your">Offer tutoring in your subject area</li>
-        <li data-i18n="about.get-paid-through-secure">Get paid securely, with every payment held by UniSkilled</li>
-        <li data-i18n="about.build-a-verified-credential">Build a verified credential record</li>
-        <li data-i18n="about.work-flexibly-around-your">Work flexibly around your studies</li>
-      </ul>
-      <a data-i18n="about.start-earning" href="signin" class="who-cta">Start earning →</a>
-    </div>
-
-    <!-- Universities -->
-    <div class="who-card purple fade-up">
-      <div class="who-ico" style="background:var(--purple-bg)">🏛️</div>
-      <div data-i18n="about.universities" class="who-title">Universities</div>
-      <p data-i18n="about.uniskilled-helps-your-students" class="who-desc">UniSkilled helps your students build real-world experience and earn while they study — with verified credentials that can be officially recognised as extracurricular achievement.</p>
-      <ul class="who-list">
-        <li data-i18n="about.students-earn-verified-credentia">Students earn verified credentials on platform</li>
-        <li data-i18n="about.no-university-permission-or">No university permission or integration required</li>
-        <li data-i18n="about.tutor-verification-through-unive">Tutor verification through university email</li>
-        <li data-i18n="about.partner-programme-available">Partner programme available</li>
-      </ul>
-      <a data-i18n="about.partner-with-us" href="mailto:hello@uniskilled.com" class="who-cta">Partner with us →</a>
-    </div>
-
-  </div>
+<section class="in money" aria-labelledby="monh">
+<div class="mh"><h2 data-i18n="about.money-h" id="monh">Where your €20 goes</h2>
+<div><p data-i18n="about.money-p">You pay the price you see. There is no extra fee for students, and our share comes out of the lesson price.</p>
+<div class="seg" role="group" data-i18n-attr="aria-label:about.seg-label" aria-label="Type of lesson"><button data-i18n="about.seg-one" type="button" aria-pressed="true" data-m="one">One-to-one</button><button data-i18n="about.seg-group" type="button" aria-pressed="false" data-m="group">Group</button></div></div></div>
+<div class="bar" id="bar" aria-live="polite"><div class="a"><span data-i18n="about.bar-a">To the tutor</span><b data-i18n="about.bar-an"><span class="on">€16</span><span class="gr">€15</span></b></div><div class="b"><span data-i18n="about.bar-b">To us</span><b data-i18n="about.bar-bn"><span class="on">€4</span><span class="gr">€5</span></b></div></div>
+<ol class="steps">
+<li><strong data-i18n="about.s1">You ask</strong><p data-i18n="about.s1-p">Sending a request costs nothing.</p></li>
+<li><strong data-i18n="about.s2">The tutor accepts</strong><p data-i18n="about.s2-p">Only now do you pay, by card. The smallest one-to-one booking is €15.</p></li>
+<li><strong data-i18n="about.s3">You have the lesson</strong><p data-i18n="about.s3-p">UniSkilled holds the money, so there is time to report a problem.</p></li>
+<li><strong data-i18n="about.s4">48 hours later</strong><p data-i18n="about.s4-p">The tutor is paid.</p></li>
+</ol>
+<a data-i18n="about.refund" class="lk" href="legal#refund">Read the refund policy</a>
 </section>
 
-<div class="divider"></div>
+<section class="in qa"><div class="ql"><h2 data-i18n="about.qa-h">Fair questions to ask us</h2><figure class="see"><figcaption><b data-i18n="about.see-h">What your tutor sees</b></figcaption>
+<div class="msg"><span data-i18n="about.see-av" class="av" aria-hidden="true">LH</span><div><strong data-i18n="about.see-name">Lina H.</strong><p data-i18n="about.see-msg">I get lost in hypothesis tests. Can we go through problem set 4 together?</p></div></div>
+<p data-i18n="about.see-only" class="only">Only you see</p><ul>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg><span data-i18n="about.see-1">Your library</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg><span data-i18n="about.see-2">Your notes</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg><span data-i18n="about.see-3">Your deadlines</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg><span data-i18n="about.see-4">Your quiz results</span></li></ul></figure></div><dl><div><dt data-i18n="about.q-ver">Is the tutor really a student there?</dt><dd data-i18n="about.q-ver-a">A tutor with the Verified badge has confirmed a code sent to their university email. Tutors enter their own grades, and their profiles say so.</dd></div><div><dt data-i18n="about.q-wrong">What if something goes wrong?</dt><dd data-i18n="about.q-wrong-a">If the tutor cancels, you get all your money back. If they don't show up, report it within 48 hours. A person looks at every report, and the tutor isn't paid while it is open.</dd></div><div><dt data-i18n="about.q-lib">Who can open my files?</dt><dd data-i18n="about.q-lib-a">Only you. Tutors and other students can't open your library, even after you book a lesson.</dd></div><div><dt data-i18n="about.q-rec">Are lessons recorded?</dt><dd data-i18n="about.q-rec-a">No. In the UniSkilled classroom, video, sound and chat go directly between the two of you.</dd></div><div><dt data-i18n="about.q-data">Where is my data?</dt><dd data-i18n="about.q-data-a">In a database in Stockholm, inside the EU. We don't sell your data or show you ads, and you can ask for a copy or have it deleted. <a href="legal#privacy">Privacy policy</a></dd></div></dl></section>
 
-<!-- VALUES -->
-<div class="values-bg">
-  <div class="values-inner">
-    <div data-i18n="about.what-we-stand-for" class="section-eyebrow">What we stand for</div>
-    <h2 data-i18n="about.how-we-do-things" class="section-title">How we do things</h2>
-    <div class="values-grid">
-      <div class="val-card fade-up">
-        <div class="val-ico">🔐</div>
-        <div data-i18n="about.no-badge-without-proof" class="val-title">No badge without proof</div>
-        <div data-i18n="about.tutors-confirm-their-university" class="val-desc">Tutors confirm their university email before the ✓ Verified badge appears.</div>
-      </div>
-      <div class="val-card fade-up">
-        <div class="val-ico">💰</div>
-        <div data-i18n="about.payment-protected-always" class="val-title">Payment protected — always</div>
-        <div data-i18n="about.all-payments-go-through" class="val-desc">All payments are held by UniSkilled. Tutors are paid 48 hours after each session. If something goes wrong, it can be reported before any money is released.</div>
-      </div>
-      <div class="val-card fade-up">
-        <div class="val-ico">⚖️</div>
-        <div data-i18n="about.fair-to-both-sides" class="val-title">Fair to both sides</div>
-        <div data-i18n="about.platform-fees-are-low" class="val-desc">Platform fees are low and transparent. Students keep most of what they earn. No hidden charges.</div>
-      </div>
-      <div class="val-card fade-up">
-        <div class="val-ico">🏆</div>
-        <div data-i18n="about.credentials-that-mean-something" class="val-title">Credentials that mean something</div>
-        <div data-i18n="about.every-completed-session-and" class="val-desc">Every completed session and review builds a tutor's track record, with a certificate they can share.</div>
-      </div>
-      <div class="val-card fade-up">
-        <div class="val-ico">🌍</div>
-        <div data-i18n="about.built-for-international-students" class="val-title">Built for international students</div>
-        <div data-i18n="about.multiple-currencies-gdpr-complia" class="val-desc">Multiple currencies. GDPR compliant. EU-hosted data. Designed for students studying abroad, international programmes, and universities everywhere.</div>
-      </div>
-      <div class="val-card fade-up">
-        <div class="val-ico">🔒</div>
-        <div data-i18n="about.privacy-first" class="val-title">Privacy first</div>
-        <div data-i18n="about.we-do-not-sell" class="val-desc">We do not sell user data. We do not run ads. Student CVs and documents are private. You control what is visible on your profile at all times.</div>
-      </div>
-    </div>
-  </div>
-</div>
+<section class="who"><div class="in"><h2 data-i18n="about.who-h">Which one is you?</h2><div class="wg"><div ><h3 data-i18n="about.w-study">You have an exam coming</h3><p data-i18n="about.w-study-p">Plan the weeks before it in Study Campus, for free. When you get stuck, ask a student who passed the course.</p><a data-i18n="about.w-study-a" href="join" class="lk">Start free</a></div><div ><h3 data-i18n="about.w-teach">You passed the course</h3><p data-i18n="about.w-teach-p">Teach it online at your own rate and hours. You keep 80% of every one-to-one lesson.</p><a data-i18n="about.w-teach-a" href="onboarding?role=tutor" class="lk">Become a tutor</a></div><div id="universities"><h3 data-i18n="about.w-uni">You work at a university</h3><p data-i18n="about.w-uni-p">Your students can use UniSkilled today, with nothing to set up on your side. Write to us and we'll show you Study Campus with sample data.</p><a data-i18n="about.w-uni-a" href="mailto:info@uniskilled.com?subject=University%20partnership" class="lk">Email us</a></div></div></div></section>
 
-<!-- TRUST -->
-<section class="section">
-  <div data-i18n="about.why-trust-us" class="section-eyebrow">Why trust us</div>
-  <h2 data-i18n="about.what-makes-uniskilleddifferent" class="section-title">What makes UniSkilled<br><em>different</em></h2>
-  <div class="trust-row">
-    <div class="trust-item fade-up">
-      <div class="trust-ico">✉️</div>
-      <div data-i18n="about.university-email-verified" class="trust-title">University email verified</div>
-      <div data-i18n="about.no-badge-without-proof-2" class="trust-desc">No badge without proof. Tutors confirm their university email before the ✓ Verified badge appears.</div>
-    </div>
-    <div class="trust-item fade-up">
-      <div class="trust-ico">🏦</div>
-      <div data-i18n="about.escrow-payments" class="trust-title">Payment held</div>
-      <div data-i18n="about.payments-are-held-by" class="trust-desc">Payments are held by UniSkilled until 48 hours after the session. Both sides protected.</div>
-    </div>
-    <div class="trust-item fade-up">
-      <div class="trust-ico">🧑‍⚖️</div>
-      <div data-i18n="about.dispute-resolution" class="trust-title">Dispute resolution</div>
-      <div data-i18n="about.a-real-person-reviews" class="trust-desc">A real person reviews every reported issue and can refund in full or in part.</div>
-    </div>
-    <div class="trust-item fade-up">
-      <div class="trust-ico">📜</div>
-      <div data-i18n="about.gdpr-compliant" class="trust-title">GDPR compliant</div>
-      <div data-i18n="about.eu-hosted-gdpr-compliant-your-da" class="trust-desc">EU-hosted, GDPR-compliant. Your data is yours — export or delete it anytime.</div>
-    </div>
-  </div>
-
-  <!-- Comparison table -->
-  <div class="diff-wrap" style="margin-top:3.5rem">
-    <div class="diff-text">
-      <div data-i18n="about.where-we-are" class="section-eyebrow">Where we are</div>
-      <h2 data-i18n="about.whats-liveand-whats-next" class="section-title" style="font-size:1.6rem">What you get<br><em>today</em></h2>
-      <p data-i18n="about.tutoring-is-fully-running" class="section-sub" style="font-size:.88rem">Tutoring is fully running today.</p>
-    </div>
-    <div class="diff-table fade-up">
-      <div data-i18n="about.feature-live-today-coming" class="diff-table-hd">
-        <span>Feature</span>
-        <span>Live today</span>
-      </div>
-      <div class="diff-row"><div data-i18n="about.university-email-verification" class="diff-feat">University email verification</div><div class="diff-check diff-yes">✓</div></div>
-      <div class="diff-row"><div data-i18n="about.payment-held-48h-after" class="diff-feat">Payment held 48h after sessions</div><div class="diff-check diff-yes">✓</div></div>
-      <div class="diff-row"><div data-i18n="about.human-reviewed-issue-reports" class="diff-feat">Human-reviewed issue reports</div><div class="diff-check diff-yes">✓</div></div>
-      <div class="diff-row"><div data-i18n="about.group-sessions" class="diff-feat">Group sessions</div><div class="diff-check diff-yes">✓</div></div>
-      <div class="diff-row"><div data-i18n="about.shareable-tutor-certificate" class="diff-feat">Shareable tutor certificate</div><div class="diff-check diff-yes">✓</div></div>
-      <div class="diff-row"><div data-i18n="about.eu-hosted-data-gdpr" class="diff-feat">EU-hosted data, GDPR</div><div class="diff-check diff-yes">✓</div></div>
-      <div class="diff-row"><div data-i18n="about.free-to-join" class="diff-feat">Free to join</div><div class="diff-check diff-yes">✓</div></div>
-    </div>
-  </div>
-</section>
-
-<!-- CTA -->
-<section class="section" style="padding-top:0">
-  <div class="cta-wrap fade-up">
-    <div data-i18n="about.join-uniskilled" class="cta-eyebrow">✦ Join UniSkilled</div>
-    <h2 data-i18n="about.ready-to-get-startedit" class="cta-title">Ready to get started?<br><em>It takes 2 minutes.</em></h2>
-    <p data-i18n="about.sign-up-with-any" class="cta-sub">Sign up with any email. No subscription required to join.</p>
-    <div data-i18n="about.im-a-student-im" class="cta-btns">
-      <a href="signin" class="btn-white">🎓 I'm a student</a>
-      <a href="mailto:hello@uniskilled.com" class="btn-outline-white">🏛️ University partnership</a>
-    </div>
-  </div>
-</section>
-
-<!-- FOOTER -->
-<footer>
-  <div class="footer-inner">
-    <div class="footer-top">
-      <div>
-        <a class="footer-logo" href="./">
-          <img class="footer-logo-icon" src="uniskilled-logo-icon-white.png?v=20261101" alt="" width="30" height="30">
-          <span class="footer-logo-text">UniSkilled</span>
-        </a>
-        <p data-i18n="about.the-global-student-talent" class="footer-tagline">The global student talent platform. Verified skills, protected payments, and built for international students — wherever you study.</p>
-      </div>
-      <div class="footer-col">
-        <div data-i18n="about.platform" class="footer-col-title">Platform</div>
-        <a data-i18n="about.tutoring-2" href="find-tutors">Tutoring</a>
-        <a data-i18n="about.sign-up" href="signin">Sign up</a>
-        <a data-i18n="about.sign-in" href="signin">Sign in</a>
-      </div>
-      <div class="footer-col">
-        <div data-i18n="about.company" class="footer-col-title">Company</div>
-        <a data-i18n="about.about" href="about">About</a>
-        <a data-i18n="about.contact" href="mailto:hello@uniskilled.com">Contact</a>
-        <a data-i18n="about.university-partnerships" href="mailto:hello@uniskilled.com">University partnerships</a>
-        <a href="https://www.instagram.com/uni.skilled/" target="_blank" rel="noopener noreferrer" dir="ltr">Instagram</a>
-        <a href="https://www.linkedin.com/company/145492362/" target="_blank" rel="noopener noreferrer" dir="ltr">LinkedIn</a>
-      </div>
-      <div class="footer-col">
-        <div data-i18n="about.legal" class="footer-col-title">Legal</div>
-        <a data-i18n="about.terms-of-service" href="legal#terms">Terms of Service</a>
-        <a data-i18n="about.privacy-policy" href="legal#privacy">Privacy Policy</a>
-        <a data-i18n="about.cookie-policy" href="legal#cookies">Cookie Policy</a>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <div data-i18n="about.2026-uniskilled-all-rights" class="footer-copy">© 2026 UniSkilled. All rights reserved.</div>
-      <div data-i18n="about.privacy-terms-cookies" class="footer-legal">
-        <a href="legal#privacy">Privacy</a>
-        <a href="legal#terms">Terms</a>
-        <a href="legal#cookies">Cookies</a>
-      </div>
-      <div data-i18n="about.company-details" class="footer-copy" style="flex-basis:100%;font-size:0.72rem;line-height:1.6;">UniSkilled is operated by UNISKILLED LTD, registered in England and Wales, company number 17574736. Registered office: <span dir="ltr">65 London Wall, London EC2M 5TU, United Kingdom</span>.</div>
-    </div>
-  </div>
-</footer>
-
+<section class="in co"><h2 data-i18n="about.co-h">The company</h2><dl>
+<div><dt data-i18n="about.co-name">Registered name</dt><dd data-i18n="about.co-name-v">UNISKILLED LTD</dd></div>
+<div><dt data-i18n="about.co-no">Company number</dt><dd data-i18n="about.co-no-v">17574736, registered in England and Wales</dd></div>
+<div><dt data-i18n="about.co-of">Registered office</dt><dd><span dir="ltr">65 London Wall, London EC2M 5TU, United Kingdom</span></dd></div>
+<div><dt data-i18n="about.co-lang">Website languages</dt><dd data-i18n="about.co-lang-v">English and Arabic</dd></div>
+<div><dt data-i18n="about.co-mail">Email</dt><dd><a data-i18n="about.co-mail-v" href="mailto:info@uniskilled.com">info@uniskilled.com</a></dd></div>
+<div><dt data-i18n="about.co-soc">Follow us</dt><dd class="so"><a href="https://www.linkedin.com/company/145492362/" target="_blank" rel="noopener noreferrer" dir="ltr">LinkedIn</a><a href="https://www.instagram.com/uni.skilled/" target="_blank" rel="noopener noreferrer" dir="ltr">Instagram</a></dd></div>
+</dl></section>
+</main>
+<footer><div class="in"><div class="ft">
+<div><a class="fl" href="./"><img src="uniskilled-logo-icon-white.png?v=20261101" alt="" width="28" height="28">UniSkilled</a><p data-i18n="about.ft-tag">Study your exact course, with Study Campus and peers who passed it.</p></div>
+<div><h3 data-i18n="about.ft-campus">Study Campus</h3><a data-i18n="about.ft-comp" href="studyhq#/companion">Companion (AI)</a><a data-i18n="about.ft-quiz" href="studyhq#/learn">Quiz me and review</a><a data-i18n="about.ft-exams" href="studyhq#/assignments">Exams and deadlines</a><a data-i18n="about.ft-demo" href="study-campus">Explore with sample data</a></div>
+<div><h3 data-i18n="about.ft-tut">Peer tutoring</h3><a data-i18n="about.ft-find" href="find-tutors">Find a tutor</a><a data-i18n="about.ft-exam" href="exam-preparation">Exam preparation</a><a data-i18n="about.ft-become" href="onboarding?role=tutor">Become a tutor</a></div>
+<div><h3 data-i18n="about.ft-co">Company</h3><a data-i18n="about.ft-about" href="about">About</a><a data-i18n="about.ft-partner" href="#universities">Partner with us</a><a data-i18n="about.ft-contact" href="mailto:info@uniskilled.com">Contact</a></div>
+<div><h3 data-i18n="about.ft-legal">Legal</h3><a data-i18n="about.ft-terms" href="legal">Terms of Service</a><a data-i18n="about.ft-priv" href="legal#privacy">Privacy Policy</a><a data-i18n="about.ft-cook" href="legal#cookies">Cookie Policy</a><a data-i18n="about.ft-ref" href="legal#refund">Refund Policy</a><a data-i18n="about.ft-imp" href="legal#impressum">Impressum</a></div>
+<div><h3 data-i18n="about.ft-touch">Get in touch</h3><a data-i18n="about.ft-mail" href="mailto:info@uniskilled.com">info@uniskilled.com</a><a href="https://www.instagram.com/uni.skilled/" target="_blank" rel="noopener noreferrer" dir="ltr">Instagram</a><a href="https://www.linkedin.com/company/145492362/" target="_blank" rel="noopener noreferrer" dir="ltr">LinkedIn</a></div>
+</div><div class="fb"><p data-i18n="about.ft-c">© 2026 UniSkilled. All rights reserved.</p><p data-i18n="about.company-details">UniSkilled is operated by UNISKILLED LTD, registered in England and Wales, company number 17574736. Registered office: <span dir="ltr">65 London Wall, London EC2M 5TU, United Kingdom</span>.</p></div></div></footer>
 <script>
-// ── XSS protection (security review Oct 2026) ──
-function __esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/`/g,'&#96;');}
-function __safeUrl(u){u=String(u==null?'':u).trim();if(!u)return '';if(/^(https?:)?\/\//i.test(u)||/^data:image\//i.test(u)||/^(?![a-z][a-z0-9+.-]*:)[^\s]*$/i.test(u))return __esc(u);return '#';}
-function __jsStr(v){return __esc(JSON.stringify(String(v==null?'':v)).slice(1,-1).replace(/'/g,'\\x27'));}
-
-// Scroll animations
 (function(){
-  var io = new IntersectionObserver(function(entries){
-    entries.forEach(function(e){
-      if(e.isIntersecting){
-        e.target.classList.add('visible');
-      }
-    });
-  },{threshold:0.08});
-  document.querySelectorAll('.fade-up').forEach(function(el,i){
-    el.style.transitionDelay = (i % 4) * 0.09 + 's';
-    io.observe(el);
-  });
+  var rb=[].slice.call(document.querySelectorAll('.rb')),phone=matchMedia('(max-width:900px)');
+  rb.forEach(function(b){b.addEventListener('click',function(){
+    var on=b.getAttribute('aria-expanded')==='true';
+    if(on&&!phone.matches)return;                       /* desktop: one part always stays open */
+    var y=b.getBoundingClientRect().top;
+    rb.forEach(function(o){o.setAttribute('aria-expanded',o===b&&!on);o.nextElementSibling.classList.toggle('in-now',o===b)});
+    if(phone.matches)scrollBy({top:b.getBoundingClientRect().top-y,behavior:'instant'});   /* the tapped row stays under the finger */
+  })});
+  /* fetch the other pictures once the section is near, so switching is instant */
+  var dir=document.querySelector('.dir');
+  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(e){if(!e[0].isIntersecting)return;io.disconnect();if(!phone.matches)dir.querySelectorAll('.rp img').forEach(function(i){i.loading='eager';new Image().src=i.src})},{rootMargin:'300px'});io.observe(dir)}
+  var bar=document.getElementById('bar'),seg=[].slice.call(document.querySelectorAll('.seg button'));
+  seg.forEach(function(s){s.addEventListener('click',function(){bar.classList.toggle('group',s.dataset.m==='group');seg.forEach(function(o){o.setAttribute('aria-pressed',o===s)})})});
 })();
 </script>
 <script src="supabase-config.js"></script>
