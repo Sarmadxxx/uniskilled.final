@@ -1280,7 +1280,7 @@
     ['overview', 'home', function () { return T('nav.home', 'Home'); }, ''],
     ['courses', 'book', function () { return T('nav.courses', 'Courses'); }, 'learn'],
     // AI companion (studyhq-companion.js): ask your notes, explain it back, mistake notebook.
-    ['companion', 'spark', function () { return T('nav.companion', 'AI companion'); }, 'learn'],
+    ['companion', 'spark', function () { return window.StudyAIHub && window.StudyAIHub.enabled ? 'Study assistant' : T('nav.companion', 'AI companion'); }, 'learn'],
     ['library', 'books', function () { return T('nav.mylibrary', 'Library'); }, 'learn'],
     // Find sources (studyhq-sources.js): scholarly search through the find-sources server function.
     ['sources', 'search', function () { return T('nav.sources', 'Find sources'); }, 'learn'],
@@ -1294,6 +1294,7 @@
     ['requests', 'flag', function () { return T('nav.requests', 'My requests'); }, 'tutoring'],
     ['teach', 'cap', function () { return T('nav.teach', 'Teach on UniSkilled'); }, 'account']
   ];
+  if (window.StudyAIHub && window.StudyAIHub.enabled) NAV.splice(1, 0, ['ai', 'spark', function () { return 'UniSkilled AI'; }, 'learn']);
   function tutoringCounts() { return window.StudyTutoring ? window.StudyTutoring.counts() : { pay: 0, unread: 0, isTutor: false, ready: false }; }
   function route() {
     var h = location.hash.replace(/^#\/?/, '');
@@ -1335,7 +1336,7 @@
     let tut = tutoringCounts(); const seen = !DEMO && !tut.ready && S.uid && CampusMenu.last(S.uid);
     if (seen) tut = { isTutor: seen.isTutor, ready: false, pay: seen.pay, unread: seen.unread, teach: { waiting: seen.waiting, groups: seen.groups } };
     const teach = tut.teach || {};
-    const m = { cur: { course: 'courses', exams: 'assignments' }[cur] || cur, isTutor: tut.isTutor, ready: tut.ready, courses: S.courses.list.length, due: S.dailyReady ? queueNow(allCards()).total : 0,
+    const m = { aiPreview: !!(window.StudyAIHub && window.StudyAIHub.enabled), cur: { course: 'courses', exams: 'assignments' }[cur] || cur, isTutor: tut.isTutor, ready: tut.ready, courses: S.courses.list.length, due: S.dailyReady ? queueNow(allCards()).total : 0,
       files: S.files.length + S.items.filter(i => ['note', 'resource'].includes(i.kind)).length, pay: tut.pay, unread: tut.unread, waiting: teach.waiting, groups: teach.groups };
     if (!DEMO && tut.ready) CampusMenu.remember(S.uid, m);
     return CampusMenu.html(m);
@@ -1404,6 +1405,7 @@
     else
     if (r.name === 'course') { var m = courseWorkspace(r.key); html = m ? v.course(api, m) : v.notFound(api); }
     else if (r.name === 'learn') { html = (v.learn || learnView)(api, learnModel()); if (quizPage()) html = window.StudyQuiz.view(api, html); }
+    else if (r.name === 'ai' && window.StudyAIHub && window.StudyAIHub.enabled) html = window.StudyAIHub.view(api);
     else if (r.name === 'companion') html = window.StudyCompanion ? window.StudyCompanion.view(api, skin.id) : (v.notFound ? v.notFound(api) : '');
     else if (r.name === 'library') html = window.StudyLibrary ? window.StudyLibrary.view(api) : (v.notFound ? v.notFound(api) : '');
     else if (r.name === 'sources') html = window.StudySources ? window.StudySources.view(api) : (v.notFound ? v.notFound(api) : '');
@@ -2257,7 +2259,7 @@
     if (phoneMQ.matches && !r.today) return;
     const night = isDark() ? ' night' : '', home = r.name === 'overview' && !r.today;
     const cur = r.today ? 'today' : { course: 'courses', exams: 'assignments' }[r.name] || r.name;
-    const menu = CampusMenu.html(Object.assign({}, CampusMenu.last(S.uid), { cur: cur }));
+    const menu = CampusMenu.html(Object.assign({}, CampusMenu.last(S.uid), { cur: cur, aiPreview: !!(window.StudyAIHub && window.StudyAIHub.enabled) }));
     const art = '<div class="quad-art"></div>', spin = '<div class="shq-spin" role="status" aria-label="' + esc(T('loading', 'Loading')) + '"></div>';
     // Show the real local-time hero immediately, without inventing personal task counts.
     let content = spin;
