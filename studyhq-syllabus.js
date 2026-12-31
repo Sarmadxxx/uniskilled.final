@@ -1,14 +1,19 @@
-/* The syllabus on the Study Campus home page. No AI: a shared library plus a fixed-rule reader.
+/* The syllabus on the Study Campus home page. Free: shared library plus a fixed-rule reader.
+ * AI preview is opt-in and server-authorized; normal import never sends source text.
  *  1. After sign-in, every course without a syllabus is looked up in the library of the student's own
  *     university (syllabus_find). A match is saved to the account and shown at once.
  *     The library also holds topic lists from public course descriptions (origin 'official', no weeks or dates).
  *     They are shown as topics until a student adds the real plan, which then replaces them for everyone.
  *  2. No match: the student adds the file once (PDF, Word or pasted text). It is read on the device
  *     (studyhq-syllabus-logic.js), checked by the student, and shared with the course only if they choose to.
- * Files are never uploaded here; only week topics and dates are saved. Table: supabase/migrations/20261222212415. */
+ * Original files are never uploaded by this importer. Extracted text stays on-device unless an authorized tester
+ * explicitly consents to the separate AI preview; only reviewed fields are saved. Table: supabase/migrations/20261222212415. */
 (function () {
   'use strict';
   const L = window.StudySyllabusLogic, COLS = 'id,course_label,course_key,semester,starts,weeks,dates,origin,shared_id,source_url,found_as';
+  const AI_PREVIEW = typeof location !== 'undefined' && new URLSearchParams(location.search).get('aiPreview') === '1';
+  const AI_BILLING_SANDBOX = AI_PREVIEW && new URLSearchParams(location.search).get('aiBillingSandbox') === '1';
+  const AI_SAMPLE = Object.freeze({semester:'Spring 2027',starts:null,weeks:[{n:1,title:'Algorithms',date:'2027-02-01'},{n:2,title:'Data structures',date:'2027-02-08'},{n:3,title:'Recursion',date:'2027-02-15'}],dates:[{title:'Midterm exam',date:'2027-03-01',kind:'exam',weight:30},{title:'Project',date:'2027-03-15',kind:'assignment',weight:40}]});
   let X = null, D = { ready: false, rows: [], pick: '', maybe: {} }, dlg = null, F = null;
   const e = s => X.esc(s), $ = q => dlg.querySelector(q);
   const day = s => { const p = String(s).split('-'); return new Date(+p[0], p[1] - 1, +p[2]); };
@@ -28,6 +33,11 @@
     const r = await X.sb.from('study_syllabi').select(COLS).eq('user_id', X.uid);
     if (r.error) return;                       // table not there yet: the home page simply shows no syllabus card
     D.rows = r.data; D.ready = true; X.render();
+    if (AI_BILLING_SANDBOX && new URLSearchParams(location.search).has('billingResult')) {
+      // The redirect is not proof of payment. Reconcile from Stripe on the server.
+      const u=new URL(location.href);u.searchParams.delete('billingResult');history.replaceState(null,'',u.href);
+      openBilling(true);
+    }
     await look();
   }
   // Look for the missing ones. Runs on every visit, so a syllabus a classmate adds later also arrives by itself.
@@ -106,19 +116,58 @@
   // One click: this opens the file window directly. The file can also be dropped anywhere on the card.
   const pick = '<label class="syl-b syl-up"><input type="file" data-syl-file accept="' + ACCEPT + '">Add syllabus file</label><button class="syl-l" data-syl="add">Paste text instead</button>';
   const source = r => /^https:\/\//.test(r.source_url || '') ? '<a href="' + e(r.source_url) + '" target="_blank" rel="noopener">university’s course description</a>' : 'university’s course description';
-  const box = (h, inner) => '<section class="quad-syl" aria-label="Syllabus"><h2>' + h + '</h2>' + inner + '</section>';
+  const box = (h, inner) => '<section class="quad-syl" aria-label="Syllabus"><h2>' + h + '</h2>' + inner + (AI_BILLING_SANDBOX && X && !X.demo ? '<button type="button" class="syl-l" data-syl="ai-billing">AI subscription sandbox</button>' : '') + '</section>';
 
   /* ---------------------------------------------------------------- dialogs */
   function open(html) {
     if (!dlg) {
       dlg = document.createElement('dialog'); dlg.className = 'syl-d'; document.body.append(dlg);
       dlg.addEventListener('click', ev => { if (ev.target === dlg) dlg.close(); else click(ev); });
+      dlg.addEventListener('close', () => { if (!dlg.open && F) { F.source = ''; F.aiOriginal = null; } });
       dlg.addEventListener('change', change); dlg.addEventListener('submit', ev => { ev.preventDefault(); });
       dlg.addEventListener('dragover', ev => ev.preventDefault());
       dlg.addEventListener('drop', ev => { ev.preventDefault(); if ($('.syl-drop') && ev.dataTransfer.files[0]) read(ev.dataTransfer.files[0]); });
     }
     dlg.innerHTML = '<button type="button" class="syl-x" data-syl="close" aria-label="Close">×</button>' + html;
     if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
+  }
+  async function openBilling(refresh=false,preferredPlan=null) {
+    if (!AI_BILLING_SANDBOX || !X || X.demo) return;
+    F={billing:true}; const state=F;
+    open('<h2>UniSkilled AI</h2><p class="syl-s">Subscription test environment. No real payment or live AI access.</p><div id="syl-billing" aria-live="polite">Checking subscription…</div>');
+    try {
+      const r=await X.sb.functions.invoke('ai-subscription-billing',{body:{action:refresh?'refresh':'status'}});
+      if (F!==state||!dlg.open) return;
+      if(r.error||!r.data?.enabled||r.data.sandbox!==true)throw Error('disabled');
+      const v=r.data, target=$('#syl-billing');
+      if(v.state==='paid'&&(v.plan==='starter'||v.plan==='plus')&&Number.isInteger(v.creditsIncluded)){
+        target.innerHTML='<section class="syl-ai-panel syl-ai-paywall"><h3>'+ (v.plan==='plus'?'Plus':'Starter')+' subscription confirmed</h3><p class="syl-ai-credit">'+ e(String(v.creditsIncluded))+' <small>test credits available</small></p><p class="syl-s">Paid billing period ends '+e(new Date(v.periodEndsAt).toLocaleDateString())+'. Test credits do not unlock live Gemini.</p><button class="syl-b" type="button" data-syl="billing-portal">Manage subscription</button></section>';
+      } else if(v.state==='payment_pending'){
+        target.innerHTML='<p class="syl-s">Waiting for a verified paid invoice. No credits granted yet.</p><div class="syl-f"><button class="syl-b" type="button" data-syl="billing-refresh">Check payment</button><button class="syl-b two" type="button" data-syl="billing-portal">Manage payment method</button></div>';
+      } else {
+        const pending=v.state==='checkout_pending',plan=v.plan;
+        target.innerHTML='<section class="syl-ai-panel syl-ai-paywall"><h3>Choose your monthly plan</h3><div class="syl-ai-plans"><div><b>Starter</b><strong>€5 <small>/ month</small></strong><span>100 credits each paid month</span><button class="syl-b" type="button" data-syl="billing-starter"'+(pending&&plan!=='starter'?' disabled':'')+'>'+(pending&&plan==='starter'?'Resume checkout':'Choose Starter')+'</button></div><div><b>Plus</b><strong>€10 <small>/ month</small></strong><span>250 credits each paid month</span><button class="syl-b" type="button" data-syl="billing-plus"'+(pending&&plan!=='plus'?' disabled':'')+'>'+(pending&&plan==='plus'?'Resume checkout':'Choose Plus')+'</button></div></div><p class="syl-s">Renews monthly until canceled. No free trial, no overages. Unused credits reset at renewal. Apple Pay or card where eligible.</p></section>';
+      }
+      target.insertAdjacentHTML('beforeend','<p class="syl-err" role="alert"></p>');
+      if(preferredPlan==='starter'||preferredPlan==='plus')target.querySelector('[data-syl="billing-'+preferredPlan+'"]:not(:disabled)')?.focus();
+    }catch(_){if(F===state&&dlg.open)$('#syl-billing').textContent='Subscription testing is unavailable for this account. No payment or credits have been granted.';}
+  }
+  async function billingAction(action,button){
+    if(!AI_BILLING_SANDBOX||X.demo||!F?.billing||F.busy)return;
+    if(action==='billing-refresh')return openBilling(true);
+    const state=F;state.busy=true;button.disabled=true;
+    try{
+      const portal=action==='billing-portal';
+      const body=portal?{action:'portal'}:{action:'checkout',plan:action==='billing-plus'?'plus':'starter'};
+      const r=await X.sb.functions.invoke('ai-subscription-billing',{body});
+      if(F!==state||!dlg.open)return;
+      if(r.error||r.data?.sandbox!==true)throw Error('unavailable');
+      if(!portal&&['payment_pending','expired'].includes(r.data.state))return openBilling(true);
+      const u=new URL(r.data.url);
+      if(u.protocol!=='https:'||u.hostname!==(portal?'billing.stripe.com':'checkout.stripe.com')||u.port||u.username||u.password)throw Error('bad_url');
+      location.assign(u.href);
+    }catch(_){if(F===state&&dlg.open)say('Checkout could not start. No new credits were granted. Try again or check your subscription.');}
+    finally{state.busy=false;if(button.isConnected)button.disabled=false;}
   }
   const say = (m) => { const p = $('.syl-err'); if (p) p.textContent = m; };
   function full(r) {
@@ -140,6 +189,7 @@
       '<details' + (paste ? ' open' : '') + '><summary>No file? Paste the schedule instead</summary><textarea id="sylText" rows="8" maxlength="60000" aria-label="Schedule" placeholder="Week 1: Introduction&#10;Week 2: Supply and demand"></textarea><button type="button" class="syl-b" data-syl="paste">Read it</button></details><p class="syl-err" role="alert"></p>');
   }
   async function read(file) {
+    const reading = F;
     say('Reading…');
     let lines;
     try {
@@ -148,6 +198,8 @@
       else return say('Please use a PDF or Word (.docx) file, or paste the schedule.');
     } catch (x) { return say('This file could not be opened. Try saving it as PDF, or paste the schedule.'); }
     if (lines.join('').replace(/\s/g, '').length < 40) return say('This file is a scan without text, so it can’t be read. Please paste the schedule instead.');
+    if (!dlg.open || reading !== F) return;
+    F.source = AI_PREVIEW ? lines.join('\n') : '';
     check(L.parse(lines, new Date()));
   }
   // The student always checks the result before anything is saved.
@@ -155,11 +207,84 @@
     F.p = p; const label = row ? row.course_label : F.label, w = p.weeks.length, d = p.dates.length;
     F.label = label; F.editing = !!row;
     open('<h2>' + (row ? 'Edit ' : 'Check ') + e(label) + '</h2><p class="syl-s">' + (row ? 'Change what is wrong and save.' : w || d ? 'Found ' + w + ' week' + (w === 1 ? '' : 's') + ' and ' + d + ' date' + (d === 1 ? '' : 's') + '. Please check them before you save.' : 'We couldn’t find a week plan in this text. Type your weeks below, or go back and paste only the schedule.') + '</p>' +
-      '<div class="syl-2"><label>First day of week 1<input type="date" id="sylStart" value="' + e(p.starts || '') + '"></label><label>Semester<input id="sylSem" maxlength="40" value="' + e(p.semester || '') + '" placeholder="Winter 2026/27"></label></div>' +
+      '<div class="syl-2"><label>' + (F.aiApplied ? 'Course / semester start' : 'First day of week 1') + '<input type="date" id="sylStart" value="' + e(p.starts || '') + '"></label><label>Semester<input id="sylSem" maxlength="40" value="' + e(p.semester || '') + '" placeholder="Winter 2026/27"></label></div>' +
       '<h3>Weeks</h3><ol class="syl-ed" id="sylW">' + (w ? p.weeks : [1, 2, 3].map(n => ({ n: n, title: '' }))).map(week).join('') + '</ol><button type="button" class="syl-b two" data-syl="week">Add a week</button>' +
       '<h3>Exams and hand-ins</h3><ul class="syl-ed" id="sylD">' + p.dates.map(date).join('') + '</ul><button type="button" class="syl-b two" data-syl="date">Add a date</button>' +
-      '<p class="syl-err" role="alert"></p><div class="syl-f"><button type="button" class="syl-b" data-syl="save-share">Save and share with my course</button><button type="button" class="syl-b two" data-syl="save">Save only for me</button>' + (row ? '' : '<button type="button" class="syl-b two" data-syl="again">Back</button>') + '</div>' +
+      (AI_PREVIEW ? '<div id="syl-ai-preview"></div>' : '') + '<p class="syl-err" role="alert"></p><div class="syl-f">' + (F.aiApplied ? '<button type="button" class="syl-b" data-syl="save">Save privately</button><button type="button" class="syl-b two" data-syl="ai-undo">Restore previous result</button>' : '<button type="button" class="syl-b" data-syl="save-share">Save and share with my course</button><button type="button" class="syl-b two" data-syl="save">Save only for me</button>') + (row ? '' : '<button type="button" class="syl-b two" data-syl="again">Back</button>') + '</div>' +
       '<p class="syl-s">Sharing gives students of this course' + (uni() ? ' at ' + e(uni()) : ' at your university') + ' the topics and dates. Your name and the file are not shared.</p>');
+    if (!row && AI_PREVIEW) setupAiPreview(F);
+  }
+
+  // This opt-in preview does not grant authorization. Only an authenticated,
+  // server-allowlisted account can see a live action. Demo is a recorded fixture.
+  async function setupAiPreview(state) {
+    const target = $('#syl-ai-preview');
+    if (!target || !AI_PREVIEW || state.aiApplied) {
+      if (target && state.aiApplied) target.innerHTML = '<p class="syl-s"><b>AI-assisted result.</b> Check every topic, date and grading weight against your syllabus before saving. Nothing has been added to your calendar or shared.</p>';
+      return;
+    }
+    if (X.demo) {
+      target.innerHTML = '<details class="syl-ai-panel"><summary>AI syllabus preview</summary><p class="syl-s">Internal recorded example only. No live AI access or uploaded text.</p><button type="button" class="syl-b two" data-syl="ai-demo">View sample extraction</button><div class="syl-ai-result" aria-live="polite"></div></details>';
+      return;
+    }
+    if (!state.source || state.aiBusy) return;
+    try {
+      const r = await X.sb.functions.invoke('ai-syllabus-import', {body:{action:'status'}});
+      if (r.error || !r.data || F !== state || !dlg.open || !target.isConnected) return;
+      if (r.data.mode === 'subscription' && r.data.state === 'subscription_required') {
+        target.innerHTML = '<section class="syl-ai-panel syl-ai-paywall" aria-label="UniSkilled AI subscription"><h3>Unlock UniSkilled AI</h3><p class="syl-s">AI syllabus import requires a paid monthly subscription. Your regular syllabus reader remains free.</p><div class="syl-ai-plans"><div><b>Starter</b><strong>€5 <small>/ month</small></strong><span>100 credits per billing month</span></div><div><b>Plus</b><strong>€10 <small>/ month</small></strong><span>250 credits per billing month</span></div></div><p class="syl-s">1 credit per completed syllabus draft. Up to 20 attempts per day. Unused credits reset at renewal. No free trial, no overage charges.</p><p class="syl-s" role="status">Subscriptions are not available for purchase in this preview.</p></section>';
+        return;
+      }
+      if (r.data.available !== true) return;
+      const mode = r.data.mode;
+      if (mode !== 'synthetic' && mode !== 'subscription') return;
+      if (!Number.isInteger(r.data.remainingDay) || !Number.isInteger(r.data.remainingMonth)) return;
+      state.aiMode = mode;
+      const remaining = Math.min(r.data.remainingDay,r.data.remainingMonth);
+      const quota = mode === 'subscription' ? '<p class="syl-s"><b>' + (r.data.plan === 'plus' ? 'Plus' : 'Starter') + '</b> · ' + e(String(r.data.creditsRemaining)) + ' of ' + e(String(r.data.creditsIncluded)) + ' credits remaining · ' + e(String(r.data.remainingDay)) + ' attempts available today.</p><p class="syl-s">Renews ' + e(new Date(r.data.periodEndsAt).toLocaleDateString()) + '. No extra charges at your limit.</p>' : '<p class="syl-s">Internal test · ' + e(String(r.data.remainingDay)) + ' attempts left today · ' + e(String(r.data.remainingMonth)) + ' this month.</p>';
+      if (remaining <= 0) { target.innerHTML = quota + '<p class="syl-s">AI limit reached. No extra charges. Continue with the regular reader or wait for your allowance to reset.</p>'; return; }
+      if (mode === 'synthetic') {
+        target.innerHTML = '<details class="syl-ai-panel"><summary>AI syllabus preview</summary>' + quota + '<p class="syl-s">Try the fictional computer science syllabus. Your own text will not be sent.</p><button type="button" class="syl-b two" data-syl="ai-sample">Run sample with Gemini</button><div class="syl-ai-result" aria-live="polite"></div></details>';
+      } else {
+        const tooLong = state.source.length > 12000;
+        target.innerHTML = '<details class="syl-ai-panel"><summary>Improve with AI</summary>' + quota + '<p class="syl-s">Optional. AI can help read a difficult schedule; review all suggestions. The original file is not sent. Only the text below is sent to Google Gemini when you confirm. Remove personal or confidential information first.</p>' +
+          (tooLong ? '<p class="syl-s">This syllabus is over the 12,000-character preview limit. Copy only the relevant schedule into the box below.</p>' : '') +
+          '<label>Text to send<textarea id="sylAiText" rows="6" maxlength="12000">' + (tooLong ? '' : e(state.source)) + '</textarea></label><p class="syl-s">One credit per completed AI draft. Failed generations do not consume a credit once reconciled; attempts count toward safety limits. Maximum 3,000 input / 1,500 output tokens. No automatic retries.</p>' +
+          '<label class="syl-ai-consent"><input id="sylAiConsent" type="checkbox"> I agree to send the displayed text to Gemini for this extraction.</label><div class="syl-f"><button type="button" class="syl-b two" data-syl="ai-extract" disabled>Generate AI draft</button></div><div class="syl-ai-result" aria-live="polite"></div></details>';
+      }
+    } catch (_) { /* Fail closed: normal free reader stays available. */ }
+  }
+  function showAiSample(extracted, recorded) {
+    const target=$('.syl-ai-result'); if(!target) return;
+    target.innerHTML='<p class="syl-s"><b>' + (recorded?'Recorded example':'Live fictional sample') + ': Introduction to Computing</b> · ' + e(extracted.semester || '') + '</p><ol class="syl-all">' + extracted.weeks.map(w=>'<li><b>'+e(String(w.n))+'</b><span>'+e(w.title)+'</span><small>'+e(w.date||'')+'</small></li>').join('') + '</ol><ul class="syl-dates">' + extracted.dates.map(d=>'<li><span>'+e(d.title)+(d.weight==null?'':' · '+e(String(d.weight))+'%')+'</span><b>'+e(d.date)+'</b></li>').join('') + '</ul><p class="syl-s">Sample only; your current course and calendar are unchanged.</p>';
+  }
+  async function runAi(state, button, action) {
+    if (!AI_PREVIEW || X.demo || state !== F || state.aiBusy || !state.aiMode) return;
+    const target=$('.syl-ai-result'); if(!target)return;
+    const body={action,requestId:crypto.randomUUID()};
+    let localResult;
+    if(action==='extract') {
+      if(state.aiMode!=='subscription' || !$('#sylAiConsent')?.checked) return;
+      const text=$('#sylAiText')?.value.trim();
+      if(!text || text.length<40 || text.length>12000){target.textContent='Use 40–12,000 characters of schedule text.';return;}
+      body.text=text;body.consent=true;localResult=form();
+    } else if(action!=='sample' || state.aiMode!=='synthetic')return;
+    state.aiBusy=true;button.disabled=true;
+    target.textContent='Reading with Gemini…';
+    try {
+      const res=await X.sb.functions.invoke('ai-syllabus-import',{body});
+      if(F!==state||!dlg.open||!target.isConnected)return;
+      if(res.error||!res.data?.reviewRequired||res.data.mode!==state.aiMode||!Array.isArray(res.data.extracted?.weeks)||!Array.isArray(res.data.extracted?.dates)) throw Error('unavailable');
+      if(action==='sample') {
+        showAiSample(res.data.extracted,false);
+        // No repeat from a stale counter; reopen the preview for a fresh server limit.
+        button.textContent='Sample complete';
+      } else {
+        state.aiOriginal=localResult;state.aiApplied=true;check(res.data.extracted);
+      }
+    } catch (_) {
+      if(F===state&&dlg.open&&target.isConnected)target.textContent='AI could not finish this attempt. Your free reader result is unchanged. No automatic retry.';
+    } finally {state.aiBusy=false;}
   }
   const week = w => '<li data-date="' + e(w.date || '') + '"><input class="n" type="number" min="1" max="40" value="' + w.n + '" aria-label="Week"><input class="t" maxlength="200" value="' + e(w.title) + '" aria-label="Topic" placeholder="Topic"><button type="button" data-syl="less" aria-label="Remove this week">×</button></li>';
   const date = d => '<li><input class="t" maxlength="200" value="' + e(d.title) + '" aria-label="What" placeholder="Midterm exam"><input class="d" type="date" value="' + e(d.date || '') + '" aria-label="Date"><select aria-label="Type"><option value="exam"' + (d.kind === 'exam' ? ' selected' : '') + '>Exam</option><option value="assignment"' + (d.kind === 'exam' ? '' : ' selected') + '>Hand-in</option></select><input class="p" type="number" min="0" max="100" value="' + (d.weight == null ? '' : d.weight) + '" aria-label="Share of the grade in percent" placeholder="%"><button type="button" data-syl="less" aria-label="Remove this date">×</button></li>';
@@ -173,17 +298,21 @@
   async function click(ev) {
     const b = ev.target.closest('[data-syl]'); if (!b) return; const a = b.dataset.syl;
     if (a === 'close') return dlg.close();
+    if (['billing-refresh','billing-starter','billing-plus','billing-portal'].includes(a)) return billingAction(a,b);
     if (a === 'less') return b.closest('li').remove();
     if (a === 'week') { const n = Math.max(0, ...[...dlg.querySelectorAll('#sylW .n')].map(x => +x.value)) + 1; $('#sylW').insertAdjacentHTML('beforeend', week({ n: n, title: '' })); return $('#sylW li:last-child .t').focus(); }
     if (a === 'date') { $('#sylD').insertAdjacentHTML('beforeend', date({ title: '', kind: 'exam' })); return $('#sylD li:last-child .t').focus(); }
-    if (a === 'paste') return $('#sylText').value.trim() ? check(L.parse($('#sylText').value.split(/\r?\n/), new Date())) : say('Paste the schedule first.');
+    if (a === 'paste') { const text=$('#sylText').value.trim(); if(!text)return say('Paste the schedule first.'); F.source=AI_PREVIEW?text:''; return check(L.parse(text.split(/\r?\n/),new Date())); }
+    if (a === 'ai-demo') { if (AI_PREVIEW && X.demo) showAiSample(AI_SAMPLE,true); return; }
+    if (a === 'ai-sample' || a === 'ai-extract') return runAi(F,b,a==='ai-sample'?'sample':'extract');
+    if (a === 'ai-undo') { if(F.aiOriginal){const previous=F.aiOriginal;F.aiApplied=false;F.aiOriginal=null;check(previous);}return; }
     if (a === 'again') return start(F.label);
     if (a === 'edit') return check(F.row, F.row);
     b.disabled = true;
     try {
       const r = F.row;
       if (a === 'save' || a === 'save-share') {
-        const f = form(), share = a === 'save-share';
+        const f = form(), share = a === 'save-share' && !F.aiApplied;
         if (!f.weeks.length && !f.dates.length) { b.disabled = false; return say('Add at least one week or date.'); }
         if (share && f.weeks.length < 3) { b.disabled = false; return say('Sharing needs at least 3 weeks. You can save it only for you.'); }
         if (share && !uni()) { b.disabled = false; return say('Add your university in the syllabus box first, then share.'); }
@@ -199,7 +328,7 @@
       }
     } catch (x) { b.disabled = false; say('That did not work. ' + (x && x.message ? x.message : 'Please try again.')); }
   }
-  function change(ev) { if (ev.target.type === 'file' && ev.target.files[0]) read(ev.target.files[0]); }
+  function change(ev) { if (ev.target.id==='sylAiConsent') { const b=$('[data-syl=ai-extract]'); if(b&&!F.aiBusy)b.disabled=!ev.target.checked; return; } if (ev.target.type === 'file' && ev.target.files[0]) read(ev.target.files[0]); }
   document.addEventListener('click', async ev => {
     const is = ev.target.closest('[data-syl-is]'); if (!is || !X) return;
     const c = current(), label = D.maybe[c.key][+is.dataset.sylIs]; document.querySelectorAll('[data-syl-is]').forEach(x => { x.disabled = true; });
@@ -207,6 +336,7 @@
   });
   document.addEventListener('click', ev => {
     const b = ev.target.closest('.quad-syl [data-syl]'); if (!b || !X) return;
+    if(b.dataset.syl==='ai-billing')return openBilling();
     const c = current();
     if (b.dataset.syl === 'open') full(rowOf(c.key)); else if (b.dataset.syl === 'add') { start(c.label, true); $('#sylText').focus(); }
   });
@@ -276,5 +406,6 @@
     return [plan('STAT 201', ['Data and distributions', 'Probability rules', 'Random variables', 'Sampling', 'Confidence intervals', 'Hypothesis tests', 'Comparing two groups', 'Correlation', 'Simple regression', 'Multiple regression', 'Model checking', 'Review'], [], 'student'),
       Object.assign(plan('ECON 110', ['Supply and demand', 'Market equilibrium', 'Elasticity', 'Consumer choice', 'Market structures'], [], 'official'), { starts: null, semester: null })];
   }
-  window.StudySyllabus = { load: load, card: card, look: look, rows: () => D.rows, forget: () => { D.rows = []; } };
+  window.StudySyllabus = { load: load, card: card, look: look, openBillingSandbox: plan => { if(AI_BILLING_SANDBOX && X && !X.demo) return openBilling(false,plan); }, rows: () => D.rows, forget: () => { D.rows = []; F = null; if (dlg?.open) dlg.close(); } };
 })();
+

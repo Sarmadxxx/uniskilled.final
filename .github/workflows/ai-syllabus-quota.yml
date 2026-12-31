@@ -1,0 +1,57 @@
+name: AI syllabus quota (isolated)
+on:
+  pull_request:
+    paths:
+      - 'docs/ai-syllabus-quota-proposed.sql'
+      - 'docs/ai-subscription-proposed.sql'
+      - 'docs/ai-billing-sandbox-proposed.sql'
+      - 'tests/db/ai_billing_sandbox_isolated.sh'
+      - 'tests/typecheck/ai-billing-signature.test.ts'
+      - 'tests/typecheck/ai-billing-flow.test.ts'
+      - 'supabase/functions/_shared/ai-billing/**'
+      - 'supabase/functions/ai-subscription-webhook/**'
+      - 'tests/db/ai_subscription_isolated.sh'
+      - 'tests/db/ai_syllabus_quota_isolated.sh'
+      - '.github/workflows/ai-syllabus-quota.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-quota:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: ai_quota_ci
+          # Disposable service container; no production secret, not an external DB.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ai_quota_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      AI_QUOTA_CI_ISOLATED: 'yes'
+      PGHOST: 127.0.0.1
+      PGPORT: '5432'
+      PGUSER: postgres
+      PGDATABASE: ai_quota_ci
+    steps:
+      - uses: actions/checkout@v5
+      - name: Test real quota SQL and concurrent reservations against isolated Postgres
+        run: bash tests/db/ai_syllabus_quota_isolated.sh
+      - name: Test paid subscription limits, settlement, expiry and role isolation
+        run: bash tests/db/ai_subscription_isolated.sh
+      - name: Test sandbox checkout, paid invoice, renewal, cancellation and risk reconciliation
+        run: bash tests/db/ai_billing_sandbox_isolated.sh
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Verify real Stripe SDK webhook signature without network payment calls
+        run: deno test --node-modules-dir=auto --allow-env tests/typecheck/ai-billing-signature.test.ts
+      - name: Test full simulated payment-to-credit flow through Stripe SDK and real isolated ledger
+        run: deno test --node-modules-dir=auto --allow-env --allow-run=psql --allow-net=127.0.0.1 tests/typecheck/ai-billing-flow.test.ts
