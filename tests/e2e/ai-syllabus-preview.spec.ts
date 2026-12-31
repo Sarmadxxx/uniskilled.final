@@ -115,7 +115,7 @@ test('sandbox paid entitlement is visibly test-only and portal is available',asy
 
 test('private AI hub is discoverable in actual campus menu and clearly preview-only',async({page})=>{
   await page.goto('/studyhq.html?demo=1&design=campus&aiPreview=1#/ai');
-  await expect(page.getByRole('heading',{name:'Study smarter. Stay in control.'})).toBeVisible({timeout:20000});
+  await expect(page.getByRole('heading',{name:'Your semester. In focus.'})).toBeVisible({timeout:20000});
   if ((page.viewportSize()?.width||0)>760){
     await expect(page.locator('.quad-menu a[href="#/ai"]')).toHaveAttribute('aria-current','page');
     await expect(page.locator('.quad-menu a[href="#/ai"]')).toContainText('UniSkilled AI');
@@ -126,16 +126,24 @@ test('private AI hub is discoverable in actual campus menu and clearly preview-o
     await page.locator('.quad-menu a[href="#/ai"]').click();
   }
   await expect(page.getByText('Private preview.',{exact:true})).toBeVisible();
+  await expect(page.locator('.aihub-mascot .uni-character')).toBeVisible();
   await expect(page.getByText('100 AI credits',{exact:true})).toBeVisible();
   await expect(page.getByText('250 AI credits',{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Explore plans'}).click();
   await page.getByRole('button',{name:'Review Starter'}).click();
   await expect(page.getByRole('dialog',{name:'Starter subscription'})).toBeVisible();
-  await expect(page.getByText('No payment will be taken.',{exact:false})).toBeVisible();
-  await expect(page.getByRole('button',{name:'Open Stripe test checkout'})).toHaveCount(0);
+  await expect(page.getByText('No real payment will be taken.',{exact:false})).toBeVisible();
+  await page.getByRole('button',{name:'Continue to payment · €5.00'}).click();
+  await expect(page.getByRole('dialog',{name:'Secure checkout preview'})).toBeVisible();
+  await expect(page.getByText('Payment is disabled in this preview.')).toBeVisible();
+  await page.getByRole('button',{name:'Return to plan review'}).click();
+  await expect(page.getByRole('dialog',{name:'Starter subscription'})).toBeVisible();
   await page.getByRole('button',{name:'Back to plans'}).click();
   await page.getByRole('button',{name:'Review Plus'}).click();
   await expect(page.getByRole('dialog',{name:'Plus subscription'})).toBeVisible();
+  await page.getByRole('button',{name:'Continue to payment · €10.00'}).click();
+  await expect(page.getByRole('dialog',{name:'Secure checkout preview'})).toBeVisible();
+  await expect(page.getByText('€10.00',{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Back to plans'}).click();
   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
@@ -144,4 +152,20 @@ test('normal Study Campus does not expose private paid AI route',async({page})=>
   await expect(page.locator('#hq .quad-menu')).toHaveCount(1,{timeout:20000});
   await expect(page.locator('.aihub')).toHaveCount(0);
   await expect(page.locator('a[href="#/ai"]')).toHaveCount(0);
+});
+
+test('hub review payment CTA creates only the chosen sandbox checkout after explicit click',async({page})=>{
+ const mode='sandbox-unpaid';
+ const fixture=scenario(mode).replace('window.__calls.push({name,body});','window.__calls.push({name,body});await window.recordHubBilling(body);').replace('</body>','<script src="/studyhq-ai.js"></script><script>document.body.insertAdjacentHTML("beforeend",StudyAIHub.view({demo:false}));</script></body>');
+ await page.route('**/__ai-syllabus-fixture.html*',route=>route.fulfill({contentType:'text/html',body:fixture}));
+ let recorded:unknown[]=[];
+ await page.exposeFunction('recordHubBilling', (x:unknown)=>{recorded.push(x);});
+ await page.route('https://checkout.stripe.com/**',r=>r.fulfill({contentType:'text/html',body:'<p>Simulated hosted Stripe checkout</p>'}));
+ await page.goto('/__ai-syllabus-fixture.html?aiPreview=1&aiBillingSandbox=1');
+ await page.waitForFunction(()=>Boolean((window as any).__ready));
+ await page.getByRole('button',{name:'Review Plus'}).click();
+ expect(await calls(page)).toEqual([]);
+ await page.getByRole('button',{name:'Continue to payment · €10.00'}).click();
+ await expect(page.getByText('Simulated hosted Stripe checkout')).toBeVisible();
+ expect(recorded).toEqual([{action:'status'},{action:'checkout',plan:'plus'}]);
 });
