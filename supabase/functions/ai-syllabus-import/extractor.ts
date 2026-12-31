@@ -35,7 +35,7 @@ class ProviderError extends Error {
   readonly stage: string; readonly status: number | null;
   constructor(stage: string, status: number | null) { super('provider error'); this.stage=stage; this.status=status; }
 }
-async function post(fetcher: typeof fetch, apiKey: string, stage: string, body: unknown) {
+export async function post(fetcher: typeof fetch, apiKey: string, stage: string, body: unknown) {
   let res: Response;
   try {
     res = await fetcher('https://generativelanguage.googleapis.com/v1beta/models/'+MODEL+':'+stage,{

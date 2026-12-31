@@ -1,4 +1,5 @@
 import { extractSyllabus, LIMITS, MODEL, SAMPLE } from './extractor.ts';
+import { generateQuiz, validSettings, type Difficulty } from './quiz.ts';
 
 export const POLICY = Object.freeze({ perUserDay:3, perUserMonth:20, globalDay:10, globalMonth:100, inputChars:12000, inputTokens:LIMITS.input, outputTokens:LIMITS.output, estimatedMaxUsd:0.00465 });
 type Mode = 'synthetic' | 'subscription';
@@ -46,24 +47,33 @@ export function createGateway(dep:Dependencies){
       if(!userId)return send({error:'unauthorized'},401);
       const data=await body(req);
       if(!object(data))return send({error:'bad_request'},400);
+      // Quiz is separately disabled by default, even when syllabus access is enabled.
+      const quizAction = data.action === 'quiz' || data.action === 'quiz_status';
+      if (quizAction && (mode !== 'subscription' || dep.env('AI_QUIZ_SUBSCRIPTION_REVIEWED') !== 'yes')) return send({available:false,error:'disabled'},503);
+      const isStatus = (data.action === 'status' || data.action === 'quiz_status') && keys(data,['action']);
       // Independent, server-controlled entitlement. No client claims, demo flags, or payment hints grant access.
       const access=await dep.access(userId,mode);
       if(!access||access.mode!==mode){
-        if(mode==='subscription'&&data.action==='status'&&keys(data,['action']))return send({available:false,mode,state:'subscription_required',plans:SUBSCRIPTION_PLANS});
+        if(mode==='subscription'&&isStatus)return send({available:false,mode,state:'subscription_required',plans:SUBSCRIPTION_PLANS});
         return send({available:false,error:'not_entitled'},403);
       }
-      if(data.action==='status'&&keys(data,['action']))return send({available:true,...access,policy:mode==='subscription'?SUBSCRIPTION_POLICY:POLICY});
+      if(isStatus)return send({available:true,...access,policy:mode==='subscription'?SUBSCRIPTION_POLICY:POLICY});
       let text:string;
       if(mode==='synthetic'&&data.action==='sample'&&keys(data,['action','requestId'])&&uuid(data.requestId))text=SAMPLE;
       else if(mode==='subscription'&&data.action==='extract'&&keys(data,['action','requestId','consent','text'])&&uuid(data.requestId)&&data.consent===true&&typeof data.text==='string'){
         text=data.text.trim();
         if(text.length<40||text.length>POLICY.inputChars)return send({error:'input_limit'},422);
+      }else if(mode==='subscription'&&data.action==='quiz'&&keys(data,['action','requestId','consent','text','count','difficulty'])&&uuid(data.requestId)&&data.consent===true&&typeof data.text==='string'&&validSettings(data.count,data.difficulty)){
+        text=data.text.trim();
+        if(text.length<200||text.length>POLICY.inputChars)return send({error:'input_limit'},422);
       }else return send({error:'bad_request'},400);
       // Durably reserve an attempt and, in subscription mode, one credit BEFORE either provider call. No automatic retries.
       if(!await dep.reserve(userId,mode,data.requestId as string))return send({error:'limit_or_duplicate'},429);
-      let result:Awaited<ReturnType<typeof extractSyllabus>>;
+      let result:Awaited<ReturnType<typeof extractSyllabus>>|Awaited<ReturnType<typeof generateQuiz>>;
       try {
-        result=await extractSyllabus(text,dep.env('GEMINI_API_KEY')!,dep.fetcher);
+        result=data.action==='quiz'&&validSettings(data.count,data.difficulty)
+          ? await generateQuiz(text,data.count,data.difficulty as Difficulty,dep.env('GEMINI_API_KEY')!,dep.fetcher)
+          : await extractSyllabus(text,dep.env('GEMINI_API_KEY')!,dep.fetcher);
       }catch(err){
         if(mode==='subscription'&&!await dep.settle!(userId,data.requestId as string,false))return send({error:'settlement_unavailable',attemptCounted:true},503);
         const reason=err instanceof Error&&['input_limit','usage_limit','invalid_output','incomplete','missing_usage'].includes(err.message)?err.message:'provider_unavailable';
