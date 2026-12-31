@@ -276,5 +276,5 @@
     return [plan('STAT 201', ['Data and distributions', 'Probability rules', 'Random variables', 'Sampling', 'Confidence intervals', 'Hypothesis tests', 'Comparing two groups', 'Correlation', 'Simple regression', 'Multiple regression', 'Model checking', 'Review'], [], 'student'),
       Object.assign(plan('ECON 110', ['Supply and demand', 'Market equilibrium', 'Elasticity', 'Consumer choice', 'Market structures'], [], 'official'), { starts: null, semester: null })];
   }
-  window.StudySyllabus = { load: load, card: card, look: look, forget: () => { D.rows = []; } };
+  window.StudySyllabus = { load: load, card: card, look: look, rows: () => D.rows, forget: () => { D.rows = []; } };
 })();

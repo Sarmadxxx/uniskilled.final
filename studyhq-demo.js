@@ -59,6 +59,10 @@
         item({ kind: 'note', course_label: 'ECON 110', title: 'Essay feedback from last term', body: 'Lead with the claim. One example per paragraph. Cite the data source under every chart.' }),
         item({ kind: 'resource', course_label: 'CS 102', title: 'Python tutorial (official docs)', url: 'https://docs.python.org/3/tutorial/' }),
         item({ kind: 'resource', course_label: 'STAT 201', title: 'Seeing Theory: visual probability', url: 'https://seeing-theory.brown.edu/' }),
+        // Last semester's work (its courses are archived)
+        item({ kind: 'assignment', course_label: 'MATH 101', title: 'Problem set 9: integrals', status: 'done', due_at: at(-170, 12), done_at: at(-171, 18), created_at: at(-190, 9) }),
+        item({ kind: 'assignment', course_label: 'MATH 101', title: 'Problem set 10: series', status: 'done', due_at: at(-163, 12), done_at: at(-163, 9), created_at: at(-180, 9) }),
+        item({ kind: 'assignment', course_label: 'ENG 105', title: 'Final essay', status: 'done', due_at: at(-160, 12), done_at: at(-161, 20), created_at: at(-200, 9) }),
         // Finished work, so "My progress" has something real to show.
         item({ kind: 'task', course_label: 'STAT 201', title: 'Redo week 6 practice questions', status: 'done', done_at: at(-1, 17), created_at: at(-3, 9) }),
         item({ kind: 'task', course_label: 'ECON 110', title: 'Find three sources on rent caps', status: 'done', done_at: at(-2, 14), created_at: at(-4, 9) }),
@@ -114,7 +118,9 @@
       // The Exam planner's exams and plans (read-only in Study Campus) and a course finished last term
       planner: exams.filter(function (x) { return x.id === 'exam-stat' || x.id === 'exam-econ'; }),
       tasksByExam: tasks.reduce(function (m, x) { (m[x.exam_id] = m[x.exam_id] || []).push(x); return m; }, {}),
-      finished: ['MATH 101'],
+      finished: ['MATH 101', 'ENG 105'],
+      terms: [{ id: 'term-1', name: 'Summer term 2026', start: H.iso(H.addDays(monday, -260)), end: H.iso(H.addDays(monday, -150)) }],
+      archived: [{ id: 'f5', course_code: 'MATH 101', course_key: 'math101', exam_date: null, term: 'term-1' }, { id: 'f6', course_code: 'ENG 105', course_key: 'eng105', exam_date: null, term: 'term-1' }],
       sessions: [
         { id: 's1', subject: 'STAT 201', tutor_name: 'Omar K.', tutor_id: 'tutor-1', status: 'completed', starts_at: at(-6, 17), duration_minutes: 60 },
         { id: 's2', subject: 'STAT 201', tutor_name: 'Omar K.', tutor_id: 'tutor-1', status: 'confirmed', starts_at: at(2, 17), duration_minutes: 60 },

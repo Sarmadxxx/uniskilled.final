@@ -135,7 +135,7 @@
   /* ---------------------------------------------------------------- state */
   var S = { uid: null, user: {}, profile: {}, follows: [], exams: [], tasksByExam: {}, sessions: [], items: [], itemsReady: true, courses: null, demoTerm: null,
     dailyReady: false, timetable: [], cardStates: {}, log: [], reflections: [], files: [],
-    planner: [], finished: [], help: { tutorsByKey: {}, requested: [], ready: false } };
+    planner: [], finished: [], archived: [], held: [], terms: [], help: { tutorsByKey: {}, requested: [], ready: false } };
   var ui = {
     // Today's to-do is sized to the student's daily study time (Settings), at most 2 hours: no chooser on Today.
     minutes: Math.min(120, Math.max(30, lsGet('shq_capacity', 120))),
@@ -156,8 +156,15 @@
     return colorMap[key];
   }
   function colorOf(key) { var i = courseIndex(key); var p = palette(); return i < 0 ? '#94a3b8' : p[i % p.length]; }
+  // Archived courses leave every list. Their notes and files stay in the library; their open work steps back (S.held).
+  function archivedKeys() { var o = {}; S.archived.forEach(function (c) { o[c.course_key || H.courseKey(c.course_code)] = 1; }); S.follows.forEach(function (f) { delete o[f.course_key || H.courseKey(f.course_code)]; }); return o; }
+  function setAside() { var p = window.StudyCoursesLogic.splitWork(S.items.concat(S.held), archivedKeys()); S.items = p.here; S.held = p.held; }
+  function currentCourses() {
+    var old = archivedKeys(), not = function (k) { return !old[k]; };
+    return H.buildCourses({ follows: S.follows, exams: S.exams, items: S.items.filter(function (i) { return not(i.course_key || H.courseKey(i.course_label)); }), sessions: S.sessions.filter(function (s) { return not(H.courseKey(s.subject)); }) });
+  }
   function recompute() {
-    S.courses = H.buildCourses({ follows: S.follows, exams: S.exams, items: S.items, sessions: S.sessions });
+    S.courses = currentCourses();
     S.follows.forEach(function (f) { courseIndex(f.course_key || H.courseKey(f.course_code)); });
     S.exams.forEach(function (x) { courseIndex(x.course_key || H.courseKey(x.course_code || x.title)); });
     S.items.forEach(function (i) { courseIndex(i.course_key || H.courseKey(i.course_label)); });
@@ -170,8 +177,9 @@
   }
   // One exam list from the Exam planner, course exam dates and lesson bookings (see H.mergeExams).
   function mergeAllExams() {
+    var old = archivedKeys();
     S.exams = H.mergeExams({
-      planner: S.planner,
+      planner: S.planner.filter(function (x) { return !old[keyOf(x)]; }),
       courses: S.follows.filter(function (f) { return f.exam_date; }).map(function (f) { return { id: 'exam-' + f.id, courseId: f.id, title: f.course_code, course_code: f.course_code, course_key: f.course_key, exam_date: f.exam_date }; }),
       sessions: S.sessions
     });
@@ -210,7 +218,7 @@
           sb.from('users').select('id,full_name,university_email_verified').eq('id', uid).maybeSingle(),
           sb.from('student_profiles').select('university,degree,major,year_of_study').eq('user_id', uid).maybeSingle(),
           sb.from('sessions').select('id,subject,tutor_id,tutor_name,status,starts_at,scheduled_date,scheduled_time,duration_minutes,completed_at,exam_date').eq('student_id', uid).order('created_at', { ascending: false }).limit(300),
-          sb.from('study_courses').select('id,name,course_key,exam_date,archived').eq('user_id', uid).order('created_at'),
+          sb.from('study_courses').select('*').eq('user_id', uid).order('created_at'),
           sb.from('study_items').select('*').eq('user_id', uid).order('created_at'),
           sb.from('study_timetable').select('*').eq('user_id', uid),
           sb.from('study_card_states').select('card_id,box,due,reviews,right_n,last').eq('user_id', uid),
@@ -221,7 +229,9 @@
           sb.from('student_exams').select('id,title,course_code,course_key,exam_date,topics').eq('student_id', uid).order('exam_date'),
           sb.from('exam_plan_tasks').select('id,exam_id,day,topic,kind,done_at,unsure,created_at').eq('student_id', uid).order('day'),
           // Library details (shelf, page, highlights): until the column exists they are kept on this device.
-          sb.from('study_files').select('library').limit(1)
+          sb.from('study_files').select('library').limit(1),
+          // Semesters: until this table exists their names are kept on this device.
+          sb.from('study_terms').select('id,name,starts,ends').eq('user_id', uid).order('starts', { ascending: false })
         ]);
         S.user = fail(rs[0]) || {};
         S.profile = rs[1].data || {};
@@ -231,11 +241,15 @@
         if (!S.itemsReady) { S.follows = []; S.items = []; S.exams = []; return; }
         S.follows = (rs[3].data || []).filter(function (c) { return !c.archived; }).map(courseRow);
         S.finished = (rs[3].data || []).filter(function (c) { return c.archived; }).map(function (c) { return c.name; });
+        S.termsReady = !rs[13].error;
+        var kept = S.termsReady ? { terms: (rs[13].data || []).map(function (t) { return { id: t.id, name: t.name, start: t.starts, end: t.ends }; }), of: {} } : lsGet('shq_terms_' + uid, { terms: [], of: {} });
+        S.terms = kept.terms;
+        S.archived = (rs[3].data || []).filter(function (c) { return c.archived; }).map(function (c) { return Object.assign(courseRow(c), { term: c.term_id || kept.of[c.id] || null }); });
         S.planner = rs[10].error ? [] : (rs[10].data || []);
         S.tasksByExam = {};
         if (!rs[11].error) (rs[11].data || []).forEach(function (t) { (S.tasksByExam[t.exam_id] = S.tasksByExam[t.exam_id] || []).push(t); });
         examsFromCourses();
-        S.items = rs[4].data || [];
+        S.items = rs[4].data || []; S.held = []; setAside();
         S.timetable = (rs[5].data || []).map(classRow);
         S.cardStates = {}; (rs[6].data || []).forEach(function (c) { S.cardStates[c.card_id] = { box: c.box, due: c.due, reviews: c.reviews, right: c.right_n, last: c.last }; });
         S.log = (rs[7].data || []).map(function (e) { return { type: e.type, n: e.n, right: e.right_n, minutes: e.minutes, at: e.at }; });
@@ -279,7 +293,7 @@
         var rs = await Promise.all([sb.from('study_items').select('*').eq('user_id', S.uid).order('created_at'), sb.from('exam_plan_tasks').select('id,exam_id,day,topic,kind,done_at,unsure,created_at').eq('student_id', S.uid).order('day')]);
         var items = fail(rs[0]), steps = fail(rs[1]);
         if (!items.length && S.items.length) return false;                                     // never empty the page on a doubtful answer
-        S.items = items.concat(outbox()); S.tasksByExam = {};
+        S.items = items.concat(outbox()); S.held = []; setAside(); S.tasksByExam = {};
         steps.forEach(function (t) { (S.tasksByExam[t.exam_id] = S.tasksByExam[t.exam_id] || []).push(t); });
         return true;
       },
@@ -317,6 +331,22 @@
       setExam: async function (id, date) {
         fail(await sb.from('study_courses').update({ exam_date: date || null }).eq('id', id).eq('user_id', S.uid));
         S.follows.forEach(function (f) { if (f.id === id) f.exam_date = date || null; }); examsFromCourses();
+      },
+      // Close a semester: its courses are marked archived in one step, so nothing is ever half moved.
+      archiveCourses: async function (t, ids) {
+        var id;
+        if (S.termsReady) {
+          id = fail(await sb.from('study_terms').insert({ user_id: S.uid, name: t.name, starts: t.start, ends: t.end }).select('id').single()).id;
+          var r = await sb.from('study_courses').update({ archived: true, term_id: id }).in('id', ids).eq('user_id', S.uid);
+          if (r.error) { await sb.from('study_terms').delete().eq('id', id).eq('user_id', S.uid); throw r.error; }
+        } else {
+          id = 'd' + Date.now(); fail(await sb.from('study_courses').update({ archived: true }).in('id', ids).eq('user_id', S.uid));
+          var k = lsGet('shq_terms_' + S.uid, { terms: [], of: {} }); k.terms.unshift(Object.assign({ id: id }, t)); ids.forEach(function (c) { k.of[c] = id; }); lsSet('shq_terms_' + S.uid, k);
+        }
+        moveOut(Object.assign({ id: id }, t), ids);
+      },
+      restoreCourse: async function (id) {
+        fail(await sb.from('study_courses').update(S.termsReady ? { archived: false, term_id: null } : { archived: false }).eq('id', id).eq('user_id', S.uid)); moveBack(id);
       },
       addClasses: async function (rows) {
         if (!rows.length) return;
@@ -365,8 +395,9 @@
       deleteEverything: async function () {
         var paths = S.files.map(function (f) { return f.path; }).concat(S.files.map(function (f) { return (f.library || {}).cover; }).filter(Boolean));
         for (var i = 0; i < paths.length; i += 100) fail(await sb.storage.from('study-files').remove(paths.slice(i, i + 100)));
-        var tables = ['study_files', 'study_items', 'study_timetable', 'study_card_states', 'study_activity', 'study_reflections', 'study_courses'];
+        var tables = ['study_files', 'study_items', 'study_timetable', 'study_card_states', 'study_activity', 'study_reflections', 'study_courses'].concat(S.termsReady ? ['study_terms'] : []);
         for (var j = 0; j < tables.length; j++) fail(await sb.from(tables[j]).delete().eq('user_id', S.uid));
+        S.archived = []; S.held = []; S.terms = []; S.finished = []; lsSet('shq_terms_' + S.uid, { terms: [], of: {} });
         await sb.from('study_syllabi').delete().eq('user_id', S.uid); if (window.StudySyllabus) window.StudySyllabus.forget();
         if (S.remReady) { fail(await sb.from('study_reminders').delete().eq('user_id', S.uid)); S.rem = { email_daily: false, email_hour: 8, weekly_email: false, cal_token: null }; }
         S.follows = []; S.exams = []; S.items = []; S.timetable = []; S.cardStates = {}; S.log = []; S.reflections = []; S.files = [];
@@ -389,7 +420,7 @@
           var x = d.exams.filter(function (e) { return (e.course_key || H.courseKey(e.course_code)) === (f.course_key || H.courseKey(f.course_code)); })[0];
           return Object.assign({}, f, { exam_date: x ? x.exam_date : null });
         });
-        S.planner = d.planner || []; S.finished = d.finished || [];
+        S.planner = d.planner || []; S.finished = d.finished || []; S.archived = d.archived || []; S.terms = d.terms || []; setAside();
         S.tasksByExam = d.tasksByExam || {};
         examsFromCourses();
         S.demoTerm = d.term || null;
@@ -404,6 +435,8 @@
       follow: async function (label) { S.follows.push({ id: nid(), course_code: label, course_key: H.courseKey(label), exam_date: null }); },
       unfollow: async function (id) { S.follows = S.follows.filter(function (f) { return f.id !== id; }); examsFromCourses(); },
       setExam: async function (id, date) { S.follows.forEach(function (f) { if (f.id === id) f.exam_date = date || null; }); examsFromCourses(); },
+      archiveCourses: async function (t, ids) { moveOut(Object.assign({ id: nid() }, t), ids); },
+      restoreCourse: async function (id) { moveBack(id); },
       addClasses: async function (rows) { rows.forEach(function (c) { S.timetable.push(Object.assign({ id: nid() }, c)); }); },
       deleteClass: async function (id) { S.timetable = S.timetable.filter(function (c) { return c.id !== id; }); },
       setCard: async function (id, st) { S.cardStates[id] = st; },
@@ -425,6 +458,25 @@
       deleteFile: async function (f) { S.files = S.files.filter(function (x) { return x.id !== f.id; }); },
       deleteEverything: async function () { S.follows = []; S.exams = []; S.items = []; S.timetable = []; S.cardStates = {}; S.log = []; S.reflections = []; S.files = []; }
     };
+  }
+
+  /* ---------------------------------------------------------------- semesters */
+  function moveOut(t, ids) {
+    var gone = S.follows.filter(function (f) { return ids.indexOf(f.id) >= 0; });
+    S.follows = S.follows.filter(function (f) { return ids.indexOf(f.id) < 0; });
+    S.terms.unshift(t); S.archived = S.archived.concat(gone.map(function (f) { return Object.assign({}, f, { term: t.id }); })); S.finished = S.finished.concat(gone.map(function (f) { return f.course_code; }));
+    setAside(); mergeAllExams();
+  }
+  function moveBack(id) {
+    var c = S.archived.filter(function (x) { return x.id === id; })[0]; if (!c) return;
+    S.archived = S.archived.filter(function (x) { return x !== c; }); S.finished = S.finished.filter(function (n) { return n !== c.course_code; });
+    S.follows.push({ id: c.id, course_code: c.course_code, course_key: c.course_key, exam_date: c.exam_date }); setAside(); mergeAllExams();
+  }
+  function pastTerms() { var loose = S.archived.some(function (c) { return !S.terms.some(function (t) { return t.id === c.term; }); }), l = S.terms.filter(function (t) { return S.archived.some(function (c) { return c.term === t.id; }); }); return loose ? l.concat({ id: 'other', name: T('uc.other', 'Earlier courses') }) : l; }
+  // The archived courses of one semester (null: of all of them), with their own work, notes and exams.
+  function pastCourses(id) {
+    var mine = S.archived.filter(function (c) { return !id || (c.term || 'other') === id || (id === 'other' && !S.terms.some(function (t) { return t.id === c.term; })); }), keys = {}; mine.forEach(function (c) { keys[c.course_key || H.courseKey(c.course_code)] = 1; });
+    return H.buildCourses({ follows: mine, exams: S.planner.filter(function (x) { return keys[keyOf(x)]; }), items: S.items.concat(S.held).filter(function (i) { return keys[keyOf(i)]; }), sessions: S.sessions.filter(function (s) { return keys[H.courseKey(s.subject)]; }) }).list;
   }
 
   /* ---------------------------------------------------------------- term (kept on this device) */
@@ -1172,6 +1224,8 @@
     reviewCards: function (ids) { ui.review = ids.length ? { ids: ids.slice(), i: 0, shown: false, n: 0, right: 0, graded: {}, again: {} } : null; if (location.hash !== '#/learn') location.hash = '#/learn'; else render(); track('studyhq_review_start', { cards: ids.length, from: 'mistakes' }); }
   };
 
+  api.semesters = { list: pastTerms, courses: pastCourses, archive: openArchive,
+    restore: async function (id) { try { await store.restoreCourse(id); window.StudyCourses.show('now'); render(); toast(T('uc.back', 'The course is back in this semester.')); } catch (ex) { toast(T('e.save', 'That didn’t save. Please try again.')); render(); } } };
   api.uni = {
     go: go,
     openCourse: function () { openCourse(); editing.uni = true; },
@@ -1429,6 +1483,29 @@
     openDialog(T('term-title', 'Your current term'), field('fTermName', T('f.term-name', 'Name'), '<input id="fTermName" maxlength="60" value="' + esc(t.name || '') + '" placeholder="' + esc(T('ph.term', 'e.g. Winter term 2026/27, Semester 1')) + '">') +
       '<div class="f2">' + field('fTermStart', T('f.term-start', 'First day'), '<input id="fTermStart" type="date" value="' + esc(t.start || '') + '">') + field('fTermEnd', T('f.term-end', 'Last day'), '<input id="fTermEnd" type="date" value="' + esc(t.end || '') + '">') + '</div>' +
       '<p class="hint">' + esc(T('term-help', 'Used to show which week of the term you are in. Saved on this device.')) + '</p>', false);
+  }
+  function openArchive() {
+    editing = { kind: 'archive' };
+    var t = term(), today = H.iso(new Date());
+    openDialog(T('uc.arc-title', 'Archive this semester'), '<p class="hint">' + esc(T('uc.arc-help', 'The courses you choose move to an earlier semester. Notes, files and quiz answers stay in your library. Unfinished work in them stops showing on Today and in your deadlines, and comes back if you bring the course back.')) + '</p>' +
+      field('fArcName', T('uc.arc-name', 'Semester name'), '<input id="fArcName" maxlength="60" required value="' + esc(t ? t.name : '') + '" placeholder="' + esc(T('ph.term', 'e.g. Winter term 2026/27, Semester 1')) + '">') +
+      '<div class="f2">' + field('fArcStart', T('f.term-start', 'First day'), '<input id="fArcStart" type="date" value="' + esc(t ? H.iso(t.start) : '') + '">') + field('fArcEnd', T('f.term-end', 'Last day'), '<input id="fArcEnd" type="date" value="' + esc(t ? H.iso(t.end) : today) + '">') + '</div>' +
+      '<div class="shq-picks">' + S.follows.map(function (f) { var c = S.courses.byKey[f.course_key || H.courseKey(f.course_code)], n = c ? c.items.filter(function (i) { return (i.kind === 'assignment' || i.kind === 'task') && i.status !== 'done'; }).length : 0;
+        return '<label class="shq-pick"><input type="checkbox" name="arc" value="' + esc(f.id) + '" checked><span><b>' + esc(f.course_code) + '</b><small>' + esc(n ? T(n === 1 ? 'uc.arc-1' : 'uc.arc-n', n === 1 ? '1 thing still open' : '{{n}} things still open', { n: n }) : T('uc.arc-0', 'Nothing open')) + '</small></span></label>'; }).join('') + '</div>', false);
+    document.getElementById('dlgSave').textContent = T('uc.arc-go', 'Archive');
+    dlg.addEventListener('close', function () { document.getElementById('dlgSave').textContent = T('save', 'Save'); }, { once: true });
+  }
+  async function saveArchive() {
+    var name = val('fArcName'), s = val('fArcStart'), e = val('fArcEnd'), ids = Array.prototype.map.call(fields.querySelectorAll('[name=arc]:checked'), function (x) { return x.value; });
+    if (!name) { err.textContent = T('uc.e-name', 'Please give the semester a name.'); return; }
+    if (!s || !e || e <= s) { err.textContent = T('e.term', 'Please choose a first and last day, in that order.'); return; }
+    if (!ids.length) { err.textContent = T('uc.e-pick', 'Choose at least one course.'); return; }
+    var whole = ids.length === S.follows.length, save = document.getElementById('dlgSave'); save.disabled = true;
+    try {
+      await store.archiveCourses({ name: name, start: s, end: e }, ids);
+      if (whole) { S.demoTerm = null; try { localStorage.removeItem('shq_term' + (DEMO ? '_demo' : '')); } catch (x) { /* storage off */ } }
+      dlg.close(); window.StudyCourses.show('now'); render(); track('studyhq_semester_archived', { courses: ids.length }); toast(T('uc.arc-done', '{{n}} archived. Switch semesters at the top of My courses.', { n: name }));
+    } catch (ex) { save.disabled = false; err.textContent = T('e.save', 'That didn’t save. Please try again.'); }
   }
   function openReflect() {
     editing = { kind: 'reflect' };
@@ -1724,7 +1801,7 @@
   /* ---------------------------------------------------------------- export */
   function exportData() {
     var data = { exported_at: new Date().toISOString(), note: 'Your UniSkilled Study Campus data. Files themselves can be opened from Study Campus; this lists them with their text.',
-      courses: S.follows.map(function (f) { return { name: f.course_code, exam_date: f.exam_date || null }; }), timetable: S.timetable, items: S.items.filter(function (i) { return !i.pending; }),
+      courses: S.follows.map(function (f) { return { name: f.course_code, exam_date: f.exam_date || null }; }), archived_courses: S.archived.map(function (c) { return { name: c.course_code, semester: (S.terms.filter(function (t) { return t.id === c.term; })[0] || {}).name || null }; }), timetable: S.timetable, items: S.items.concat(S.held).filter(function (i) { return !i.pending; }),
       files: S.files.map(function (f) { return { name: f.name, type: f.mime, size_bytes: f.size_bytes, course: f.course_label, added: f.created_at, text: f.text_content || null, library: f.library || null }; }),
       card_states: S.cardStates, activity: S.log, reflections: S.reflections };
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
@@ -1749,6 +1826,7 @@
     if (!editing) return;
     if (editing.kind === 'course') return saveCourse();
     if (editing.kind === 'term') return saveTerm();
+    if (editing.kind === 'archive') return saveArchive();
     if (editing.kind === 'ical') return readIcal();
     if (editing.kind === 'ical-confirm') return saveIcal();
     if (editing.kind === 'quick') return;
@@ -1934,6 +2012,7 @@
     if (/^lib-/.test(act)) { if (window.StudyLibrary) { window.StudyLibrary.items(api); window.StudyLibrary.act(b); } return; }
     if (/^td-/.test(act)) { if (window.StudyToday) window.StudyToday.act(b, api); return; }
     if (/^src-/.test(act)) { if (window.StudySources) window.StudySources.act(b, api); return; }
+    if (/^uc-/.test(act)) { if (window.StudyCourses) window.StudyCourses.act(b); return; }
     try {
       if (act === 'add') openItem(b.getAttribute('data-kind'), null, { course_label: b.getAttribute('data-course') || '', planned_for: b.getAttribute('data-date') || '' });
       else if (act === 'add-course') openCourse();
@@ -2133,7 +2212,7 @@
     var label = f && String(f.label || '').trim().slice(0, 80);
     if (!label || !H.courseKey(label) || Date.now() - (+f.at || 0) > 7 * 864e5 || (S.follows || []).length) return;
     if (f.uni && !(S.profile || {}).university) try { await saveUniversity(String(f.uni).trim().slice(0, 150)); } catch (e) { /* asked again on the home page */ }
-    try { await store.follow(label); track('studyhq_course_added', { first: true }); if (S.items) S.courses = H.buildCourses({ follows: S.follows, exams: S.exams, items: S.items, sessions: S.sessions }); toast(T('first-course', '{{c}} is ready. Add its deadlines next.').replace('{{c}}', label)); }
+    try { await store.follow(label); track('studyhq_course_added', { first: true }); if (S.items) S.courses = currentCourses(); toast(T('first-course', '{{c}} is ready. Add its deadlines next.').replace('{{c}}', label)); }
     catch (e) { /* the student can add it by hand */ }
   }
 
@@ -2147,7 +2226,7 @@
   async function loadSyllabus() {
     if (!DEMO && !(S.profile || {}).university) { var t = await window._sb.from('tutor_profiles').select('location').eq('user_id', S.uid).maybeSingle(); place = (t.data && t.data.location) || ''; }
     var follow = store.follow;
-    store.follow = async function (label) { await follow(label); if (S.items) S.courses = H.buildCourses({ follows: S.follows, exams: S.exams, items: S.items, sessions: S.sessions }); setTimeout(window.StudySyllabus.look, 0); };   // a new course is looked up at once
+    store.follow = async function (label) { await follow(label); if (S.items) S.courses = currentCourses(); setTimeout(window.StudySyllabus.look, 0); };   // a new course is looked up at once
     await window.StudySyllabus.load({
       sb: window._sb, uid: S.uid, demo: DEMO, esc: esc, toast: toast, track: track, render: function () { var r = route(); if (r.name === 'overview' && !r.today) render(); },
       courses: function () { return S.courses.list.map(function (c) { return { key: c.key, label: c.label }; }); },
@@ -2183,7 +2262,7 @@
     applySkin();
     try {
       if (DEMO) {
-        if (!window.StudyHQDemo) await loadScript('studyhq-demo.js?v=19');
+        if (!window.StudyHQDemo) await loadScript('studyhq-demo.js?v=20');
       } else {
         var r = await window._sb.auth.getSession();
         var session = r.data && r.data.session;
