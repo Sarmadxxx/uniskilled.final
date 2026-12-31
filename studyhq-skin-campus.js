@@ -269,10 +269,9 @@ html[data-theme="dark"] body[data-concept="campus"]{--d-ink:#EEF5FF;--d-ink2:#C9
   }
   function tabs(a, nav) {
     var r = nav.route.name, learn = nav.items.filter(function (n) { return n.id === 'learn'; })[0];
-    var paidAI = nav.items.some(function(n) { return n.id === 'ai'; });
     var tab = function (href, icon, label, on, n) { return '<a href="' + href + '"' + (on ? ' aria-current="page"' : '') + '>' + a.ic(icon, 22) + '<span>' + a.esc(label) + '</span>' + (n ? '<span class="cp-n">' + n + '</span>' : '') + '</a>'; };
     return '<nav class="cp-tabbar" aria-label="Main pages">' + tab('#/overview', 'home', a.T('nav.home', 'Home'), r === 'overview' && !nav.route.today) + tab('#/courses', 'book', a.T('courses', 'Courses'), r === 'courses' || r === 'course') +
-      tab('#/learn', 'brain', a.T('nav.quiz', 'Quiz me'), r === 'learn', learn && learn.count) + tab(paidAI ? '#/ai' : '#/companion', 'spark', paidAI ? 'UniSkilled AI' : a.T('cp.ai', 'Campus AI'), paidAI ? r === 'ai' : r === 'companion') +
+      tab('#/learn', 'brain', a.T('nav.quiz', 'Quiz me'), r === 'learn', learn && learn.count) + tab('#/companion', 'spark', a.T('cp.ai', 'Campus AI'), r === 'companion' || r === 'ai') +
       '<button type="button" data-cp="menu" aria-haspopup="true">' + a.ic('more', 22) + '<span>' + a.esc(a.T('menu', 'Menu')) + '</span></button></nav>';
   }
   function phone(a, nav) {
@@ -282,7 +281,7 @@ html[data-theme="dark"] body[data-concept="campus"]{--d-ink:#EEF5FF;--d-ink2:#C9
   function shell(a, nav) {
     var byId = function (id) { return nav.items.filter(function (n) { return n.id === id; })[0]; };
     var cur = nav.items.filter(function (n) { return n.current; })[0];
-    var title = nav.route.today ? a.T('nav.today', 'Today') : nav.route.name === 'overview' ? a.T('nav.home', 'Home') : nav.route.name === 'course' ? a.T('cp.courses', 'My courses') : cur ? ({ companion: nav.items.some(function(n) { return n.id === 'ai'; }) ? 'Study assistant' : a.T('cp.ai', 'Campus AI'), assignments: a.T('cp.deadlines', 'Deadlines & exams'), sessions: a.T('cp.lessons', 'My lessons'), courses: a.T('cp.courses', 'My courses') }[cur.id] || cur.label) : 'Study Campus';
+    var title = nav.route.today ? a.T('nav.today', 'Today') : nav.route.name === 'overview' ? a.T('nav.home', 'Home') : nav.route.name === 'course' ? a.T('cp.courses', 'My courses') : cur ? ({ companion: a.T('cp.ai', 'Campus AI'), assignments: a.T('cp.deadlines', 'Deadlines & exams'), sessions: a.T('cp.lessons', 'My lessons'), courses: a.T('cp.courses', 'My courses') }[cur.id] || cur.label) : 'Study Campus';
     var dark = document.documentElement.getAttribute('data-theme') === 'dark';
     return '<div class="' + cls() + '">' +
       '<div class="quad-bg' + (dark ? ' night' : '') + '" aria-hidden="true"><div class="quad-art"></div></div>' +

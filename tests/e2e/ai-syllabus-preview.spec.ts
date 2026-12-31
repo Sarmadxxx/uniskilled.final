@@ -113,48 +113,63 @@ test('sandbox paid entitlement is visibly test-only and portal is available',asy
   expect((await calls(page)).every((c:any)=>c.name==='ai-subscription-billing')).toBe(true);
 });
 
-test('private AI hub is discoverable in actual campus menu and clearly preview-only',async({page})=>{
-  await page.goto('/studyhq.html?demo=1&design=campus&aiPreview=1#/ai');
-  await expect(page.getByRole('heading',{name:'Your semester. In focus.'})).toBeVisible({timeout:20000});
-  if ((page.viewportSize()?.width||0)>760){
-    await expect(page.locator('.quad-menu a[href="#/ai"]')).toHaveAttribute('aria-current','page');
-    await expect(page.locator('.quad-menu a[href="#/ai"]')).toContainText('UniSkilled AI');
-  } else {
-    await expect(page.locator('.cp-tabbar a[href="#/ai"]')).toBeVisible();
-    await page.locator('.cp-tabbar button[data-cp="menu"]').click();
-    await expect(page.locator('.quad-menu a[href="#/ai"]')).toBeVisible();
-    await page.locator('.quad-menu a[href="#/ai"]').click();
+const hub='/studyhq.html?demo=1&design=campus&aiPreview=1';
+test('Uni AI plans page: opens from Campus AI, keeps the menu, and never takes a payment',async({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('us_analytics_consent','no'));
+  const wide=(page.viewportSize()?.width||0)>760;
+  await page.goto(hub+'#/companion');
+  await page.getByRole('link',{name:'See the plans'}).click({timeout:20000});
+  await expect(page.getByRole('heading',{name:'A study aide for the whole term.'})).toBeVisible({timeout:20000});
+  // The menu is the live one: no extra item, nothing renamed, Campus AI marked as the open page.
+  await expect(page.locator('.quad-menu a[href="#/ai"]')).toHaveCount(0);
+  await expect(page.locator('.quad-menu a[href="#/companion"]')).toHaveText('Campus AI');
+  if(wide)await expect(page.locator('.quad-menu [data-quad=study] summary')).toHaveClass(/on/);
+  else await expect(page.locator('.cp-tabbar a[href="#/companion"]')).toHaveAttribute('aria-current','page');
+  await expect(page.getByRole('radio',{name:/Plus/})).toBeChecked();
+  await expect(page.locator('.aip-total')).toContainText('€10.00');
+  await page.getByRole('radio',{name:/Starter/}).check();
+  await expect(page.locator('.aip-total')).toContainText('€5.00');
+  await expect(page.locator('#aipSum')).toContainText('100 credits');
+  await expect(page.getByText('Private preview. Payments are switched off.')).toBeVisible();
+  await page.locator('[data-aip-pay]').click();
+  await expect(page.getByRole('dialog',{name:'Payments are switched off'})).toContainText('Starter: €5.00 a month, 100 credits');
+  await page.getByRole('button',{name:'Back to the plans'}).click();
+  await expect(page.locator('.aip-dialog')).toBeHidden();
+  expect(page.url()).toContain('#/ai');
+});
+test('Uni AI plans page states the credit rules and does not sell unbuilt tools as ready',async({page})=>{
+  await page.goto(hub+'#/ai');
+  const uses=page.locator('.aip-uses');
+  await expect(uses).toContainText('A finished syllabus import',{timeout:20000});
+  await expect(uses).toContainText('1 credit');await expect(uses).toContainText('20 import attempts a day');
+  await expect(page.locator('.aip-later').getByText('Opening later')).toHaveCount(2);
+  await expect(page.locator('.aip input:not([type=radio])')).toHaveCount(0);   // no card fields, ever
+  for(const theme of ['light','dark']){
+    await page.evaluate(t=>{if(t==='dark')document.documentElement.setAttribute('data-theme','dark');},theme);
+    await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   }
-  await expect(page.getByText('Private preview.',{exact:true})).toBeVisible();
-  await expect(page.locator('.aihub-mascot .uni-character')).toBeVisible();
-  await expect(page.getByText('100 AI credits',{exact:true})).toBeVisible();
-  await expect(page.getByText('250 AI credits',{exact:true})).toBeVisible();
-  await page.getByRole('button',{name:'Explore plans'}).click();
-  await page.getByRole('button',{name:'Review Starter'}).click();
-  await expect(page.getByRole('dialog',{name:'Starter subscription'})).toBeVisible();
-  await expect(page.getByText('No real payment will be taken.',{exact:false})).toBeVisible();
-  await page.getByRole('button',{name:'Continue to payment · €5.00'}).click();
-  await expect(page.getByRole('dialog',{name:'Secure checkout preview'})).toBeVisible();
-  await expect(page.getByText('Payment is disabled in this preview.')).toBeVisible();
-  await page.getByRole('button',{name:'Return to plan review'}).click();
-  await expect(page.getByRole('dialog',{name:'Starter subscription'})).toBeVisible();
-  await page.getByRole('button',{name:'Back to plans'}).click();
-  await page.getByRole('button',{name:'Review Plus'}).click();
-  await expect(page.getByRole('dialog',{name:'Plus subscription'})).toBeVisible();
-  await page.getByRole('button',{name:'Continue to payment · €10.00'}).click();
-  await expect(page.getByRole('dialog',{name:'Secure checkout preview'})).toBeVisible();
-  await expect(page.getByText('€10.00',{exact:true})).toBeVisible();
-  await page.getByRole('button',{name:'Back to plans'}).click();
-  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});
+test('the cookie banner never covers the subscribe button on a phone',async({page})=>{
+  test.skip((page.viewportSize()?.width||0)>760,'phones only');
+  await page.addInitScript(()=>localStorage.setItem('us_analytics_consent','no'));
+  await page.goto(hub+'#/ai');await expect(page.locator('.aip-bar')).toBeVisible({timeout:20000});
+  // The banner itself needs the analytics service, so a stand-in with its position is used.
+  await page.evaluate(()=>{const b=document.createElement('div');b.id='us-consent';b.style.cssText='position:fixed;z-index:9999;left:16px;right:16px;height:150px';document.body.append(b);});
+  await page.locator('[data-aip-pay]').click();
+  await expect(page.locator('.aip-dialog')).toBeVisible();
+});
+test('next payment falls on the same day next month, or on its last day',async({page})=>{
+  await page.goto(hub+'#/ai');await page.waitForFunction(()=>Boolean((window as any).StudyAIHub));
+  expect(await page.evaluate(()=>[[2026,11,31],[2027,0,31],[2028,0,30],[2027,3,15]].map(d=>(window as any).StudyAIHub.nextPayment(new Date(d[0],d[1],d[2]))))).toEqual(['31 January','28 February','29 February','15 May']);
 });
 test('normal Study Campus does not expose private paid AI route',async({page})=>{
   await page.goto('/studyhq.html?demo=1&design=campus#/ai');
   await expect(page.locator('#hq .quad-menu')).toHaveCount(1,{timeout:20000});
-  await expect(page.locator('.aihub')).toHaveCount(0);
+  await expect(page.locator('.aip,.aip-entry')).toHaveCount(0);
   await expect(page.locator('a[href="#/ai"]')).toHaveCount(0);
 });
 
-test('hub review payment CTA creates only the chosen sandbox checkout after explicit click',async({page})=>{
+test('Uni AI checkout button creates only the chosen sandbox checkout after explicit click',async({page})=>{
  const mode='sandbox-unpaid';
  const fixture=scenario(mode).replace('window.__calls.push({name,body});','window.__calls.push({name,body});await window.recordHubBilling(body);').replace('</body>','<script src="/studyhq-ai.js"></script><script>document.body.insertAdjacentHTML("beforeend",StudyAIHub.view({demo:false}));</script></body>');
  await page.route('**/__ai-syllabus-fixture.html*',route=>route.fulfill({contentType:'text/html',body:fixture}));
@@ -163,9 +178,9 @@ test('hub review payment CTA creates only the chosen sandbox checkout after expl
  await page.route('https://checkout.stripe.com/**',r=>r.fulfill({contentType:'text/html',body:'<p>Simulated hosted Stripe checkout</p>'}));
  await page.goto('/__ai-syllabus-fixture.html?aiPreview=1&aiBillingSandbox=1');
  await page.waitForFunction(()=>Boolean((window as any).__ready));
- await page.getByRole('button',{name:'Review Plus'}).click();
+ await page.getByRole('radio',{name:/Plus/}).check();
  expect(await calls(page)).toEqual([]);
- await page.getByRole('button',{name:'Continue to payment · €10.00'}).click();
+ await page.locator('[data-aip-pay]').click();
  await expect(page.getByText('Simulated hosted Stripe checkout')).toBeVisible();
  expect(recorded).toEqual([{action:'status'},{action:'checkout',plan:'plus'}]);
 });
