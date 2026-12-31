@@ -4,8 +4,8 @@
 .quad.night,.quad-side.night{--glass:rgba(10,22,48,.74);--ink:#fff;--soft:#c3cfe8;--hover:rgba(255,255,255,.13);--line:rgba(255,255,255,.16);--pick:#fff;--on:#0f2460}
 .quad.night{background:#0b1730}
 .quad *{box-sizing:border-box}
-.quad-art{position:absolute;left:50%;top:0;aspect-ratio:2;height:max(100%,50vw);transform:translateX(-50%);background:url(quad-day.webp) 0 0/100% 100%}
-:is(.quad,.quad-bg).night .quad-art{background-image:url(quad-night.webp)}
+.quad-art{position:absolute;left:50%;top:0;aspect-ratio:2;height:max(100%,50vw);transform:translateX(-50%);background:url(quad-still-day.webp) 0 0/100% 100%}
+:is(.quad,.quad-bg).night .quad-art{background-image:url(quad-still-night.webp)}
 .quad-art canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0}.quad-art canvas.on{opacity:1}
 :is(.quad,.quad-side) :is(a,button,summary){color:inherit;text-decoration:none;background:none;border:0;font:inherit;cursor:pointer;text-align:start}
 :is(.quad,.quad-side) :focus-visible{outline:3px solid #28a9e0;outline-offset:1px}

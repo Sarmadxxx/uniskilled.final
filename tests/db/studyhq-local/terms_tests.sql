@@ -1,4 +1,4 @@
--- Semesters (20261231120000_study_terms.sql): private to their owner, and a course only joins its own student's semester.
+-- Semesters (20261231141522_study_terms.sql): private to their owner, and a course only joins its own student's semester.
 -- Run after setup.sql, the Study HQ release 1 migration and the study_terms migration.
 BEGIN;
 INSERT INTO public.users (id) VALUES ('00000000-0000-4000-8000-0000000000a1'), ('00000000-0000-4000-8000-0000000000b2') ON CONFLICT DO NOTHING;
