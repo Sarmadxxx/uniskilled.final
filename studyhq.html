@@ -31,10 +31,11 @@
 <script src="supabase-config.js"></script>
 <script>/* Study Campus theme: light unless the student switched dark mode on in the menu. Runs before the page draws, so there is no flash. */try{if(JSON.parse(localStorage.getItem('shq_theme')||'null')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
 <script src="studyhq-logic.js?v=18"></script>
+<script src="studyhq-courses-logic.js?v=1"></script>
 <script src="studyhq-sky.js?v=17"></script>
 <script src="studyhq-brain.js?v=21"></script>
 <script src="studyhq-skin-garden.js?v=23"></script>
-<script src="studyhq-skin-campus.js?v=22"></script>
+<script src="studyhq-skin-campus.js?v=23"></script>
 <style>
 /* Shared by every Study Campus design: reset, the form dialog, toasts, the preview bar.
    Each design (studyhq-skin-*.js) brings its own layout and sets the --d-* colours used here. */
@@ -258,6 +259,7 @@ textarea.shq-input{resize:vertical;line-height:1.5}
 <script src="analytics.js" defer></script>
 <link rel="stylesheet" href="quad.css?v=13">
 <link rel="stylesheet" href="studyhq-today.css?v=5">
+<link rel="stylesheet" href="studyhq-courses.css?v=1">
 </head>
 <body>
 <a data-i18n="studyhq.skip-to-content" class="skip-link" href="#main">Skip to content</a>
@@ -297,10 +299,11 @@ textarea.shq-input{resize:vertical;line-height:1.5}
 <script src="studyhq-quiz.js?v=2"></script>
 <script src="quad-living.js?v=4"></script>
 <script src="studyhq-syllabus-logic.js?v=1"></script>
-<script src="studyhq-syllabus.js?v=2"></script>
+<script src="studyhq-syllabus.js?v=3"></script>
 <script src="course-suggest.js?v=1"></script>
 <script src="campus-menu.js?v=11"></script>
+<script src="studyhq-courses.js?v=1"></script>
 <script src="studyhq-today.js?v=5"></script>
-<script src="studyhq.js?v=48"></script>
+<script src="studyhq.js?v=49"></script>
 </body>
 </html>
