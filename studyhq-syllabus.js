@@ -131,7 +131,7 @@
     dlg.innerHTML = '<button type="button" class="syl-x" data-syl="close" aria-label="Close">×</button>' + html;
     if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
   }
-  async function openBilling(refresh=false) {
+  async function openBilling(refresh=false,preferredPlan=null) {
     if (!AI_BILLING_SANDBOX || !X || X.demo) return;
     F={billing:true}; const state=F;
     open('<h2>UniSkilled AI</h2><p class="syl-s">Subscription test environment. No real payment or live AI access.</p><div id="syl-billing" aria-live="polite">Checking subscription…</div>');
@@ -149,6 +149,7 @@
         target.innerHTML='<section class="syl-ai-panel syl-ai-paywall"><h3>Choose your monthly plan</h3><div class="syl-ai-plans"><div><b>Starter</b><strong>€5 <small>/ month</small></strong><span>100 credits each paid month</span><button class="syl-b" type="button" data-syl="billing-starter"'+(pending&&plan!=='starter'?' disabled':'')+'>'+(pending&&plan==='starter'?'Resume checkout':'Choose Starter')+'</button></div><div><b>Plus</b><strong>€10 <small>/ month</small></strong><span>250 credits each paid month</span><button class="syl-b" type="button" data-syl="billing-plus"'+(pending&&plan!=='plus'?' disabled':'')+'>'+(pending&&plan==='plus'?'Resume checkout':'Choose Plus')+'</button></div></div><p class="syl-s">Renews monthly until canceled. No free trial, no overages. Unused credits reset at renewal. Apple Pay or card where eligible.</p></section>';
       }
       target.insertAdjacentHTML('beforeend','<p class="syl-err" role="alert"></p>');
+      if(preferredPlan==='starter'||preferredPlan==='plus')target.querySelector('[data-syl="billing-'+preferredPlan+'"]:not(:disabled)')?.focus();
     }catch(_){if(F===state&&dlg.open)$('#syl-billing').textContent='Subscription testing is unavailable for this account. No payment or credits have been granted.';}
   }
   async function billingAction(action,button){
@@ -405,6 +406,6 @@
     return [plan('STAT 201', ['Data and distributions', 'Probability rules', 'Random variables', 'Sampling', 'Confidence intervals', 'Hypothesis tests', 'Comparing two groups', 'Correlation', 'Simple regression', 'Multiple regression', 'Model checking', 'Review'], [], 'student'),
       Object.assign(plan('ECON 110', ['Supply and demand', 'Market equilibrium', 'Elasticity', 'Consumer choice', 'Market structures'], [], 'official'), { starts: null, semester: null })];
   }
-  window.StudySyllabus = { load: load, card: card, look: look, rows: () => D.rows, forget: () => { D.rows = []; F = null; if (dlg?.open) dlg.close(); } };
+  window.StudySyllabus = { load: load, card: card, look: look, openBillingSandbox: plan => { if(AI_BILLING_SANDBOX && X && !X.demo) return openBilling(false,plan); }, rows: () => D.rows, forget: () => { D.rows = []; F = null; if (dlg?.open) dlg.close(); } };
 })();
 
