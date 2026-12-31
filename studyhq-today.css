@@ -302,3 +302,90 @@ html[data-theme="dark"] :is(.uni-v2,.uni-dock,.uni-modal){--uni-bg:#172b40;--uni
 @media(min-width:1200px){.td-v3 .uni-interactive .uni-goal{padding:7px 9px;min-height:46px}.uni-goal-arrow{display:none}}
 @media(max-width:900px){.td-v3 .uni-interactive>.uni-avatar{height:111px}}
 @media(max-width:600px){.td-v3 .uni-interactive>.uni-avatar{height:58px}.td-v3 .uni-interactive>.uni-avatar:after{display:none}.td-v3 .uni-interactive>.uni-btn.quiet{top:8px;right:5px;padding:5px;min-width:64px}.td-v3 .uni-interactive .uni-kicker{margin-right:76px}.td-v3 .uni-interactive .uni-goal{font-size:12px}}
+
+/* Uni 5: one surface, generous type, an unmistakable primary action.
+   This refinement affects Uni only, not the Today hero or campus navigation. */
+.uni-refined,.uni-dock,.uni-modal{
+  --uni-bg:#fff;--uni-soft:#f1f5fa;--uni-ink:#172b44;--uni-muted:#41566d;
+  --uni-line:#d7e1eb;--uni-blue:#245f98;--uni-primary:#245f98;
+}
+html[data-theme="dark"] :is(.uni-refined,.uni-dock,.uni-modal){
+  --uni-bg:#152437;--uni-soft:#20334a;--uni-ink:#f4f8ff;--uni-muted:#c6d5e6;
+  --uni-line:#3a5069;--uni-blue:#9bd5ff;--uni-primary:#2c639b;
+}
+.td-v3 .td-uni.uni-refined:not(.td-uni-mini){
+  grid-template-columns:112px minmax(0,1fr);gap:22px;padding:24px;
+  background:var(--uni-bg);border:1px solid var(--uni-line);border-radius:20px;align-items:start;
+}
+.td-v3 .uni-refined>.uni-avatar{width:112px;height:143px;grid-row:1;align-self:start;margin:28px 0 0}
+.td-v3 .uni-refined>.uni-avatar:after{font:600 14px/1.35 Manrope,system-ui,sans-serif;color:var(--uni-blue);bottom:5px}
+.td-v3 .uni-refined>.uni-bubble{padding:0;container-type:inline-size}
+.td-v3 .uni-refined .uni-kicker{margin:0 105px 14px 0;min-height:24px}
+.td-v3 .uni-refined .uni-name{font:750 16px/1.35 Manrope,system-ui,sans-serif;letter-spacing:0!important;gap:8px;color:var(--uni-ink)!important}
+.td-v3 .uni-refined .uni-name>span{display:inline;font-size:14px;line-height:1.35;letter-spacing:0;color:var(--uni-muted);font-weight:500}
+.td-v3 .uni-refined>.uni-btn.quiet{top:14px;right:17px;font-size:14px;min-height:44px;font-weight:600;white-space:nowrap;color:var(--uni-muted)}
+.uni-content{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.uni-conversation{min-width:0}
+.td-v3 .uni-refined .uni-response{background:transparent;border:0;border-radius:0;padding:0;box-shadow:none}
+.td-v3 .uni-refined .uni-response:before{display:none}
+.td-v3 .uni-refined .uni-response h2{color:var(--uni-ink);font:750 clamp(22px,2.1vw,28px)/1.22 Manrope,system-ui,sans-serif;letter-spacing:-.025em;margin:0 0 9px;max-width:28ch}
+.td-v3 .uni-refined .uni-response p{color:var(--uni-muted);font-size:16px;line-height:1.65;font-weight:450;max-width:55ch;margin:0}
+.td-v3 .uni-refined .uni-response .uni-actions{gap:9px;margin:17px 0 0;align-items:center}
+.uni-refined .uni-btn,.uni-dock .uni-btn,.uni-modal .uni-btn{font-size:15px;font-weight:700;line-height:1.35;min-height:44px;padding:10px 14px;border-radius:9px;box-shadow:none}
+.uni-refined .uni-btn.primary,.uni-dock .uni-btn.primary,.uni-modal .uni-btn.primary{background:var(--uni-primary);border-color:var(--uni-primary);color:#fff}
+.uni-refined .uni-btn:not(.primary):not(.quiet):not(.text-link){background:var(--uni-soft);border-color:transparent}
+.uni-refined .uni-btn.text-link,.uni-dock .uni-btn.text-link{border:0;background:transparent;color:var(--uni-blue);padding:7px 0;min-height:42px;font-weight:650;text-align:left;box-shadow:none}
+.uni-refined .uni-btn.text-link:hover,.uni-dock .uni-btn.text-link:hover{text-decoration:underline}
+.uni-return{margin-top:5px}
+.uni-setup{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:15px 0 0;color:var(--uni-muted);font-size:14px;line-height:1.45}
+.uni-setup strong{font-weight:700;color:var(--uni-ink);margin-inline-start:5px;white-space:nowrap}
+.uni-setup-track{display:flex;gap:4px;width:86px}
+.uni-setup-track i{height:5px;flex:1;background:var(--uni-line);border-radius:8px}
+.uni-setup-track .done{background:#45a994}.uni-setup-track .current{background:var(--uni-blue)}
+.uni-visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.uni-goal-panel{min-width:0;border-top:1px solid var(--uni-line);padding-top:15px}
+.uni-refined .uni-goal-heading{font-size:15px;font-weight:700;line-height:1.4;margin:0 0 10px;color:var(--uni-ink)}
+.uni-refined .uni-goals{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.td-v3 .uni-refined .uni-goal{min-height:54px;padding:10px 12px;gap:9px;font-size:15px;font-weight:600;line-height:1.35;background:var(--uni-soft);color:var(--uni-ink);border:1px solid transparent;border-radius:10px;box-shadow:none}
+.uni-refined .uni-goal svg{width:21px;height:21px;flex:none;color:var(--uni-blue)}
+.uni-refined .uni-goal:hover,.uni-refined .uni-goal[aria-pressed=true]{border-color:var(--uni-blue);background:var(--uni-soft)}
+.uni-refined .uni-goal[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--uni-blue)}
+.uni-tour-link{display:flex;justify-content:flex-end;margin-top:3px}
+.uni-tour-link .uni-btn{font-size:15px}
+.uni-refined .uni-speech,.uni-dock .uni-speech{animation:none;clip-path:none;opacity:1}
+@container(min-width:710px){.uni-content{grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);gap:24px}.uni-goal-panel{border-top:0;border-inline-start:1px solid var(--uni-line);padding:0 0 0 22px}}
+.td-v3 .uni-ready .uni-compact-copy strong{font-size:18px;font-weight:750}
+.td-v3 .uni-ready .uni-compact-copy p{font-size:15px;line-height:1.5}
+.td-v3 .uni-ready .uni-btn{font-size:15px}
+.uni-dock:not(.uni-launcher){box-sizing:border-box;width:min(420px,calc(100vw - 28px));background:var(--uni-bg);border:1px solid var(--uni-line);padding:22px;border-radius:18px;box-shadow:0 16px 48px #07132355;font:16px/1.55 Manrope,system-ui,sans-serif}
+.uni-dock .uni-dock-top{gap:12px;align-items:center}
+.uni-dock .uni-dock-top .uni-kicker{font-size:14px;line-height:1.4;font-weight:650;letter-spacing:0;color:var(--uni-blue);margin:0 0 3px}
+.uni-dock .uni-dock-top strong{display:block;color:var(--uni-ink);font-size:23px;line-height:1.25;font-weight:750;letter-spacing:-.02em}
+.uni-dock .uni-dock-top .uni-btn.quiet{font-size:24px;min-width:44px;height:44px;line-height:1;padding:5px;margin-left:auto}
+.uni-dock:not(.uni-launcher) p{font-size:17px;line-height:1.6;color:var(--uni-muted);margin:15px 0 19px;font-weight:450}
+.uni-tour-progress{height:6px;margin:0 0 16px;background:var(--uni-line)}
+.uni-tour-progress i{background:var(--uni-blue)}
+.uni-tour-actions{gap:10px;align-items:center}
+.uni-tour-actions .uni-btn{font-size:15px;min-height:44px;padding:8px 11px}
+.uni-tour-actions .uni-btn.primary{padding:10px 16px}
+.uni-tour-actions .uni-btn.text-link{padding:8px 4px;min-height:44px}
+.uni-dock .uni-actions{margin-top:0;gap:9px}
+.uni-launch-btn{font-size:15px}
+.uni-modal{font-size:16px;line-height:1.55}
+.uni-modal .uni-kicker{font-size:14px;letter-spacing:0}
+@media(max-width:900px){.td-v3 .td-uni.uni-refined:not(.td-uni-mini){grid-template-columns:90px minmax(0,1fr);gap:16px;padding:19px}.td-v3 .uni-refined>.uni-avatar{width:90px;height:114px;margin-top:24px}.td-v3 .uni-refined>.uni-avatar:after{font-size:13px}}
+@media(max-width:600px){
+  .td-v3 .td-uni.uni-refined:not(.td-uni-mini){grid-template-columns:56px minmax(0,1fr);padding:16px;gap:0}
+  .td-v3 .uni-refined>.uni-robot,.td-v3 .uni-refined>.uni-avatar{grid-row:1;width:56px;height:60px;margin:0}
+  .td-v3 .uni-refined .uni-kicker{min-height:56px;margin:0 84px 13px 62px}
+  .td-v3 .uni-refined .uni-name{flex-direction:column;align-items:start;gap:0;font-size:16px}
+  .td-v3 .uni-refined .uni-name>span{font-size:13px;white-space:normal}
+  .td-v3 .uni-refined>.uni-btn.quiet{top:11px;right:8px;font-size:14px;padding:6px}
+  .td-v3 .uni-refined .uni-response h2{font-size:24px}
+  .td-v3 .uni-refined .uni-response p{font-size:16px;line-height:1.55}
+  .td-v3 .uni-refined .uni-goal{font-size:15px;padding:11px 9px;min-height:58px;gap:7px}
+  .uni-refined .uni-goal svg{width:18px;height:18px}
+  .uni-dock:not(.uni-launcher){padding:17px;max-height:calc(100dvh - 120px);overflow:auto}
+  .uni-dock .uni-dock-top strong{font-size:21px}
+}
+@media(max-width:370px){.uni-refined .uni-goals{grid-template-columns:1fr}.uni-tour-actions{gap:6px}}

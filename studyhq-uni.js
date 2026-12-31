@@ -95,8 +95,8 @@
     const paths={calendar:'<rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M7 3v4m10-4v4M3 10h18m-13 5 2 2 4-4"></path>',book:'<path d="M12 7c-3-3-6-3-9-2v14c3-1 6-1 9 2 3-3 6-3 9-2V5c-3-1-6-1-9 2v14"></path>',search:'<circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path>',people:'<circle cx="9" cy="8" r="3"></circle><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m5 9v-2a6 6 0 0 0-3-5"></path>'};
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[name]+'</svg>';
   }
-  function goalChoices(){return '<div class="uni-goals" aria-label="What would you like to do?">'+Object.entries(goals).map(([id,g])=>'<button type="button" class="uni-goal" data-uni="goal-'+id+'" aria-pressed="'+(goal===id)+'">'+goalIcon(g.icon)+'<span>'+esc(g.label)+'</span><span class="uni-goal-arrow" aria-hidden="true">›</span></button>').join('')+'</div>';}
-  function goalResponse(){if(goal==='menu')return '<div class="uni-response" aria-live="polite"><h2>Hi, I’m Uni. What are we working on?</h2><p class="uni-speech">Choose a goal below and I’ll guide you to the right place.</p>'+button('goal-reset','Back to my recommendation','quiet')+'</div>';const g=goals[goal];return g?'<div class="uni-response" aria-live="polite"><h2>'+esc(g.title)+'</h2><p class="uni-speech">'+esc(g.copy)+'</p><div class="uni-actions">'+g.actions.map(([id,label],i)=>button(id,label,i===0?'primary':'')).join('')+button('goal-reset','Back to my recommendation','quiet')+'</div></div>':'';}
+  function goalChoices(){return '<div class="uni-goals" aria-label="Choose a study goal">'+Object.entries(goals).map(([id,g])=>'<button type="button" class="uni-goal" data-uni="goal-'+id+'" aria-pressed="'+(goal===id)+'">'+goalIcon(g.icon)+'<span>'+esc(g.label)+'</span></button>').join('')+'</div>';}
+  function goalResponse(){if(goal==='menu')return '<div class="uni-response" aria-live="polite"><h2>What are we working on?</h2><p class="uni-speech">Choose a goal and I’ll guide you to the right place.</p><div class="uni-actions">'+button('goal-reset','Back to my recommendation','text-link')+'</div></div>';const g=goals[goal];return g?'<div class="uni-response" aria-live="polite"><h2>'+esc(g.title)+'</h2><p class="uni-speech">'+esc(g.copy)+'</p><div class="uni-actions">'+g.actions.map(([id,label],i)=>button(id,label,i===0?'primary':'secondary')).join('')+'</div><div class="uni-return">'+button('goal-reset','Back to my recommendation','text-link')+'</div></div>':'';}
   function quizState(){return result||get('quiz',false);}
   function message(){return recommendation(api.S,quizState());}
   function savedTour(){const x=get('tour_step',null);return Number.isInteger(x)&&x>=0&&x<tours.length?x:null;}
@@ -108,9 +108,11 @@
     if(hidden)return '<section class="td-uni td-uni-mini uni-v2">'+robot('calm',true)+'<span>Uni is here if you need a hand.</span>'+button('show','Show guidance')+'</section>';
     if(compact)return '<section class="td-uni td-uni-mini uni-v2 uni-ready">'+robot(mood,true)+'<div class="uni-compact-copy"><strong>'+esc(m[0])+'</strong><p>'+esc(m[1])+'</p></div><div class="uni-actions">'+button(m[3],m[2],'primary')+button('expand','Explore Uni')+button('tour',tourLabel())+'</div></section>';
     const setup=messages[s.next], extra=setup&&setup[3]!==m[3]?button(setup[3],setup[2]):s.next===0?button('manual','Add manually'):button('catalog','Find more courses');
-    return '<section class="td-uni td-uni-start uni-v2 uni-interactive" aria-label="Uni campus companion">'+robot(mood,true)+'<div class="uni-bubble"><div class="uni-kicker"><span class="uni-name"><i></i> UNI <span>· Your campus companion</span></span><span class="uni-setup-count">'+s.count+'/4 ready</span></div>'+
-      (goal?goalResponse():'<div class="uni-response"><h2>'+esc(m[0])+'</h2><p class="uni-speech">'+esc(m[1])+'</p><div class="uni-actions">'+button(m[3],m[2],'primary')+extra+button('tour',tourLabel())+'</div></div>')+
-      '<div class="uni-progress" aria-label="Semester setup">'+steps.map((x,i)=>'<span class="'+(s.flags[i]?'done':i===s.next?'current':'')+'">'+(s.flags[i]?'✓ ': '')+esc(x)+'</span>').join('')+'</div><div class="uni-goal-heading">What would you like to do?</div>'+goalChoices()+'</div>'+button('hide',s.count===4?'Minimize':'Maybe later','quiet')+'</section>';
+    const progress='<div class="uni-setup" aria-label="Semester setup"><span>Semester setup <strong>'+s.count+'/4 ready</strong></span><div class="uni-setup-track" aria-hidden="true">'+s.flags.map((done,i)=>'<i class="'+(done?'done':i===s.next?'current':'')+'"></i>').join('')+'</div><span class="uni-visually-hidden">'+steps.map((x,i)=>x+': '+(s.flags[i]?'complete':'not completed')).join(', ')+'</span></div>';
+    return '<section class="td-uni td-uni-start uni-v2 uni-interactive uni-refined" aria-label="Uni campus companion">'+robot(mood,true)+'<div class="uni-bubble"><div class="uni-kicker"><span class="uni-name">Uni <span>Campus guide</span></span></div><div class="uni-content"><div class="uni-conversation">'+
+      (goal?goalResponse():'<div class="uni-response"><h2>'+esc(m[0])+'</h2><p class="uni-speech">'+esc(m[1])+'</p><div class="uni-actions">'+button(m[3],m[2],'primary')+extra+'</div></div>')+
+      (!goal&&s.count<4?progress:'')+'</div><div class="uni-goal-panel">'+(goal==='menu'?'':'<div class="uni-goal-heading">'+(goal?'Change your goal':'I can also help you with')+'</div>')+goalChoices()+'<div class="uni-tour-link">'+button('tour',tourLabel(),'text-link')+'</div></div></div></div>'+button('hide',s.count===4?'Minimize':'Maybe later','quiet')+'</section>';
+
   }
   function clearSpot(){if(spot)spot.classList.remove('uni-spot');spot=null;if(ring)ring.remove();ring=null;}
   function targetFor(selector){
@@ -159,10 +161,10 @@
     }
     let title,copy,controls,label='';
     if(tour>=0){
-      const t=tours[tour];title=t.title;copy=t.copy;label=' · '+(tour+1)+' / '+tours.length;
+      const t=tours[tour];title=t.title;copy=t.copy;label=' · Step '+(tour+1)+' / '+tours.length;
       const target=targetFor(t.target)||(t.fallback?targetFor(t.fallback):null);
       highlight(target,'tour|'+t.id);
-      controls='<div class="uni-tour-progress" role="progressbar" aria-label="Campus tour progress" aria-valuemin="0" aria-valuemax="'+tours.length+'" aria-valuenow="'+(tour+1)+'"><i style="width:'+((tour+1)/tours.length*100)+'%"></i></div><div class="uni-tour-actions">'+(tour>0?button('tour-back','Back'):'')+button('tour-pause','Pause')+button('tour-skip','Skip')+button('tour-next',tour===tours.length-1?'Finish tour':'Next','primary')+'</div>';
+      controls='<div class="uni-tour-progress" role="progressbar" aria-label="Campus tour progress" aria-valuemin="0" aria-valuemax="'+tours.length+'" aria-valuenow="'+(tour+1)+'"><i style="width:'+((tour+1)/tours.length*100)+'%"></i></div><div class="uni-tour-actions">'+(tour>0?button('tour-back','Back'):'')+button('tour-pause','Pause','text-link')+button('tour-skip','Skip','text-link')+button('tour-next',tour===tours.length-1?'Finish tour':'Next','primary')+'</div>';
     }else{
       if(r.today)return;
       const m=context?message():hints[r.name]||message();
@@ -172,7 +174,7 @@
       if(context&&context.date&&r.name==='planner'){const entry=Array.from(document.querySelectorAll('[data-date]')).find(el=>el.dataset.date===context.date);if(entry)highlight(entry.closest('.gd-day')||entry,'saved|'+context.date);}
     }
     dock=document.createElement('aside');dock.id='uniDock';dock.className='uni-dock'+(tour>=0?' uni-tour-dock':'');dock.setAttribute('aria-label','Uni guidance');
-    dock.innerHTML='<div class="uni-dock-top">'+robot(tour>=0?'pointing':context?'happy':'curious')+'<div><div class="uni-kicker">UNI'+esc(label)+'</div><strong>'+esc(title)+'</strong></div><button type="button" class="uni-btn quiet" data-uni="'+(tour>=0?'tour-pause':'stop')+'" aria-label="'+(tour>=0?'Pause tour':'Close Uni')+'">×</button></div><p class="uni-speech">'+esc(copy)+'</p><div class="uni-actions">'+controls+'</div>';
+    dock.innerHTML='<div class="uni-dock-top">'+robot(tour>=0?'pointing':context?'happy':'curious')+'<div><div class="uni-kicker">Uni'+esc(label)+'</div><strong>'+esc(title)+'</strong></div><button type="button" class="uni-btn quiet" data-uni="'+(tour>=0?'tour-pause':'stop')+'" aria-label="'+(tour>=0?'Pause tour':'Close Uni')+'">×</button></div><p class="uni-speech">'+esc(copy)+'</p><div class="uni-actions">'+controls+'</div>';
     document.body.appendChild(dock);
     if(spot&&innerWidth<=760&&spot.getBoundingClientRect().bottom>innerHeight*.57)dock.dataset.placement='top';
   }
