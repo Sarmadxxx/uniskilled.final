@@ -21,7 +21,7 @@ function setup(options:{mode?:string;reviewed?:string;allow?:boolean;quota?:bool
   };
   return {events,bodies:providerBodies,handler:createGateway(dep)};
 }
-const request=(data:unknown,bearer='user-test',origin='https://uniskilled.com')=>new Request('https://example.test',{method:'POST',headers:{authorization:'Bearer '+bearer,origin},body:JSON.stringify(data)});
+const request=(data:unknown,bearer='user-test',origin='https://uniskilled.com')=>new Request('https://example.test',{method:'POST',headers:{authorization:'Bearer '+bearer,origin,'content-type':'application/json'},body:JSON.stringify(data)});
 const sample={action:'sample',requestId:reqId};
 test('off by default and paid private requires explicit compliance review',async()=>{
   for(const options of [{},{mode:'paid_private',reviewed:'yes'},{mode:'subscription'},{mode:'synthetic',key:''}]){
