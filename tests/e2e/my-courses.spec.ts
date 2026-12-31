@@ -51,6 +51,7 @@ test('from a course there are three ways back to the whole system, and nothing i
   const errors = watch(page); await open(page, 'universe');
   const planet = page.locator('.uc-name', { hasText: 'STAT 201' }), back = page.locator('.uc-back');
   await expect(page.locator('.uc-name.sun')).toHaveText('');
+  await expect(planet).toHaveAttribute('style', /translate/); await page.waitForTimeout(600);     // drawn and settled
   const start = await planet.boundingBox();
   const ways = [() => back.click(), () => page.keyboard.press('Escape'), () => page.locator('.uc-stage canvas').click({ position: { x: 12, y: 290 } })];
   for (const way of ways) {
