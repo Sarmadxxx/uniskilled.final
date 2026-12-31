@@ -1,4 +1,4 @@
--- My courses: earlier semesters (Study Campus). Approved by Sarmad on 31 Dec 2026, NOT yet applied to production.
+-- My courses: earlier semesters (Study Campus). Applied to production on 31 Dec 2026 with Sarmad's approval.
 -- Only ADDS one private table and one optional column. No existing row, policy or function is changed.
 -- The website works without it: until the table exists, semester names stay on the student's device
 -- (the courses themselves are already marked with study_courses.archived).
