@@ -1,0 +1,73 @@
+import { test, expect, type Page } from '@playwright/test';
+const scenario = (mode:string) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/quad.css"><style>body{margin:0;padding:20px;box-sizing:border-box;font-family:Arial,sans-serif;color:#14264c;background:#f2f5f8}*{box-sizing:border-box}.quad-syl{max-width:530px;background:white;padding:22px;border-radius:16px;margin:auto}</style></head>
+<body><main id="root"></main><script src="/studyhq-syllabus-logic.js"></script><script src="/studyhq-syllabus.js"></script><script>
+const scenario=${JSON.stringify(mode)},demo=scenario==='demo';window.__calls=[];window.__saves=0;
+const extracted={semester:'Spring 2027',starts:null,weeks:[{n:1,title:'Algorithms',date:'2027-02-01'},{n:2,title:'Data structures',date:'2027-02-08'},{n:3,title:'Recursion',date:'2027-02-15'}],dates:[{title:'Midterm exam',date:'2027-03-01',kind:'exam',weight:30},{title:'Project',date:'2027-03-15',kind:'assignment',weight:40}]};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ctx={demo,esc,uid:'private-tester',courses:()=>[{key:'cs101',label:'CS 101'}],university:()=> 'Example University',items:()=>[],toast:()=>{},track:()=>{},render:()=>{document.querySelector('#root').innerHTML=StudySyllabus.card();},sb:{
+from:()=>({select:()=>({eq:async()=>({data:[]})}),upsert:()=>{window.__saves++;throw Error('must not save during preview');}}),
+rpc:async()=>({data:[]}),
+functions:{invoke:async(name,{body})=>{window.__calls.push({name,body});if(body.action==='status')return scenario==='denied'?{error:Error('denied')}:{data:{available:true,mode:scenario==='failed'?'paid_private':scenario,remainingDay:3,remainingMonth:20}};if(scenario==='failed')return {error:Error('provider failed')};return {data:{reviewRequired:true,mode:scenario,extracted}};}}
+}};StudySyllabus.load(ctx).then(()=>window.__ready=true);
+</script></body></html>`;
+const text='Spring 2027\nWeek 1: Introduction to Computing 2027-02-01\nWeek 2: Data structures\nMidterm exam: 2027-03-01 (30%)';
+async function open(page:Page,mode:string,preview=true){
+  await page.route('**/__ai-syllabus-fixture.html*',route=>route.fulfill({contentType:'text/html',body:scenario(mode)}));
+  await page.goto('/__ai-syllabus-fixture.html'+(preview?'?aiPreview=1':''));
+  await page.waitForFunction(()=>Boolean((window as any).__ready));
+  await page.locator('button[data-syl=add]').click();
+  await page.locator('#sylText').fill(text);
+  await page.locator('button[data-syl=paste]').click();
+}
+const calls=(page:Page)=>page.evaluate(()=>(window as any).__calls);
+const saves=(page:Page)=>page.evaluate(()=>(window as any).__saves);
+test('ordinary syllabus import does not contact an AI endpoint',async({page})=>{
+  await open(page,'paid_private',false);
+  await expect(page.locator('#syl-ai-preview')).toHaveCount(0);
+  expect(await calls(page)).toEqual([]);
+});
+test('uninvited account retains free reader and no AI action',async({page})=>{
+  await open(page,'denied');
+  await expect.poll(async()=> (await calls(page)).length).toBe(1);
+  await expect(page.getByText('Improve with AI',{exact:true})).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Save only for me'})).toBeVisible();
+});
+test('recorded demo sample has no provider request or save',async({page})=>{
+  await open(page,'demo');await page.getByText('AI syllabus preview',{exact:true}).click();
+  await page.getByRole('button',{name:'View sample extraction'}).click();
+  await expect(page.getByText('Recorded example: Introduction to Computing')).toBeVisible();
+  expect(await calls(page)).toEqual([]);expect(await saves(page)).toBe(0);
+});
+test('authorized synthetic mode does not send local syllabus text',async({page})=>{
+  await open(page,'synthetic');await page.getByText('AI syllabus preview',{exact:true}).click();
+  await page.getByRole('button',{name:'Run sample with Gemini'}).click();
+  await expect(page.getByText('Live fictional sample: Introduction to Computing')).toBeVisible();
+  const result=await calls(page);expect(result[1].body.action).toBe('sample');
+  expect(result[1].body.text).toBeUndefined();expect(await saves(page)).toBe(0);
+});
+test('paid preview requires consent, keeps a private editable result, supports undo',async({page})=>{
+  await open(page,'paid_private');await page.getByText('Improve with AI',{exact:true}).click();
+  const generate=page.getByRole('button',{name:'Generate AI draft'});
+  await expect(generate).toBeDisabled();
+  await page.locator('#sylAiText').fill(text+'\nRedacted example only');await page.locator('#sylAiConsent').check();
+  await expect(generate).toBeEnabled();await generate.click();
+  await expect(page.getByText('AI-assisted result.',{exact:true})).toBeVisible();
+  await expect(page.locator('button[data-syl=save-share]')).toHaveCount(0);
+  const result=await calls(page);expect(result[1].body.consent).toBe(true);
+  expect(result[1].body.text).toContain('Redacted example only');expect(await saves(page)).toBe(0);
+  await page.getByRole('button',{name:'Restore previous result'}).click();await expect(page.getByText('Improve with AI',{exact:true})).toBeVisible();
+});
+test('provider failure retains original form and makes no retry',async({page})=>{
+  await open(page,'failed');await page.getByText('Improve with AI',{exact:true}).click();
+  await page.locator('#sylAiConsent').check();await page.getByRole('button',{name:'Generate AI draft'}).click();
+  await expect(page.getByText('AI could not finish this attempt.',{exact:false})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Save only for me'})).toBeVisible();
+  expect((await calls(page)).length).toBe(2);expect(await saves(page)).toBe(0);
+});
+test('preview dialog fits viewport and consent control has normal size',async({page})=>{
+  await open(page,'paid_private');await page.getByText('Improve with AI',{exact:true}).click();
+  await page.locator('#sylAiConsent').scrollIntoViewIfNeeded();
+  const box=await page.locator('.syl-d').boundingBox(),checkbox=await page.locator('#sylAiConsent').boundingBox();
+  expect(box).not.toBeNull();expect(checkbox).not.toBeNull();
+  expect(box!.x).toBeGreaterThanOrEqual(0);expect(box!.x+box!.width).toBeLessThanOrEqual(page.viewportSize()!.width+1);expect(checkbox!.width).toBeLessThanOrEqual(25);
+});

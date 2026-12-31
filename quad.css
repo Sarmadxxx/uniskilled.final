@@ -134,3 +134,15 @@ html[data-theme=dark] body.cf :is(.main,.layout){background-color:transparent}
 html[data-theme=dark] body.cf .us-back{background:var(--d-card);border-color:var(--d-line);color:var(--d-ink)}
 /* dark from the first paint: before the menu and the skin have run, the page would be white for a moment */
 html[data-theme=dark]{background:#0a1630}html[data-theme=dark] body{background-color:#0a1630}
+
+/* Private syllabus AI preview, scoped to the opt-in panel. */
+.syl-d .syl-ai-panel{margin-top:20px;padding:0 16px 14px;border:1px solid var(--l);border-radius:14px;background:var(--f)}
+.syl-d .syl-ai-panel summary{padding:14px 0;color:var(--i);font-weight:750}
+.syl-d .syl-ai-panel .syl-s{margin:6px 0 12px}
+.syl-d .syl-ai-panel textarea{margin:6px 0 10px;background:var(--c);box-sizing:border-box;resize:vertical;max-height:180px}
+.syl-d .syl-ai-consent{display:flex;align-items:flex-start;gap:10px;font-size:14px;cursor:pointer}
+.syl-d .syl-ai-consent input[type=checkbox]{width:18px;height:18px;min-height:18px;flex:none;margin:2px 0 0;padding:0;accent-color:#0b5fb0}
+.syl-ai-result:not(:empty){margin-top:14px;padding-top:10px;border-top:1px solid var(--l);overflow-wrap:anywhere}
+.syl-ai-result .syl-dates li{flex-wrap:wrap}
+.syl-ai-result .syl-dates li b{font-size:13px;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.syl-d .syl-ai-panel{padding-inline:12px}.syl-d .syl-ai-panel .syl-b{width:100%}}
