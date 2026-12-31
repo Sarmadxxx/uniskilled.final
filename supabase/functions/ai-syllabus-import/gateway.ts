@@ -1,13 +1,16 @@
 import { extractSyllabus, LIMITS, MODEL, SAMPLE } from './extractor.ts';
 
 export const POLICY = Object.freeze({ perUserDay:3, perUserMonth:20, globalDay:10, globalMonth:100, inputChars:12000, inputTokens:LIMITS.input, outputTokens:LIMITS.output, estimatedMaxUsd:0.00465 });
-type Mode = 'synthetic' | 'paid_private';
-type Access = { mode: Mode; remainingDay: number; remainingMonth: number };
+type Mode = 'synthetic' | 'subscription';
+export const SUBSCRIPTION_PLANS = Object.freeze({starter:{priceCents:500,credits:100},plus:{priceCents:1000,credits:250}});
+export const SUBSCRIPTION_POLICY = Object.freeze({...POLICY,perUserDay:20,perUserMonth:250,globalDay:500,globalMonth:10000});
+type Access = { mode: Mode; remainingDay: number; remainingMonth: number; plan?: keyof typeof SUBSCRIPTION_PLANS; creditsIncluded?: number; creditsRemaining?: number; periodEndsAt?: string };
 export type Dependencies = {
   env:(k:string)=>string|undefined;
   authenticate:(bearer:string)=>Promise<string|null>;
   access:(userId:string,mode:Mode)=>Promise<Access|null>;
   reserve:(userId:string,mode:Mode,requestId:string)=>Promise<boolean>;
+  settle?:(userId:string,requestId:string,delivered:boolean)=>Promise<boolean>;
   fetcher?:typeof fetch;
 };
 const ORIGINS = new Set(['https://uniskilled.com','https://www.uniskilled.com']);
@@ -32,9 +35,9 @@ export function createGateway(dep:Dependencies){
     if(origin&&!ORIGINS.has(origin))return send({error:'origin_not_allowed'},403);
     if(req.method==='OPTIONS')return new Response(null,{status:204,headers});
     if(req.method!=='POST')return send({error:'method'},405);
-    // Disabled by default; real text requires an explicit reviewed paid-private mode.
+    // Disabled by default; real text requires an explicit reviewed subscription mode.
     const configured=dep.env('AI_SYLLABUS_MODE');
-    const mode:Mode|null=configured==='synthetic'? 'synthetic':configured==='paid_private'&&dep.env('AI_SYLLABUS_PAID_PRIVATE_REVIEWED')==='yes'? 'paid_private':null;
+    const mode:Mode|null=configured==='synthetic'? 'synthetic':configured==='subscription'&&dep.env('AI_SYLLABUS_SUBSCRIPTION_REVIEWED')==='yes'&&dep.settle? 'subscription':null;
     if(!mode || !dep.env('GEMINI_API_KEY')?.trim())return send({available:false,error:'disabled'},503);
     const bearer=req.headers.get('authorization')?.match(/^Bearer (\S+)$/i)?.[1];
     if(!bearer||bearer.length>8192)return send({error:'unauthorized'},401);
@@ -43,25 +46,33 @@ export function createGateway(dep:Dependencies){
       if(!userId)return send({error:'unauthorized'},401);
       const data=await body(req);
       if(!object(data))return send({error:'bad_request'},400);
-      // Independent, server-controlled allowlist. No client claims, demo flags, or payment hints grant access.
+      // Independent, server-controlled entitlement. No client claims, demo flags, or payment hints grant access.
       const access=await dep.access(userId,mode);
-      if(!access||access.mode!==mode)return send({available:false,error:'not_entitled'},403);
-      if(data.action==='status'&&keys(data,['action']))return send({available:true,mode,policy:POLICY,remainingDay:access.remainingDay,remainingMonth:access.remainingMonth});
+      if(!access||access.mode!==mode){
+        if(mode==='subscription'&&data.action==='status'&&keys(data,['action']))return send({available:false,mode,state:'subscription_required',plans:SUBSCRIPTION_PLANS});
+        return send({available:false,error:'not_entitled'},403);
+      }
+      if(data.action==='status'&&keys(data,['action']))return send({available:true,...access,policy:mode==='subscription'?SUBSCRIPTION_POLICY:POLICY});
       let text:string;
       if(mode==='synthetic'&&data.action==='sample'&&keys(data,['action','requestId'])&&uuid(data.requestId))text=SAMPLE;
-      else if(mode==='paid_private'&&data.action==='extract'&&keys(data,['action','requestId','consent','text'])&&uuid(data.requestId)&&data.consent===true&&typeof data.text==='string'){
+      else if(mode==='subscription'&&data.action==='extract'&&keys(data,['action','requestId','consent','text'])&&uuid(data.requestId)&&data.consent===true&&typeof data.text==='string'){
         text=data.text.trim();
         if(text.length<40||text.length>POLICY.inputChars)return send({error:'input_limit'},422);
       }else return send({error:'bad_request'},400);
-      // Durably reserve a whole attempt BEFORE either provider call. No automatic retries or refunds.
+      // Durably reserve an attempt and, in subscription mode, one credit BEFORE either provider call. No automatic retries.
       if(!await dep.reserve(userId,mode,data.requestId as string))return send({error:'limit_or_duplicate'},429);
+      let result:Awaited<ReturnType<typeof extractSyllabus>>;
       try {
-        const result=await extractSyllabus(text,dep.env('GEMINI_API_KEY')!,dep.fetcher);
-        return send({available:true,mode,model:MODEL,...result,reviewRequired:true});
+        result=await extractSyllabus(text,dep.env('GEMINI_API_KEY')!,dep.fetcher);
       }catch(err){
+        if(mode==='subscription'&&!await dep.settle!(userId,data.requestId as string,false))return send({error:'settlement_unavailable',attemptCounted:true},503);
         const reason=err instanceof Error&&['input_limit','usage_limit','invalid_output','incomplete','missing_usage'].includes(err.message)?err.message:'provider_unavailable';
         return send({error:reason,attemptCounted:true},reason==='input_limit'||reason==='invalid_output'?422:502);
       }
+      // Do not deliver a result without confirmed settlement. An uncertain reservation
+      // stays reserved for manual reconciliation; it must never unlock extra usage.
+      if(mode==='subscription'&&!await dep.settle!(userId,data.requestId as string,true))return send({error:'settlement_unavailable'},503);
+      return send({available:true,mode,model:MODEL,...result,reviewRequired:true});
     }catch(err){return send({error:err instanceof Error&&err.message==='bad_request'?'bad_request':'unavailable'},err instanceof Error&&err.message==='bad_request'?400:503);}
   };
 }

@@ -7,7 +7,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ctx={demo,esc,uid:'private-tester',courses:()=>[{key:'cs101',label:'CS 101'}],university:()=> 'Example University',items:()=>[],toast:()=>{},track:()=>{},render:()=>{document.querySelector('#root').innerHTML=StudySyllabus.card();},sb:{
 from:()=>({select:()=>({eq:async()=>({data:[]})}),upsert:()=>{window.__saves++;throw Error('must not save during preview');}}),
 rpc:async()=>({data:[]}),
-functions:{invoke:async(name,{body})=>{window.__calls.push({name,body});if(body.action==='status')return scenario==='denied'?{error:Error('denied')}:{data:{available:true,mode:scenario==='failed'?'paid_private':scenario,remainingDay:3,remainingMonth:20}};if(scenario==='failed')return {error:Error('provider failed')};return {data:{reviewRequired:true,mode:scenario,extracted}};}}
+functions:{invoke:async(name,{body})=>{window.__calls.push({name,body});if(body.action==='status')return scenario==='denied'?{error:Error('denied')}:scenario==='unpaid'?{data:{available:false,mode:'subscription',state:'subscription_required'}}:{data:{available:true,mode:scenario==='failed'?'subscription':scenario,remainingDay:3,remainingMonth:20,plan:'starter',creditsRemaining:99,creditsIncluded:100,periodEndsAt:'2027-02-01T00:00:00Z'}};if(scenario==='failed')return {error:Error('provider failed')};return {data:{reviewRequired:true,mode:scenario,extracted}};}}
 }};StudySyllabus.load(ctx).then(()=>window.__ready=true);
 </script></body></html>`;
 const text='Spring 2027\nWeek 1: Introduction to Computing 2027-02-01\nWeek 2: Data structures\nMidterm exam: 2027-03-01 (30%)';
@@ -22,7 +22,7 @@ async function open(page:Page,mode:string,preview=true){
 const calls=(page:Page)=>page.evaluate(()=>(window as any).__calls);
 const saves=(page:Page)=>page.evaluate(()=>(window as any).__saves);
 test('ordinary syllabus import does not contact an AI endpoint',async({page})=>{
-  await open(page,'paid_private',false);
+  await open(page,'subscription',false);
   await expect(page.locator('#syl-ai-preview')).toHaveCount(0);
   expect(await calls(page)).toEqual([]);
 });
@@ -46,7 +46,7 @@ test('authorized synthetic mode does not send local syllabus text',async({page})
   expect(result[1].body.text).toBeUndefined();expect(await saves(page)).toBe(0);
 });
 test('paid preview requires consent, keeps a private editable result, supports undo',async({page})=>{
-  await open(page,'paid_private');await page.getByText('Improve with AI',{exact:true}).click();
+  await open(page,'subscription');await page.getByText('Improve with AI',{exact:true}).click();
   const generate=page.getByRole('button',{name:'Generate AI draft'});
   await expect(generate).toBeDisabled();
   await page.locator('#sylAiText').fill(text+'\nRedacted example only');await page.locator('#sylAiConsent').check();
@@ -65,9 +65,17 @@ test('provider failure retains original form and makes no retry',async({page})=>
   expect((await calls(page)).length).toBe(2);expect(await saves(page)).toBe(0);
 });
 test('preview dialog fits viewport and consent control has normal size',async({page})=>{
-  await open(page,'paid_private');await page.getByText('Improve with AI',{exact:true}).click();
+  await open(page,'subscription');await page.getByText('Improve with AI',{exact:true}).click();
   await page.locator('#sylAiConsent').scrollIntoViewIfNeeded();
   const box=await page.locator('.syl-d').boundingBox(),checkbox=await page.locator('#sylAiConsent').boundingBox();
   expect(box).not.toBeNull();expect(checkbox).not.toBeNull();
   expect(box!.x).toBeGreaterThanOrEqual(0);expect(box!.x+box!.width).toBeLessThanOrEqual(page.viewportSize()!.width+1);expect(checkbox!.width).toBeLessThanOrEqual(25);
+});
+
+test('unpaid account sees subscription plans, no free AI and no live checkout',async({page})=>{
+ await open(page,'unpaid');await expect(page.getByRole('heading',{name:'Unlock UniSkilled AI'})).toBeVisible();
+ await expect(page.getByText('100 credits per billing month')).toBeVisible();await expect(page.getByText('250 credits per billing month')).toBeVisible();
+ await expect(page.getByRole('button',{name:'Generate AI draft'})).toHaveCount(0);
+ await expect(page.getByText('Subscriptions are not available for purchase in this preview.')).toBeVisible();
+ expect((await calls(page)).length).toBe(1);expect(await saves(page)).toBe(0);
 });

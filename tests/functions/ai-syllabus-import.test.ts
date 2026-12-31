@@ -8,10 +8,11 @@ const expected={semester:'Spring 2027',starts:null,weeks:[{n:1,title:'Algorithms
 function setup(options:{mode?:string;reviewed?:string;allow?:boolean;quota?:boolean;count?:number;usage?:number;status?:number;key?:string;auth?:boolean;dbFailure?:boolean}={}){
   const events:string[]=[],providerBodies:any[]=[];
   const dep:Dependencies={
-    env:k=>({AI_SYLLABUS_MODE:options.mode,AI_SYLLABUS_PAID_PRIVATE_REVIEWED:options.reviewed,GEMINI_API_KEY:options.key??'test-only-key'} as Record<string,string|undefined>)[k],
+    env:k=>({AI_SYLLABUS_MODE:options.mode,AI_SYLLABUS_SUBSCRIPTION_REVIEWED:options.reviewed,GEMINI_API_KEY:options.key??'test-only-key'} as Record<string,string|undefined>)[k],
     authenticate:async bearer=>{events.push('auth');return options.auth===false||bearer!=='user-test'?null:id;},
     access:async(userId,mode)=>{assert.equal(userId,id);events.push('access');if(options.dbFailure)throw Error('db');return options.allow===false?null:{mode,remainingDay:3,remainingMonth:20};},
     reserve:async(userId,mode,requestId)=>{assert.equal(userId,id);assert.equal(requestId,reqId);assert.ok(mode);events.push('reserve');return options.quota!==false;},
+    settle:async(userId,requestId,delivered)=>{assert.equal(userId,id);assert.equal(requestId,reqId);events.push(delivered?'settle-delivered':'settle-failed');return true;},
     fetcher:async(url,init)=>{events.push(String(url).endsWith(':countTokens')?'count':'generate');providerBodies.push(JSON.parse(String(init?.body)));
       if(String(url).endsWith(':countTokens'))return Response.json({totalTokens:options.count??310});
       if(options.status)return Response.json({error:'raw provider details'}, {status:options.status});
@@ -23,7 +24,7 @@ function setup(options:{mode?:string;reviewed?:string;allow?:boolean;quota?:bool
 const request=(data:unknown,bearer='user-test',origin='https://uniskilled.com')=>new Request('https://example.test',{method:'POST',headers:{authorization:'Bearer '+bearer,origin},body:JSON.stringify(data)});
 const sample={action:'sample',requestId:reqId};
 test('off by default and paid private requires explicit compliance review',async()=>{
-  for(const options of [{},{mode:'paid_private'},{mode:'synthetic',key:''}]){
+  for(const options of [{},{mode:'paid_private',reviewed:'yes'},{mode:'subscription'},{mode:'synthetic',key:''}]){
     const t=setup(options);assert.equal((await t.handler(request(sample))).status,503);assert.deepEqual(t.events,[]);
   }
 });
@@ -46,8 +47,8 @@ test('quota denial and unavailable quota database fail closed before provider ca
   const t=setup({mode:'synthetic',quota:false});assert.equal((await t.handler(request(sample))).status,429);assert.deepEqual(t.events,['auth','access','reserve']);
   const d=setup({mode:'synthetic',dbFailure:true});assert.equal((await d.handler(request(sample))).status,503);assert.deepEqual(d.events,['auth','access']);
 });
-test('paid private input requires consent, uuid and bounded text; no synthetic shortcut',async()=>{
-  const t=setup({mode:'paid_private',reviewed:'yes'});
+test('paid subscription input requires consent, uuid and bounded text; no synthetic shortcut',async()=>{
+  const t=setup({mode:'subscription',reviewed:'yes'});
   const input={action:'extract',requestId:reqId,text:'Week 1: Introduction to computing on 2027-02-01',consent:true};
   assert.equal((await t.handler(request({...input,consent:false}))).status,400);
   assert.equal((await t.handler(request({...input,requestId:'bad'}))).status,400);
@@ -64,4 +65,16 @@ test('provider preflight and output limits; no retry or leaked provider error',a
 test('budget math matches pinned standard pricing',()=>{
   assert.equal((POLICY.inputTokens*.30+POLICY.outputTokens*2.50)/1e6,POLICY.estimatedMaxUsd);
   assert.equal(Math.round(POLICY.globalMonth*POLICY.estimatedMaxUsd*100),47);
+});
+
+test('unpaid subscription status shows plans but extract cannot reserve or generate',async()=>{
+ const t=setup({mode:'subscription',reviewed:'yes',allow:false}); const r=await t.handler(request({action:'status'}));
+ assert.equal(r.status,200);const status=await r.json();assert.equal(status.state,'subscription_required');assert.equal(status.plans.starter.credits,100);assert.equal(status.plans.plus.priceCents,1000);
+ const extract={action:'extract',requestId:reqId,text:'Week 1: Introduction to computing on 2027-02-01',consent:true};
+ assert.equal((await t.handler(request(extract))).status,403);assert.deepEqual(t.events,['auth','access','auth','access']);
+});
+test('successful subscription generation settles exactly once; failed generation releases only student credit',async()=>{
+ const input={action:'extract',requestId:reqId,text:'Week 1: Introduction to computing on 2027-02-01',consent:true};
+ const t=setup({mode:'subscription',reviewed:'yes'});assert.equal((await t.handler(request(input))).status,200);assert.deepEqual(t.events,['auth','access','reserve','count','generate','settle-delivered']);
+ const fail=setup({mode:'subscription',reviewed:'yes',status:429});assert.equal((await fail.handler(request(input))).status,502);assert.deepEqual(fail.events,['auth','access','reserve','count','generate','settle-failed']);
 });

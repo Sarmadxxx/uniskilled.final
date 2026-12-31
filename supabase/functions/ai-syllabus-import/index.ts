@@ -18,10 +18,15 @@ Deno.serve(createGateway({
     const user=await r.json();return typeof user.id==='string'&&user.is_anonymous!==true?user.id:null;
   },
   async access(userId,mode){
-    const v=await rpc('ai_syllabus_preview_status',{p_user:userId,p_mode:mode});
+    const v=mode==='subscription'?await rpc('ai_subscription_status',{p_user:userId}):await rpc('ai_syllabus_preview_status',{p_user:userId,p_mode:mode});
+    if(mode==='subscription'&&v?.state==='disabled')throw Error('disabled');
+    if(mode==='subscription'&&v?.state!=='paid')return null;
     return v&&v.mode===mode&&Number.isInteger(v.remainingDay)&&Number.isInteger(v.remainingMonth)?v:null;
   },
   async reserve(userId,mode,requestId){
-    return (await rpc('ai_syllabus_preview_reserve',{p_user:userId,p_mode:mode,p_request:requestId}))===true;
+    return (await (mode==='subscription'?rpc('ai_subscription_reserve',{p_user:userId,p_request:requestId}):rpc('ai_syllabus_preview_reserve',{p_user:userId,p_mode:mode,p_request:requestId})))===true;
+  },
+  async settle(userId,requestId,delivered){
+    return (await rpc('ai_subscription_settle',{p_user:userId,p_request:requestId,p_delivered:delivered}))===true;
   }
 }));

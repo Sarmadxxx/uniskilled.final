@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'docs/ai-syllabus-quota-proposed.sql'
+      - 'docs/ai-subscription-proposed.sql'
+      - 'tests/db/ai_subscription_isolated.sh'
       - 'tests/db/ai_syllabus_quota_isolated.sh'
       - '.github/workflows/ai-syllabus-quota.yml'
   workflow_dispatch:
@@ -36,3 +38,5 @@ jobs:
       - uses: actions/checkout@v5
       - name: Test real quota SQL and concurrent reservations against isolated Postgres
         run: bash tests/db/ai_syllabus_quota_isolated.sh
+      - name: Test paid subscription limits, settlement, expiry and role isolation
+        run: bash tests/db/ai_subscription_isolated.sh

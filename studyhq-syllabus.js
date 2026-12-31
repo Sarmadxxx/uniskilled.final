@@ -180,27 +180,32 @@
       return;
     }
     if (X.demo) {
-      target.innerHTML = '<details class="syl-ai-panel"><summary>AI syllabus preview</summary><p class="syl-s">Recorded fictional example. No file or text is sent and no payment is required.</p><button type="button" class="syl-b two" data-syl="ai-demo">View sample extraction</button><div class="syl-ai-result" aria-live="polite"></div></details>';
+      target.innerHTML = '<details class="syl-ai-panel"><summary>AI syllabus preview</summary><p class="syl-s">Internal recorded example only. No live AI access or uploaded text.</p><button type="button" class="syl-b two" data-syl="ai-demo">View sample extraction</button><div class="syl-ai-result" aria-live="polite"></div></details>';
       return;
     }
     if (!state.source || state.aiBusy) return;
     try {
       const r = await X.sb.functions.invoke('ai-syllabus-import', {body:{action:'status'}});
-      if (r.error || !r.data || r.data.available !== true || F !== state || !dlg.open || !target.isConnected) return;
+      if (r.error || !r.data || F !== state || !dlg.open || !target.isConnected) return;
+      if (r.data.mode === 'subscription' && r.data.state === 'subscription_required') {
+        target.innerHTML = '<section class="syl-ai-panel syl-ai-paywall" aria-label="UniSkilled AI subscription"><h3>Unlock UniSkilled AI</h3><p class="syl-s">AI syllabus import requires a paid monthly subscription. Your regular syllabus reader remains free.</p><div class="syl-ai-plans"><div><b>Starter</b><strong>€5 <small>/ month</small></strong><span>100 credits per billing month</span></div><div><b>Plus</b><strong>€10 <small>/ month</small></strong><span>250 credits per billing month</span></div></div><p class="syl-s">1 credit per completed syllabus draft. Up to 20 attempts per day. Unused credits reset at renewal. No free trial, no overage charges.</p><p class="syl-s" role="status">Subscriptions are not available for purchase in this preview.</p></section>';
+        return;
+      }
+      if (r.data.available !== true) return;
       const mode = r.data.mode;
-      if (mode !== 'synthetic' && mode !== 'paid_private') return;
+      if (mode !== 'synthetic' && mode !== 'subscription') return;
       if (!Number.isInteger(r.data.remainingDay) || !Number.isInteger(r.data.remainingMonth)) return;
       state.aiMode = mode;
       const remaining = Math.min(r.data.remainingDay,r.data.remainingMonth);
-      const quota = '<p class="syl-s">Private preview · ' + e(String(r.data.remainingDay)) + ' attempts left today · ' + e(String(r.data.remainingMonth)) + ' this month. No student payment.</p>';
-      if (remaining <= 0) { target.innerHTML = '<p class="syl-s">AI preview limit reached. Continue with the free reader.</p>'; return; }
+      const quota = mode === 'subscription' ? '<p class="syl-s"><b>' + (r.data.plan === 'plus' ? 'Plus' : 'Starter') + '</b> · ' + e(String(r.data.creditsRemaining)) + ' of ' + e(String(r.data.creditsIncluded)) + ' credits remaining · ' + e(String(r.data.remainingDay)) + ' attempts available today.</p><p class="syl-s">Renews ' + e(new Date(r.data.periodEndsAt).toLocaleDateString()) + '. No extra charges at your limit.</p>' : '<p class="syl-s">Internal test · ' + e(String(r.data.remainingDay)) + ' attempts left today · ' + e(String(r.data.remainingMonth)) + ' this month.</p>';
+      if (remaining <= 0) { target.innerHTML = quota + '<p class="syl-s">AI limit reached. No extra charges. Continue with the regular reader or wait for your allowance to reset.</p>'; return; }
       if (mode === 'synthetic') {
         target.innerHTML = '<details class="syl-ai-panel"><summary>AI syllabus preview</summary>' + quota + '<p class="syl-s">Try the fictional computer science syllabus. Your own text will not be sent.</p><button type="button" class="syl-b two" data-syl="ai-sample">Run sample with Gemini</button><div class="syl-ai-result" aria-live="polite"></div></details>';
       } else {
         const tooLong = state.source.length > 12000;
         target.innerHTML = '<details class="syl-ai-panel"><summary>Improve with AI</summary>' + quota + '<p class="syl-s">Optional. AI can help read a difficult schedule; review all suggestions. The original file is not sent. Only the text below is sent to Google Gemini when you confirm. Remove personal or confidential information first.</p>' +
           (tooLong ? '<p class="syl-s">This syllabus is over the 12,000-character preview limit. Copy only the relevant schedule into the box below.</p>' : '') +
-          '<label>Text to send<textarea id="sylAiText" rows="6" maxlength="12000">' + (tooLong ? '' : e(state.source)) + '</textarea></label><p class="syl-s">Maximum 3,000 input tokens / 1,500 output tokens. Any attempt counts against your limit. No automatic retries.</p>' +
+          '<label>Text to send<textarea id="sylAiText" rows="6" maxlength="12000">' + (tooLong ? '' : e(state.source)) + '</textarea></label><p class="syl-s">One credit per completed AI draft. Failed generations do not consume a credit once reconciled; attempts count toward safety limits. Maximum 3,000 input / 1,500 output tokens. No automatic retries.</p>' +
           '<label class="syl-ai-consent"><input id="sylAiConsent" type="checkbox"> I agree to send the displayed text to Gemini for this extraction.</label><div class="syl-f"><button type="button" class="syl-b two" data-syl="ai-extract" disabled>Generate AI draft</button></div><div class="syl-ai-result" aria-live="polite"></div></details>';
       }
     } catch (_) { /* Fail closed: normal free reader stays available. */ }
@@ -215,7 +220,7 @@
     const body={action,requestId:crypto.randomUUID()};
     let localResult;
     if(action==='extract') {
-      if(state.aiMode!=='paid_private' || !$('#sylAiConsent')?.checked) return;
+      if(state.aiMode!=='subscription' || !$('#sylAiConsent')?.checked) return;
       const text=$('#sylAiText')?.value.trim();
       if(!text || text.length<40 || text.length>12000){target.textContent='Use 40–12,000 characters of schedule text.';return;}
       body.text=text;body.consent=true;localResult=form();
