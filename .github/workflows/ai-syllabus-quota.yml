@@ -7,6 +7,7 @@ on:
       - 'docs/ai-billing-sandbox-proposed.sql'
       - 'tests/db/ai_billing_sandbox_isolated.sh'
       - 'tests/typecheck/ai-billing-signature.test.ts'
+      - 'tests/typecheck/ai-billing-flow.test.ts'
       - 'supabase/functions/_shared/ai-billing/**'
       - 'supabase/functions/ai-subscription-webhook/**'
       - 'tests/db/ai_subscription_isolated.sh'
@@ -18,7 +19,7 @@ permissions:
 jobs:
   isolated-quota:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     services:
       postgres:
         image: postgres:17
@@ -52,3 +53,5 @@ jobs:
           deno-version: v2.x
       - name: Verify real Stripe SDK webhook signature without network payment calls
         run: deno test --node-modules-dir=auto --allow-env tests/typecheck/ai-billing-signature.test.ts
+      - name: Test full simulated payment-to-credit flow through Stripe SDK and real isolated ledger
+        run: deno test --node-modules-dir=auto --allow-env --allow-run=psql --allow-net=127.0.0.1 tests/typecheck/ai-billing-flow.test.ts
