@@ -34,11 +34,27 @@ Google standard text pricing verified 2026-12-31: $0.30 per million input tokens
 | 1,000 | $0.733 | $4.65 |
 | 10,000 | $7.33 | $46.50 |
 
-## Payment recommendation (not implemented)
+## Proposed prepaid Study Campus AI credits (not implemented)
 
-Keep existing free parser. Do not charge for a development preview. When the AI Study Pass includes genuinely useful quiz/flashcard/semester features, test **€2.99/month** with a bounded allowance; price and credits must be confirmed after usage/market validation. Do not advertise unlimited AI or sell access to incomplete features. Use existing Stripe Checkout with Apple Pay where supported; unlock entitlements only from verified successful server-side payment events, not client-side claims or checkout redirects. No Stripe changes in this branch. Provide cancellation and transparent renewal/expiry, applicable taxes, and local payment terms. Replace the developer allowlist with a separately reviewed entitlement ledger at that stage.
+No subscription for the first commercial pilot. The local parser remains free. Show two optional, one-time packs: **€5 for 100 credits** and **€10 for 250 credits**. These are proposed launch prices, not active Stripe products. Credits are app usage units, not cash withdrawals or raw Google tokens. The user sees the action price before confirming, remaining credits afterwards, and can top up via Stripe Checkout (Apple Pay where available) when they run out. No automatic top-ups or recurring charge. Review applicable expiration, refund, tax, consumer and regional rules before selling.
 
-Sources (accessed Dec 31, 2026): https://ai.google.dev/gemini-api/docs/pricing ; https://ai.google.dev/gemini-api/terms ; https://supabase.com/docs/guides/functions/auth-headers .
+Start with one credit for one bounded syllabus extraction. Add quiz/calendar/flashcard credit prices only after measuring their actual token costs. Backend meters actual input and output/thinking tokens separately because Google charges different rates, not a single per-token price. The platform pays Google; students purchase a predictable entitlement, not an unrestricted API key. The 3/day and 20/month caps in this document are **private test limits**, not commercial pack entitlements. Don't sell either pack until a separate reviewed commercial quota/credit ledger supports redemption.
+
+| Proposed pack | Bounded syllabus attempts if all spent on syllabus | Estimated Gemini input/output cost at planned cap (USD) |
+|---|---:|---:|
+| €5 / 100 credits | 100 | $0.465 |
+| €10 / 250 credits | 250 | $1.1625 |
+
+This is provider inference cost only, not profit. Stripe fees, exchange rates, taxes, hosting, support, failed requests, refunds and chargebacks must be accounted for. Stripe UK's listed EEA card rate is 2.5% + £0.20, with another 2% if conversion applies; exact fees depend on account and payment method. Do not promise unlimited AI or a firm margin from one synthetic fixture.
+
+Implementation requirements for the next stage:
+- Stripe Checkout one-time purchase, with trusted server-side product/price mapping. AI top-ups are platform revenue; do not route them through tutor destination-charge or payout flows.
+- Grant credits exactly once only after server-side verified successful payment events. Keep an auditable append-only purchase/usage/refund ledger; duplicate webhooks are idempotent. No access granted on the client or a checkout redirect.
+- Atomically reserve the displayed number of credits and platform budget before generation, reject insufficient balance, settle only on successful delivery, release the user-credit reservation on provider/validation failure (the internal attempt still counts against the technical safety budget). No retries without user action. Handle refund/chargeback reconciliation; never grant a negative or inconsistent usable balance.
+- Separate technical global/day/user limits from purchased credits to prevent abuse or uncontrolled provider spend. Set commercial limits after private SQL security/concurrency validation and fee/cost review. Explicitly approve paid provider eligibility/billing and product terms before launch.
+- No Stripe changes, billing activation, balance grants or commercial access in this branch.
+
+Sources (accessed Dec 31, 2026): https://ai.google.dev/gemini-api/docs/pricing ; https://ai.google.dev/gemini-api/terms ; https://supabase.com/docs/guides/functions/auth-headers ; https://stripe.com/gb/pricing .
 
 ## Verification
 
