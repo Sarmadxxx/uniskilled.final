@@ -1,5 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
-// My progress (#/progress): completed work against the student's own plan. And the way from a course to a tutor when nobody teaches it yet.
+// My progress (#/progress): what is late, what is next and how far each course is. And the way from a course to a tutor when nobody teaches it yet.
 const watch = (page: Page) => { const e: string[] = []; page.on('pageerror', (x) => { if (!/ResizeObserver loop/.test(x.message)) e.push(x.message); }); return e; };
 const wide = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 async function signedIn(page: Page, tables: Record<string, any[]> = {}) {
@@ -12,21 +12,18 @@ async function signedIn(page: Page, tables: Record<string, any[]> = {}) {
   });
 }
 
-test('the headline is the difference between the two lines, and ticking overdue work closes the gap', async ({ page }) => {
-  const errors = watch(page); await page.goto('studyhq.html?demo=1#/progress');
-  const head = page.locator('.pg-main-c h2'), num = async () => Number((await head.textContent())!.match(/\d+/)![0]);
-  await expect(page.locator('.pg-fig svg')).toBeVisible(); await expect(head).toContainText('behind your plan'); const before = await num();
-  const [done, due] = (await page.locator('.pg-main-c header p').textContent())!.match(/\d+/g)!.map(Number); expect(due - done).toBe(before);
-  await page.locator('.pg-list .late').getByRole('checkbox').first().click();
-  await expect.poll(num).toBe(before - 1);
-  await page.getByRole('button', { name: 'Previous week' }).click(); await expect(page.locator('.pg-wh h2').first()).toHaveText('Week 6');
-  expect(await wide(page)).toBeLessThanOrEqual(1); expect(errors).toEqual([]);
+test('late work is listed in words, and ticking it all off puts the student back on track', async ({ page }) => {
+  const errors = watch(page); await page.goto('studyhq.html?demo=1#/progress'); const head = page.locator('.pg-late h2');
+  await expect(head).toContainText('late'); let n = Number((await head.textContent())!.match(/\d+/)![0]); await expect(page.locator('.pg-late li')).toHaveCount(n);
+  expect(await wide(page)).toBeLessThanOrEqual(1);
+  while (n--) { await page.locator('.pg-late').getByRole('checkbox').first().click(); await expect(page.locator('.pg-late li')).toHaveCount(n); }
+  await expect(head).toHaveText('You’re on track'); await expect(page.locator('.pg-c em.late')).toHaveCount(0); expect(errors).toEqual([]);
 });
 
 test('a new student sees what to do first', async ({ page }) => {
   const errors = watch(page); await signedIn(page); await page.goto('studyhq.html#/progress');
-  await expect(page.locator('.pg-main-c h2')).toHaveText('Add a deadline to see your plan');
-  for (const name of ['Add a deadline', 'Add term dates', 'Add a course']) await expect(page.locator('.pg').getByRole('button', { name })).toBeVisible();
+  await expect(page.locator('.pg-late h2')).toHaveText('Add your first task');
+  for (const name of ['Add a task', 'Add a course']) await expect(page.locator('.pg').getByRole('button', { name })).toBeVisible();
   expect(await wide(page)).toBeLessThanOrEqual(1); expect(errors).toEqual([]);
 });
 
