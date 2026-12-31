@@ -112,3 +112,36 @@ test('sandbox paid entitlement is visibly test-only and portal is available',asy
   await expect(page.getByRole('button',{name:'Manage subscription'})).toBeVisible();
   expect((await calls(page)).every((c:any)=>c.name==='ai-subscription-billing')).toBe(true);
 });
+
+test('private AI hub is discoverable in actual campus menu and clearly preview-only',async({page})=>{
+  await page.goto('/studyhq.html?demo=1&design=campus&aiPreview=1#/ai');
+  await expect(page.getByRole('heading',{name:'Study smarter. Stay in control.'})).toBeVisible({timeout:20000});
+  if ((page.viewportSize()?.width||0)>760){
+    await expect(page.locator('.quad-menu a[href="#/ai"]')).toHaveAttribute('aria-current','page');
+    await expect(page.locator('.quad-menu a[href="#/ai"]')).toContainText('UniSkilled AI');
+  } else {
+    await expect(page.locator('.cp-tabbar a[href="#/ai"]')).toBeVisible();
+    await page.locator('.cp-tabbar button[data-cp="menu"]').click();
+    await expect(page.locator('.quad-menu a[href="#/ai"]')).toBeVisible();
+    await page.locator('.quad-menu a[href="#/ai"]').click();
+  }
+  await expect(page.getByText('Private preview.',{exact:true})).toBeVisible();
+  await expect(page.getByText('100 AI credits',{exact:true})).toBeVisible();
+  await expect(page.getByText('250 AI credits',{exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Explore plans'}).click();
+  await page.getByRole('button',{name:'Review Starter'}).click();
+  await expect(page.getByRole('dialog',{name:'Starter subscription'})).toBeVisible();
+  await expect(page.getByText('No payment will be taken.',{exact:false})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Open Stripe test checkout'})).toHaveCount(0);
+  await page.getByRole('button',{name:'Back to plans'}).click();
+  await page.getByRole('button',{name:'Review Plus'}).click();
+  await expect(page.getByRole('dialog',{name:'Plus subscription'})).toBeVisible();
+  await page.getByRole('button',{name:'Back to plans'}).click();
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});
+test('normal Study Campus does not expose private paid AI route',async({page})=>{
+  await page.goto('/studyhq.html?demo=1&design=campus#/ai');
+  await expect(page.locator('#hq .quad-menu')).toHaveCount(1,{timeout:20000});
+  await expect(page.locator('.aihub')).toHaveCount(0);
+  await expect(page.locator('a[href="#/ai"]')).toHaveCount(0);
+});
