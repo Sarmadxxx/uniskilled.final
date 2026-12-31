@@ -125,10 +125,12 @@
     early.splice(0).forEach(function (p) { send(p[0], p[1]); });
   }
 
+  // After the page has loaded and the browser is free, so this never slows down opening a page. Until then events wait in the queue above.
+  function whenFree(fn) { function go() { if (window.requestIdleCallback) requestIdleCallback(fn, { timeout: 3000 }); else setTimeout(fn, 800); } if (document.readyState === 'complete') go(); else window.addEventListener('load', go); }
   var s = document.createElement('script');
   s.src = SDK_URL;
   s.async = true;
   s.crossOrigin = 'anonymous';
   s.onload = start;
-  (document.head || document.documentElement).appendChild(s);
+  whenFree(function () { (document.head || document.documentElement).appendChild(s); });
 })();

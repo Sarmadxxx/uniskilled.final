@@ -20,7 +20,7 @@ window.LivingCampus = (function () {
   const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
   const still = matchMedia('(prefers-reduced-motion:reduce)');
   const s = { night: 0, gold: 0, tNight: 0, tGold: 0, ok: false, raf: 0, last: 0, clock: 0 };
-  const load = n => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; fetch(n).then(r => { if (!r.ok) throw Error(n); return r.blob(); }).then(b => { i.src = URL.createObjectURL(b); }).catch(no); });
+  const load = n => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; fetch(n).then(r => { if (!r.ok) throw Error(n); return r.blob(); }).then(b => window.createImageBitmap ? createImageBitmap(b).then(ok, () => { i.src = URL.createObjectURL(b); }) : void (i.src = URL.createObjectURL(b))).catch(no); });   // pictures are unpacked beside the page, not in its way
   const VS = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
   const FS = `precision highp float;varying vec2 v;uniform sampler2D D,N,S,M,K;uniform float t,night,gold;
   float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -60,7 +60,9 @@ window.LivingCampus = (function () {
     col*=1.+lit*night*.045*sin(t*.8+when*40.);
     col+=(h(v*887.+fract(t))-.5)*.014;
     gl_FragColor=vec4(col,1.);}`;
-  function sh(type, src) { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); return o; }
+  function sh(type, src) { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; }
+  // The graphics driver prepares the program on its own; asking for the result too early would make the page wait for it.
+  const built = p => { const x = gl.getExtension('KHR_parallel_shader_compile'), end = performance.now() + 8000; return new Promise(ok => (function ask() { if (!x || performance.now() > end || gl.isContextLost() || gl.getProgramParameter(p, x.COMPLETION_STATUS_KHR)) ok(); else setTimeout(ask, 30); })()); };
   let U;
   function draw(now) {
     const dt = Math.min(.1, (now - s.last) / 1000 || 0); s.last = now; if (!still.matches) s.clock += dt;
@@ -73,8 +75,8 @@ window.LivingCampus = (function () {
   s.set = (night, gold, now) => { s.tNight = night; s.tGold = gold; if (now) { s.night = night; s.gold = gold; } run(); };
   s.stop = () => cancelAnimationFrame(s.raf);
   s.freeze = t => { cancelAnimationFrame(s.raf); s.clock = t; s.night = s.tNight; s.gold = s.tGold; s.last = performance.now(); draw(s.last); };
-  s.ready = !gl ? Promise.resolve(false) : Promise.all(['quad-day.webp', 'quad-night.webp', 'quad-sky-day.webp', 'quad-mask.webp', 'quad-sky-night.webp'].map(load)).then(im => {
-    const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p); gl.useProgram(p);
+  s.ready = !gl ? Promise.resolve(false) : Promise.all(['quad-day.webp', 'quad-night.webp', 'quad-sky-day.webp', 'quad-mask.webp', 'quad-sky-night.webp'].map(load)).then(async im => {
+    const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p); await built(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p) || 'shader'); gl.useProgram(p);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const a = gl.getAttribLocation(p, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
     im.forEach((i, k) => { gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, i);

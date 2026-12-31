@@ -107,6 +107,8 @@
     document.body.appendChild(b);
   }
 
+  // After the page has loaded and the browser is free, so this never slows down opening a page. Until then events wait in the queue above.
+  function whenFree(fn) { function go() { if (window.requestIdleCallback) requestIdleCallback(fn, { timeout: 3000 }); else setTimeout(fn, 800); } if (document.readyState === 'complete') go(); else window.addEventListener('load', go); }
   var s = document.createElement('script');
   s.src = LIB_URL;
   s.async = true;
@@ -133,5 +135,5 @@
       }
     });
   };
-  document.head.appendChild(s);
+  whenFree(function () { document.head.appendChild(s); });
 })();

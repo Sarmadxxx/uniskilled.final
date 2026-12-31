@@ -1380,6 +1380,19 @@
         ${tiles}<ul>${cards}</ul>
         ${go ? '<a class="quad-go" href="' + esc(go[0]) + '">' + esc(go[1]) + '</a>' : '<button class="quad-go" data-act="add-course">Add a course</button>'}</section></main>` + (phone ? wrap.close : '');
   }
+  // Only Home on a computer has the moving courtyard, once the browser is free. Everywhere else quad.css shows the same
+  // picture (quad-still-*.webp, one frame of it), which costs the page nothing.
+  var artFree = false, artWait = false;
+  function campusArt(home) {
+    if (!window.LivingCampus) return;
+    var art = home && !phoneMQ.matches && hq.querySelector('.quad-art');
+    if (!art) { window.LivingCampus.leave(); return; }
+    if (artFree) { window.LivingCampus.show(art, isDark() ? 'night' : 'day', false); return; }
+    if (artWait) return; artWait = true;
+    var go = function () { artFree = true; campusArt(route().name === 'overview' && !!hq.querySelector('.quad-art') && !hq.querySelector('.quad-bg')); };
+    var free = function () { if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 4000 }); else setTimeout(go, 1200); };
+    if (document.readyState === 'complete') free(); else window.addEventListener('load', free);
+  }
   function render() {
     var sig = focusSig(document.activeElement);
     recompute();
@@ -1400,7 +1413,7 @@
     else if (r.name === 'overview' && needsOnboarding()) html = onboardingView();
     else html = (v[r.name] || v.overview)(api, ({ overview: overviewModel, courses: function () { return { courses: S.courses.list.map(courseModel), suggestions: S.courses.suggestions }; }, planner: plannerModel, assignments: deadlinesModel, exams: examsModel, notes: notesModel, progress: progressModel })[r.name]());
     hq.innerHTML = quad ? html : skin.shell(api, navModel(r)).replace('<!--VIEW-->', function () { return html; });
-    if (window.LivingCampus) { var art = hq.querySelector('.quad-art'); if (art && (quad || window.innerWidth > 760)) window.LivingCampus.show(art, isDark() ? 'night' : 'day', !quad || phoneMQ.matches); else window.LivingCampus.leave(); }
+    campusArt(quad);
     var brainSlot = hq.querySelector('[data-brain]');
     if (window.StudyBrain) { if (brainSlot) { try { window.StudyBrain.mount(brainSlot, skinBrain(brainModel())); } catch (e) { console.error(e); } } else window.StudyBrain.unmount(); }
     if (skin.after) { try { skin.after(api, r); } catch (e) { console.error(e); } }
