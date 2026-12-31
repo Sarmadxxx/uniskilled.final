@@ -167,7 +167,7 @@
     if (flat) return;
     if (!sky && (!webgl() || (navigator.connection && navigator.connection.saveData))) return giveUp();
     if (sky) { slot.replaceWith(sky.el); sky.set(scene()); return; }
-    three = three || import('./vendor/three/0.170.0/three.module.min.js').then(function (t) { return Promise.all([t, root.StudyUniverse || load('studyhq-universe.js?v=1')]); });
+    three = three || Promise.all([import('./vendor/three/0.170.0/three.module.min.js'), root.StudyUniverse || load('studyhq-universe.js?v=1')]);
     three.then(function (r) {
       var now = document.querySelector('[data-uc-stage]'); if (!now || sky) return;
       sky = root.StudyUniverse(r[0], { pick: pick, reduce: noFlight, lost: giveUp }); now.replaceWith(sky.el); sky.set(scene());

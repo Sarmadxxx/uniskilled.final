@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <script>
+/* Opened on My courses in the Universe view: fetch its 3D files alongside the page, not after it. */
+if (location.hash === '#/courses' && !(navigator.connection && navigator.connection.saveData)) {
+  var ucView = null; try { ucView = JSON.parse(localStorage.getItem('shq_lib_courses-view')); } catch (e) { /* storage off */ }
+  if (!ucView || ucView === 'universe') [['modulepreload', 'vendor/three/0.170.0/three.module.min.js'], ['preload', 'studyhq-universe.js?v=1']].forEach(function (f) {
+    var l = document.createElement('link'); l.rel = f[0]; if (f[0] === 'preload') l.as = 'script'; l.href = f[1]; document.head.appendChild(l);
+  });
+}
+</script>
+<script>
 /* Begin fetching only the local-time Today hero, before the blocking app scripts. */
 (function () {
   var route = location.hash.replace(/^#\/?/, '');

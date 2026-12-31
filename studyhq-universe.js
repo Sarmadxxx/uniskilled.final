@@ -122,13 +122,14 @@
     function fit() { var w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; r.setSize(w, h, false); cam.aspect = w / h; frame(); if (opt.reduce.matches || !painted) { dist = distTo; tilt = tiltTo; side = sideTo; } wake(); }
     var ro = new ResizeObserver(fit); ro.observe(el);
     var seen = true, io = new IntersectionObserver(function (en) { seen = en[en.length - 1].isIntersecting; wake(); }); io.observe(el);
-    var raf = 0, last = 0, dead = false, painted = 0, slow = 0, v = new THREE.Vector3(), cr = new THREE.Vector3();
+    var raf = 0, last = 0, dead = false, painted = 0, slow = 0, calm = false, v = new THREE.Vector3(), cr = new THREE.Vector3();
     function wake() { if (!raf && !dead) { last = 0; raf = requestAnimationFrame(loop); } }
     function put(e, x, y, show) { e.style.visibility = show ? '' : 'hidden'; if (show) e.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,0)'; }
     function loop(now) {
       raf = 0; if (dead || !data) return; if (!seen || document.hidden || !el.isConnected) return;
-      var dt = last ? Math.min(.05, (now - last) / 1000) : 0, still = opt.reduce.matches, w = el.clientWidth, h = el.clientHeight;
-      if (last && painted > 20 && ratio > 1) { slow = now - last > 45 ? slow + 1 : Math.max(0, slow - .5); if (slow > 25) { ratio = 1; r.setPixelRatio(1); r.setSize(w, h, false); } } // a slow device draws fewer pixels
+      var dt = last ? Math.min(.05, (now - last) / 1000) : 0, still = opt.reduce.matches || calm, w = el.clientWidth, h = el.clientHeight;
+      // A slow device first draws fewer pixels; if that is not enough the orbits rest, and it only draws when something is chosen or turned.
+      if (last && painted > 12 && !still) { slow = now - last > 45 ? slow + 1 : Math.max(0, slow - .5); if (slow > 18) { slow = 0; if (ratio > 1) { ratio = 1; r.setPixelRatio(1); r.setSize(w, h, false); } else calm = true; } }
       last = now; painted++;
       if (!still) { sunMat.uniforms.t.value += dt * 1.6; if (!sel) moonClock += dt * .16; if (!sel && !drag && !over && !names.contains(document.activeElement)) clock += dt * .022; }
       var e = still ? 1 : 1 - Math.exp(-dt * 4.2); yaw += (yawTo - yaw) * e; tilt += (tiltTo - tilt) * e; dist += (distTo - dist) * e; side += (sideTo - side) * e; look.lerp(lookTo, e);
@@ -151,7 +152,7 @@
           while (ok && clash) { clash = false; for (var i = 0; i < taken.length; i++) { var t = taken[i]; if (Math.abs(t[0] - x) < (t[2] + wd) / 2 && y < t[1] + t[3] + 2 && t[1] < y + hh + 2) { y = t[1] + t[3] + 3; clash = true; } } if (y - q.y > far) ok = false; }
           if (sel && q.z > 1) ok = false; put(p.name, x, y, ok && y < h - hh); if (ok) taken.push([x, y, wd, hh]);
         }
-        p.tags.forEach(function (t, i) { p.moons[i].o.getWorldPosition(v); var q = where(v.clone(), 0), mid = where(p.g.position, 0).x, tw = t.offsetWidth / 2; put(t, Math.max(tw + 6, Math.min(room - tw - 6, q.x + (q.x < mid ? -1 : 1) * (tw + 16))), Math.max(6, Math.min(h - 44, q.y - 19)), dist < distTo * 1.35); });
+        p.tags.forEach(function (t, i) { p.moons[i].o.getWorldPosition(v); var q = where(v.clone(), 0), mid = where(p.g.position, 0).x, tw = t.half || (t.half = t.offsetWidth / 2); put(t, Math.max(tw + 6, Math.min(room - tw - 6, q.x + (q.x < mid ? -1 : 1) * (tw + 16))), Math.max(6, Math.min(h - 44, q.y - 19)), dist < distTo * 1.35); });
       });
       var moving = Math.abs(yawTo - yaw) + Math.abs(tiltTo - tilt) + Math.abs(distTo - dist) * .1 > .002; if (!still || moving) raf = requestAnimationFrame(loop);
     }
