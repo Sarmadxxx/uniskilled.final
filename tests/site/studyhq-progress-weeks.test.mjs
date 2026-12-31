@@ -38,3 +38,21 @@ test('without term dates: at least three weeks back and four ahead, longer when 
   assert.equal(w[0].done.length, 1); assert.equal(w[w.length - 1].exams.length, 1);
   assert.equal(read({ items: [task(-300)] }).length, 8);
 });
+
+const plan = (o = {}) => window.StudyProgress.plan({ H, now, items: [], exams: [], tasksByExam: {}, term, ...o });
+const work = (due, done, o = {}) => ({ id: 'w' + due + done, kind: 'assignment', title: 'W', status: done == null ? 'todo' : 'done', due_at: at(due), done_at: done == null ? null : at(done), course_label: 'STAT 201', ...o });
+test('plan: behind, on plan and ahead come from dates only', () => {
+  assert.equal(plan({ items: [work(-3), work(-2, -2), work(5)] }).gap, -1);
+  assert.equal(plan({ items: [work(-2, -1)] }).gap, 0);
+  assert.equal(plan({ items: [work(-2, -2), work(6, -1)] }).gap, 1);
+  assert.equal(plan({ items: [work(0)] }).gap, 0, 'due today and open is not late yet');
+  assert.equal(plan({ items: [work(-9, -1)] }).did.length, 1);
+});
+test('plan: revision days count for their course, work without a date does not', () => {
+  const p = plan({ items: [work(1), { id: 'n', kind: 'task', title: 'No date', status: 'todo' }], exams: [{ id: 'x', title: 'Midterm', course_code: 'ECON 110', exam_date: day(9) }], tasksByExam: { x: [{ day: day(-1), done_at: at(-1) }, { day: day(2) }] } });
+  assert.equal(p.total, 3); assert.equal(p.undated, 1); assert.equal(p.courses.econ110.done, 1); assert.equal(p.courses.stat201.total, 1);
+});
+test('plan: the figure shows the weeks with entries and keeps the term’s week numbers', () => {
+  const p = plan({ items: [work(-3)] }); assert.equal(H.iso(p.from), '2026-11-16'); assert.equal(p.week, 6); assert.ok((p.to - p.from) / 864e5 >= 48);
+  assert.equal(plan({ term: null, items: [work(-3)] }).week, null);
+});
