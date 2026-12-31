@@ -111,10 +111,16 @@ test('Uni offers four intent paths with real campus actions, never AI-generated 
   const {goalOptions,view}=v2(), options=goalOptions();
   assert.equal(options.length,4);
   const actions=options.flatMap(g=>g.actions.map(a=>a[0]));
-  for(const a of ['catalog','manual','planner','exam','quiz','courses','sources','library','assignment','sessions','requests','progress'])assert.ok(actions.includes(a));
+  for(const a of ['catalog','manual','planner','exam','quiz','courses','sources','library','assignment','find-tutor','requests','progress'])assert.ok(actions.includes(a));
   const html=view({demo:true,esc:s=>String(s),S:{courses:{list:[]},follows:[],exams:[],items:[],log:[]}});
   assert.match(html,/aria-label="Talk to Uni"/);
   assert.match(html,/data-uni="goal-research"/);
   assert.match(html,/uni-char-eyes/);
   assert.match(html,/aria-pressed="false"/);
+});
+
+test('Uni support offers tutor discovery, not session management, as its primary action',()=>{
+  const support=v2().goalOptions().find(g=>g.label==='Get academic support');
+  assert.equal(support.actions[0][0],'find-tutor');
+  assert.equal(support.actions[0][1],'Find tutoring');
 });

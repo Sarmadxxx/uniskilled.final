@@ -389,3 +389,10 @@ html[data-theme="dark"] :is(.uni-refined,.uni-dock,.uni-modal){
   .uni-dock .uni-dock-top strong{font-size:21px}
 }
 @media(max-width:370px){.uni-refined .uni-goals{grid-template-columns:1fr}.uni-tour-actions{gap:6px}}
+
+/* Mobile: leave room for the safe viewport and make the refreshed answer easy to find. */
+@media(max-width:760px){
+  .uni-dock:not(.uni-launcher){width:min(420px,calc(100% - 28px))}
+  .td-v3 .uni-refined .uni-response .uni-actions{align-items:stretch}
+  .uni-refined .uni-btn.text-link{min-height:44px}
+}

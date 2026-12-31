@@ -356,6 +356,6 @@ test('Uni character responds to student goals and links to real campus tools', a
   await page.locator('#uniDock').getByRole('button',{name:'Back to Today'}).click();
   await card.getByRole('button',{name:'Get academic support'}).click();
   await card.getByRole('button',{name:'Find tutoring'}).click();
-  await expect(page).toHaveURL(/#\/sessions/);
-  await expect(page.locator('#main a[href="find-tutors.html"]')).toBeVisible();
+  await expect(page).toHaveURL(/\/find-tutors(?:\.html)?(?:[?#]|$)/);
+  await expect(page.locator('h1')).toContainText('Find the person who');
 });

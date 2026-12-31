@@ -89,7 +89,7 @@
     semester:{label:'Plan my semester',icon:'calendar',title:'Let’s organise your semester.',copy:'Start with your real courses, then add the dates that matter. Your planner will bring them together.',actions:[['catalog','Find my courses'],['manual','Add manually'],['planner','Open planner']]},
     study:{label:'Study for an exam',icon:'book',title:'Let’s prepare for your next exam.',copy:'Choose a course and schedule an exam, or practice questions from your lecture material.',actions:[['exam','Schedule an exam'],['quiz','Practice a quiz'],['courses','Open my courses']]},
     research:{label:'Work on an assignment',icon:'search',title:'Let’s find a starting point for your work.',copy:'Look up credible academic references, save them in your library, then add your submission deadline.',actions:[['sources','Find academic sources'],['library','Open library'],['assignment','Add an assignment']]},
-    support:{label:'Get academic support',icon:'people',title:'You don’t have to study alone.',copy:'Explore tutoring for your course, see your sessions or request a subject when you cannot find a tutor.',actions:[['sessions','Find tutoring'],['requests','Request a subject'],['progress','View my progress']]}
+    support:{label:'Get academic support',icon:'people',title:'You don’t have to study alone.',copy:'Find a tutor for your course, request a subject if you can’t find one, or review your study progress.',actions:[['find-tutor','Find tutoring'],['requests','Request a subject'],['progress','View my progress']]}
   };
   function goalIcon(name){
     const paths={calendar:'<rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M7 3v4m10-4v4M3 10h18m-13 5 2 2 4-4"></path>',book:'<path d="M12 7c-3-3-6-3-9-2v14c3-1 6-1 9 2 3-3 6-3 9-2V5c-3-1-6-1-9 2v14"></path>',search:'<circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path>',people:'<circle cx="9" cy="8" r="3"></circle><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m5 9v-2a6 6 0 0 0-3-5"></path>'};
@@ -204,7 +204,7 @@
       expanded=true;goal=goal?null:'menu';api.render();document.querySelector('.uni-avatar')?.focus({preventScroll:true});return;
     }
     if(act==='goal-reset'){goal=null;api.render();document.querySelector('.uni-avatar')?.focus({preventScroll:true});return;}
-    if(act.startsWith('goal-')&&goals[act.slice(5)]){goal=act.slice(5);expanded=true;api.render();document.querySelector('[data-uni="'+act+'"]')?.focus({preventScroll:true});return;}
+    if(act.startsWith('goal-')&&goals[act.slice(5)]){goal=act.slice(5);expanded=true;api.render();const title=document.querySelector('.uni-response h2');if(title&&window.matchMedia('(max-width: 760px)').matches){title.setAttribute('tabindex','-1');title.focus({preventScroll:true});title.scrollIntoView({block:'center',behavior:'auto'});}else document.querySelector('[data-uni="'+act+'"]')?.focus({preventScroll:true});return;}
     if(act==='hide'){put('hidden',true);expanded=false;goal=null;stop(true);api.render();return;}
     if(act==='show'){put('hidden',false);expanded=true;api.render();return;}
     if(act==='expand'){expanded=true;goal=null;api.render();return;}
@@ -218,7 +218,8 @@
     }
     guided=true;if(tour>=0)put('tour_step',tour);tour=-1;goal=null;
     const previous=context;context=null;
-    if(act==='catalog')openCatalog();
+    if(act==='find-tutor'){stop();window.location.assign('find-tutors.html');}
+    else if(act==='catalog')openCatalog();
     else if(act==='manual')api.uni.openCourse();
     else if(act==='exam'||act==='assignment')api.uni.openQuick(act);
     else if(routes[act])api.uni.go(routes[act]);
