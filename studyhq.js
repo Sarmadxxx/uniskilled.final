@@ -216,7 +216,7 @@
         var uid = S.uid;
         var rs = await Promise.all([
           sb.from('users').select('id,full_name,university_email_verified').eq('id', uid).maybeSingle(),
-          sb.from('student_profiles').select('university,degree,year_of_study').eq('user_id', uid).maybeSingle(),
+          sb.from('student_profiles').select('university,degree,major,year_of_study').eq('user_id', uid).maybeSingle(),
           sb.from('sessions').select('id,subject,tutor_id,tutor_name,status,starts_at,scheduled_date,scheduled_time,duration_minutes,completed_at,exam_date').eq('student_id', uid).order('created_at', { ascending: false }).limit(300),
           sb.from('study_courses').select('*').eq('user_id', uid).order('created_at'),
           sb.from('study_items').select('*').eq('user_id', uid).order('created_at'),
@@ -1226,8 +1226,26 @@
 
   api.semesters = { list: pastTerms, courses: pastCourses, archive: openArchive,
     restore: async function (id) { try { await store.restoreCourse(id); window.StudyCourses.show('now'); render(); toast(T('uc.back', 'The course is back in this semester.')); } catch (ex) { toast(T('e.save', 'That didn’t save. Please try again.')); render(); } } };
+  api.uni = {
+    go: go,
+    openCourse: function () { openCourse(); editing.uni = true; },
+    ical: function () { openIcal(); },
+    openQuick: function (kind) { openTodayAdd(null, kind); editing.uni = true; if (kind === 'exam') { var input = document.getElementById('tdText'); input.value = 'Exam'; window.StudyToday.read(); } },
+    importCourses: async function (labels) {
+      for (var label of labels) {
+        if (!S.follows.some(function (f) { return (f.course_key || H.courseKey(f.course_code)) === H.courseKey(label); })) { await store.follow(label); track('studyhq_course_added', {}); }
+      }
+      recompute();
+    },
+    planner: function (date) {
+      var now = H.startOfDay(new Date()), target = H.parseDay(date);
+      var monday = function (d) { return H.addDays(d, -((d.getDay() + 6) % 7)); };
+      ui.weekOffset = Math.round((monday(target) - monday(now)) / 604800000);
+      go('#/planner');
+    }
+  };
   api.today = {
-    open: function (date) { openTodayAdd(date); },
+    open: function (date, kind) { openTodayAdd(date, kind); },
     item: async function (id, patch, kind) { await store.updateItem(id, patch); if (kind) { track('studyhq_item_done', { kind: kind }); brainNote('task'); } },
     step: function (id, done) { return store.tickStep(id, done); },
     follow: async function (label) { await store.follow(label); track('studyhq_course_added', {}); },
@@ -1399,6 +1417,7 @@
       var again = hq.querySelector('[data-act="' + parts[0] + '"][data-id="' + CSS.escape(parts[1]) + '"],[data-act="' + parts[0] + '"][data-v="' + CSS.escape(parts[1]) + '"]');
       if (again) again.focus();
     }
+    if (window.StudyUni) window.StudyUni.after(api, r);
     document.title = (r.name === 'course' && S.courses.byKey[r.key] ? S.courses.byKey[r.key].label + ' · ' : '') + 'Study Campus — UniSkilled';
   }
   window.addEventListener('hashchange', function () { if (route().name !== 'course') ui.courseTab = 'overview'; render(); });
@@ -1599,13 +1618,13 @@
     finally { save.disabled = false; }
   }
   // Quick add on Today: one line for a deadline, task or exam; notes, photos and PDFs stay one tap away.
-  function openTodayAdd(date) {
+  function openTodayAdd(date, kind) {
     editing = { kind: 'today' };
-    openDialog(T('capture-h', 'Quick add'), window.StudyToday.form(api, date), false);
+    openDialog(T('capture-h', 'Quick add'), window.StudyToday.form(api, date, kind), false);
     window.StudyToday.wire();
   }
   async function saveToday() {
-    var o = window.StudyToday.read(), save = document.getElementById('dlgSave'), back = null;
+    var guided = editing.uni, o = window.StudyToday.read(), save = document.getElementById('dlgSave'), back = null;
     if (!o.ok) return;
     save.disabled = true;
     try {
@@ -1621,7 +1640,8 @@
         else { var t = (o.time || '23:59').split(':'), d = H.parseDay(o.date); d.setHours(+t[0], +t[1], 0, 0); row.due_at = d.toISOString(); row.weight_pct = o.weight; }
         var x = await store.addItem(row); back = function () { return store.deleteItem(x.id); };
       }
-      track('studyhq_quick_add', { kind: o.kind }); dlg.close(); render();
+      track('studyhq_quick_add', { kind: o.kind }); dlg.close();
+      if (guided && window.StudyUni) { window.StudyUni.saved(o.kind, o.kind === 'exam' ? o.label : o.title, o.date); api.uni.planner(o.date); } else render();
       window.StudyToday.say(T('td.added', 'Added: {{t}}', { t: o.kind === 'exam' ? o.label : o.title }), back);
     } catch (ex) { err.textContent = T('e.save', 'That didn’t save. Please try again.'); save.disabled = false; }
   }
@@ -1793,7 +1813,7 @@
     var label = val('fCourseNew');
     if (!label || !H.courseKey(label)) { err.textContent = T('e.course', 'Please enter a course code or name.'); return; }
     if (S.follows.some(function (f) { return (f.course_key || H.courseKey(f.course_code)) === H.courseKey(label); })) { err.textContent = T('e.dup', 'That course is already in your list.'); return; }
-    try { await store.follow(label); dlg.close(); track('studyhq_course_added', {}); go(courseHref(H.courseKey(label))); }
+    try { await store.follow(label); if (editing.uni && window.StudyUni) window.StudyUni.saved('course', label); dlg.close(); track('studyhq_course_added', {}); go(courseHref(H.courseKey(label))); }
     catch (ex) { err.textContent = T('e.save', 'That didn’t save. Please try again.'); }
   }
   function saveTerm() {

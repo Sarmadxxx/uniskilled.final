@@ -227,3 +227,135 @@ test('Signed in: ticks and new work are saved to the student\'s own rows, and a 
   await page.locator('#tdToast button').click(); await expect(page.locator('.td-upcoming')).not.toContainText('Essay');
   expect(writes).toEqual([`PATCH study_items i1 eq.${UID}`, `PATCH exam_plan_tasks t1 eq.${UID}`, `PATCH exam_plan_tasks t1 eq.${UID}`, `add assignment ${UID}`, `DELETE study_items new1 eq.${UID}`]);
 });
+
+test('Uni imports verified courses, guides saved dates into the correct planner week and tours the real pages', async ({ page }) => {
+  await page.addInitScript(() => sessionStorage.setItem('shq_invited', '1'));
+  await page.route(/studyhq-demo\.js/, async (route) => {
+    const r = await route.fetch(); const body = await r.text();
+    await route.fulfill({ response: r, body: body + '\n;(function(){var b=StudyHQDemo.build;StudyHQDemo.build=function(n){return Object.assign(b(n),{profile:{university:"Princess Sumaya University for Technology",degree:"BSc Computer Science",year_of_study:1},follows:[],items:[],exams:[],planner:[],tasksByExam:{},timetable:[],files:[],sessions:[],cardStates:{},log:[],term:null})}})();' });
+  });
+  await open(page);
+  const uni = page.locator('.td-uni');
+  await uni.getByRole('button', { name: 'Find my courses' }).click();
+  const catalog = page.locator('.uni-modal');
+  await catalog.locator('[name=semester]').selectOption('1');
+  await catalog.getByRole('button', { name: 'Find courses', exact: true }).click();
+  await expect(catalog).toContainText('Official study plan');
+  await catalog.getByLabel('11105 Introduction to Computing Sciences').check();
+  await catalog.getByRole('button', { name: 'Add selected courses' }).click();
+  await expect(page).toHaveURL(/#\/courses/);
+  await expect(page.locator('#main')).toContainText('Introduction to Computing Sciences');
+  await page.locator('#uniDock').getByRole('button', { name: 'Schedule an exam' }).click();
+  await page.locator('#tdCourseSel').selectOption({label:'11105 Introduction to Computing Sciences'});
+  await page.locator('#tdDate').fill('2026-12-20');
+  await page.locator('#dlgSave').click();
+  await expect(page).toHaveURL(/#\/planner/);
+  await expect(page.locator('.gd-days')).toContainText('Introduction to Computing Sciences');
+  await expect(page.locator('#uniDock')).toContainText('Exam scheduled');
+  await page.locator('#uniDock').getByRole('button', {name:'Add an assignment'}).click();
+  await page.locator('#tdText').fill('Essay');
+  await page.locator('#tdCourseSel').selectOption({label:'11105 Introduction to Computing Sciences'});
+  await page.locator('#tdDate').fill('2026-12-11');
+  await page.locator('#dlgSave').click();
+  await expect(page.locator('.gd-days')).toContainText('Essay');
+  await expect(page.locator('#uniDock')).toContainText('Assignment saved');
+  await page.locator('#uniDock').getByRole('button', {name:'Back to Today'}).click();
+  await expect(uni).toContainText('3/4 ready');
+  await uni.getByRole('button', {name:'Take a tour'}).click();
+  const dock = page.locator('#uniDock');
+  await expect(page.locator('.td-welcome [data-act="td-plan"]')).toHaveClass(/uni-spot/);
+  const stops = [
+    ['courses', '#main [data-act="add-course"].uni-spot'],
+    ['library', '#sl-add.uni-spot, #sl-em [data-new="file"].uni-spot, #sl-list [data-new="file"].uni-spot, #sl-wall.uni-spot'],
+    ['sources', '#srcQ.uni-spot'],
+    ['learn', '#sqRoot [data-act="add"].uni-spot, #sqRoot.uni-spot'],
+    ['assignments', '#qaInput.uni-spot'],
+    ['planner', '#main [data-act="week"][data-v="0"].uni-spot'],
+    ['today', '.td-welcome [data-act="td-studio"].uni-spot'],
+    ['sessions', '#main a[href="find-tutors.html"].uni-spot'],
+    ['progress', '#main [data-act="reflect"].uni-spot, #main .gd-acc button.uni-spot'],
+    ['requests', '#main a[href="find-tutors.html#request"].uni-spot']
+  ];
+  for (const [i, [route, target]] of stops.entries()) {
+    await dock.getByRole('button', {name:'Next',exact:true}).click();
+    await expect(page).toHaveURL(new RegExp('#/'+route+'$'));
+    await expect(page.locator(target).first()).toBeVisible();
+    await expect(dock).toContainText((i+2)+' / 11');
+    if(route==='library'){
+      await dock.getByRole('button',{name:'Pause',exact:true}).click();
+      await expect(page.locator('.uni-launcher')).toBeVisible();
+      await page.reload();
+      await page.locator('.uni-launch-btn').click();
+      await dock.getByRole('button',{name:'Resume tour'}).click();
+      await expect(dock).toContainText('3 / 11');
+      await expect(page.locator(target).first()).toBeVisible();
+    }
+  }
+  await dock.getByRole('button', {name:'Finish tour'}).click();
+  await expect(page).toHaveURL(/#\/today/);
+  await expect(uni.getByRole('button',{name:'Replay tour'})).toBeVisible();
+  await uni.getByRole('button', { name:'Maybe later' }).click();
+  await expect(uni).toHaveClass(/td-uni-mini/);
+  await page.reload();
+  await expect(uni).toHaveClass(/td-uni-mini/);
+  await uni.getByRole('button', {name:'Show guidance'}).click();
+  await expect(uni).toHaveClass(/td-uni-start/);
+});
+
+test('Uni keeps its new-user card responsive in both themes and respects reduced motion', async ({ page }) => {
+  await page.route(/studyhq-demo\.js/, async (route) => {
+    const r = await route.fetch(); const body = await r.text();
+    await route.fulfill({ response: r, body: body + '\n;(function(){var b=StudyHQDemo.build;StudyHQDemo.build=function(n){return Object.assign(b(n),{follows:[],items:[],exams:[],planner:[],tasksByExam:{},timetable:[],files:[],sessions:[],cardStates:{},log:[],term:null})}})();' });
+  });
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await open(page);
+  for (const width of [320,390,768,1440]) {
+    await page.setViewportSize({width,height:844});
+    const card = page.locator('.td-uni');
+    await expect(card).toBeVisible();
+    // The speech bubble must be a sibling, never a child of the 84px robot.
+    await expect(card.locator(':scope > .td-uni-robot')).toBeVisible();
+    await expect(card.locator(':scope > .uni-bubble')).toBeVisible();
+    await expect(card.locator('.td-uni-robot .uni-bubble')).toHaveCount(0);
+    const geometry = await card.evaluate(el => {
+      const c = el.getBoundingClientRect();
+      const b = el.querySelector('.uni-bubble')!.getBoundingClientRect();
+      const r = el.querySelector('.td-uni-robot')!.getBoundingClientRect();
+      const dismiss=el.querySelector('[data-uni=hide]')!.getBoundingClientRect();
+      return { card: c.width, bubble: b.width, robot: r.width,
+        dismissContained:dismiss.left>=c.left&&dismiss.right<=c.right,
+        contained: b.left >= c.left && b.right <= c.right && b.top >= c.top && b.bottom <= c.bottom };
+    });
+    expect(geometry.contained).toBeTruthy();
+    expect(geometry.dismissContained).toBeTruthy();
+    expect(geometry.bubble).toBeGreaterThan(geometry.card * .50);
+    expect(geometry.robot).toBeGreaterThan(30);
+    await noOverflow(page);
+    expect(await card.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+  }
+  await page.locator('[data-act="theme"]').first().click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+  await expect(page.locator('.uni-char-float')).toHaveCSS('animation-name','none');
+});
+
+test('Uni character responds to student goals and links to real campus tools', async ({page})=>{
+  await page.route(/studyhq-demo\.js/,async(route)=>{
+    const r=await route.fetch();const body=await r.text();
+    await route.fulfill({response:r,body:body+'\n;(function(){var b=StudyHQDemo.build;StudyHQDemo.build=function(n){return Object.assign(b(n),{follows:[],items:[],exams:[],planner:[],tasksByExam:{},timetable:[],files:[],sessions:[],cardStates:{},log:[],term:null})}})();'});
+  });
+  await open(page);
+  const card=page.locator('.td-uni');
+  await card.getByRole('button',{name:'Talk to Uni'}).click();
+  await expect(card).toContainText('What are we working on?');
+  await card.getByRole('button',{name:'Work on an assignment'}).click();
+  await expect(card).toContainText('Let’s find a starting point');
+  await expect(card.getByRole('button',{name:'Work on an assignment'})).toHaveAttribute('aria-pressed','true');
+  await card.getByRole('button',{name:'Find academic sources'}).click();
+  await expect(page).toHaveURL(/#\/sources/);
+  await expect(page.locator('#srcQ')).toBeVisible();
+  await page.locator('#uniDock').getByRole('button',{name:'Back to Today'}).click();
+  await card.getByRole('button',{name:'Get academic support'}).click();
+  await card.getByRole('button',{name:'Find tutoring'}).click();
+  await expect(page).toHaveURL(/\/find-tutors(?:\.html)?(?:[?#]|$)/);
+  await expect(page.locator('h1')).toContainText('Find the person who');
+});
