@@ -266,7 +266,7 @@ test('Uni imports verified courses, guides saved dates into the correct planner 
   await expect(page.locator('.td-welcome [data-act="td-plan"]')).toHaveClass(/uni-spot/);
   const stops = [
     ['courses', '#main [data-act="add-course"].uni-spot'],
-    ['library', '#sl-add.uni-spot'],
+    ['library', '#sl-add.uni-spot, #sl-em [data-new="file"].uni-spot, #sl-list [data-new="file"].uni-spot, #sl-wall.uni-spot'],
     ['sources', '#srcQ.uni-spot'],
     ['learn', '#sqRoot [data-act="add"].uni-spot, #sqRoot.uni-spot'],
     ['assignments', '#qaInput.uni-spot'],
@@ -288,7 +288,7 @@ test('Uni imports verified courses, guides saved dates into the correct planner 
       await page.locator('.uni-launch-btn').click();
       await dock.getByRole('button',{name:'Resume tour'}).click();
       await expect(dock).toContainText('3 / 11');
-      await expect(page.locator('#sl-add')).toHaveClass(/uni-spot/);
+      await expect(page.locator(target).first()).toBeVisible();
     }
   }
   await dock.getByRole('button', {name:'Finish tour'}).click();

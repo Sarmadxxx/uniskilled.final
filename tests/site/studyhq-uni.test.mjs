@@ -124,3 +124,12 @@ test('Uni support offers tutor discovery, not session management, as its primary
   assert.equal(support.actions[0][0],'find-tutor');
   assert.equal(support.actions[0][1],'Find tutoring');
 });
+
+
+test('Library tour supports empty 3D and list libraries as well as a populated shelf',()=>{
+  const step=v2().tourStops().find(t=>t.id==='library');
+  assert.match(step.target,/#sl-add/);
+  assert.match(step.target,/#sl-em/);
+  assert.match(step.target,/#sl-list/);
+  assert.equal(step.fallback,'#sl-wall');
+});

@@ -34,7 +34,7 @@
   const tours = [
     {id:'today',route:'#/today',target:'.td-welcome [data-act="td-plan"]',title:'Your daily launchpad',copy:'My study plan takes you to the tasks that matter today. Quick add captures an exam or deadline without leaving Today.'},
     {id:'courses',route:'#/courses',target:'#main [data-act="add-course"]',title:'Your courses',copy:'Add your actual courses or import your timetable. Each course has its own notes, exams, materials and tutoring.'},
-    {id:'library',route:'#/library',target:'#sl-add',title:'Your academic library',copy:'Add a lecture PDF, image or link to a course. Your shelf keeps your materials organised and lets you return to your reading.'},
+    {id:'library',route:'#/library',target:'#sl-add, #sl-em [data-new="file"], #sl-list [data-new="file"]',fallback:'#sl-wall',title:'Your academic library',copy:'Choose a starter book or Add a file to save a lecture PDF, image or link. Your shelf keeps your course materials organised.'},
     {id:'sources',route:'#/sources',target:'#srcQ',title:'Find academic sources',copy:'Search a research question or essay topic. Filter for free full text, copy a citation or save a source to your library.'},
     {id:'quiz',route:'#/learn',target:'#sqRoot >>> .mat .bar [data-act="add"]',fallback:'#sqRoot',title:'Quiz Me',copy:'Add a note or study material and build a practice quiz. Your answers help you see what to review. Try it when you are ready.'},
     {id:'deadlines',route:'#/assignments',target:'#qaInput',title:'Exams & deadlines',copy:'Enter a deadline in your own words, choose its course and confirm the date. All your exams and assignments collect here.'},
@@ -73,7 +73,7 @@
     if(exam&&until<=14)return ['Prepare for your next exam.',(exam.course_code||exam.title||'Your course')+' is approaching. Check the planner and make a revision plan.','Open my planner','planner'];
     return ['Your campus is ready.','Check your study plan, practice a quiz or explore your library whenever you need.','Open my planner','planner'];
   }
-  let api, owner, guided=false, tour=-1, context=null, spot=null, lastTarget='', result=null, expanded=false, ring=null, goal=null;
+  let api, owner, guided=false, tour=-1, context=null, spot=null, lastTarget='', result=null, expanded=false, ring=null, goal=null, libraryWatch=null;
   const key=name=>'shq_uni_'+name+'_'+(api.demo?'demo':api.S.uid);
   function get(name,fallback){try{const x=localStorage.getItem(key(name));return x===null?fallback:JSON.parse(x);}catch(e){return fallback;}}
   function put(name,value){try{localStorage.setItem(key(name),JSON.stringify(value));}catch(e){}}
@@ -134,7 +134,26 @@
     if(k!==lastTarget){lastTarget=k;target.scrollIntoView({block:'center',behavior:'auto'});}
     ring=document.createElement('div');ring.className='uni-spot-ring';ring.setAttribute('aria-hidden','true');document.body.appendChild(ring);placeRing();
   }
-  function stop(pause=false){if(pause&&tour>=0)put('tour_step',tour);guided=false;tour=-1;context=null;clearSpot();const d=document.getElementById('uniDock');if(d)d.remove();}
+  function disconnectLibraryWatch(){if(libraryWatch){libraryWatch.disconnect();libraryWatch=null;}}
+  function positionDock(){
+    const dock=document.getElementById('uniDock');
+    if(!dock)return;
+    if(spot&&innerWidth<=760&&spot.getBoundingClientRect().bottom>innerHeight*.57)dock.dataset.placement='top';
+    else delete dock.dataset.placement;
+  }
+  function watchLibraryTarget(t){
+    const library=document.querySelector('#main .sl');
+    if(!library||typeof MutationObserver==='undefined')return;
+    libraryWatch=new MutationObserver(()=>{
+      if(tour<0||tours[tour]!==t||location.hash!==t.route)return;
+      const next=targetFor(t.target)||targetFor(t.fallback);
+      if(next===spot)return;
+      clearSpot();
+      if(next){highlight(next,'tour|'+t.id+'|'+(next.id||next.parentElement.id));positionDock();}
+    });
+    libraryWatch.observe(library,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class']});
+  }
+  function stop(pause=false){disconnectLibraryWatch();if(pause&&tour>=0)put('tour_step',tour);guided=false;tour=-1;context=null;clearSpot();const d=document.getElementById('uniDock');if(d)d.remove();}
   const hints={
     courses:['Your course workspace','Select a course to see its notes, assignments, exams and tutoring.','Find more courses','catalog'],
     course:['Keep everything for this course together','Add materials, schedule dates or practice questions for this course.','Open library','library'],
@@ -149,7 +168,7 @@
     companion:['AI Companion is a separate tool','Uni guides you using your study records. The AI Companion is a separate optional feature.','Back to Today','today']
   };
   function after(a,r){
-    bind(a);clearSpot();
+    bind(a);disconnectLibraryWatch();clearSpot();
     let dock=document.getElementById('uniDock');if(dock)dock.remove();
     if(get('hidden',false)||document.getElementById('sqRoom'))return;
     if(tour>=0&&location.hash!==tours[tour].route){stop(true);}
@@ -163,7 +182,7 @@
     if(tour>=0){
       const t=tours[tour];title=t.title;copy=t.copy;label=' · Step '+(tour+1)+' / '+tours.length;
       const target=targetFor(t.target)||(t.fallback?targetFor(t.fallback):null);
-      highlight(target,'tour|'+t.id);
+      highlight(target,'tour|'+t.id);if(t.id==='library')watchLibraryTarget(t);
       controls='<div class="uni-tour-progress" role="progressbar" aria-label="Campus tour progress" aria-valuemin="0" aria-valuemax="'+tours.length+'" aria-valuenow="'+(tour+1)+'"><i style="width:'+((tour+1)/tours.length*100)+'%"></i></div><div class="uni-tour-actions">'+(tour>0?button('tour-back','Back'):'')+button('tour-pause','Pause','text-link')+button('tour-skip','Skip','text-link')+button('tour-next',tour===tours.length-1?'Finish tour':'Next','primary')+'</div>';
     }else{
       if(r.today)return;
@@ -176,7 +195,7 @@
     dock=document.createElement('aside');dock.id='uniDock';dock.className='uni-dock'+(tour>=0?' uni-tour-dock':'');dock.setAttribute('aria-label','Uni guidance');
     dock.innerHTML='<div class="uni-dock-top">'+robot(tour>=0?'pointing':context?'happy':'curious')+'<div><div class="uni-kicker">Uni'+esc(label)+'</div><strong>'+esc(title)+'</strong></div><button type="button" class="uni-btn quiet" data-uni="'+(tour>=0?'tour-pause':'stop')+'" aria-label="'+(tour>=0?'Pause tour':'Close Uni')+'">×</button></div><p class="uni-speech">'+esc(copy)+'</p><div class="uni-actions">'+controls+'</div>';
     document.body.appendChild(dock);
-    if(spot&&innerWidth<=760&&spot.getBoundingClientRect().bottom>innerHeight*.57)dock.dataset.placement='top';
+    positionDock();
   }
   function saved(kind,label,date){
     guided=true;tour=-1;
