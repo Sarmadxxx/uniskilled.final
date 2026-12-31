@@ -428,6 +428,7 @@ html[data-theme="dark"] body[data-concept="campus"]{--d-ink:#EEF5FF;--d-ink2:#C9
   views.overview = overview;
   views.courses = courses;
   views.learn = learn;
+  views.course = function (a, m) { return window.StudyCourse.view(a, m); };
   views.progress = function (a, m) { return window.StudyProgress.view(a, m); };
 
   window.StudyHQSkins.campus = { id: 'campus', name: 'Campus', palette: ['#0B6FAF', '#B45309', '#7A3E9D', '#2F7D32', '#C2185B', '#00838F', '#5D4037', '#3949AB'], css: css, shell: shell, phone: phone, views: views, after: after,

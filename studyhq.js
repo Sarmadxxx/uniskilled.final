@@ -2026,6 +2026,7 @@
     if (/^lib-/.test(act)) { if (window.StudyLibrary) { window.StudyLibrary.items(api); window.StudyLibrary.act(b); } return; }
     if (/^td-/.test(act)) { if (window.StudyToday) window.StudyToday.act(b, api); return; }
     if (/^src-/.test(act)) { if (window.StudySources) window.StudySources.act(b, api); return; }
+    if (/^pc-/.test(act)) { if (window.StudyCourse) window.StudyCourse.act(b, api); return; }
     if (/^pg-/.test(act)) { if (window.StudyProgress) window.StudyProgress.act(b, api); return; }
     if (/^uc-/.test(act)) { if (window.StudyCourses) window.StudyCourses.act(b); return; }
     try {
