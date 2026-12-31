@@ -1,0 +1,38 @@
+name: AI syllabus quota (isolated)
+on:
+  pull_request:
+    paths:
+      - 'docs/ai-syllabus-quota-proposed.sql'
+      - 'tests/db/ai_syllabus_quota_isolated.sh'
+      - '.github/workflows/ai-syllabus-quota.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-quota:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: ai_quota_ci
+          # Disposable service container; no production secret, not an external DB.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ai_quota_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      AI_QUOTA_CI_ISOLATED: 'yes'
+      PGHOST: 127.0.0.1
+      PGPORT: '5432'
+      PGUSER: postgres
+      PGDATABASE: ai_quota_ci
+    steps:
+      - uses: actions/checkout@v5
+      - name: Test real quota SQL and concurrent reservations against isolated Postgres
+        run: bash tests/db/ai_syllabus_quota_isolated.sh
