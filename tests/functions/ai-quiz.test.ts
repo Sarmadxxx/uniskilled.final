@@ -10,7 +10,7 @@ const questions=[
   {question:'What does price elasticity measure?',options:['Total revenue','Labour cost','Responsiveness of quantity demanded to price','Supplier count'],answerIndex:2,explanation:'It measures how quantity demanded responds to price.',evidence:'Price elasticity measures the responsiveness of quantity demanded to a change in price.'}
 ];
 const quiz={action:'quiz',requestId:reqId,text,consent:true,count:3,difficulty:'standard'};
-const request=(data:unknown,bearer='user-test',origin='https://uniskilled.com')=>new Request('https://example.test',{method:'POST',headers:{authorization:'Bearer '+bearer,origin},body:JSON.stringify(data)});
+const request=(data:unknown,bearer='user-test',origin='https://uniskilled.com')=>new Request('https://example.test',{method:'POST',headers:{authorization:'Bearer '+bearer,origin,'content-type':'application/json'},body:JSON.stringify(data)});
 function setup(o:{mode?:string;reviewed?:string;quizReviewed?:string;paid?:boolean;allowReserve?:boolean;settle?:boolean;count?:number;usage?:number;providerStatus?:number;output?:unknown;finish?:string}={}){
  const events:string[]=[],bodies:any[]=[];
  const dep:Dependencies={

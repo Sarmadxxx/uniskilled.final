@@ -112,7 +112,7 @@
       (next ? '<p class="syl-n">Next: <b>' + e(next.title) + '</b>, ' + e(show(next.date)) + (next.weight ? ' (' + next.weight + '%)' : '') + '</p>' : '') +
       '<button class="syl-b two" data-syl="open">Full syllabus</button>');
   }
-  const ACCEPT = '.pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain';
+  const ACCEPT = AI_PREVIEW ? '.pdf,.txt,.md,application/pdf,text/plain,text/markdown' : '.pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain';
   // One click: this opens the file window directly. The file can also be dropped anywhere on the card.
   const pick = '<label class="syl-b syl-up"><input type="file" data-syl-file accept="' + ACCEPT + '">Add syllabus file</label><button class="syl-l" data-syl="add">Paste text instead</button>';
   const source = r => /^https:\/\//.test(r.source_url || '') ? '<a href="' + e(r.source_url) + '" target="_blank" rel="noopener">university’s course description</a>' : 'university’s course description';
@@ -189,18 +189,27 @@
   function start(label, paste) {
     F = { label: label };
     open('<h2>Add the syllabus for ' + e(label) + '</h2><p class="syl-s">Use the course outline from your lecturer. It is read on this device and the file itself is not uploaded.</p>' +
-      '<label class="syl-drop"><input type="file" accept="' + ACCEPT + '"><b>Choose a file</b><span>PDF or Word. You can also drop it here.</span></label>' +
+      '<label class="syl-drop"><input type="file" accept="' + ACCEPT + '"><b>Choose a file</b><span>' + (AI_PREVIEW ? 'Plain PDF or text, or paste the schedule.' : 'PDF or Word. You can also drop it here.') + '</span></label>' +
       '<details' + (paste ? ' open' : '') + '><summary>No file? Paste the schedule instead</summary><textarea id="sylText" rows="8" maxlength="60000" aria-label="Schedule" placeholder="Week 1: Introduction&#10;Week 2: Supply and demand"></textarea><button type="button" class="syl-b" data-syl="paste">Read it</button></details><p class="syl-err" role="alert"></p>');
   }
   async function read(file) {
     const reading = F;
+    if (reading.fileBusy) return;
+    reading.fileBusy = true;
     say('Reading…');
     let lines;
     try {
+      if (AI_PREVIEW) {
+        if (!window.StudySafeAIFile) throw Error('file');
+        const kind = window.StudySafeAIFile.classify(file);
+        lines = kind === 'pdf' ? await pdf(file, true) : (await window.StudySafeAIFile.read(file)).split(/\r?\n/);
+      } else {
       if (file.size > 20971520) return say('This file is larger than 20 MB.');
       if (/\.docx$/i.test(file.name)) lines = await docx(file); else if (/\.txt$/i.test(file.name)) lines = (await file.text()).split(/\r?\n/); else if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') lines = await pdf(file);
       else return say('Please use a PDF or Word (.docx) file, or paste the schedule.');
-    } catch (x) { return say('This file could not be opened. Try saving it as PDF, or paste the schedule.'); }
+      }
+    } catch (x) { return say(AI_PREVIEW ? 'File blocked or unreadable. Use a plain PDF (5 MB / 30 pages), UTF-8 text (256 KB), or paste the schedule.' : 'This file could not be opened. Try saving it as PDF, or paste the schedule.'); }
+    finally { reading.fileBusy = false; }
     if (lines.join('').replace(/\s/g, '').length < 40) return say('This file is a scan without text, so it can’t be read. Please paste the schedule instead.');
     if (!dlg.open || reading !== F) return;
     F.source = AI_PREVIEW ? lines.join('\n') : '';
@@ -359,11 +368,12 @@
   });
 
   /* ---------------------------------------------------------------- files -> lines (table cells separated by a tab) */
-  async function pdf(file) {
-    const lib = await window.StudyPdf.load(), doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), enableXfa: false, isEvalSupported: false }).promise, out = [];
+  async function pdf(file, safe = false) {
+    const safePages = safe ? await window.StudySafeAIFile.pdfPages(file) : null;
+    const lib = safe ? null : await window.StudyPdf.load(), doc = safe ? null : await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), enableXfa: false, isEvalSupported: false }).promise, out = [];
     try {
-      for (let i = 1; i <= Math.min(doc.numPages, 60); i++) {
-        const it = (await (await doc.getPage(i)).getTextContent()).items.filter(x => x.str && x.str.trim()).map(x => ({ s: x.str, x: x.transform[4], y: x.transform[5], w: x.width, h: Math.abs(x.transform[3]) || 10 }));
+      for (let i = 1; i <= (safePages ? safePages.length : Math.min(doc.numPages, 60)); i++) {
+        const it = (safePages ? safePages[i - 1] : (await (await doc.getPage(i)).getTextContent()).items).filter(x => x.str && x.str.trim()).map(x => ({ s: x.str, x: x.transform[4], y: x.transform[5], w: x.width, h: Math.abs(x.transform[3]) || 10 }));
         it.sort((a, b) => b.y - a.y || a.x - b.x);
         let line = [], row = null;
         const flush = () => {
@@ -378,7 +388,7 @@
         };
         it.forEach(t => { if (line.length && Math.abs(line[0].y - t.y) > Math.min(line[0].h, t.h) * 0.5) flush(); line.push(t); }); flush();
       }
-    } finally { try { doc.loadingTask.destroy(); } catch (x) { /* closed */ } }
+    } finally { try { if (doc) doc.loadingTask.destroy(); } catch (x) { /* closed */ } }
     return out;
   }
   // Word files are zip archives; only word/document.xml is opened, with the browser's own unzip.

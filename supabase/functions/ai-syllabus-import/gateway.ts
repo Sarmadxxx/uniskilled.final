@@ -1,5 +1,6 @@
 import { extractSyllabus, LIMITS, MODEL, SAMPLE } from './extractor.ts';
 import { generateQuiz, validSettings, type Difficulty } from './quiz.ts';
+import { generatePlan, validAvailability } from './planner.ts';
 
 export const POLICY = Object.freeze({ perUserDay:3, perUserMonth:20, globalDay:10, globalMonth:100, inputChars:12000, inputTokens:LIMITS.input, outputTokens:LIMITS.output, estimatedMaxUsd:0.00465 });
 type Mode = 'synthetic' | 'subscription';
@@ -18,14 +19,28 @@ const ORIGINS = new Set(['https://uniskilled.com','https://www.uniskilled.com'])
 const uuid = (v:unknown): v is string => typeof v==='string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);
 const object=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const keys=(v:Record<string,unknown>,expected:string[])=>Object.keys(v).sort().join(',')===expected.sort().join(',');
+// Binary files are never accepted. This is supplementary input hygiene, not a
+// prompt-injection detector; model privileges remain isolated even for hostile text.
+export function validSourceText(text:string,min:number,max:number){
+  return text.length>=min&&text.length<=max&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(text)&&
+    !/^\s*(?:%PDF-|JVBERi0|data:application\/pdf|data:application\/octet-stream)/i.test(text);
+}
 async function body(req:Request) {
+  if(!/^application\/json(?:\s*;|$)/i.test(req.headers.get('content-type')||''))throw Error('bad_request');
+  const length=req.headers.get('content-length');
+  if(length&&(!/^\d+$/.test(length)||Number(length)>52000))throw Error('bad_request');
   const reader=req.body?.getReader();
   if(!reader) throw Error('bad_request');
-  const decoder=new TextDecoder();let size=0,raw='';
+  const decoder=new TextDecoder('utf-8',{fatal:true});let size=0,raw='',expired=false;
+  let timer:ReturnType<typeof setTimeout>;
+  const timeout=new Promise<never>((_,reject)=>{timer=setTimeout(()=>{expired=true;void reader.cancel().catch(()=>{});reject(Error('bad_request'));},5000);});
   try {
-    while(true){const {value,done}=await reader.read();if(done)break;size+=value.byteLength;if(size>52000){await reader.cancel();throw Error('too_large');}raw+=decoder.decode(value,{stream:true});}
-    return JSON.parse(raw+decoder.decode());
-  } catch { throw Error('bad_request'); }
+    return await Promise.race([timeout,(async()=>{
+      while(true){const {value,done}=await reader.read();if(expired)throw Error('bad_request');if(done)break;size+=value.byteLength;if(size>52000)throw Error('too_large');raw+=decoder.decode(value,{stream:true});}
+      return JSON.parse(raw+decoder.decode());
+    })()]);
+  } catch { void reader.cancel().catch(()=>{});throw Error('bad_request'); }
+  finally {clearTimeout(timer!);}
 }
 export function createGateway(dep:Dependencies){
   return async(req:Request):Promise<Response>=>{
@@ -50,7 +65,9 @@ export function createGateway(dep:Dependencies){
       // Quiz is separately disabled by default, even when syllabus access is enabled.
       const quizAction = data.action === 'quiz' || data.action === 'quiz_status';
       if (quizAction && (mode !== 'subscription' || dep.env('AI_QUIZ_SUBSCRIPTION_REVIEWED') !== 'yes')) return send({available:false,error:'disabled'},503);
-      const isStatus = (data.action === 'status' || data.action === 'quiz_status') && keys(data,['action']);
+      const plannerAction = data.action === 'plan' || data.action === 'plan_status';
+      if (plannerAction && (mode !== 'subscription' || dep.env('AI_PLANNER_SUBSCRIPTION_REVIEWED') !== 'yes')) return send({available:false,error:'disabled'},503);
+      const isStatus = (data.action === 'status' || data.action === 'quiz_status' || data.action === 'plan_status') && keys(data,['action']);
       // Independent, server-controlled entitlement. No client claims, demo flags, or payment hints grant access.
       const access=await dep.access(userId,mode);
       if(!access||access.mode!==mode){
@@ -62,17 +79,22 @@ export function createGateway(dep:Dependencies){
       if(mode==='synthetic'&&data.action==='sample'&&keys(data,['action','requestId'])&&uuid(data.requestId))text=SAMPLE;
       else if(mode==='subscription'&&data.action==='extract'&&keys(data,['action','requestId','consent','text'])&&uuid(data.requestId)&&data.consent===true&&typeof data.text==='string'){
         text=data.text.trim();
-        if(text.length<40||text.length>POLICY.inputChars)return send({error:'input_limit'},422);
+        if(!validSourceText(text,40,POLICY.inputChars))return send({error:'input_limit'},422);
       }else if(mode==='subscription'&&data.action==='quiz'&&keys(data,['action','requestId','consent','text','count','difficulty'])&&uuid(data.requestId)&&data.consent===true&&typeof data.text==='string'&&validSettings(data.count,data.difficulty)){
         text=data.text.trim();
-        if(text.length<200||text.length>POLICY.inputChars)return send({error:'input_limit'},422);
+        if(!validSourceText(text,200,POLICY.inputChars))return send({error:'input_limit'},422);
+      }else if(mode==='subscription'&&data.action==='plan'&&keys(data,['action','requestId','consent','text','available'])&&uuid(data.requestId)&&data.consent===true&&typeof data.text==='string'&&validAvailability(data.available)){
+        text=data.text.trim();
+        if(!validSourceText(text,20,6000))return send({error:'input_limit'},422);
       }else return send({error:'bad_request'},400);
       // Durably reserve an attempt and, in subscription mode, one credit BEFORE either provider call. No automatic retries.
       if(!await dep.reserve(userId,mode,data.requestId as string))return send({error:'limit_or_duplicate'},429);
-      let result:Awaited<ReturnType<typeof extractSyllabus>>|Awaited<ReturnType<typeof generateQuiz>>;
+      let result:Awaited<ReturnType<typeof extractSyllabus>>|Awaited<ReturnType<typeof generateQuiz>>|Awaited<ReturnType<typeof generatePlan>>;
       try {
         result=data.action==='quiz'&&validSettings(data.count,data.difficulty)
           ? await generateQuiz(text,data.count,data.difficulty as Difficulty,dep.env('GEMINI_API_KEY')!,dep.fetcher)
+          : data.action==='plan'&&validAvailability(data.available)
+          ? await generatePlan(text,data.available,dep.env('GEMINI_API_KEY')!,dep.fetcher)
           : await extractSyllabus(text,dep.env('GEMINI_API_KEY')!,dep.fetcher);
       }catch(err){
         if(mode==='subscription'&&!await dep.settle!(userId,data.requestId as string,false))return send({error:'settlement_unavailable',attemptCounted:true},503);

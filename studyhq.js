@@ -1414,6 +1414,7 @@
     else if (r.today && todayPage()) html = window.StudyToday.view(api);
     else if (r.name === 'overview' && needsOnboarding()) html = onboardingView();
     else html = (v[r.name] || v.overview)(api, ({ overview: overviewModel, courses: function () { return { courses: S.courses.list.map(courseModel), suggestions: S.courses.suggestions }; }, planner: plannerModel, assignments: deadlinesModel, exams: examsModel, notes: notesModel, progress: progressModel })[r.name]());
+    if (r.name === 'planner' && skin.id === 'campus' && window.StudyAIPlanner && window.StudyAIPlanner.enabled) html = window.StudyAIPlanner.entry(api) + html;
     hq.innerHTML = quad ? html : skin.shell(api, navModel(r)).replace('<!--VIEW-->', function () { return html; });
     campusArt(quad);
     var brainSlot = hq.querySelector('[data-brain]');
