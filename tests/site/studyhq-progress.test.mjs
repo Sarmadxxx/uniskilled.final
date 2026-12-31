@@ -1,40 +1,78 @@
-// Study Campus, My progress (studyhq-progress.js): which week each finished thing, open deadline and exam stands in.
+// Study Campus "My progress" (studyhq-logic.js): this week against last week, counted only from
+// what the student really did, the list of finished work, and research.
 // Run: node --test tests/site/*.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
+const src = readFileSync(new URL('../../studyhq-logic.js', import.meta.url), 'utf8');
 const window = {};
-for (const f of ['studyhq-logic.js', 'studyhq-progress.js']) vm.runInNewContext(readFileSync(new URL('../../' + f, import.meta.url), 'utf8'), { window, globalThis: window });
-const H = window.StudyHQ, now = new Date(2026, 10, 27, 15, 0); // a Friday
-const at = (n) => new Date(2026, 10, 27 + n, 12).toISOString(), day = (n) => H.iso(H.addDays(H.startOfDay(now), n));
-const read = (o = {}) => window.StudyProgress.weeks({ H, now, items: [], exams: [], tasksByExam: {}, sessions: [], log: [], ...o });
-const term = { start: new Date(2026, 9, 12), end: new Date(2027, 1, 5) };
-const task = (n, o = {}) => ({ id: 't' + n, kind: 'task', title: 'Task', status: 'done', done_at: at(n), course_label: 'STAT 201', ...o });
+vm.runInNewContext(src, { window, globalThis: window });
+const H = window.StudyHQ;
 
-test('a term gives one column per week, with this week marked', () => {
-  const w = read({ term });
-  assert.equal(w.length, 17); assert.equal(w[0].key, '2026-10-12'); assert.equal(w.filter((x) => x.state === 'now').length, 1);
-  assert.equal(w.find((x) => x.state === 'now').n, 7); assert.equal(w[7].state, 'ahead');
+// Thursday 26 Nov 2026, 15:00. The week starts on Monday 23 Nov.
+const now = new Date(2026, 10, 26, 15, 0);
+const at = (d, h = 12) => new Date(2026, 10, d, h).toISOString();
+
+test('this week and last week count only real, finished work', () => {
+  const items = [
+    { kind: 'task', status: 'done', done_at: at(23) },
+    { kind: 'assignment', status: 'done', due_at: at(25, 23), done_at: at(24) },      // on time
+    { kind: 'assignment', status: 'done', due_at: at(24, 9), done_at: at(24, 20) },    // late
+    { kind: 'assignment', status: 'todo', due_at: at(30) },                           // not due yet: not counted
+    { kind: 'task', status: 'done', done_at: at(17) },                                // last week
+    { kind: 'note', created_at: at(25) },
+    { kind: 'task', status: 'todo' },
+  ];
+  const log = [{ type: 'review', n: 12, at: at(26, 9) }, { type: 'review', n: 5, at: at(18) }, { type: 'focus', minutes: 25, at: at(26, 10) }];
+  const p = H.productivity({ items, log, now });
+  assert.equal(p.thisWeek.done, 3);
+  assert.equal(p.thisWeek.due, 2);
+  assert.equal(p.thisWeek.onTime, 1);
+  assert.equal(p.thisWeek.quiz, 12);
+  assert.equal(p.thisWeek.notes, 1);
+  assert.equal(p.thisWeek.focus, 25);
+  assert.equal(p.thisWeek.studyDays, 4); // Mon, Tue, Wed, Thu
+  assert.deepEqual([...p.thisWeek.days], [1, 2, 1, 2, 0, 0, 0]);
+  assert.equal(p.lastWeek.done, 1);
+  assert.equal(p.lastWeek.quiz, 5);
+  assert.equal(p.trend.done, 'up');
+  assert.equal(p.dayOfWeek, 3);
+  assert.equal(p.empty, false);
 });
 
-test('finished work, open deadlines and exams stand in their own week', () => {
-  const w = read({ term, items: [task(0), task(-7), { id: 'a', kind: 'assignment', title: 'Lab', status: 'todo', due_at: at(-1) }, { id: 'b', kind: 'assignment', title: 'Essay', status: 'todo', due_at: at(7) }],
-    exams: [{ id: 'x', title: 'Midterm', course_code: 'STAT 201', exam_date: day(10) }, { id: 'y', title: 'Quiz', exam_date: day(-7) }] });
-  const [last, here, next, after] = w.slice(5, 9);
-  assert.equal(last.done.length, 1); assert.equal(last.exams[0].past, true);
-  assert.equal(here.done.length, 1); assert.equal(here.open[0].late, true);
-  assert.equal(next.open[0].late, false); assert.equal(after.exams[0].title, 'Midterm');
+test('a new student sees an empty state, not zeros dressed up as a score', () => {
+  const p = H.productivity({ items: [], log: [], now });
+  assert.equal(p.empty, true);
+  assert.equal(p.thisWeek.studyDays, 0);
 });
 
-test('the clock change in October does not move a week', () => {
-  const w = read({ term }); w.forEach((x) => { assert.equal(x.start.getDay(), 1); assert.equal(x.start.getHours(), 0); });
+test('accomplishments list finished work newest first and say where each came from', () => {
+  const list = H.accomplishments({
+    items: [
+      { kind: 'assignment', title: 'Lab 5', status: 'done', due_at: at(20), done_at: at(19) },
+      { kind: 'task', title: 'Read ch. 7', status: 'todo' },
+      { kind: 'achievement', id: 'a1', title: 'Presented at seminar', created_at: at(25) },
+      { kind: 'research', title: 'Price caps in Berlin', status: 'done', done_at: at(24) },
+      { kind: 'research', title: 'Still going', status: 'todo', created_at: at(24) },
+    ],
+    exams: [{ id: 'x', title: 'STAT 201 final' }],
+    tasksByExam: { x: [{ done_at: at(22) }, { done_at: at(21) }] },
+    sessions: [{ status: 'completed', subject: 'Statistics', duration_minutes: 60, completed_at: at(18) }, { status: 'confirmed' }],
+  });
+  assert.deepEqual([...list.map((e) => e.type)], ['achievement', 'research', 'plan', 'assignment', 'lesson']);
+  assert.equal(list[3].onTime, true);
+  assert.equal(list[0].source, 'self');
+  assert.equal(list[4].source, 'record');
 });
 
-test('without term dates: at least three weeks back and four ahead, longer when there is something to show', () => {
-  assert.equal(read().length, 8);
-  const w = read({ items: [task(-40)], exams: [{ id: 'x', title: 'Final', exam_date: day(60) }] });
-  assert.equal(w[0].done.length, 1); assert.equal(w[w.length - 1].exams.length, 1);
-  assert.equal(read({ items: [task(-300)] }).length, 8);
+test('research lists open topics first and counts their sources', () => {
+  const r = H.researchList([
+    { kind: 'research', id: 1, title: 'Done one', status: 'done', updated_at: at(26) },
+    { kind: 'research', id: 2, title: 'Open one', status: 'todo', url: 'https://a.org/x', body: 'see https://b.org and https://a.org/x', updated_at: at(20) },
+    { kind: 'note', id: 3, title: 'not research' },
+  ]);
+  assert.deepEqual([...r.map((x) => x.id)], [2, 1]);
+  assert.equal(r[0].sources, 2);
 });
