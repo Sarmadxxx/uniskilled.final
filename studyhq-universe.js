@@ -101,7 +101,7 @@
       });
       sunName.hidden = !!sel; el.classList.toggle('near', !!sel);
       if (sel && !was) yawHome = yawTo; else if (!sel && was) yawTo = yawHome + Math.round((yaw - yawHome) / (Math.PI * 2)) * Math.PI * 2; frame(); // coming back restores the view the student left
-      if (first || opt.reduce.matches) { yaw = yawTo; tilt = tiltTo; dist = distTo; look.copy(lookTo); side = sideTo; first = false; }
+      if (first || opt.reduce.matches) { yaw = yawTo; tilt = tiltTo; dist = distTo; look.copy(lookTo); side = sideTo; if (first) prepare(); first = false; }
       wake();
     }
 
@@ -122,11 +122,13 @@
     function fit() { var w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; r.setSize(w, h, false); cam.aspect = w / h; frame(); if (opt.reduce.matches || !painted) { dist = distTo; tilt = tiltTo; side = sideTo; } wake(); }
     var ro = new ResizeObserver(fit); ro.observe(el);
     var seen = true, io = new IntersectionObserver(function (en) { seen = en[en.length - 1].isIntersecting; wake(); }); io.observe(el);
-    var raf = 0, last = 0, dead = false, painted = 0, slow = 0, calm = false, v = new THREE.Vector3(), cr = new THREE.Vector3();
+    var raf = 0, last = 0, dead = false, painted = 0, slow = 0, calm = false, ready = false, v = new THREE.Vector3(), cr = new THREE.Vector3();
+    // The surfaces are prepared in the background before the first picture, so opening the page does not freeze it.
+    function prepare() { function go() { ready = true; wake(); } if (r.compileAsync) r.compileAsync(scene, cam).then(go, go); else go(); }
     function wake() { if (!raf && !dead) { last = 0; raf = requestAnimationFrame(loop); } }
     function put(e, x, y, show) { e.style.visibility = show ? '' : 'hidden'; if (show) e.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,0)'; }
     function loop(now) {
-      raf = 0; if (dead || !data) return; if (!seen || document.hidden || !el.isConnected) return;
+      raf = 0; if (dead || !data || !ready) return; if (!seen || document.hidden || !el.isConnected) return;
       var dt = last ? Math.min(.05, (now - last) / 1000) : 0, still = opt.reduce.matches || calm, w = el.clientWidth, h = el.clientHeight;
       // A slow device first draws fewer pixels; if that is not enough the orbits rest, and it only draws when something is chosen or turned.
       if (last && painted > 12 && !still) { slow = now - last > 45 ? slow + 1 : Math.max(0, slow - .5); if (slow > 18) { slow = 0; if (ratio > 1) { ratio = 1; r.setPixelRatio(1); r.setSize(w, h, false); } else calm = true; } }
@@ -147,7 +149,7 @@
           var q = where(p.g.position, p.size * 1.75), wd = p.w || (p.w = p.name.offsetWidth || 80), hh = p.c.note ? 40 : 26, x = Math.max(wd / 2 + 6, Math.min(room - wd / 2 - 6, q.x)), y = q.y, ok = q.x > -20 && q.x < room + 20 && y > 0 && y < h - hh;
           // A name in the way of another moves down until it is free. Only courses that need the student may move far;
           // on a phone with many planets they are also the only ones named, the rest answer to a tap.
-          var urgent = p.c.state === 'now' || p.c.state === 'behind', far = urgent ? 130 : 26, clash = true;
+          var urgent = p.c.state === 'now' || p.c.state === 'behind', far = urgent ? 130 : P.length <= 9 ? 90 : 26, clash = true;
           if (!urgent && w < 500 && P.length > 10) ok = false;
           while (ok && clash) { clash = false; for (var i = 0; i < taken.length; i++) { var t = taken[i]; if (Math.abs(t[0] - x) < (t[2] + wd) / 2 && y < t[1] + t[3] + 2 && t[1] < y + hh + 2) { y = t[1] + t[3] + 3; clash = true; } } if (y - q.y > far) ok = false; }
           if (sel && q.z > 1) ok = false; put(p.name, x, y, ok && y < h - hh); if (ok) taken.push([x, y, wd, hh]);

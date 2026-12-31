@@ -8,7 +8,7 @@
 /* Opened on My courses in the Universe view: fetch its 3D files alongside the page, not after it. */
 if (location.hash === '#/courses' && !(navigator.connection && navigator.connection.saveData)) {
   var ucView = null; try { ucView = JSON.parse(localStorage.getItem('shq_lib_courses-view')); } catch (e) { /* storage off */ }
-  if (!ucView || ucView === 'universe') [['modulepreload', 'vendor/three/0.170.0/three.module.min.js'], ['preload', 'studyhq-universe.js?v=1']].forEach(function (f) {
+  if (!ucView || ucView === 'universe') [['modulepreload', 'vendor/three/0.170.0/three.module.min.js'], ['preload', 'studyhq-universe.js?v=2']].forEach(function (f) {
     var l = document.createElement('link'); l.rel = f[0]; if (f[0] === 'preload') l.as = 'script'; l.href = f[1]; document.head.appendChild(l);
   });
 }
@@ -311,7 +311,7 @@ textarea.shq-input{resize:vertical;line-height:1.5}
 <script src="studyhq-syllabus.js?v=3"></script>
 <script src="course-suggest.js?v=1"></script>
 <script src="campus-menu.js?v=11"></script>
-<script src="studyhq-courses.js?v=1"></script>
+<script src="studyhq-courses.js?v=2"></script>
 <script src="studyhq-uni.js?v=7"></script>
 <script src="studyhq-today.js?v=7"></script>
 <script src="studyhq.js?v=51"></script>

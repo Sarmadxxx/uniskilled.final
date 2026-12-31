@@ -109,7 +109,8 @@
       '<div class="uc-meter"><span>' + E(T('work', 'Work done')) + '</span><strong>' + (o.all ? E(T('sum', '{{p}}% ({{d}} of {{t}})', { p: o.pct, d: o.done, t: o.all })) : E(T('no-work', 'No work added yet'))) + '</strong>' + bar(o.pct, T('work', 'Work done') + ' ' + (o.pct || 0) + '%', t && !t.before && !t.after ? t.pct : null) +
       (t && !t.before && !t.after ? '<small>' + E(T('gone', 'The marker shows how much of the term has passed: {{n}}%.', { n: t.pct })) + '</small>' : '') + '</div>' +
       (past ? '<p class="uc-mu">' + E(T('past-how', 'Choose a planet to open that course, its notes and its files.')) + '</p>' : (look.length ? '<h3>' + E(T('look', 'Where to look first')) + '</h3><ul class="uc-look">' + look.slice(0, 3).map(function (c) { return '<li><button type="button" data-act="uc-sel" data-id="' + E(c.key) + '"><span class="uc-pl" style="--c:' + c.color + '"></span><span><b>' + E(c.label) + '</b><small>' + E(why(c.health.reasons[0])) + '</small></span></button></li>'; }).join('') + '</ul>'
-        : courses.length ? '<p class="uc-good">' + api.ic('tick', 16) + E(T('all-good', 'Every course is on track.')) + '</p>' : '') +
+        : courses.some(function (c) { return c.health.state === 'ok'; }) ? '<p class="uc-good">' + api.ic('tick', 16) + E(T('all-good', 'Nothing needs your attention right now.')) + '</p>'
+        : courses.length ? '<p class="uc-mu">' + E(T('all-new', 'Add a deadline or an exam date to a course. It then appears here as a moon, and this panel shows where to look first.')) + '</p>' : '') +
         (next.length ? '<h3>' + E(T('next', 'Next across all courses')) + '</h3><ul class="uc-dl">' + next.map(function (d) { return dlRow(d, null); }).join('') + '</ul>' : '') +
         '<div class="uc-foot"><a class="uc-a" href="#/progress">' + E(T('progress', 'My progress')) + '</a>' + (S.follows.length ? '<button type="button" class="uc-a" data-act="uc-archive">' + E(T('archive', 'Archive this semester')) + '</button>' : '') + '</div>');
   }
@@ -167,7 +168,7 @@
     if (flat) return;
     if (!sky && (!webgl() || (navigator.connection && navigator.connection.saveData))) return giveUp();
     if (sky) { slot.replaceWith(sky.el); sky.set(scene()); return; }
-    three = three || Promise.all([import('./vendor/three/0.170.0/three.module.min.js'), root.StudyUniverse || load('studyhq-universe.js?v=1')]);
+    three = three || Promise.all([import('./vendor/three/0.170.0/three.module.min.js'), root.StudyUniverse || load('studyhq-universe.js?v=2')]);
     three.then(function (r) {
       var now = document.querySelector('[data-uc-stage]'); if (!now || sky) return;
       sky = root.StudyUniverse(r[0], { pick: pick, reduce: noFlight, lost: giveUp }); now.replaceWith(sky.el); sky.set(scene());

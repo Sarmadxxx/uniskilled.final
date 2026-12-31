@@ -107,3 +107,10 @@ for (const ready of [true, false])
     await page.getByRole('button', { name: 'Bring back' }).click(); await expect(page.locator('.uc-card')).toHaveCount(2); await expect(page.locator('.uc-card', { hasText: 'STAT 201' })).toContainText('Lab report');
     expect(errors).toEqual([]);
   });
+
+test('a new student with courses but no dates: every planet is named and nothing is called on track', async ({ page }) => {
+  await page.route(/studyhq-demo\.js/, async (r) => { const x = await r.fetch(); await r.fulfill({ response: x, body: await x.text() + ";(()=>{const o=StudyHQDemo.build;StudyHQDemo.build=n=>{const d=o(n);d.items=[];d.planner=[];d.archived=[];d.terms=[];d.sessions=[];d.follows=['Politics','Math','international relations','IR Global studies'].map((x,i)=>({id:'q'+i,course_code:x,course_key:StudyHQ.courseKey(x),exam_date:null}));return d}})();" }); });
+  await open(page, 'universe');
+  await expect(page.locator('.uc-name:not(.sun):visible')).toHaveCount(4);
+  await expect(page.locator('.uc-panel')).toContainText('Add a deadline or an exam date'); await expect(page.locator('.uc-panel')).not.toContainText('Nothing needs your attention');
+});
