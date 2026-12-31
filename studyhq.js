@@ -1404,7 +1404,7 @@
     if (quad) html = courtyard();
     else
     if (r.name === 'course') { var m = courseWorkspace(r.key); html = m ? v.course(api, m) : v.notFound(api); }
-    else if (r.name === 'learn') { html = (v.learn || learnView)(api, learnModel()); if (quizPage()) html = window.StudyQuiz.view(api, html); }
+    else if (r.name === 'learn') { html = (v.learn || learnView)(api, learnModel()); if (quizPage()) { html = window.StudyQuiz.view(api, html); if (window.StudyAIQuiz && window.StudyAIQuiz.enabled) html = window.StudyAIQuiz.entry(api) + html; } }
     else if (r.name === 'ai' && window.StudyAIHub && window.StudyAIHub.enabled) html = window.StudyAIHub.view(api);
     else if (r.name === 'companion') html = window.StudyCompanion ? (window.StudyAIHub ? window.StudyAIHub.entry() : '') + window.StudyCompanion.view(api, skin.id) : (v.notFound ? v.notFound(api) : '');
     else if (r.name === 'library') html = window.StudyLibrary ? window.StudyLibrary.view(api) : (v.notFound ? v.notFound(api) : '');
