@@ -11,6 +11,7 @@ window.CampusMenu = (function () {
   let open = '', y = 0, away = 0;
   const ICON = {
     home: '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/>',
+    ai: '<path d="M12 2.5 14.5 9.5 21.5 12 14.5 14.5 12 21.5 9.5 14.5 2.5 12 9.5 9.5z"/><path d="M20 2v4m-2-2h4"/>',
     today: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
     study: '<path d="M12 6.5C10 5 7 4.5 3.5 4.5v13.5c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2V4.5C17 4.5 14 5 12 6.5zM12 6.5V20"/>',
     tutoring: '<path d="M2.5 9.5L12 5l9.5 4.5L12 14zM6.5 11.5V16c1.5 1.5 3.5 2 5.5 2s4-.5 5.5-2v-4.5M21.5 9.5V15"/>',
@@ -28,10 +29,10 @@ window.CampusMenu = (function () {
     const group = (id, title, links, n) => '<details data-quad="' + id + '"' + (open === id ? ' open' : '') + '><summary' + (links.includes('aria-current') ? ' class="on"' : '') + '>' + row(id, title) + (n ? '<small class="ask">' + esc(n) + '</small>' : '') + '</summary><div class="quad-sub" style="top:' + y + 'px">' + links + '</div></details>';
     const tab = 'tutor-dashboard.html?tab=';
     return '<nav class="quad-menu" aria-label="Study Campus">' +
-      link('#/overview', T('studyhq.js.nav.home', 'Home'), 0, false, 'home') + link('#/today', T('studyhq.js.nav.today', 'Today'), 0, false, 'today') + '<hr>' +
+      link('#/overview', T('studyhq.js.nav.home', 'Home'), 0, false, 'home') + link('#/today', T('studyhq.js.nav.today', 'Today'), 0, false, 'today') + (m.aiPreview ? link('#/ai', 'UniSkilled AI', 0, false, 'ai') : '') + '<hr>' +
       group('study', T('studyhq.js.grp-tools', 'Study Tools'), link('#/courses', T('studyhq.js.cp.courses', 'My courses'), m.courses) + link('#/library', T('studyhq.js.nav.mylibrary', 'Library'), m.files) + link('#/learn', T('studyhq.js.nav.quiz', 'Quiz me'), m.due) +
         link('/academic-skills' + (/[?&]demo=1/.test(location.search) ? '?demo=1' : ''), T('studyhq.js.menu.skills', 'Academic Skills')) +
-        link('#/companion', T('studyhq.js.cp.ai', 'Campus AI')) + link('#/sources', T('studyhq.js.nav.sources', 'Find sources'))) +
+        link('#/companion', m.aiPreview ? 'Study assistant' : T('studyhq.js.cp.ai', 'Campus AI')) + link('#/sources', T('studyhq.js.nav.sources', 'Find sources'))) +
       group('tutoring', T('studyhq.js.grp-tutoring', 'Tutoring'), link('find-tutors.html', T('studyhq.js.find-a-tutor', 'Find a tutor')) + link('exam-preparation.html',T('nav.examPreparation','Exam preparation')) + link('#/sessions', T('studyhq.js.cp.lessons', 'My lessons'), m.pay ? m.pay + ' ' + T('studyhq.js.menu.to-pay', 'to pay') : '', true) + link('#/requests', T('studyhq.js.cp.requests', 'Requests')) +
         (m.ready && !m.isTutor ? link('#/teach', T('studyhq.js.cp.become-tutor', 'Become a tutor')) : ''), m.pay) +
       (m.isTutor ? group('teaching', T('studyhq.js.grp-teaching', 'Teaching'), [['tutor-profile.html', 'teach.profile', 'My tutor profile'], [tab + 'requests', 'teach.requests', 'Booking requests', m.waiting], [tab + 'sessions', 'teach.sessions', 'Sessions'], ['calendar.html', 'teach.calendar', 'Calendar'], ['manage-availability.html', 'teach.availability', 'Availability'],
