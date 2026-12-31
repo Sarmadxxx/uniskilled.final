@@ -52,13 +52,13 @@ test('from a course there are three ways back to the whole system, and nothing i
   const planet = page.locator('.uc-name', { hasText: 'STAT 201' }), back = page.locator('.uc-back');
   await expect(page.locator('.uc-name.sun')).toHaveText('');
   await expect(planet).toHaveAttribute('style', /translate/); await page.waitForTimeout(600);     // drawn and settled
-  const start = await planet.boundingBox();
+  const place = async () => { const a = (await planet.boundingBox())!, s = (await page.locator('.uc-stage').boundingBox())!; return [a.x - s.x, a.y - s.y]; }, start = await place();     // inside the sky: a click may scroll the page
   const ways = [() => back.click(), () => page.keyboard.press('Escape'), () => page.locator('.uc-stage canvas').click({ position: { x: 12, y: 290 } })];
   for (const way of ways) {
     await planet.click(); await expect(page.locator('.uc-panel h2')).toHaveText('STAT 201'); await expect(back).toBeVisible();
     await way();
     await expect(back).toHaveCount(0); await expect(page.locator('.uc-name.sun')).toBeVisible(); await expect(page.locator('.uc-name:not(.sun):visible')).toHaveCount(4);
-    await expect.poll(async () => Math.abs((await planet.boundingBox())!.y - start!.y)).toBeLessThan(4);
+    await expect.poll(async () => { const p = await place(); return Math.hypot(p[0] - start[0], p[1] - start[1]); }).toBeLessThan(4);
   }
   expect(errors).toEqual([]);
 });
