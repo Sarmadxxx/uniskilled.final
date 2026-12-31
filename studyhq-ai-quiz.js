@@ -90,19 +90,16 @@
     $('#aiqConsent').addEventListener('change', () => sync(s));
     $('#aiqFile').addEventListener('change', async e => {
       const file = e.target.files?.[0]; if (!file || s.busy || s.reading) return;
-      s.reading = true; $('#aiqConsent').checked = false; sync(s); message('Reading on this device…');
+      s.reading = true; $('#aiqConsent').checked = false; $('#aiqSource').disabled = true; e.target.disabled = true; sync(s); message('Reading on this device…');
       try {
-        if (file.size > 10 * 1024 * 1024 || !file.size) throw Error('file');
-        let text;
-        if (/\.pdf$/i.test(file.name)) text = (await window.StudyPdf.read(file)).text;
-        else if (/\.(txt|md)$/i.test(file.name)) text = await file.text();
-        else throw Error('file');
+        if (!window.StudySafeAIFile) throw Error('file');
+        const text = await window.StudySafeAIFile.read(file);
         if (state !== s) return;
         if (!text || text.trim().length < MIN) throw Error('file');
         $('#aiqSource').value = text.slice(0,MAX);
         message(text.length > MAX ? 'Only the first 12,000 characters are shown. Review or replace this excerpt before sending.' : 'File read locally. Review the text before sending.');
-      } catch { if (state === s) message('Could not read this file. Use a text-based PDF or paste a 200–12,000 character excerpt. Maximum local file size: 10 MB.'); }
-      finally { if (state === s) { s.reading = false; e.target.value = ''; sync(s); } }
+      } catch { if (state === s) message('File blocked or unreadable. Use a plain text-based PDF (up to 5 MB / 30 pages), UTF-8 text (up to 256 KB), or paste a 200–12,000 character excerpt. Protected or complex PDFs are not supported.'); }
+      finally { if (state === s) { s.reading = false; e.target.value = ''; e.target.disabled = false; $('#aiqSource').disabled = false; sync(s); } }
     });
     $('#aiqForm').addEventListener('submit', e => { e.preventDefault(); generate(s); });
     sync(s);
