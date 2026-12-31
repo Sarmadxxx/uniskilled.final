@@ -12,6 +12,13 @@ if (location.hash === '#/courses' && !(navigator.connection && navigator.connect
     var l = document.createElement('link'); l.rel = f[0]; if (f[0] === 'preload') l.as = 'script'; l.href = f[1]; document.head.appendChild(l);
   });
 }
+/* The same for My progress, whose lights are drawn in 3D. */
+if (location.hash === '#/progress' && !(navigator.connection && navigator.connection.saveData)) {
+  var pgView = null; try { pgView = JSON.parse(localStorage.getItem('shq_lib_progress-view')); } catch (e) { /* storage off */ }
+  if (pgView !== 'chart') [['modulepreload', 'vendor/three/0.170.0/three.module.min.js'], ['preload', 'studyhq-lights.js?v=1']].forEach(function (f) {
+    var l = document.createElement('link'); l.rel = f[0]; if (f[0] === 'preload') l.as = 'script'; l.href = f[1]; document.head.appendChild(l);
+  });
+}
 </script>
 <script>
 /* Begin fetching only the local-time Today hero, before the blocking app scripts. */

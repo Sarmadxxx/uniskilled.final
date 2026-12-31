@@ -1,12 +1,12 @@
-/* Study Campus, My progress (#/progress): the semester as one row of weeks.
+/* Study Campus, My progress (#/progress): the semester week by week, as northern lights over a lake (studyhq-lights.js) or as a chart.
  *
- * Every finished task, assignment, revision plan, lesson and own entry is one solid block in the week it was finished,
- * in its course's colour. Open work and exams with a date stand in their week as outlines, so a week fills up as things get done.
+ * Every finished task, assignment, revision plan, lesson and own entry is one light (one block in the chart) in the week it was
+ * finished, in its course's colour. Open work and exams with a date stand in their week too, so a week fills up as things get done.
  * Choosing a week lists what is behind its blocks. Only the student's own records are shown: no score, no forecast, no AI.
  *   StudyProgress.weeks(input)  the rule (tested on its own)      StudyProgress.view(api, model)  the page */
 (function (root) {
   'use strict';
-  var pick = null, DAY = 86400000;
+  var pick = null, zoom = false, chart = null, flat = false, sky = null, three = null, plan = null, api = null, still = root.matchMedia ? root.matchMedia('(prefers-reduced-motion:reduce)') : { matches: false };
 
   // input: { H, now, term, items, exams, tasksByExam, sessions, log }
   function weeks(input) {
@@ -43,7 +43,7 @@
     var lead = total ? term && !term.after ? N('lead', total, 'You have finished 1 thing this semester', 'You have finished {{n}} things this semester') : N('lead2', total, 'You have finished 1 thing in recent weeks', 'You have finished {{n}} things in recent weeks') : T('lead-0', 'Your semester is ready to fill');
     var sub = [term ? term.before ? T('before', '{{t}} starts {{d}}.', { t: term.name, d: date(term.start, { day: 'numeric', month: 'long' }) }) : inTerm ? T('week-of', 'Week {{w}} of {{n}}.', { w: term.week, n: term.weeks }) : '' : '',
       next ? T('next-exam', 'Next exam: {{t}}, {{d}}.', { t: next.title, d: (function (n) { return n === 0 ? T('today', 'today') : n === 1 ? T('tomorrow', 'tomorrow') : T('in-days', 'in {{n}} days', { n: n }); })(a.daysUntil(H.parseDay(next.exam_date))) }) : '',
-      total ? '' : T('lead-how', 'Tick off a task or an assignment and it appears here as a block in its week.')].filter(Boolean).join(' ');
+      total ? '' : T('lead-how', 'Finish a task or an assignment and it lights up here, in its week.')].filter(Boolean).join(' ');
 
     /* the weeks */
     var month = null, courses, research, reflection;
@@ -54,8 +54,19 @@
         x.done.map(function (e) { return '<i style="--c:' + col(e) + '"></i>'; }).join('') + x.open.map(function (e) { return '<i class="open' + (e.late ? ' late' : '') + '" style="--c:' + col(e) + '"></i>'; }).join('') +
         x.exams.map(function (e) { return '<i class="exam' + (e.past ? '' : ' open') + '"></i>'; }).join('') + '</span><span class="pg-n">' + (x.state === 'now' ? E(T('now', 'Now')) : x.n) + '</span><small>' + (first ? E(mo) : '') + '</small></button></li>';
     }).join('');
-    var h = '<div class="pg"><section class="pg-sem"><header><div><h2>' + E(lead) + '</h2><p>' + E(sub) + '</p></div><div class="gd-acc">' + (total ? a.addBtn('achievement', T('add', 'Add something I did'), 'cp-btn') : a.addBtn('task', T('first', 'Add your first task'), 'cp-btn pg-main')) + (term ? '' : '<button type="button" class="cp-btn" data-act="term">' + a.ic('cal', 15) + E(T('term', 'Add term dates')) + '</button>') + '</div></header>' +
-      '<ol class="pg-weeks' + (W.length > 12 ? ' many' : '') + '" style="--max:' + high + '">' + cols + '</ol><p class="pg-key"><span><i></i>' + E(T('k-done', 'Finished, in the colour of its course')) + '</span><span><i class="open"></i>' + E(T('k-open', 'Still to do')) + '</span><span><i class="exam"></i>' + E(T('k-exam', 'Exam')) + '</span></p></section>';
+    if (chart === null) chart = !!(a.lib && a.lib.recall('progress-view') === 'chart');
+    api = a; var lights = !chart && !flat;
+    var views = '<div class="pg-v" role="group" aria-label="' + E(T('view', 'View')) + '">' + [['lights', T('v-lights', 'Lights')], ['chart', T('v-chart', 'Chart')]].map(function (v) { return '<button type="button" data-act="pg-view" data-v="' + v[0] + '" aria-pressed="' + ((v[0] === 'lights') === lights) + '"' + (flat && v[0] === 'lights' ? ' disabled title="' + E(T('no-3d', 'This device can’t draw the 3D view.')) + '"' : '') + '>' + E(v[1]) + '</button>'; }).join('') + '</div>';
+    var btns = '<div class="gd-acc">' + views + (total ? a.addBtn('achievement', T('add', 'Add something I did'), 'cp-btn') : a.addBtn('task', T('first', 'Add your first task'), 'cp-btn pg-main')) + (term ? '' : '<button type="button" class="cp-btn" data-act="term">' + a.ic('cal', 15) + E(T('term', 'Add term dates')) + '</button>') + '</div>';
+    var h = '<div class="pg"><section class="pg-sem' + (lights ? zoom ? ' sky zoomed' : ' sky' : '') + '">' + (lights ? '<div class="pg-stage" data-pg-stage></div>' : '') + '<header><div><h2>' + E(lead) + '</h2><p>' + E(sub) + '</p></div>' + btns + '</header>' +
+      (lights ? (zoom ? '<button type="button" class="pg-back" data-act="pg-all">' + a.ic('arrow', 17) + E(T('all', 'Whole semester')) + '</button>' : '') : '<ol class="pg-weeks' + (W.length > 12 ? ' many' : '') + '" style="--max:' + high + '">' + cols + '</ol>') + '</section>' +
+      '<div class="pg-under"><p class="pg-key' + (lights ? ' lit' : '') + '"><span><i></i>' + E(lights ? T('kl-done', 'A light: something you finished, in its course’s colour') : T('k-done', 'Finished, in the colour of its course')) + '</span><span><i class="open"></i>' + E(T('k-open', 'Still to do')) + '</span><span><i class="exam"></i>' + E(T('k-exam', 'Exam')) + '</span></p></div>';
+    plan = lights ? { sel: zoom ? w.key : null, weeks: W.map(function (x, i) {
+      var note = function (e) { return date(e.day, { weekday: 'short', day: 'numeric' }); }, mo = date(x.start, { month: 'short' }), n = x.done.length + x.open.length + x.exams.length;
+      return { key: x.key, state: x.state, days: x.state === 'ahead' ? 0 : x.days, label: x.state === 'now' ? T('now', 'Now') : String(x.n), sub: i && date(W[i - 1].start, { month: 'short' }) === mo ? '' : mo, aria: T('week-a', 'Week {{n}}, {{d}}', { n: x.n, d: date(x.start) + ' – ' + date(x.end) }) + ': ' + (n ? [x.done.length ? N('l-done', x.done.length, '1 finished', '{{n}} finished') : '', x.open.length ? N('l-open', x.open.length, '1 to do', '{{n}} to do') : '', x.exams.length ? N('l-exam', x.exams.length, '1 exam', '{{n}} exams') : ''].filter(Boolean).join(', ') : T('l-none', 'nothing yet')),
+        things: x.done.map(function (e) { return { kind: 'done', color: e.course ? col(e) : '#8FB4DC', title: e.title, note: note(e) }; }).concat(x.open.map(function (e) { return { kind: e.late ? 'late' : 'open', color: e.course ? col(e) : '#8FB4DC', title: e.title, note: note(e) }; }), x.exams.map(function (e) { return { kind: e.past ? 'past' : 'exam', color: '#ffffff', title: e.title, note: note(e) }; })) };
+    }) } : null;
+    if (typeof document !== 'undefined') queueMicrotask(attach);
 
     /* the chosen week */
     var prev = W[at - 1], after = W[at + 1];
@@ -89,7 +100,31 @@
     reflection = '<section class="pg-card"><h2>' + E(a.T('last-reflect', 'Your last reflection')) + '</h2>' + (lr ? '<dl class="pg-rf">' + [['went', 'What went well?'], ['stuck', 'What is still stuck?'], ['aim', 'One aim for next week']].filter(function (q) { return lr[q[0]]; }).map(function (q) { return '<dt>' + E(a.T('rf.' + q[0], q[1])) + '</dt><dd>' + E(lr[q[0]]) + '</dd>'; }).join('') + '</dl>' : '<p class="pg-none">' + E(T('rf-none', 'Three short questions at the end of a week. Only you can read the answers.')) + '</p>') + '</section>';
     return h + research + '</div><div>' + courses + reflection + '</div></div></div>';
   }
-  function act(b, a) { pick = b.getAttribute('data-v') || null; a.render(); }
+
+  /* ---------------------------------------------------------------- keeping the lights alive while the page redraws */
+  function webgl() { try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; } }
+  function load(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+  function attach() {
+    var slot = document.querySelector('[data-pg-stage]'); if (!slot || !plan) { leave(); return; }
+    if (!sky && (!webgl() || (navigator.connection && navigator.connection.saveData))) { giveUp(); return; }
+    if (sky) { if (slot !== sky.el) slot.replaceWith(sky.el); sky.set(plan); return; }
+    three = three || Promise.all([import('./vendor/three/0.170.0/three.module.min.js'), root.StudyLights || load('studyhq-lights.js?v=1')]);
+    three.then(function (r) {
+      var now = document.querySelector('[data-pg-stage]'); if (!now || sky || !plan) return;
+      sky = root.StudyLights(r[0], { pick: choose, reduce: still, lost: giveUp, gone: leave }); now.replaceWith(sky.el); sky.set(plan);
+    }).catch(function () { three = null; giveUp(); });
+  }
+  function giveUp() { flat = true; leave(); if (document.querySelector('.pg')) api.render(); }
+  function leave() { if (sky) { var s = sky; sky = null; s.stop(); } }
+  function choose(key) { var y = root.scrollY; if (key) pick = key; zoom = !!key; api.render(); root.scrollTo(0, y); }
+  if (typeof document !== 'undefined') document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && zoom && sky && !document.querySelector('dialog[open]')) choose(''); });
+
+  function act(b, a) {
+    var k = b.getAttribute('data-act'), v = b.getAttribute('data-v'); api = a;
+    if (k === 'pg-all') { choose(''); return; }
+    if (k === 'pg-view') { chart = v === 'chart'; zoom = false; if (a.lib) a.lib.remember('progress-view', v); if (chart) leave(); a.render(); return; }
+    pick = v || null; a.render();
+  }
 
   root.StudyProgress = { weeks: weeks, view: view, act: act };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.StudyProgress;
