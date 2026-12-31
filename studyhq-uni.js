@@ -257,5 +257,5 @@
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&!document.getElementById('sqRoom')&&(guided||tour>=0)){stop(true);api.render();}});
     if(window.addEventListener){window.addEventListener('scroll',placeRing,true);window.addEventListener('resize',placeRing);}
   }
-  window.StudyUni={catalog,stage,recommendation,goalOptions:()=>Object.values(goals).map(g=>({label:g.label,actions:g.actions.map(a=>a.slice())})),tourStops:()=>tours.map(t=>({...t})),view,after,saved,quizResult};
+  window.StudyUni={avatar:()=>robot('happy',false),catalog,stage,recommendation,goalOptions:()=>Object.values(goals).map(g=>({label:g.label,actions:g.actions.map(a=>a.slice())})),tourStops:()=>tours.map(t=>({...t})),view,after,saved,quizResult};
 })();
