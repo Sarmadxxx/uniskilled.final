@@ -51,4 +51,4 @@ jobs:
         with:
           deno-version: v2.x
       - name: Verify real Stripe SDK webhook signature without network payment calls
-        run: deno test --allow-env tests/typecheck/ai-billing-signature.test.ts
+        run: deno test --node-modules-dir=auto --allow-env tests/typecheck/ai-billing-signature.test.ts
