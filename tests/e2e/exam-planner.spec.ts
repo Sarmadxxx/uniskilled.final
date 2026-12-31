@@ -64,7 +64,7 @@ test('today, catching up, ticking, not sure, and a failed save', async ({ page }
   await expect(page.locator('.tab.on .prog')).toContainText('1 of 4 tasks done'); await expect(page.locator('#tk-t2')).toBeFocused();
   expect(db.exam_plan_tasks[1].done_at).toBeTruthy();
   await page.locator('[data-unsure=t1]').click();
-  await expect(page.locator('.unsure')).toContainText('Sampling'); await expect(page.locator('.unsure a')).toHaveAttribute('href', 'course.html?c=stat201');
+  await expect(page.locator('.unsure')).toContainText('Sampling'); await expect(page.locator('.unsure a')).toHaveAttribute('href', /find-tutors\.html\?q=.*&ask=1/);
   await page.locator('.cal [data-day="2026-12-30"]').click();
   await expect(page.locator('#dayTitle')).toContainText('30'); await expect(page.locator('.day')).toContainText('Sampling');
   await page.locator('.day .step button').last().click();

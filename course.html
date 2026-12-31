@@ -198,6 +198,17 @@ async function load() {
   const stats = (statsRes.data && statsRes.data[0]) || { follower_count: 0, question_count: 0, i_follow: false };
   following = !!(me && stats.i_follow);
 
+  // Nobody teaches this course and nobody asked about it: Find a Tutor helps more than an empty page.
+  if (!tutors.length && !posts.length) {
+    noindex();
+    if (me && label === (new URLSearchParams(location.search).get('c') || KEY)) {   // older links carry only the course's key: use the student's own name for it
+      const { data: own } = await _sb.from('study_courses').select('name').eq('user_id', me).eq('course_key', KEY).limit(1);
+      if (own && own[0]) label = own[0].name;
+    }
+    location.replace('find-tutors.html?q=' + encodeURIComponent(label) + '&ask=1');
+    return;
+  }
+
   const showName = name && name.toLowerCase() !== label.toLowerCase();
   if (NON_EN) setSeo(showName ? `${label} — ${name}` : label,
     tutors.length

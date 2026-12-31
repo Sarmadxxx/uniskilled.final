@@ -611,7 +611,8 @@
   }
   function noteUrl(n) { var u = safeUrl(n.url); return u ? { href: u, label: u.replace(/^https?:\/\//, '').replace(/\/$/, '').slice(0, 42) } : null; }
   function courseHref(key) { return '#/course/' + encodeURIComponent(key); }
-  function tutorHref(key) { return 'course.html?c=' + encodeURIComponent(key); }
+  // Find a Tutor with the course filled in; if nobody teaches it yet, the short request form opens there (ask=1).
+  function tutorHref(key) { var c = S.courses.byKey && S.courses.byKey[key]; return 'find-tutors.html?q=' + encodeURIComponent(c ? c.label : key) + '&ask=1'; }
 
   /* ---------------------------------------------------------------- view models */
   function openWork() { return S.items.filter(function (i) { return (i.kind === 'assignment' || i.kind === 'task') && i.status !== 'done'; }); }
@@ -2025,6 +2026,7 @@
     if (/^lib-/.test(act)) { if (window.StudyLibrary) { window.StudyLibrary.items(api); window.StudyLibrary.act(b); } return; }
     if (/^td-/.test(act)) { if (window.StudyToday) window.StudyToday.act(b, api); return; }
     if (/^src-/.test(act)) { if (window.StudySources) window.StudySources.act(b, api); return; }
+    if (/^pg-/.test(act)) { if (window.StudyProgress) window.StudyProgress.act(b, api); return; }
     if (/^uc-/.test(act)) { if (window.StudyCourses) window.StudyCourses.act(b); return; }
     try {
       if (act === 'add') openItem(b.getAttribute('data-kind'), null, { course_label: b.getAttribute('data-course') || '', planned_for: b.getAttribute('data-date') || '' });

@@ -917,7 +917,7 @@
   var api = {
     dayPlan: dayPlan, earlyWarning: earlyWarning,
     mergeExams: mergeExams, startBy: startBy, deadlineList: deadlineList, busyWeeks: busyWeeks, capReview: capReview,
-    skyPeriod: skyPeriod, productivity: productivity, accomplishments: accomplishments, researchList: researchList, parseQuickAdd: parseQuickAdd, toICS: toICS, rankTutors: rankTutors, examHelp: examHelp, startOfWeek: startOfWeek,
+    skyPeriod: skyPeriod, productivity: productivity, weekStats: weekStats, accomplishments: accomplishments, researchList: researchList, parseQuickAdd: parseQuickAdd, toICS: toICS, rankTutors: rankTutors, examHelp: examHelp, startOfWeek: startOfWeek,
     courseKey: courseKey, iso: iso, parseDay: parseDay, startOfDay: startOfDay, addDays: addDays,
     sessionStart: sessionStart, dueOf: dueOf, buildCourses: buildCourses, courseProgress: courseProgress,
     whatNext: whatNext, weekPlan: weekPlan, achievements: achievements, DEFAULT_EST: DEFAULT_EST,
