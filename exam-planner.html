@@ -425,7 +425,7 @@ function examSheet(x) {
   if (!day) day = left < 0 ? days[days.length - 1] || t0 : tasks.some(t => t.day === t0 || (t.day < t0 && !t.done_at)) ? t0 : days.find(d => d > t0) || t0;
   const list = tasks.filter(t => t.day === day), overdue = day === t0 ? tasks.filter(t => !t.done_at && t.day < t0) : [], i = stops.indexOf(day), next = days.find(d => d > t0);
   const unsure = [...new Set(tasks.filter(t => t.unsure).map(t => t.topic))];
-  const courseHref = 'course.html?c=' + encodeURIComponent(x.course_key || courseKey(x.course_code || x.title));
+  const courseHref = 'find-tutors.html?q=' + encodeURIComponent(x.course_code || x.title) + '&ask=1';
   const near = day === t0 || day === plus(t0, 1), full = __D(parse(day), { weekday: 'long', day: 'numeric', month: 'long' });
   const go = next && left > 0 ? `<button type="button" class="lnk" data-day="${next}">${H('go-next', 'See the next study day')}</button>` : '';
   const note = day !== t0 || overdue.length && !list.length ? '' : !list.length ? (go ? H('nothing-today', 'Nothing planned today.') : H('no-more', 'No more study days in this plan.')) : !overdue.length && list.every(t => t.done_at) ? H('all-done', 'All done for today.') : '';
@@ -440,7 +440,7 @@ function examSheet(x) {
     </div>` : `<div class="day"><p class="none">${H('no-plan', 'This exam has no plan yet. Add its topics to get one.')}</p></div>`}
     <div class="foot">
       <button type="button" class="lnk" data-edit="${__esc(x.id)}">${H('edit', 'Change exam or topics')}</button>
-      <a class="lnk" href="${courseHref}">${H('course-page', 'Course page')}</a>
+      <a class="lnk" href="${courseHref}">${H('find-tutor', 'Find a tutor')}</a>
       <button type="button" class="lnk del" data-delete="${__esc(x.id)}">${H('delete', 'Delete')}</button>
     </div>
   </article>`;

@@ -96,7 +96,7 @@
         '<button type="button" data-act="lib-course" data-id="' + E(c.key) + '">' + api.ic('books', 17) + E(T('library', 'Library')) + '</button>' +
         (c.archived ? '' : '<button type="button" data-act="uc-quiz" data-id="' + E(c.key) + '">' + api.ic('brain', 17) + E(T('quiz', 'Quiz me')) + '</button>' +
           '<a href="exam-planner.html?course=' + encodeURIComponent(c.label) + '">' + api.ic('cal', 17) + E(T('plan', 'Revision plan')) + '</a>' +
-          (lesson ? '<a href="#/sessions">' + api.ic('cap', 17) + E(T('lesson', 'Lesson {{d}}', { d: api.relDay(lesson.at) })) + '</a>' : '<a href="find-tutors.html?q=' + encodeURIComponent(c.label) + '">' + api.ic('cap', 17) + E(T('tutor', 'Find a tutor')) + '</a>')) + '</nav>';
+          (lesson ? '<a href="#/sessions">' + api.ic('cap', 17) + E(T('lesson', 'Lesson {{d}}', { d: api.relDay(lesson.at) })) + '</a>' : '<a href="' + E(api.tutorHref(c.key)) + '">' + api.ic('cap', 17) + E(T('tutor', 'Find a tutor')) + '</a>')) + '</nav>';
   }
 
   /* ---------------------------------------------------------------- panel: the semester */

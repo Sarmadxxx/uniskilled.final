@@ -854,8 +854,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   const uni0 = new URLSearchParams(location.search).get('university');
   if(uni0){const select=document.getElementById('filterUniversity'), match=[...select.options].find(o=>ExamPrep.norm(o.value)===ExamPrep.norm(uni0));if(match)select.value=match.value;}
   if (q0 || uni0) { filterTutors(); if (!location.hash) showResults(); } else renderTutors(allTutors, '');
-  if (window.location.hash === '#request') {
-    setTimeout(openRequestModal, 300); // small delay so currentUserId/role are set after setNav resolves
+  // From a course in Study Campus: the request form opens only when nobody teaches that course yet
+  const nobody = q0 && new URLSearchParams(location.search).get('ask') === '1' && !allTutors.some(t => t.subjects.some(s => s.toLowerCase().includes(q0.toLowerCase())) || t.courses.some(c => __courseMatches(c, q0.toLowerCase())));
+  if (window.location.hash === '#request' || nobody) {
+    setTimeout(() => openRequestModal(q0 || ''), 300); // small delay so currentUserId/role are set after setNav resolves
   }
 });
 </script>
