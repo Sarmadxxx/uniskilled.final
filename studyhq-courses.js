@@ -151,7 +151,7 @@
       '<div class="uc-v" role="group" aria-label="' + E(T('view', 'View')) + '">' + [['universe', T('v-uni', 'Universe')], ['cards', T('v-cards', 'Cards')], ['list', T('v-list', 'List')]].map(function (v) { return '<button type="button" data-act="uc-view" data-v="' + v[0] + '" aria-pressed="' + (mode === v[0]) + '"' + (flat && v[0] === 'universe' ? ' disabled title="' + E(T('no-3d', 'This device can’t draw the 3D view.')) + '"' : '') + '>' + own(v[0], 17) + '<span>' + E(v[1]) + '</span></button>'; }).join('') + '</div></div>';
     var none = shown.length ? '' : '<p class="uc-none">' + E({ late: T('n-late', 'Nothing is overdue.'), due: T('n-due', 'Nothing is due in the next 14 days.'), exam: T('n-exam', 'No exam dates ahead. Add one on the course page.'), done: T('n-done', 'No completed courses yet. A course moves here when its exam has passed and nothing is open, or when you archive it.') }[st.filter] || T('n-all', 'No courses in this semester.')) + '</p>';
     var body = mode === 'universe'
-      ? '<section class="uc-sys" aria-label="' + E(T('sys', 'Your semester')) + '"><div class="uc-stage" data-uc-stage></div><div class="uc-panel" aria-live="polite">' + (none && st.filter !== 'all' ? none : '') + (sel ? coursePanel(sel) : semesterPanel(mine, past)) + '</div></section><p class="uc-key"><span><i class="k-ring"></i>' + E(T('k-ring', 'Ring: work done')) + '</span><span><i class="k-moon"></i>' + E(T('k-moon', 'Moon: a deadline, closer when sooner')) + '</span><span><i class="k-exam"></i>' + E(T('k-exam', 'Large moon: an exam')) + '</span><span><i class="k-late"></i>' + E(T('k-late', 'Red: overdue')) + '</span></p>'
+      ? '<section class="uc-sys" aria-label="' + E(T('sys', 'Your semester')) + '"><div class="uc-stage" data-uc-stage></div>' + (sel ? '<button type="button" class="uc-back" data-act="uc-sel" data-id="">' + api.ic('arrow', 17) + E(T('back-all', 'All courses')) + '</button>' : '') + '<div class="uc-panel" aria-live="polite">' + (none && st.filter !== 'all' ? none : '') + (sel ? coursePanel(sel) : semesterPanel(mine, past)) + '</div></section><p class="uc-key"><span><i class="k-ring"></i>' + E(T('k-ring', 'Ring: work done')) + '</span><span><i class="k-moon"></i>' + E(T('k-moon', 'Moon: a deadline, closer when sooner')) + '</span><span><i class="k-exam"></i>' + E(T('k-exam', 'Large moon: an exam')) + '</span><span><i class="k-late"></i>' + E(T('k-late', 'Red: overdue')) + '</span></p>'
       : none || (mode === 'cards' ? cards(shown) : table(shown));
     return '<div id="ucRoot">' + head + tools + body + (past ? '' : suggest(m)) + '</div>';
   }
@@ -178,7 +178,7 @@
   function leave() { if (sky) { sky.stop(); sky = null; } }
   function scene() {
     var o = L.overall(list), f = st.filter;
-    return { sel: st.sel, sun: { pct: o.pct, label: o.pct == null ? '' : o.pct + '%', aria: T('sun-a', 'Semester overview, work done') },
+    return { sel: st.sel, sun: { pct: o.pct, aria: T('sun-a', 'Semester overview') + (o.pct == null ? '' : ', ' + T('work', 'Work done') + ' ' + o.pct + '%') },
       courses: list.map(function (c) {
         return { key: c.key, label: c.label, color: c.color, pct: c.progress.pct || 0, state: c.health.state, note: c.health.state === 'now' || c.health.state === 'behind' ? stateText(c.health.state) : '', dim: f !== 'all' && f !== 'done' && !L.FILTERS[f](c),
           moons: c.deadlines.slice(0, 5).map(function (d) { return { at: L.moonAt(d.days), late: d.late, exam: d.exam, title: d.title, when: inDays(d.days) }; }) };

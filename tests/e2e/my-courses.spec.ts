@@ -47,6 +47,21 @@ test('a semester is archived with its courses, leaves Today and Deadlines, and a
   expect(errors).toEqual([]);
 });
 
+test('from a course there are three ways back to the whole system, and nothing is written on the sun', async ({ page }) => {
+  const errors = watch(page); await open(page, 'universe');
+  const planet = page.locator('.uc-name', { hasText: 'STAT 201' }), back = page.locator('.uc-back');
+  await expect(page.locator('.uc-name.sun')).toHaveText('');
+  const start = await planet.boundingBox();
+  const ways = [() => back.click(), () => page.keyboard.press('Escape'), () => page.locator('.uc-stage canvas').click({ position: { x: 12, y: 290 } })];
+  for (const way of ways) {
+    await planet.click(); await expect(page.locator('.uc-panel h2')).toHaveText('STAT 201'); await expect(back).toBeVisible();
+    await way();
+    await expect(back).toHaveCount(0); await expect(page.locator('.uc-name.sun')).toBeVisible(); await expect(page.locator('.uc-name:not(.sun):visible')).toHaveCount(4);
+    await expect.poll(async () => Math.abs((await planet.boundingBox())!.y - start!.y)).toBeLessThan(4);
+  }
+  expect(errors).toEqual([]);
+});
+
 test('without 3D the courses still show, as cards', async ({ page }) => {
   await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext as any; HTMLCanvasElement.prototype.getContext = function (t: string, ...a: any[]) { return /webgl/.test(t) ? null : g.call(this, t, ...a); } as any; });
   await open(page, 'universe');

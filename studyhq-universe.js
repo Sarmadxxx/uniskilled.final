@@ -43,7 +43,7 @@
     })();
 
     /* the sun */
-    var SR = 1.75, sunMat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: SUN, uniforms: { t: { value: 0 } } }), sun = new THREE.Mesh(new THREE.SphereGeometry(SR, 64, 48), sunMat); scene.add(sun);
+    var SR = 1.12, sunMat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: SUN, uniforms: { t: { value: 0 } } }), sun = new THREE.Mesh(new THREE.SphereGeometry(SR, 64, 48), sunMat); scene.add(sun);
     function halo(stops, size) { var c = canvas(256, 256), x = c.getContext('2d'), g = x.createRadialGradient(128, 128, 0, 128, 128, 128); stops.forEach(function (s) { g.addColorStop(s[0], s[1]); }); x.fillStyle = g; x.fillRect(0, 0, 256, 256); var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; var p = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); p.scale.set(size, size, 1); return p; }
     scene.add(halo([[0, 'rgba(255,190,90,.95)'], [.27, 'rgba(255,160,60,.75)'], [.36, 'rgba(255,120,40,.3)'], [.6, 'rgba(255,100,40,.08)'], [1, 'rgba(255,90,30,0)']], SR * 6.4));
     scene.add(halo([[0, 'rgba(255,170,90,.2)'], [.4, 'rgba(255,130,70,.07)'], [1, 'rgba(255,110,60,0)']], SR * 15));
@@ -51,7 +51,7 @@
     var moonMat = { due: new THREE.MeshBasicMaterial({ color: 0xdfe8f6 }), exam: new THREE.MeshBasicMaterial({ color: 0xffb454 }), late: new THREE.MeshBasicMaterial({ color: 0xff5a4a }) };
     var hitMat = new THREE.MeshBasicMaterial({ visible: false });
 
-    var P = [], data = null, sig = '', R = 9, sunName = name(''), clock = 0, moonClock = 0, sel = null, over = false, yaw = 0.5, yawTo = 0.5, tilt = 0.55, tiltTo = 0.55, look = new THREE.Vector3(), lookTo = new THREE.Vector3(), dist = 30, distTo = 30, side = 0, sideTo = 0, first = true;
+    var P = [], data = null, sig = '', R = 9, sunName = name(''), clock = 0, moonClock = 0, sel = null, over = false, yaw = 0.5, yawTo = 0.5, yawHome = 0.5, tilt = 0.55, tiltTo = 0.55, look = new THREE.Vector3(), lookTo = new THREE.Vector3(), dist = 30, distTo = 30, side = 0, sideTo = 0, first = true;
     function name(key) { var b = document.createElement('button'); b.type = 'button'; b.className = 'uc-name'; b.innerHTML = '<b></b><small></small>'; b.addEventListener('click', function () { opt.pick(key === sel ? '' : key, b); }); b.addEventListener('pointerenter', function () { over = true; }); b.addEventListener('pointerleave', function () { over = false; }); names.appendChild(b); return b; }
     function arc(g, a, b, pct, color) {
       g.add(new THREE.Mesh(new THREE.RingGeometry(a, b, 96), flatMat(0x9fb6d8, .2)));
@@ -61,7 +61,7 @@
     function build() {
       wipe(bodies); bodies.clear(); wipe(sunRing); sunRing.clear(); P.forEach(function (p) { p.name.remove(); p.tags.forEach(function (t) { t.remove(); }); });
       if (data.sun.pct != null) arc(sunRing, SR * 1.42, SR * 1.52, data.sun.pct, 0xffffff);
-      var n = data.courses.length, size = n <= 5 ? 0.92 : n <= 9 ? 0.78 : n <= 16 ? 0.6 : 0.48, near = 4.7; R = n <= 1 ? 6 : n <= 5 ? 6.4 + n * 0.95 : 12.4;
+      var n = data.courses.length, size = n <= 5 ? 0.6 : n <= 9 ? 0.54 : n <= 16 ? 0.46 : 0.4, near = 3.9; R = n <= 1 ? 6 : n <= 5 ? 6.4 + n * 0.95 : 12.4;
       P = data.courses.map(function (c, i) {
         // Even spacing for any number of courses: the golden angle, with the radius growing by its square root.
         var rad = n < 2 ? near + .6 : Math.sqrt(near * near + (R * R - near * near) * i / (n - 1)), h = 0; for (var j = 0; j < c.key.length; j++) h = (h * 31 + c.key.charCodeAt(j)) >>> 0;
@@ -72,7 +72,7 @@
         var ring = new THREE.Group(); ring.rotation.set(-Math.PI / 2 + .42, .16, 0); g.add(ring); arc(ring, size * 1.42, size * 1.6, c.pct, 0x6cc6f2);
         var hit = new THREE.Mesh(new THREE.SphereGeometry(Math.max(size * 1.7, .95), 10, 8), hitMat); hit.userData.key = c.key; g.add(hit);
         var moons = c.moons.map(function (m, k) {
-          var o = new THREE.Mesh(new THREE.SphereGeometry(size * (m.exam ? .17 : .1), 16, 12), m.late ? moonMat.late : m.exam ? moonMat.exam : moonMat.due); g.add(o);
+          var o = new THREE.Mesh(new THREE.SphereGeometry(size * (m.exam ? .2 : .125), 16, 12), m.late ? moonMat.late : m.exam ? moonMat.exam : moonMat.due); g.add(o);
           return { o: o, d: size * (m.late ? 1.2 : 1.95 + 1.45 * m.at), a: k * Math.PI * 2 / c.moons.length + .5, up: m.late ? .55 : 0, m: m };
         });
         var b = name(c.key); b.classList.toggle('now', c.state === 'now'); b.classList.toggle('behind', c.state === 'behind'); b.firstChild.textContent = c.label; b.lastChild.textContent = c.note; b.title = c.label;
@@ -84,7 +84,7 @@
       var w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; var wide = w > 820, half = Math.tan(cam.fov * Math.PI / 360), room = (w - (wide ? 372 : 0)) / h, p = P.filter(function (x) { return x.c.key === sel; })[0];
       sideTo = wide ? 186 : 0;
       if (p) {
-        lookTo.copy(aim(p)); distTo = p.size * 3.75 / (half * Math.min(1, room)); tiltTo = .34; var az = Math.PI / 2 - (p.a + clock) + 1.75; yawTo = az + Math.round((yaw - az) / (Math.PI * 2)) * Math.PI * 2; // seen from the side, half in sunlight
+        lookTo.copy(aim(p)); distTo = p.size * 4.5 / (half * Math.min(1, room)); tiltTo = .34; var az = Math.PI / 2 - (p.a + clock) + 1.75; yawTo = az + Math.round((yaw - az) / (Math.PI * 2)) * Math.PI * 2; // seen from the side, half in sunlight
         return;
       }
       lookTo.set(0, 0, 0); tiltTo = room < 1.15 ? .98 : .52; var out = R + (P[0] ? P[0].size * 1.9 : 1);
@@ -93,14 +93,14 @@
     function set(d) {
       data = d; var s = JSON.stringify([d.sun.pct, d.courses.map(function (c) { return [c.key, c.label, c.color, c.pct, c.state, c.note, c.moons]; })]);
       if (s !== sig) { sig = s; build(); }
-      var was = sel; sel = d.sel || null; sunName.firstChild.textContent = d.sun.label;  sunName.classList.add('sun'); sunName.setAttribute('aria-label', d.sun.aria + ', ' + d.sun.label);
+      var was = sel; sel = d.sel || null; sunName.classList.add('sun'); sunName.setAttribute('aria-label', d.sun.aria); // nothing is written on the sun itself
       P.forEach(function (p, i) {
         var c = d.courses[i], on = c.key === sel; p.off = c.dim; p.mat.uniforms.dim.value = c.dim ? .22 : 1; p.moons.forEach(function (m) { m.o.visible = !c.dim; }); p.name.hidden = c.dim || on; p.name.setAttribute('aria-pressed', on);
         if (on && !p.tags.length) p.tags = p.moons.map(function (m) { var t = document.createElement('span'); t.className = 'uc-tag' + (m.m.late ? ' late' : m.m.exam ? ' exam' : ''); t.innerHTML = '<b></b><small></small>'; t.firstChild.textContent = m.m.when; t.lastChild.textContent = m.m.title; names.appendChild(t); return t; });
         if (!on && p.tags.length) { p.tags.forEach(function (t) { t.remove(); }); p.tags = []; }
       });
       sunName.hidden = !!sel; el.classList.toggle('near', !!sel);
-      if (!sel && was && !first) yawTo = yaw; frame();
+      if (sel && !was) yawHome = yawTo; else if (!sel && was) yawTo = yawHome + Math.round((yaw - yawHome) / (Math.PI * 2)) * Math.PI * 2; frame(); // coming back restores the view the student left
       if (first || opt.reduce.matches) { yaw = yawTo; tilt = tiltTo; dist = distTo; look.copy(lookTo); side = sideTo; first = false; }
       wake();
     }
@@ -111,10 +111,10 @@
     cv.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, yaw: yawTo, tilt: tiltTo, moved: 0 }; });
     cv.addEventListener('pointermove', function (e) {
       if (drag) { drag.moved = Math.max(drag.moved, Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y)); if (drag.moved > 6) { yawTo = drag.yaw - (e.clientX - drag.x) * .006; if (e.pointerType === 'mouse') tiltTo = Math.max(.12, Math.min(1.35, drag.tilt + (e.clientY - drag.y) * .005)); wake(); } return; }
-      if (e.pointerType === 'mouse') { var k = hitAt(e); over = k !== null; cv.style.cursor = over ? 'pointer' : 'grab'; }
+      if (e.pointerType === 'mouse') { var k = hitAt(e); over = k !== null; cv.style.cursor = over || sel ? 'pointer' : 'grab'; }
     });
     cv.addEventListener('pointerleave', function () { over = false; });
-    cv.addEventListener('click', function (e) { if (drag && drag.moved > 6) return; var k = hitAt(e); if (k !== null) opt.pick(k); });
+    cv.addEventListener('click', function (e) { if (drag && drag.moved > 6) return; var k = hitAt(e); if (k !== null || sel) opt.pick(k && k !== sel ? k : ''); }); // empty sky, the sun or the same planet again: back to the whole system
     function up() { setTimeout(function () { drag = null; }); }
     root.addEventListener('pointerup', up); root.addEventListener('pointercancel', up);
     cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); if (!dead) opt.lost(); });
@@ -140,7 +140,7 @@
       r.render(scene, cam);
       cr.setFromMatrixColumn(cam.matrixWorld, 1); var room = w - (w > 820 ? 372 : 0), taken = [];
       function where(o, s) { v.copy(o).addScaledVector(cr, -s).project(cam); return { x: (v.x + 1) / 2 * w, y: (1 - v.y) / 2 * h, z: v.z }; }
-      if (!sel) { var s0 = where(sun.position, 0), sd = Math.max(44, (where(sun.position, SR).y - s0.y) * 2); sunName.style.width = sunName.style.height = sd.toFixed(0) + 'px'; sunName.style.fontSize = Math.min(30, sd * .29).toFixed(1) + 'px'; put(sunName, s0.x, s0.y - sd / 2, true); taken.push([s0.x, s0.y - sd * .3, sd * .9, sd * .6]); }
+      if (!sel) { var s0 = where(sun.position, 0), sd = Math.max(44, (where(sun.position, SR).y - s0.y) * 2); sunName.style.width = sunName.style.height = sd.toFixed(0) + 'px'; put(sunName, s0.x, s0.y - sd / 2, true); taken.push([s0.x, s0.y - sd * .3, sd * .9, sd * .6]); }
       P.slice().sort(function (a, b) { var k = { now: 2, behind: 1 }; return (k[b.c.state] || 0) - (k[a.c.state] || 0); }).forEach(function (p) {
         if (!p.name.hidden) {
           var q = where(p.g.position, p.size * 1.75), wd = p.w || (p.w = p.name.offsetWidth || 80), hh = p.c.note ? 40 : 26, x = Math.max(wd / 2 + 6, Math.min(room - wd / 2 - 6, q.x)), y = q.y, ok = q.x > -20 && q.x < room + 20 && y > 0 && y < h - hh;
