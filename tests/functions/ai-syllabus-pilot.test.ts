@@ -60,3 +60,18 @@ test('schema and factual comparison detect invalid or invented dates',async()=>{
   const {handler}=fake({result:wrong});const r=await (await handler(req({action:'test'}))).json();
   assert.equal(r.passed,false);assert.equal(r.checks.dates,false);
 });
+
+test('provider schema avoids complex array bounds while local validation retains them',async()=>{
+  const {handler,calls}=fake();
+  assert.equal((await handler(req({action:'test'}))).status,200);
+  const config=calls[1].body.generationConfig;
+  assert.equal(config.candidateCount,1);
+  assert.equal(config.maxOutputTokens,LIMITS.output);
+  assert.equal(JSON.stringify(config.responseJsonSchema).includes('"maxItems"'),false);
+  assert.match(JSON.stringify(config.responseJsonSchema),/percentage points/);
+  assert.match(calls[1].body.systemInstruction.parts[0].text,/starts MUST be null/);
+  const excessiveWeeks={...EXPECTED,weeks:Array.from({length:41},(_,i)=>({n:i+1,title:'Topic',date:null}))};
+  const excessiveDates={...EXPECTED,dates:Array.from({length:61},()=>EXPECTED.dates[0])};
+  assert.throws(()=>validate(excessiveWeeks));
+  assert.throws(()=>validate(excessiveDates));
+});
