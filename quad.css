@@ -154,3 +154,6 @@ html[data-theme=dark]{background:#0a1630}html[data-theme=dark] body{background-c
 .syl-ai-plans strong{font-size:1.5rem;font-variant-numeric:tabular-nums;white-space:nowrap}
 .syl-ai-plans small,.syl-ai-plans span{font-size:.77rem;font-weight:normal;white-space:normal;line-height:1.4}
 @media(max-width:400px){.syl-ai-plans{grid-template-columns:1fr}}
+.syl-ai-credit{font-size:2rem;font-weight:800;color:var(--i);font-variant-numeric:tabular-nums;margin:10px 0}
+.syl-ai-credit small{display:block;font-size:.81rem;font-weight:normal}
+.syl-ai-plans button.syl-b{width:100%;font-size:.82rem;padding-inline:8px;white-space:normal}

@@ -174,3 +174,11 @@ verify_jwt = false
 # Private AI syllabus preview. Disabled until explicit server-side activation and approved SQL.
 [functions.ai-syllabus-import]
 verify_jwt = true
+
+# Sandbox only, hard-blocks the production Supabase project.
+[functions.ai-subscription-billing]
+verify_jwt = true
+
+# Stripe's external webhook is signed and validated inside the handler.
+[functions.ai-subscription-webhook]
+verify_jwt = false

@@ -7,7 +7,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ctx={demo,esc,uid:'private-tester',courses:()=>[{key:'cs101',label:'CS 101'}],university:()=> 'Example University',items:()=>[],toast:()=>{},track:()=>{},render:()=>{document.querySelector('#root').innerHTML=StudySyllabus.card();},sb:{
 from:()=>({select:()=>({eq:async()=>({data:[]})}),upsert:()=>{window.__saves++;throw Error('must not save during preview');}}),
 rpc:async()=>({data:[]}),
-functions:{invoke:async(name,{body})=>{window.__calls.push({name,body});if(body.action==='status')return scenario==='denied'?{error:Error('denied')}:scenario==='unpaid'?{data:{available:false,mode:'subscription',state:'subscription_required'}}:{data:{available:true,mode:scenario==='failed'?'subscription':scenario,remainingDay:3,remainingMonth:20,plan:'starter',creditsRemaining:99,creditsIncluded:100,periodEndsAt:'2027-02-01T00:00:00Z'}};if(scenario==='failed')return {error:Error('provider failed')};return {data:{reviewRequired:true,mode:scenario,extracted}};}}
+functions:{invoke:async(name,{body})=>{window.__calls.push({name,body});if(name==='ai-subscription-billing'){if(body.action==='checkout')return {data:{sandbox:true,state:'checkout',url:'https://checkout.stripe.com/c/pay/cs_test_fixture'}};if(body.action==='portal')return {data:{sandbox:true,url:'https://billing.stripe.com/p/session/test_fixture'}};if(scenario==='sandbox-paid'||body.action==='refresh')return {data:{enabled:true,sandbox:true,state:'paid',plan:'starter',creditsIncluded:100,periodEndsAt:'2027-02-01T00:00:00Z'}};if(scenario==='sandbox-pending')return {data:{enabled:true,sandbox:true,state:'payment_pending',plan:'starter'}};return {data:{enabled:true,sandbox:true,state:'subscription_required'}};}if(body.action==='status')return scenario==='denied'?{error:Error('denied')}:scenario==='unpaid'?{data:{available:false,mode:'subscription',state:'subscription_required'}}:{data:{available:true,mode:scenario==='failed'?'subscription':scenario,remainingDay:3,remainingMonth:20,plan:'starter',creditsRemaining:99,creditsIncluded:100,periodEndsAt:'2027-02-01T00:00:00Z'}};if(scenario==='failed')return {error:Error('provider failed')};return {data:{reviewRequired:true,mode:scenario,extracted}};}}
 }};StudySyllabus.load(ctx).then(()=>window.__ready=true);
 </script></body></html>`;
 const text='Spring 2027\nWeek 1: Introduction to Computing 2027-02-01\nWeek 2: Data structures\nMidterm exam: 2027-03-01 (30%)';
@@ -78,4 +78,37 @@ test('unpaid account sees subscription plans, no free AI and no live checkout',a
  await expect(page.getByRole('button',{name:'Generate AI draft'})).toHaveCount(0);
  await expect(page.getByText('Subscriptions are not available for purchase in this preview.')).toBeVisible();
  expect((await calls(page)).length).toBe(1);expect(await saves(page)).toBe(0);
+});
+
+async function openBillingFixture(page:Page,mode:string){
+  await page.route('**/__ai-syllabus-fixture.html*',route=>route.fulfill({contentType:'text/html',body:scenario(mode)}));
+  await page.goto('/__ai-syllabus-fixture.html?aiPreview=1&aiBillingSandbox=1');
+  await page.waitForFunction(()=>Boolean((window as any).__ready));
+  await page.getByRole('button',{name:'AI subscription sandbox'}).click();
+}
+test('sandbox checkout offers only paid monthly plans and navigates to hosted Stripe',async({page})=>{
+  await openBillingFixture(page,'sandbox-unpaid');
+  await expect(page.getByRole('heading',{name:'Choose your monthly plan'})).toBeVisible();
+  await expect(page.getByText('100 credits each paid month')).toBeVisible();
+  await expect(page.getByText('250 credits each paid month')).toBeVisible();
+  await expect(page.getByText('Subscription test environment. No real payment or live AI access.')).toBeVisible();
+  await page.route('https://checkout.stripe.com/**',r=>r.fulfill({contentType:'text/html',body:'<p>Simulated hosted Stripe checkout</p>'}));
+  await page.getByRole('button',{name:'Choose Starter'}).click();
+  await expect(page.getByText('Simulated hosted Stripe checkout')).toBeVisible();
+  expect(page.url()).toContain('checkout.stripe.com/c/pay/cs_test_fixture');
+});
+test('sandbox pending status never grants credits until verified server refresh',async({page})=>{
+  await openBillingFixture(page,'sandbox-pending');
+  await expect(page.getByText('Waiting for a verified paid invoice. No credits granted yet.')).toBeVisible();
+  await expect(page.getByText('test credits available')).toHaveCount(0);
+  await page.getByRole('button',{name:'Check payment'}).click();
+  await expect(page.getByRole('heading',{name:'Starter subscription confirmed'})).toBeVisible();
+  await expect(page.getByText('test credits available')).toBeVisible();
+  expect((await calls(page)).map((c:any)=>c.body.action)).toEqual(['status','refresh']);
+});
+test('sandbox paid entitlement is visibly test-only and portal is available',async({page})=>{
+  await openBillingFixture(page,'sandbox-paid');
+  await expect(page.getByText('Test credits do not unlock live Gemini.',{exact:false})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Manage subscription'})).toBeVisible();
+  expect((await calls(page)).every((c:any)=>c.name==='ai-subscription-billing')).toBe(true);
 });

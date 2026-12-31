@@ -12,6 +12,7 @@
   'use strict';
   const L = window.StudySyllabusLogic, COLS = 'id,course_label,course_key,semester,starts,weeks,dates,origin,shared_id,source_url,found_as';
   const AI_PREVIEW = typeof location !== 'undefined' && new URLSearchParams(location.search).get('aiPreview') === '1';
+  const AI_BILLING_SANDBOX = AI_PREVIEW && new URLSearchParams(location.search).get('aiBillingSandbox') === '1';
   const AI_SAMPLE = Object.freeze({semester:'Spring 2027',starts:null,weeks:[{n:1,title:'Algorithms',date:'2027-02-01'},{n:2,title:'Data structures',date:'2027-02-08'},{n:3,title:'Recursion',date:'2027-02-15'}],dates:[{title:'Midterm exam',date:'2027-03-01',kind:'exam',weight:30},{title:'Project',date:'2027-03-15',kind:'assignment',weight:40}]});
   let X = null, D = { ready: false, rows: [], pick: '', maybe: {} }, dlg = null, F = null;
   const e = s => X.esc(s), $ = q => dlg.querySelector(q);
@@ -32,6 +33,11 @@
     const r = await X.sb.from('study_syllabi').select(COLS).eq('user_id', X.uid);
     if (r.error) return;                       // table not there yet: the home page simply shows no syllabus card
     D.rows = r.data; D.ready = true; X.render();
+    if (AI_BILLING_SANDBOX && new URLSearchParams(location.search).has('billingResult')) {
+      // The redirect is not proof of payment. Reconcile from Stripe on the server.
+      const u=new URL(location.href);u.searchParams.delete('billingResult');history.replaceState(null,'',u.href);
+      openBilling(true);
+    }
     await look();
   }
   // Look for the missing ones. Runs on every visit, so a syllabus a classmate adds later also arrives by itself.
@@ -110,7 +116,7 @@
   // One click: this opens the file window directly. The file can also be dropped anywhere on the card.
   const pick = '<label class="syl-b syl-up"><input type="file" data-syl-file accept="' + ACCEPT + '">Add syllabus file</label><button class="syl-l" data-syl="add">Paste text instead</button>';
   const source = r => /^https:\/\//.test(r.source_url || '') ? '<a href="' + e(r.source_url) + '" target="_blank" rel="noopener">university’s course description</a>' : 'university’s course description';
-  const box = (h, inner) => '<section class="quad-syl" aria-label="Syllabus"><h2>' + h + '</h2>' + inner + '</section>';
+  const box = (h, inner) => '<section class="quad-syl" aria-label="Syllabus"><h2>' + h + '</h2>' + inner + (AI_BILLING_SANDBOX && X && !X.demo ? '<button type="button" class="syl-l" data-syl="ai-billing">AI subscription sandbox</button>' : '') + '</section>';
 
   /* ---------------------------------------------------------------- dialogs */
   function open(html) {
@@ -124,6 +130,43 @@
     }
     dlg.innerHTML = '<button type="button" class="syl-x" data-syl="close" aria-label="Close">×</button>' + html;
     if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
+  }
+  async function openBilling(refresh=false) {
+    if (!AI_BILLING_SANDBOX || !X || X.demo) return;
+    F={billing:true}; const state=F;
+    open('<h2>UniSkilled AI</h2><p class="syl-s">Subscription test environment. No real payment or live AI access.</p><div id="syl-billing" aria-live="polite">Checking subscription…</div>');
+    try {
+      const r=await X.sb.functions.invoke('ai-subscription-billing',{body:{action:refresh?'refresh':'status'}});
+      if (F!==state||!dlg.open) return;
+      if(r.error||!r.data?.enabled||r.data.sandbox!==true)throw Error('disabled');
+      const v=r.data, target=$('#syl-billing');
+      if(v.state==='paid'&&(v.plan==='starter'||v.plan==='plus')&&Number.isInteger(v.creditsIncluded)){
+        target.innerHTML='<section class="syl-ai-panel syl-ai-paywall"><h3>'+ (v.plan==='plus'?'Plus':'Starter')+' subscription confirmed</h3><p class="syl-ai-credit">'+ e(String(v.creditsIncluded))+' <small>test credits available</small></p><p class="syl-s">Paid billing period ends '+e(new Date(v.periodEndsAt).toLocaleDateString())+'. Test credits do not unlock live Gemini.</p><button class="syl-b" type="button" data-syl="billing-portal">Manage subscription</button></section>';
+      } else if(v.state==='payment_pending'){
+        target.innerHTML='<p class="syl-s">Waiting for a verified paid invoice. No credits granted yet.</p><div class="syl-f"><button class="syl-b" type="button" data-syl="billing-refresh">Check payment</button><button class="syl-b two" type="button" data-syl="billing-portal">Manage payment method</button></div>';
+      } else {
+        const pending=v.state==='checkout_pending',plan=v.plan;
+        target.innerHTML='<section class="syl-ai-panel syl-ai-paywall"><h3>Choose your monthly plan</h3><div class="syl-ai-plans"><div><b>Starter</b><strong>€5 <small>/ month</small></strong><span>100 credits each paid month</span><button class="syl-b" type="button" data-syl="billing-starter"'+(pending&&plan!=='starter'?' disabled':'')+'>'+(pending&&plan==='starter'?'Resume checkout':'Choose Starter')+'</button></div><div><b>Plus</b><strong>€10 <small>/ month</small></strong><span>250 credits each paid month</span><button class="syl-b" type="button" data-syl="billing-plus"'+(pending&&plan!=='plus'?' disabled':'')+'>'+(pending&&plan==='plus'?'Resume checkout':'Choose Plus')+'</button></div></div><p class="syl-s">Renews monthly until canceled. No free trial, no overages. Unused credits reset at renewal. Apple Pay or card where eligible.</p></section>';
+      }
+      target.insertAdjacentHTML('beforeend','<p class="syl-err" role="alert"></p>');
+    }catch(_){if(F===state&&dlg.open)$('#syl-billing').textContent='Subscription testing is unavailable for this account. No payment or credits have been granted.';}
+  }
+  async function billingAction(action,button){
+    if(!AI_BILLING_SANDBOX||X.demo||!F?.billing||F.busy)return;
+    if(action==='billing-refresh')return openBilling(true);
+    const state=F;state.busy=true;button.disabled=true;
+    try{
+      const portal=action==='billing-portal';
+      const body=portal?{action:'portal'}:{action:'checkout',plan:action==='billing-plus'?'plus':'starter'};
+      const r=await X.sb.functions.invoke('ai-subscription-billing',{body});
+      if(F!==state||!dlg.open)return;
+      if(r.error||r.data?.sandbox!==true)throw Error('unavailable');
+      if(!portal&&['payment_pending','expired'].includes(r.data.state))return openBilling(true);
+      const u=new URL(r.data.url);
+      if(u.protocol!=='https:'||u.hostname!==(portal?'billing.stripe.com':'checkout.stripe.com')||u.port||u.username||u.password)throw Error('bad_url');
+      location.assign(u.href);
+    }catch(_){if(F===state&&dlg.open)say('Checkout could not start. No new credits were granted. Try again or check your subscription.');}
+    finally{state.busy=false;if(button.isConnected)button.disabled=false;}
   }
   const say = (m) => { const p = $('.syl-err'); if (p) p.textContent = m; };
   function full(r) {
@@ -254,6 +297,7 @@
   async function click(ev) {
     const b = ev.target.closest('[data-syl]'); if (!b) return; const a = b.dataset.syl;
     if (a === 'close') return dlg.close();
+    if (['billing-refresh','billing-starter','billing-plus','billing-portal'].includes(a)) return billingAction(a,b);
     if (a === 'less') return b.closest('li').remove();
     if (a === 'week') { const n = Math.max(0, ...[...dlg.querySelectorAll('#sylW .n')].map(x => +x.value)) + 1; $('#sylW').insertAdjacentHTML('beforeend', week({ n: n, title: '' })); return $('#sylW li:last-child .t').focus(); }
     if (a === 'date') { $('#sylD').insertAdjacentHTML('beforeend', date({ title: '', kind: 'exam' })); return $('#sylD li:last-child .t').focus(); }
@@ -291,6 +335,7 @@
   });
   document.addEventListener('click', ev => {
     const b = ev.target.closest('.quad-syl [data-syl]'); if (!b || !X) return;
+    if(b.dataset.syl==='ai-billing')return openBilling();
     const c = current();
     if (b.dataset.syl === 'open') full(rowOf(c.key)); else if (b.dataset.syl === 'add') { start(c.label, true); $('#sylText').focus(); }
   });

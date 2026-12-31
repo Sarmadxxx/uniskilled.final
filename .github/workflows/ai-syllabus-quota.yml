@@ -4,6 +4,11 @@ on:
     paths:
       - 'docs/ai-syllabus-quota-proposed.sql'
       - 'docs/ai-subscription-proposed.sql'
+      - 'docs/ai-billing-sandbox-proposed.sql'
+      - 'tests/db/ai_billing_sandbox_isolated.sh'
+      - 'tests/typecheck/ai-billing-signature.test.ts'
+      - 'supabase/functions/_shared/ai-billing/**'
+      - 'supabase/functions/ai-subscription-webhook/**'
       - 'tests/db/ai_subscription_isolated.sh'
       - 'tests/db/ai_syllabus_quota_isolated.sh'
       - '.github/workflows/ai-syllabus-quota.yml'
@@ -40,3 +45,10 @@ jobs:
         run: bash tests/db/ai_syllabus_quota_isolated.sh
       - name: Test paid subscription limits, settlement, expiry and role isolation
         run: bash tests/db/ai_subscription_isolated.sh
+      - name: Test sandbox checkout, paid invoice, renewal, cancellation and risk reconciliation
+        run: bash tests/db/ai_billing_sandbox_isolated.sh
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Verify real Stripe SDK webhook signature without network payment calls
+        run: deno test --allow-env tests/typecheck/ai-billing-signature.test.ts
