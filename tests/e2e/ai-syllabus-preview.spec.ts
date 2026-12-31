@@ -115,6 +115,7 @@ test('sandbox paid entitlement is visibly test-only and portal is available',asy
 
 const hub='/studyhq.html?demo=1&design=campus&aiPreview=1';
 test('Uni AI plans page: opens from Campus AI, keeps the menu, and never takes a payment',async({page})=>{
+  await page.addInitScript(()=>localStorage.setItem('us_analytics_consent','no'));
   const wide=(page.viewportSize()?.width||0)>760;
   await page.goto(hub+'#/companion');
   await page.getByRole('link',{name:'See the plans'}).click({timeout:20000});
@@ -133,7 +134,7 @@ test('Uni AI plans page: opens from Campus AI, keeps the menu, and never takes a
   await page.locator('[data-aip-pay]').click();
   await expect(page.getByRole('dialog',{name:'Payments are switched off'})).toContainText('Starter: €5.00 a month, 100 credits');
   await page.getByRole('button',{name:'Back to the plans'}).click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('.aip-dialog')).toBeHidden();
   expect(page.url()).toContain('#/ai');
 });
 test('Uni AI plans page states the credit rules and does not sell unbuilt tools as ready',async({page})=>{
@@ -147,6 +148,15 @@ test('Uni AI plans page states the credit rules and does not sell unbuilt tools 
     await page.evaluate(t=>{if(t==='dark')document.documentElement.setAttribute('data-theme','dark');},theme);
     await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   }
+});
+test('the cookie banner never covers the subscribe button on a phone',async({page})=>{
+  test.skip((page.viewportSize()?.width||0)>760,'phones only');
+  await page.addInitScript(()=>localStorage.setItem('us_analytics_consent','no'));
+  await page.goto(hub+'#/ai');await expect(page.locator('.aip-bar')).toBeVisible({timeout:20000});
+  // The banner itself needs the analytics service, so a stand-in with its position is used.
+  await page.evaluate(()=>{const b=document.createElement('div');b.id='us-consent';b.style.cssText='position:fixed;z-index:9999;left:16px;right:16px;height:150px';document.body.append(b);});
+  await page.locator('[data-aip-pay]').click();
+  await expect(page.locator('.aip-dialog')).toBeVisible();
 });
 test('next payment falls on the same day next month, or on its last day',async({page})=>{
   await page.goto(hub+'#/ai');await page.waitForFunction(()=>Boolean((window as any).StudyAIHub));

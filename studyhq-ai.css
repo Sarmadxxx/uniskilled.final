@@ -76,5 +76,7 @@ html[data-theme=dark] .aip-dialog{background:#13224a;color:#fff}
   .aip-slip #aipSum+.aip-bar+p{margin-top:16px}
   .aip-uses dl div{display:block}.aip-uses dd{max-width:none;text-align:start}
   body:has(.aip) .uni-launcher{display:none}
+  /* the cookie banner sits above the subscribe button until it is answered */
+  body[data-concept=campus]:has(.aip) #us-consent{bottom:calc(152px + env(safe-area-inset-bottom))}body:has(#us-consent) .aip-sheet{padding-bottom:440px}
 }
 @media(prefers-reduced-motion:reduce){.aip-pay{transition:none}}
